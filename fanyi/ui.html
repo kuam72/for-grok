@@ -116,6 +116,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .stage p{margin:6px 0 8px;color:var(--muted);font-size:14px}
 .stage .ghost{margin:0 6px 6px 0}
 .stage .ghost.done{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.diagram{display:block;max-width:100%;width:480px;margin:10px 0;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
 .msg{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap}
 .msg:first-child{border-top:0;padding-top:0}
 .msg.me{color:var(--muted)}
@@ -391,7 +392,9 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
     <button class="ghost" data-say="出几道题考考我刚学的内容，一次问一道，由易到难。">出题考我</button>
     <button class="ghost" data-say="把刚才这个概念再讲深一层：给出严格的定义和推导，说明成立的条件，以及它在更高阶的内容里怎么用。">再深一层</button>
     <button class="ghost" data-say="把到目前为止学的内容整理成笔记。">整理笔记</button>
+    <button class="ghost" data-say="请用一张图把刚才这个概念画出来，再用两三句话告诉我这张图怎么看。">画图讲解</button>
     <button class="ghost" id="e-review">复习学过的</button>
+    <label class="check"><input type="checkbox" id="e-speak">读给我听</label>
     <button class="ghost" id="e-clear">重新开始</button></div>
   <div class="bar" style="align-items:flex-end"><label class="field" style="flex:1"><span>随时提问，或回答上面的题</span><textarea id="e-in" rows="2" style="resize:vertical" placeholder="想到什么问什么，不必和当前这一节有关。Ctrl + Enter 发送"></textarea></label>
     <button class="primary" id="e-go">发送</button></div>
@@ -451,6 +454,19 @@ for(const box of["t-style","f-style"])for(const[k,v]of Object.entries(STYLES)){
   const l=document.createElement("label");l.innerHTML=`<input type="radio" name="${box}" value="${k}" ${k=="auto"?"checked":""}><span>${v}</span>`;$(box).append(l)}
 const picked=name=>document.querySelector(`input[name="${name}"]:checked`).value;
 const save=(k,v)=>{try{localStorage.setItem("fanyi."+k,v)}catch{}}, load=k=>{try{return localStorage.getItem("fanyi."+k)||""}catch{return ""}};
+
+/* reading aloud: the phone app provides its own voice, browsers use theirs */
+function speak(text,lang){text=String(text).replace(/<svg[\s\S]*?<\/svg>/g,"").replace(/```[\s\S]*?```/g,"").replace(/【本节完成】/g,"").trim();if(!text)return;
+  if(window.FanyiNative&&FanyiNative.speak){FanyiNative.speak(text,lang||"");return}
+  if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);if(lang)u.lang=lang;speechSynthesis.speak(u)}
+function hush(){if(window.FanyiNative&&FanyiNative.stop)FanyiNative.stop();else if(window.speechSynthesis)speechSynthesis.cancel()}
+function speaking(){return window.FanyiNative&&FanyiNative.speaking?FanyiNative.speaking():!!(window.speechSynthesis&&speechSynthesis.speaking)}
+/* a reply may contain a diagram as inline SVG; showing it as an image means nothing inside it can run */
+function renderMsg(el,text){el.textContent="";let last=0;const re=/(?:```(?:svg|xml|html)?\s*)?(<svg[\s\S]*?<\/svg>)(?:\s*```)?/g;let m;
+  while((m=re.exec(text))){if(m.index>last)el.append(text.slice(last,m.index));let svg=m[1];
+    if(!/xmlns=/.test(svg))svg=svg.replace("<svg","<svg xmlns=\"http://www.w3.org/2000/svg\"");
+    const img=document.createElement("img");img.className="diagram";img.alt="图解";img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);el.append(img);last=re.lastIndex}
+  if(last<text.length)el.append(text.slice(last))}
 
 /* navigation */
 function go(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==id));
@@ -553,7 +569,7 @@ async function scanStart(){
     try{const j=await(await api("/api/scan?"+qs({lang:$("x-lang").value,focus:$("x-focus").value,w:c.width,h:c.height}),{method:"POST",body:blob})).json();
       if(!on)break;if(j.error)throw new Error(j.error);objs=j.objects;redraw();listObjs(objs);
       $("x-tag").textContent="识别到 "+objs.length+" 项";$("x-status").className="hint";$("x-status").textContent="";
-      if($("x-speak").checked&&window.speechSynthesis){const o=objs.find(o=>!spoken.has(o.label));if(o){spoken.add(o.label);speechSynthesis.speak(new SpeechSynthesisUtterance(o.label+"。"+o.info))}}}
+      if($("x-speak").checked){const o=objs.find(o=>!spoken.has(o.label));if(o){spoken.add(o.label);speak(o.label+"。"+o.info)}}}
     catch(e){$("x-status").className="err";$("x-status").textContent=e.message;$("x-tag").textContent="出错"}
     hud.classList.remove("busy");
     if(!$("x-auto").checked){on=false;break}await new Promise(r=>setTimeout(r,400))}
@@ -571,8 +587,7 @@ $("x-full").onclick=()=>{const h=$("x-hud");(h.requestFullscreen||h.webkitReques
 /* live */
 const TTS={"english":"en-US","英语":"en-US","英文":"en-US","en":"en-US","简体中文":"zh-CN","中文":"zh-CN","zh":"zh-CN","繁體中文":"zh-TW","粤语":"zh-HK","日本語":"ja-JP","日语":"ja-JP","한국어":"ko-KR","韩语":"ko-KR","français":"fr-FR","法语":"fr-FR","deutsch":"de-DE","德语":"de-DE","español":"es-ES","西班牙语":"es-ES","русский":"ru-RU","俄语":"ru-RU","italiano":"it-IT","português":"pt-PT","العربية":"ar-SA","ไทย":"th-TH","tiếng việt":"vi-VN"};
 let live=null;
-function say(text){if(!$("l-speak").checked||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);
-  const c=TTS[$("l-to").value.trim().toLowerCase()];if(c)u.lang=c;speechSynthesis.speak(u)}
+function say(text){if($("l-speak").checked)speak(text,TTS[$("l-to").value.trim().toLowerCase()]||"")}
 async function liveSend(blob,ext){
   const row=document.createElement("div");row.className="turn";const a=document.createElement("div");a.className="src";a.textContent="识别中…";
   const b=document.createElement("div");b.className="dst";row.append(a,b);$("l-out").append(row);row.scrollIntoView({block:"nearest"});
@@ -594,7 +609,7 @@ async function liveStart(){
   begin();
   const timer=setInterval(()=>{an.getFloatTimeDomainData(buf);let sum=0;for(const v of buf)sum+=v*v;const rms=Math.sqrt(sum/buf.length),now=performance.now();
     $("l-level").style.width=Math.min(100,rms*600)+"%";
-    const talking=rms>0.015&&!(window.speechSynthesis&&speechSynthesis.speaking);
+    const talking=rms>0.015&&!speaking();
     if(talking){lastVoice=now;voiced+=50}
     if(voiced>=250&&(now-lastVoice>800||now-startAt>15000))cut(true);
     else if(voiced<250&&now-startAt>4000&&now-lastVoice>1000)cut(false)},50);
@@ -687,16 +702,17 @@ $("k-go").onclick=async()=>{const b=$("k-go"),st=$("k-status");if(call)return ca
 const SUBJECTS=["人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","机器人","外语","我想做…"];let lesson=[];
 SUBJECTS.forEach((v,i)=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="e-subject" value="${v}" ${i?"":"checked"}><span>${v}</span>`;$("e-subject").append(l)});
 const lessonKey=()=>"lesson."+picked("e-subject")+"."+$("e-topic").value.trim();
-function lessonShow(){const out=$("e-out");out.textContent="";for(const m of lesson){const d=document.createElement("div");d.className="msg"+(m.role=="user"?" me":"");d.textContent=m.content;out.append(d)}
+function lessonShow(){const out=$("e-out");out.textContent="";for(const m of lesson){const d=document.createElement("div");d.className="msg"+(m.role=="user"?" me":"");renderMsg(d,m.content);out.append(d)}
   out.scrollTop=out.scrollHeight}
 function lessonLoad(){try{lesson=JSON.parse(load(lessonKey())||"[]")}catch{lesson=[]}lessonShow()}
-async function lessonSay(text){text=text.trim();if(!text||$("e-go").disabled)return;
+async function lessonSay(text){text=text.trim();if(!text||$("e-go").disabled)return;hush();
   lesson.push({role:"user",content:text});lessonShow();$("e-in").value="";
   await busy($("e-go"),$("e-status"),async()=>{const d=document.createElement("div");d.className="msg";$("e-out").append(d);
     try{await stream("/api/learn",{subject:subjectName(),level:$("e-level").value,messages:lesson,lesson:lessonNow},
         m=>{if(m.t){d.append(m.t);$("e-out").scrollTop=$("e-out").scrollHeight}});
-      lesson.push({role:"assistant",content:d.textContent});save(lessonKey(),JSON.stringify(lesson.slice(-40)));
-      if(lessonNow&&d.textContent.includes("【本节完成】")){let done=[];try{done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}   /* a lesson counts only once the tutor confirms mastery */
+      const reply=d.textContent;lesson.push({role:"assistant",content:reply});save(lessonKey(),JSON.stringify(lesson.slice(-40)));
+      renderMsg(d,reply);$("e-out").scrollTop=$("e-out").scrollHeight;if($("e-speak").checked)speak(reply);
+      if(lessonNow&&reply.includes("【本节完成】")){let done=[];try{done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}   /* a lesson counts only once the tutor confirms mastery */
         if(!done.includes(lessonNow)){done.push(lessonNow);save("done."+lessonKey(),JSON.stringify(done))}roadShow()}}
     catch(e){lesson.pop();d.remove();lessonShow();throw e}})}
 $("e-go").onclick=()=>lessonSay($("e-in").value);
@@ -705,7 +721,8 @@ $("e-quick").onclick=e=>{const b=e.target.closest("[data-say]");if(b)lessonSay(b
 $("e-review").onclick=()=>{let done=[];try{done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}
   if(!done.length){$("e-status").className="hint";$("e-status").textContent="还没有学完的小节。学完一节并答对题目后，它会被打勾，之后就能复习。";return}
   lessonSay("请帮我复习这些已经学完的小节，从最早学的开始，把它们混在一起考，一次问一道题，答错的地方重新讲："+done.join("、"))};
-$("e-clear").onclick=()=>{lesson=[];lessonNow="";save(lessonKey(),"[]");save("now."+lessonKey(),"");lessonShow()};
+$("e-speak").onchange=()=>{if(!$("e-speak").checked)hush()};
+$("e-clear").onclick=()=>{hush();lesson=[];lessonNow="";save(lessonKey(),"[]");save("now."+lessonKey(),"");lessonShow()};
 const making=()=>picked("e-subject")=="我想做…";
 const subjectName=()=>making()?"制作："+$("e-topic").value.trim():picked("e-subject")+($("e-topic").value.trim()?"："+$("e-topic").value.trim():"");
 let lessonNow="";

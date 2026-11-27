@@ -45,7 +45,7 @@ class H(BaseHTTPRequestHandler):
         elif "design curricula" in str(req["messages"][0]["content"]):
             user = "<roadmap>"
         elif "private tutor" in str(req["messages"][0]["content"]):
-            user = "<source_text>\n课%d:%s%s\n</source_text>" % (len(req["messages"]), user, "【本节完成】" if "我答对了" in user else "")
+            user = "<source_text>\n课%d:%s%s\n</source_text>" % (len(req["messages"]), user, "【本节完成】" if "我答对了" in user else ('<svg viewBox="0 0 480 120"><circle cx="60" cy="60" r="40" fill="#3a9b7f"/><text x="120" y="66" fill="#808a85">圆</text></svg>图后文字' if "画出来" in user else ""))
         if isinstance(user, list):  # vision request
             img = next(c for c in user if c["type"] == "image_url")["image_url"]["url"]
             if '"objects"' in next(c for c in user if c["type"] == "text")["text"]:

@@ -9,9 +9,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.speech.tts.TextToSpeech
 import android.util.Log
 import android.view.Gravity
 import android.view.ViewGroup
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
@@ -31,6 +33,7 @@ import com.chaquo.python.android.AndroidPlatform
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 import kotlin.concurrent.thread
 
 /**
@@ -41,6 +44,33 @@ class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingPermission: PermissionRequest? = null
+    private var tts: TextToSpeech? = null
+    @Volatile private var ttsReady = false
+
+    /** Reading aloud for the page, which has no speech synthesis of its own inside a WebView. */
+    inner class Speaker {
+        @JavascriptInterface
+        fun speak(text: String, lang: String) {
+            val engine = tts ?: return
+            if (!ttsReady) return
+            engine.language = if (lang.isNotBlank()) Locale.forLanguageTag(lang) else Locale.getDefault()
+            // The engine rejects very long input, so speak it in pieces.
+            text.chunked(3500).forEach { engine.speak(it, TextToSpeech.QUEUE_ADD, null, "fanyi") }
+        }
+
+        @JavascriptInterface
+        fun stop() {
+            tts?.stop()
+        }
+
+        @JavascriptInterface
+        fun speaking(): Boolean = tts?.isSpeaking ?: false
+    }
+
+    override fun onDestroy() {
+        tts?.shutdown()
+        super.onDestroy()
+    }
 
     private val pickFile = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         fileCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
@@ -81,6 +111,12 @@ class MainActivity : ComponentActivity() {
         root.addView(loading, fill)
         setContentView(root)
 
+        tts = TextToSpeech(this) { status ->
+            ttsReady = status == TextToSpeech.SUCCESS
+            Log.i("fanyi", "text to speech ready: $ttsReady")
+        }
+        // Only the app's own page is ever loaded here; other addresses open in the browser.
+        web.addJavascriptInterface(Speaker(), "FanyiNative")
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
