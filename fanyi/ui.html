@@ -117,6 +117,12 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .stage .ghost{margin:0 6px 6px 0}
 .stage .ghost.done{background:var(--soft);color:var(--accent);border-color:var(--accent)}
 .diagram{display:block;max-width:100%;width:480px;margin:10px 0;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.law{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
+.law h3{margin:0 0 6px;font-size:17px}
+.law h3 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
+.law code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 12px;margin:0 0 8px;border-radius:10px;font-size:15px}
+.law p{margin:0 0 4px}
+.law .cond{color:var(--muted);font-size:14px}
 .msg{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap}
 .msg:first-child{border-top:0;padding-top:0}
 .msg.me{color:var(--muted)}
@@ -235,6 +241,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
   <button data-go="audio" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>语音</button>
   <button data-go="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M7 6v12M11 9v6M15 4v16M19 8v8"/></svg>实时</button>
   <button data-go="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c1.5 1.5 3.2 2 5 2s3.500-.5 5-2v-4.500M21 9v6"/></svg>学习</button>
+  <button data-go="laws" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10M9 8h5M9 11h3"/></svg>定律</button>
   <button data-go="code" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>代码</button>
   <div class="spacer"></div>
   <button data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.3-1.3L14 3h-4l-.3 2.5a7 7 0 0 0-2.3 1.3l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.6l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.3 1.3L10 21h4l.3-2.5a7 7 0 0 0 2.3-1.3l2.3 1 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z"/></svg>设置</button>
@@ -401,6 +408,14 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
   <span id="e-status" class="hint"></span>
 </section>
 
+<section id="laws">
+  <h1>定律与公式</h1><p class="sub">物理、化学、数学、电子等领域的基本定律。这些内容写在软件里，不联网也能查；点“讲给我听”由 AI 从头讲解。</p>
+  <div class="bar"><label class="field" style="flex:1;min-width:200px">搜索<input type="text" id="w-q" placeholder="如：牛顿、欧姆、熵、F = m*a"></label></div>
+  <div class="chips bar" id="w-fields" role="radiogroup" aria-label="领域"></div>
+  <p class="hint" id="w-count"></p>
+  <div id="w-list"></div>
+</section>
+
 <section id="code">
   <h1>人话 ↔ 代码</h1><p class="sub">把你的想法变成代码，把代码和报错变成你能看懂的话。</p>
   <div class="chips bar" id="c-mode" role="radiogroup" aria-label="模式">
@@ -477,7 +492,7 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g
 const TILES={text:["文本翻译","任何语言互译，多种文体和译法","#1f8f76"],live:["实时翻译","同声传译，像打电话一样对话","#d6457a"],
   image:["识图","拍照翻译，就图片提问","#a45bd1"],scan:["扫描","圈出画面里的东西并讲解","#0fa3b1"],
   audio:["语音转文字","录音、视频转成文字和字幕","#e0723a"],file:["文件翻译","Word、PDF、字幕、代码注释","#3b6fd4"],
-  learn:["学习","从零开始的课程，随时提问","#c99a1e"],code:["人话 ↔ 代码","说需求出代码，把报错讲明白","#64748b"]};
+  learn:["学习","从零开始的课程，随时提问","#c99a1e"],laws:["定律与公式","物理、化学、数学、电子的基本定律","#7a5cc7"],code:["人话 ↔ 代码","说需求出代码，把报错讲明白","#64748b"]};
 for(const[k,[name,desc,h]]of Object.entries(TILES)){const b=document.createElement("button");b.className="tile";b.dataset.go=k;
   b.style.setProperty("--h",h);b.style.setProperty("--hb",h+"22");
   const i=document.createElement("i");i.append(document.querySelector('nav [data-go="'+k+'"] svg').cloneNode(true));
@@ -698,8 +713,24 @@ $("k-go").onclick=async()=>{const b=$("k-go"),st=$("k-status");if(call)return ca
   catch(e){st.className="err";st.textContent=e.name=="NotAllowedError"?"没有麦克风权限，请在浏览器地址栏里允许使用麦克风。":e.message}
   finally{b.disabled=false}};
 
+/* laws: a reference that lives in the app itself */
+let LAWS=[];
+function lawsShow(){const q=$("w-q").value.trim().toLowerCase(),f=picked("w-field"),box=$("w-list");box.textContent="";
+  const hit=LAWS.filter(l=>(!f||l.field==f)&&(!q||(l.name+l.formula+l.meaning+l.field).toLowerCase().includes(q)));
+  $("w-count").textContent="共 "+hit.length+" 条";
+  for(const l of hit){const d=document.createElement("div");d.className="law";const h=document.createElement("h3");h.textContent=l.name;
+    const sm=document.createElement("small");sm.textContent=l.field;h.append(sm);const c=document.createElement("code");c.textContent=l.formula;
+    const m=document.createElement("p");m.textContent=l.meaning;const k=document.createElement("p");k.className="cond";k.textContent="适用条件："+l.holds;
+    const b=document.createElement("button");b.className="ghost";b.textContent="讲给我听";b.style.marginTop="6px";
+    b.onclick=()=>{go("learn");lessonSay("请从头给我讲明白“"+l.name+"”："+l.formula+"。它说的是什么、每个符号的含义、怎么来的、怎么用（带一道有数字的例题）、什么情况下不成立。")};
+    d.append(h,c,m,k,b);box.append(d)}}
+(async()=>{const j=await(await api("/api/laws")).json();LAWS=j.laws;const box=$("w-fields");
+  for(const[v,t]of[["","全部"],...j.fields.map(f=>[f,f])]){const l=document.createElement("label"),i=document.createElement("input"),sp=document.createElement("span");
+    i.type="radio";i.name="w-field";i.value=v;i.checked=!v;sp.textContent=t;l.append(i,sp);box.append(l)}
+  box.onchange=lawsShow;$("w-q").oninput=lawsShow;lawsShow()})();
+
 /* learn */
-const SUBJECTS=["人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","机器人","外语","我想做…"];let lesson=[];
+const SUBJECTS=["人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","电子技术","汽车工程","机器人","外语","我想做…"];let lesson=[];
 SUBJECTS.forEach((v,i)=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="e-subject" value="${v}" ${i?"":"checked"}><span>${v}</span>`;$("e-subject").append(l)});
 const lessonKey=()=>"lesson."+picked("e-subject")+"."+$("e-topic").value.trim();
 function lessonShow(){const out=$("e-out");out.textContent="";for(const m of lesson){const d=document.createElement("div");d.className="msg"+(m.role=="user"?" me":"");renderMsg(d,m.content);out.append(d)}

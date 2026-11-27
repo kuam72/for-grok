@@ -246,3 +246,20 @@ def test_android_speech_path(monkeypatch, tmp_path):
     assert len(calls) == 2
     with pytest.raises(TranslationError, match="不支持"):
         audio.transcribe(f, language="ar")
+
+
+def test_laws_and_new_courses():
+    from fanyi import courses, laws
+
+    rows = laws.as_dicts()
+    assert len(rows) >= 110 and len(laws.FIELDS) == 10
+    assert len({r["name"] for r in rows}) == len(rows)                 # no duplicate entries
+    assert all(r["formula"] and r["meaning"] and r["holds"] for r in rows)
+    ohm = next(r for r in rows if r["name"] == "欧姆定律")
+    assert ohm["formula"] == "U = I*R" and ohm["field"] == "电磁学"
+    assert len(courses.outline("汽车工程")) == 6 and len(courses.outline("电子技术")) == 6
+    assert "栅极" in courses.brief("电子技术", "真空电子管")
+    assert "不能随意上公共道路" in courses.brief("汽车工程", "法规与上路许可")
+    for name, stages in courses.COURSES.items():
+        names = [n for _, _, ls in stages for n, _ in ls]
+        assert len(names) == len(set(names)), name

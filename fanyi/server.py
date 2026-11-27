@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import __version__, config, courses, update
+from . import __version__, config, courses, laws, update
 from .engine import AUTO_TARGET, STYLES, Engine, Options, TranslationError
 from .formats import default_output, translate_file, translate_long_text, translate_many
 
@@ -208,6 +208,8 @@ class Handler(BaseHTTPRequestHandler):
                 "configured": bool(s["base_url"] and s["model"]),
                 "android": bool(os.environ.get("FANYI_ANDROID")),
             })
+        if url.path == "/api/laws":
+            return self._json({"fields": laws.FIELDS, "laws": laws.as_dicts()})
         if url.path == "/api/update":
             return self._json(update.check())
         if url.path.startswith("/api/download/"):
