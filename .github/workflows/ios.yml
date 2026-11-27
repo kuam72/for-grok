@@ -68,8 +68,9 @@ jobs:
           project=$(find ios/build -name '*.xcodeproj' -maxdepth 6 | head -1)
           scheme=$(basename "$project" .xcodeproj)
           xcodebuild -project "$project" -scheme "$scheme" -configuration Release -sdk iphoneos \
-            -derivedDataPath ios/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build 2>&1 | tail -60 | tee ios-ipa-log.txt
+            -derivedDataPath ios/dd CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
+            build 2>&1 | grep -E "error|warning: .*sign|BUILD|Signing" | tail -40 | tee ios-ipa-log.txt
           app=$(find ios/dd/Build/Products -path '*Release-iphoneos*' -name '*.app' -maxdepth 3 | head -1)
           mkdir -p Payload && cp -R "$app" Payload/
           zip -qry fanyi-unsigned.ipa Payload
