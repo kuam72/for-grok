@@ -210,7 +210,7 @@ class Handler(BaseHTTPRequestHandler):
                 "platform": os.environ.get("FANYI_PLATFORM", ""),
             })
         if url.path == "/api/laws":
-            return self._json({"fields": laws.FIELDS, "laws": laws.as_dicts()})
+            return self._json({"fields": laws.FIELDS, "laws": laws.as_dicts(), "info": laws.field_info()})
         if url.path == "/api/update":
             return self._json(update.check())
         if url.path.startswith("/api/download/"):

@@ -137,10 +137,11 @@ LAWS = [
 from .laws_adv import ADVANCED  # noqa: E402
 from .laws_more import MORE  # noqa: E402
 
+from .laws_deep import DEEP  # noqa: E402
 from .laws_eng import ENGINEERING  # noqa: E402
 
-ADVANCED_NAMES = {row[1] for row in ADVANCED} | {row[1] for row in ENGINEERING if row[5] == "进阶"}
-LAWS = LAWS + MORE + ADVANCED + [row[:5] for row in ENGINEERING]
+ADVANCED_NAMES = {row[1] for row in ADVANCED} | {row[1] for row in ENGINEERING + DEEP if row[5] == "进阶"}
+LAWS = LAWS + MORE + ADVANCED + [row[:5] for row in ENGINEERING + DEEP]
 # Keep each field's entries together, fields in the order they first appear.
 _order = list(dict.fromkeys(row[0] for row in LAWS))
 LAWS = sorted(LAWS, key=lambda row: _order.index(row[0]))
@@ -148,5 +149,20 @@ FIELDS = _order
 
 
 def as_dicts() -> list[dict]:
-    return [{"field": f, "name": n, "formula": fm, "meaning": m, "holds": c,
-             "level": "进阶" if n in ADVANCED_NAMES else "基础"} for f, n, fm, m, c in LAWS]
+    from .laws_examples import EXAMPLES
+
+    out = []
+    for f, n, fm, m, c in LAWS:
+        row = {"field": f, "name": n, "formula": fm, "meaning": m, "holds": c,
+               "level": "进阶" if n in ADVANCED_NAMES else "基础"}
+        if n in EXAMPLES:
+            q, steps, answer, _ = EXAMPLES[n]
+            row["example"] = {"q": q, "steps": steps, "a": answer}
+        out.append(row)
+    return out
+
+
+def field_info() -> dict:
+    from .laws_fields import FIELD_INFO
+
+    return {f: {"about": a, "branches": b, "before": pre, "books": books} for f, (a, b, pre, books) in FIELD_INFO.items()}

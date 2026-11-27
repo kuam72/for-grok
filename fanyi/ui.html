@@ -123,6 +123,8 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .law code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 12px;margin:0 0 8px;border-radius:10px;font-size:15px}
 .law p{margin:0 0 4px}
 .law .cond{color:var(--muted);font-size:14px}
+.law details{margin:6px 0 2px}.law ol{margin:6px 0;padding-left:22px}.law li{font-family:var(--mono);font-size:14px}
+.law.finfo{background:var(--soft);border-color:var(--accent)}.law.finfo p{margin:0 0 6px;font-size:15px}
 .msg{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap}
 .msg:first-child{border-top:0;padding-top:0}
 .msg.me{color:var(--muted)}
@@ -721,17 +723,25 @@ $("k-go").onclick=async()=>{const b=$("k-go"),st=$("k-status");if(call)return ca
   finally{b.disabled=false}};
 
 /* laws: a reference that lives in the app itself */
-let LAWS=[];
+let LAWS=[],FINFO={};
 function lawsShow(){const q=$("w-q").value.trim().toLowerCase(),f=picked("w-field"),box=$("w-list");box.textContent="";
   const lv=picked("w-level");const hit=LAWS.filter(l=>(!f||l.field==f)&&(!lv||l.level==lv)&&(!q||(l.name+l.formula+l.meaning+l.field).toLowerCase().includes(q)));
-  $("w-count").textContent="共 "+hit.length+" 条";
+  $("w-count").textContent="共 "+hit.length+" 条"+(hit.some(l=>l.example)?"，其中 "+hit.filter(l=>l.example).length+" 条带例题":"");
+  if(f&&FINFO[f]&&!q){const i=FINFO[f],d=document.createElement("div");d.className="law finfo";const h=document.createElement("h3");h.textContent=f+" · 领域概览";d.append(h);
+    for(const[t,v]of[["研究什么",i.about],["主要分支",i.branches.join("、")],["先学什么",i.before],["经典教材",i.books.join("；")]]){
+      const pp=document.createElement("p"),bb=document.createElement("b");bb.textContent=t+"：";pp.append(bb,v);d.append(pp)}box.append(d)}
   for(const l of hit){const d=document.createElement("div");d.className="law";const h=document.createElement("h3");h.textContent=l.name;
     const sm=document.createElement("small");sm.textContent=l.field+(l.level=="进阶"?" · 进阶":"");h.append(sm);const c=document.createElement("code");c.textContent=l.formula;
     const m=document.createElement("p");m.textContent=l.meaning;const k=document.createElement("p");k.className="cond";k.textContent="适用条件："+l.holds;
     const b=document.createElement("button");b.className="ghost";b.textContent="讲给我听";b.style.marginTop="6px";
     b.onclick=()=>{go("learn");lessonSay("请从头给我讲明白“"+l.name+"”："+l.formula+"。它说的是什么、每个符号的含义、怎么来的、怎么用（带一道例题）、什么情况下不成立。"+(l.level=="进阶"?"这是进阶内容：先告诉我学懂它需要哪些前置知识，我没学过的先补上，再讲它本身。":""))};
-    d.append(h,c,m,k,b);box.append(d)}}
-(async()=>{const j=await(await api("/api/laws")).json();LAWS=j.laws;const box=$("w-fields");
+    d.append(h,c,m,k);
+    if(l.example){const det=document.createElement("details"),su=document.createElement("summary");su.textContent="例题";det.append(su);
+      const qq=document.createElement("p");qq.textContent=l.example.q;det.append(qq);const ol=document.createElement("ol");
+      for(const st of l.example.steps){const li=document.createElement("li");li.textContent=st;ol.append(li)}det.append(ol);
+      const aa=document.createElement("p");const ab=document.createElement("b");ab.textContent="答：";aa.append(ab,l.example.a);det.append(aa);d.append(det)}
+    d.append(b);box.append(d)}}
+(async()=>{const j=await(await api("/api/laws")).json();LAWS=j.laws;FINFO=j.info||{};const box=$("w-fields");
   for(const[v,t]of[["","全部"],...j.fields.map(f=>[f,f])]){const l=document.createElement("label"),i=document.createElement("input"),sp=document.createElement("span");
     i.type="radio";i.name="w-field";i.value=v;i.checked=!v;sp.textContent=t;l.append(i,sp);box.append(l)}
   box.onchange=lawsShow;$("w-level").onchange=lawsShow;$("w-q").oninput=lawsShow;lawsShow()})();

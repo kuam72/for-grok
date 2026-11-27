@@ -252,7 +252,7 @@ def test_laws_and_new_courses():
     from fanyi import courses, laws
 
     rows = laws.as_dicts()
-    assert len(rows) >= 580 and len(laws.FIELDS) == 17
+    assert len(rows) >= 630 and len(laws.FIELDS) == 17
     assert sum(r["level"] == "进阶" for r in rows) >= 170 and {r["level"] for r in rows} == {"基础", "进阶"}
     assert all(len(r) == 5 for r in laws.LAWS)
     assert len({r["name"] for r in rows}) == len(rows)                 # no duplicate entries
@@ -337,3 +337,23 @@ def test_share_endpoint(monkeypatch, tmp_path):
             post({"job": "job1"}, token="wrong")
     finally:
         httpd.shutdown()
+
+
+def test_worked_examples_are_numerically_right():
+    from fanyi import laws
+    from fanyi.laws_examples import EXAMPLES
+    from fanyi.laws_fields import FIELD_INFO
+
+    names = {r[1] for r in laws.LAWS}
+    assert len(EXAMPLES) >= 90 and set(EXAMPLES) <= names
+    for name, (question, steps, answer, checks) in EXAMPLES.items():
+        assert question and steps and checks, name
+        for expr, value, shown in checks:
+            got = eval(expr)                                   # the arithmetic of the example, recomputed
+            assert abs(got - value) <= 5e-3 * max(1, abs(value)), (name, expr, got, value)
+            assert shown in answer, (name, shown)
+    rows = {r["name"]: r for r in laws.as_dicts()}
+    assert rows["欧姆定律"]["example"]["a"] == "I = 0.2 A" and "example" not in rows["诺特定理"]
+    assert set(FIELD_INFO) == set(laws.FIELDS)
+    info = laws.field_info()["电子电路"]
+    assert "模拟电路" in info["branches"] and any("电子学的艺术" in b for b in info["books"])
