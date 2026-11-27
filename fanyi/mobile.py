@@ -15,6 +15,14 @@ def start(data_dir: str) -> str:
 
     tempfile.tempdir = os.environ["TMPDIR"]
 
+    # Report which optional file formats work on this phone (visible in the system log).
+    for name in ("docx", "pypdf", "websockets"):
+        try:
+            __import__(name)
+            print(f"fanyi feature {name}: ok")
+        except Exception as e:
+            print(f"fanyi feature {name}: unavailable ({type(e).__name__}: {e})")
+
     from http.server import ThreadingHTTPServer
 
     from . import server

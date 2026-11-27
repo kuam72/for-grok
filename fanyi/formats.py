@@ -215,7 +215,10 @@ def _docx_paragraphs(doc):
 
 
 def translate_docx(engine: Engine, src: Path, dst: Path, **kw) -> None:
-    import docx
+    try:
+        import docx
+    except ImportError as e:
+        raise TranslationError("这台设备上缺少处理 Word 文件的组件，暂时无法翻译 docx。") from e
 
     doc = docx.Document(str(src))
     paras = [p for p in _docx_paragraphs(doc) if p.text.strip() and p.runs]

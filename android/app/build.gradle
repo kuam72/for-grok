@@ -37,6 +37,7 @@ chaquopy {
         pip {
             install "pypdf"
             install "websockets"
+            install "python-docx"   // Word files; brings lxml, a native library
         }
     }
 }

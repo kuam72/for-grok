@@ -34,6 +34,7 @@ adb logcat -d -v brief > logcat-full.txt
   echo "--- kills"
   grep -E "Killing .*app.fanyi|WIN DEATH.*app.fanyi" logcat-full.txt | cut -c1-240 | tail -5
   echo "--- python / webview console"
-  grep -i -E "python.std|chaquo|chromium.*CONSOLE" logcat-full.txt | cut -c1-300 | tail -25
+  grep -E "fanyi feature" logcat-full.txt | cut -c1-200
+  grep -i -E "python.stderr|chromium.*CONSOLE" logcat-full.txt | cut -c1-300 | tail -15
 } > smoke-log.txt
 exit 0
