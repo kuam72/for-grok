@@ -168,7 +168,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .learn-grid #e-road{max-height:calc(100vh - 150px);overflow:auto;padding-right:4px}
 .learn-chat{position:sticky;top:0;min-width:0}
 .learn-pane{min-height:320px;height:min(52vh,560px)}
-.learn-grid #e-road:empty{display:none}.learn-grid:has(#e-road:empty){grid-template-columns:minmax(0,1fr)}
+.learn-grid #e-road:empty{display:none}.learn-grid.noroad{grid-template-columns:minmax(0,1fr)}
 @media (max-width:980px){.learn-grid{grid-template-columns:minmax(0,1fr)}.learn-grid #e-road{max-height:none}.learn-chat{position:static}.learn-pane{height:min(56vh,480px)}}
 .howkey{margin:0 0 12px;border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--soft)}.howkey summary{color:var(--accent);font-weight:600}.howkey p,.howkey li{font-size:14px;line-height:1.75;overflow-wrap:anywhere}.howkey ol{padding-left:20px;margin:6px 0}
 .ghost.tell{border-color:var(--accent);color:var(--accent);font-weight:600}
@@ -176,7 +176,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .brand small{text-wrap:balance}
 /* fingers need bigger targets than a mouse pointer */
 /* on a narrow screen the main button stays reachable while the text above it scrolls */
-@media (max-width:820px){#text .actions:has(#t-go),#code .actions:has(#c-go){position:sticky;bottom:-28px;z-index:3;background:var(--bg);padding:10px 0 34px;margin-bottom:-18px;box-shadow:0 -10px 14px -12px rgba(0,0,0,.25)}}
+@media (max-width:820px){.actions.stickbar{position:sticky;bottom:-28px;z-index:3;background:var(--bg);padding:10px 0 34px;margin-bottom:-18px;box-shadow:0 -10px 14px -12px rgba(0,0,0,.25)}}
 @media (pointer:coarse){.ghost{min-height:40px;padding:8px 14px}.chips span{padding:9px 15px}.check{min-height:40px;gap:9px}.check input{width:20px;height:20px}
   summary{padding:9px 0}input[type=text],input[type=password],select{min-height:42px}.law .ghost,.pcard .ghost{margin-top:6px}}
 .drop{background:var(--panel);border:2px dashed var(--line);border-radius:var(--radius);padding:44px 20px;text-align:center;cursor:pointer}
@@ -339,7 +339,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
     <div class="pane"><div class="out" id="t-out" data-ph="译文会显示在这里" aria-live="polite"></div>
       <div class="foot"><span id="t-status"></span><span class="grow"></span><button class="ghost" data-copy="t-out">复制</button></div></div>
   </div>
-  <div class="actions">
+  <div class="actions stickbar">
     <button class="primary" id="t-go">翻译</button>
     <label class="check"><input type="checkbox" id="t-review">翻完再审校一遍（更准，更慢）</label>
     <label class="check"><input type="checkbox" id="t-alt">给 3 种译法</label>
@@ -536,7 +536,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
     <div class="pane"><div class="out" id="c-out" data-ph="结果会显示在这里" aria-live="polite"></div>
       <div class="foot"><span id="c-status"></span><span class="grow"></span><button class="ghost" data-copy="c-out">复制</button></div></div>
   </div>
-  <div class="actions"><button class="primary" id="c-go">开始</button><span class="hint">Ctrl + Enter</span></div>
+  <div class="actions stickbar"><button class="primary" id="c-go">开始</button><span class="hint">Ctrl + Enter</span></div>
 </section>
 
 <section id="settings">
@@ -572,6 +572,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
 <datalist id="langs"></datalist><datalist id="plangs"></datalist>
 <script>
 const TOKEN="__TOKEN__",WSPORT="__WSPORT__", $=id=>document.getElementById(id);
+const PERF={mainStart:Math.round(performance.now())};   /* how long the page took to come up; reported once to the app, which logs it during automated tests */
 let PROV={},ST={settings:{},keys:{},routes:{}};
 const LANGS="简体中文 繁體中文 English 日本語 한국어 Français Deutsch Español Português Português (Brasil) Italiano Русский Українська العربية हिन्दी বাংলা اردو فارسی Türkçe Tiếng Việt ไทย Bahasa Indonesia Bahasa Melayu Filipino Nederlands Polski Čeština Svenska Norsk Dansk Suomi Ελληνικά עברית Magyar Română Български Српски Hrvatski Slovenčina Lietuvių Latviešu Eesti Kiswahili Afrikaans አማርኛ தமிழ் తెలుగు मराठी ગુજરાતી ਪੰਜਾਬੀ မြန်မာ ខ្មែរ ລາວ Монгол Қазақша Oʻzbekcha Català Latina 粤语 四川话 上海话 闽南语 客家话 东北话 河南话 陕西话 湖南话 温州话 潮汕话 文言文".split(" ").map(s=>s.replace("Português (Brasil)","Português (Brasil)"));
 const PLANGS="Python JavaScript TypeScript C C++ C# Java Go Rust Swift Kotlin PHP Ruby SQL Bash PowerShell R MATLAB Lua Dart Scala Perl Haskell Julia HTML CSS Excel公式 正则表达式 汇编".split(" ");
@@ -921,7 +922,9 @@ function lawsShow(){const raw=$("w-q").value.trim(),f=picked("w-field"),box=$("w
   if(f&&FINFO[f]&&!q){const i=FINFO[f],d=document.createElement("div");d.className="law finfo";const h=document.createElement("h3");h.textContent=f+" · 领域概览";d.append(h);
     for(const[t,v]of[["研究什么",i.about],["主要分支",i.branches.join("、")],["先学什么",i.before],["经典教材",i.books.join("；")]]){
       const pp=document.createElement("p"),bb=document.createElement("b");bb.textContent=t+"：";pp.append(bb,v);d.append(pp)}box.append(d)}
-  for(const l of hit){const d=document.createElement("div");d.className="law";const h=document.createElement("h3");h.textContent=l.name;
+  const BATCH=60;let shown=0;const more=document.createElement("button");more.className="ghost";more.style.cssText="display:block;margin:14px auto;min-height:42px;padding:8px 22px";
+  const draw=()=>{more.remove();for(const l of hit.slice(shown,shown+BATCH))card(l);shown=Math.min(hit.length,shown+BATCH);if(shown<hit.length){more.textContent="再显示 "+Math.min(BATCH,hit.length-shown)+" 条（还有 "+(hit.length-shown)+" 条，也可以用上面的搜索和领域筛选）";box.append(more)}};more.onclick=draw;draw();
+  function card(l){const d=document.createElement("div");d.className="law";const h=document.createElement("h3");h.textContent=l.name;
     const sm=document.createElement("small");sm.textContent=l.field+(l.level=="进阶"?" · 进阶":"");h.append(sm);const c=document.createElement("code");c.textContent=l.formula;
     const m=document.createElement("p");m.textContent=l.meaning;const k=document.createElement("p");k.className="cond";k.textContent="适用条件："+l.holds;
     const b=document.createElement("button");b.className="ghost tell";b.textContent="讲给我听";b.style.marginTop="6px";
@@ -933,7 +936,7 @@ function lawsShow(){const raw=$("w-q").value.trim(),f=picked("w-field"),box=$("w
       const aa=document.createElement("p");const ab=document.createElement("b");ab.textContent="答：";aa.append(ab,l.example.a);det.append(aa);d.append(det)}
     d.append(b);
     for(const[id,nm]of(window.LAB?window.LAB.forLaw(l.name):[])){const lb=document.createElement("button");lb.className="ghost";lb.textContent="去实验室动手："+nm;lb.style.margin="6px 0 0 8px";lb.onclick=()=>{go("lab");window.LAB.open(id);window.LAB.render()};d.append(lb)}
-    box.append(d)}}
+    box.insertBefore(d,more.parentNode?more:null)}}
 (async()=>{const j=await(await api("/api/laws")).json();LAWS=j.laws;FINFO=j.info||{};const box=$("w-fields");
   for(const[v,t]of[["","全部"],...j.fields.map(f=>[f,f])]){const l=document.createElement("label"),i=document.createElement("input"),sp=document.createElement("span");
     i.type="radio";i.name="w-field";i.value=v;i.checked=!v;sp.textContent=t;l.append(i,sp);box.append(l)}
@@ -970,7 +973,7 @@ $("e-clear").onclick=()=>{hush();lesson=[];lessonNow="";save(lessonKey(),"[]");s
 const making=()=>picked("e-subject")=="我想做…";
 const subjectName=()=>making()?"制作："+$("e-topic").value.trim():picked("e-subject")==FREE?"答疑（学生随时提出的问题，不属于某一门固定课程）":picked("e-subject")+($("e-topic").value.trim()?"："+$("e-topic").value.trim():"");
 let lessonNow="";
-function roadShow(){const box=$("e-road");box.textContent="";let road=null,done=[],builtin=false;
+function roadShow(){const box=$("e-road");box.textContent="";let road=null,done=[],builtin=false;setTimeout(()=>box.parentNode.classList.toggle("noroad",!box.firstChild),0);
   try{road=JSON.parse(load("road."+lessonKey())||"null");done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}
   if(!road&&ST.courses&&ST.courses[picked("e-subject")]&&(!$("e-topic").value.trim()||picked("e-subject")=="外语")){road=ST.courses[picked("e-subject")];builtin=true}   /* 外语 keeps its built-in route whatever language is typed */
   $("e-map").textContent=making()?"规划怎么做：要学什么、用什么、每一步":builtin?"换成按我的情况生成的路线":"生成学习路线（从零到顶尖）";
@@ -1059,10 +1062,14 @@ $("upd").onclick=async()=>{go("settings");const el=$("s-upd");el.textContent="�
   else{el.textContent="发现新版本 "+u.latest+"　";const b=document.createElement("button");b.className="ghost";b.textContent="立即更新";
     b.onclick=async()=>{b.disabled=true;try{const m=await stream("/api/update",{});el.textContent=m.message}catch(e){el.textContent=e.message}};el.append(b)}};
 $("upd").onkeydown=e=>{if(e.key=="Enter")$("upd").click()};$("upd2").onclick=()=>$("upd").click();
-refresh();
+PERF.beforeRefresh=Math.round(performance.now());refresh();PERF.mainEnd=Math.round(performance.now());
 </script>
 <script>
+PERF.mainEnd=PERF.mainEnd||Math.round(performance.now());
 /*__LABJS__*/
+PERF.labEnd=Math.round(performance.now());
+addEventListener("load",()=>setTimeout(()=>{try{const n=performance.getEntriesByType("navigation")[0]||{};Object.assign(PERF,{responseEnd:Math.round(n.responseEnd||0),domInteractive:Math.round(n.domInteractive||0),loaded:Math.round(n.loadEventStart||0),nodes:document.getElementsByTagName("*").length});
+  fetch("/api/perf",{method:"POST",headers:{"X-Fanyi-Token":TOKEN},body:JSON.stringify(PERF)}).catch(()=>{})}catch(e){}},1500));
 </script>
 </body>
 </html>

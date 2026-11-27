@@ -245,6 +245,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": str(e)}, 413)
         route = url.path
 
+        if route == "/api/perf":   # the page reports how long it took to come up
+            if os.environ.get("FANYI_SELFTEST") or os.environ.get("FANYI_PERF"):
+                print("fanyi: page timing (ms)", raw[:400].decode("utf-8", "replace"), flush=True)
+            return self._json({"ok": True})
         if route == "/api/image":
             def work(send):
                 if not raw:
