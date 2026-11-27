@@ -22,23 +22,109 @@ class Segment:
     text: str
 
 
+# Offline models for the phone, one per language (about 40 MB each).
+VOSK_MODELS = {
+    "zh": "vosk-model-small-cn-0.22", "en": "vosk-model-small-en-us-0.15", "ja": "vosk-model-small-ja-0.22",
+    "ko": "vosk-model-small-ko-0.22", "fr": "vosk-model-small-fr-0.22", "de": "vosk-model-small-de-0.15",
+    "es": "vosk-model-small-es-0.42", "ru": "vosk-model-small-ru-0.22",
+}
+VOSK_URL = "https://alphacephei.com/vosk/models/{name}.zip"
+
+def on_android() -> bool:
+    import os
+
+    return bool(os.environ.get("FANYI_ANDROID"))
+
+
 def transcribe(
     path: Path,
     model_size: str = "small",
     language: Optional[str] = None,
     progress: Optional[Callable[[float, float], None]] = None,
+    notify: Optional[Callable[[str], None]] = None,
 ) -> tuple[list[Segment], str]:
     """Return the timed segments of an audio or video file and its language.
 
-    Uses the cloud speech model when one is configured, otherwise a Whisper
-    model running on this computer.
+    Uses the cloud speech model when one is configured. Otherwise recognises
+    speech on this device: Whisper on a computer, Vosk on a phone.
     """
     from . import config
 
     s = config.resolve()
     if s["speech_model"]:
         return transcribe_cloud(path, s, language)
+    if on_android():
+        return transcribe_android(path, language, notify)
     return transcribe_local(path, model_size, language, progress)
+
+
+def vosk_model(language: str, notify: Optional[Callable[[str], None]] = None) -> Path:
+    """Folder of the offline model for `language`, downloading it on first use."""
+    import os
+    import shutil
+    import urllib.request
+    import zipfile
+
+    name = VOSK_MODELS.get(language)
+    if not name:
+        raise TranslationError(f"手机上的离线识别暂不支持这种语言（{language}）。可在设置里填一个云端语音密钥。")
+    root = Path(os.environ.get("FANYI_DATA") or ".") / "speech"
+    target = root / name
+    if (target / "am").is_dir() or (target / "conf").is_dir():
+        return target
+    root.mkdir(parents=True, exist_ok=True)
+    archive = root / (name + ".zip.part")
+    last = [-1]
+
+    def hook(blocks: int, block_size: int, total: int) -> None:
+        if notify and total > 0:
+            pct = min(100, blocks * block_size * 100 // total)
+            if pct // 5 != last[0]:
+                last[0] = pct // 5
+                notify(f"首次使用，正在下载离线识别模型 {pct}%（约 {total // 1048576} MB）")
+
+    try:
+        urllib.request.urlretrieve(VOSK_URL.format(name=name), archive, hook)
+        staging = root / (name + ".tmp")
+        shutil.rmtree(staging, ignore_errors=True)
+        with zipfile.ZipFile(archive) as z:
+            z.extractall(staging)
+        inner = staging / name if (staging / name).is_dir() else staging
+        shutil.rmtree(target, ignore_errors=True)
+        inner.rename(target)
+        shutil.rmtree(staging, ignore_errors=True)
+    except (OSError, zipfile.BadZipFile) as e:
+        raise TranslationError(f"下载离线识别模型失败，请检查网络后重试：{e}") from e
+    finally:
+        archive.unlink(missing_ok=True)
+    return target
+
+
+def transcribe_android(path: Path, language: Optional[str] = None, notify=None) -> tuple[list[Segment], str]:
+    """Offline recognition on the phone. The language must be known; default Chinese."""
+    import json
+    import re
+
+    lang = (language or "zh").lower()[:2]
+    model = vosk_model(lang, notify)
+    if notify:
+        notify("正在本机识别语音…")
+    try:
+        from java import jclass
+
+        raw = jclass("app.fanyi.LocalSpeech").transcribe(str(path), str(model))
+    except Exception as e:
+        raise TranslationError(f"本机语音识别失败：{e}") from e
+    out = []
+    for g in json.loads(str(raw)).get("segments") or []:
+        text = (g.get("text") or "").strip()
+        if lang in ("zh", "ja"):  # these models put a space between every word
+            text = re.sub(r"(?<=[^\x00-\x7f])\s+(?=[^\x00-\x7f])", "", text)
+        if text:
+            out.append(Segment(float(g.get("start", 0)), float(g.get("end", 0)), text))
+    if not out:
+        raise TranslationError(f"{path.name} 里没有识别到语音。")
+    return out, lang
 
 
 def transcribe_cloud(path: Path, s: dict, language: Optional[str] = None) -> tuple[list[Segment], str]:

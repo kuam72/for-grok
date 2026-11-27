@@ -11,6 +11,8 @@ def start(data_dir: str) -> str:
     os.makedirs(os.path.join(data_dir, "tmp"), exist_ok=True)
     os.environ["FANYI_CONFIG"] = os.path.join(data_dir, "config.json")
     os.environ["TMPDIR"] = os.path.join(data_dir, "tmp")
+    os.environ["FANYI_ANDROID"] = "1"
+    os.environ["FANYI_DATA"] = data_dir
     import tempfile
 
     tempfile.tempdir = os.environ["TMPDIR"]
@@ -36,3 +38,16 @@ def start(data_dir: str) -> str:
         server.WS_PORT = 0
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{httpd.server_address[1]}/"
+
+
+def selftest_speech(audio_path: str, language: str = "en") -> str:
+    """Recognise one file offline and return the text; used by the automated emulator test."""
+    from pathlib import Path
+
+    from .audio import transcribe
+
+    try:
+        segments, lang = transcribe(Path(audio_path), language=language, notify=lambda m: print("fanyi selftest:", m))
+        return f"ok [{lang}] " + " | ".join(f"{s.start:.1f}-{s.end:.1f} {s.text}" for s in segments)
+    except Exception as e:
+        return f"FAILED {type(e).__name__}: {e}"

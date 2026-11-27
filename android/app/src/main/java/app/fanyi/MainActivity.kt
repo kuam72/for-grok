@@ -149,6 +149,13 @@ class MainActivity : ComponentActivity() {
                 val address = Python.getInstance().getModule("fanyi.mobile")
                     .callAttr("start", filesDir.absolutePath).toString()
                 Log.i("fanyi", "server started at $address")
+                // Used only by the automated test: recognise one audio file offline and log the text.
+                intent.getStringExtra("selftest_speech")?.let { path ->
+                    thread {
+                        val text = Python.getInstance().getModule("fanyi.mobile").callAttr("selftest_speech", path).toString()
+                        Log.i("fanyi", "selftest speech: $text")
+                    }
+                }
                 runOnUiThread { web.loadUrl(address) }
             } catch (e: Throwable) {
                 Log.e("fanyi", "start failed", e)

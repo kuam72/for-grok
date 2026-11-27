@@ -212,3 +212,37 @@ def test_plan(llm):
     assert [s["title"] for s in r] == ["目标与可行性", "需要先学会的知识", "制作步骤"] and r[2]["topics"][0] == "让一个电机转起来"
     sent = mock_llm.H.seen[-1][1]["messages"][-1]["content"]
     assert "避障小车" in sent and "无法规划" in sent
+
+
+def test_android_speech_path(monkeypatch, tmp_path):
+    import sys, types, zipfile
+    from fanyi import audio
+
+    monkeypatch.setenv("FANYI_CONFIG", str(tmp_path / "c.json"))
+    monkeypatch.delenv("FANYI_SPEECH_MODEL", raising=False)
+    monkeypatch.setenv("FANYI_ANDROID", "1")
+    monkeypatch.setenv("FANYI_DATA", str(tmp_path))
+    z = tmp_path / "m.zip"                                   # a stand-in for the downloaded model archive
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("vosk-model-small-cn-0.22/am/final.mdl", "x")
+    notes = []
+    monkeypatch.setattr(audio, "VOSK_URL", z.as_uri().replace("m.zip", "{name}.zip"))
+    z.rename(tmp_path / "vosk-model-small-cn-0.22.zip")
+    calls = []
+
+    class LS:
+        @staticmethod
+        def transcribe(path, model):
+            calls.append((path, model))
+            return '{"segments": [{"text": "今天 天气 不错 ok", "start": 0.5, "end": 2.0}, {"text": ""}]}'
+
+    monkeypatch.setitem(sys.modules, "java", types.SimpleNamespace(jclass=lambda name: LS))
+    f = tmp_path / "a.webm"
+    f.write_bytes(b"x")
+    segs, lang = audio.transcribe(f, notify=notes.append)
+    assert lang == "zh" and [(s.start, s.end, s.text) for s in segs] == [(0.5, 2.0, "今天天气不错 ok")]
+    assert calls[0][1].endswith("speech/vosk-model-small-cn-0.22") and any("本机识别" in n for n in notes)
+    audio.transcribe(f)                                      # second call reuses the model, no download
+    assert len(calls) == 2
+    with pytest.raises(TranslationError, match="不支持"):
+        audio.transcribe(f, language="ar")

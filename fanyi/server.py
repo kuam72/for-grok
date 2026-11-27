@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import secrets
 import tempfile
 import threading
@@ -205,6 +206,7 @@ class Handler(BaseHTTPRequestHandler):
                 "settings": {"realtime_provider": s["realtime_provider"], "speech_model": s["speech_model"],
                              "realtime_ws_url": s["realtime_ws_url"]},
                 "configured": bool(s["base_url"] and s["model"]),
+                "android": bool(os.environ.get("FANYI_ANDROID")),
             })
         if url.path == "/api/update":
             return self._json(update.check())
@@ -363,7 +365,8 @@ class Handler(BaseHTTPRequestHandler):
             src = Path(f.name)
         try:
             try:
-                segs, _ = transcribe(src, q.get("whisper") or "small")
+                segs, _ = transcribe(src, q.get("whisper") or "small", q.get("speech_lang") or None,
+                                     None, lambda m: send({"src": m}))
             except TranslationError as e:
                 if "没有识别到语音" in str(e):
                     return {"skip": True}
@@ -401,8 +404,9 @@ class Handler(BaseHTTPRequestHandler):
 
             send({"p": "正在识别语音…"})
             segs, lang = transcribe(
-                src, q.get("whisper") or "small", None,
+                src, q.get("whisper") or "small", q.get("speech_lang") or None,
                 lambda d, n: send({"p": f"识别中 {min(100, int(d / n * 100)) if n else 0}%"}),
+                lambda m: send({"p": m}),
             )
             original = [s.text for s in segs]
             no_tr = q.get("no_translate") == "1"

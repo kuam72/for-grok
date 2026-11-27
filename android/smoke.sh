@@ -21,6 +21,18 @@ w=${size%x*}; h=${size#*x}
 adb shell input tap $((w * 94 / 100)) $((h * 93 / 100))
 sleep 6
 adb exec-out screencap -p > smoke-2-settings.png
+# Offline speech: restart the app with a test recording and wait for the recognised text.
+if [ -f speech-test.webm ]; then
+  adb push speech-test.webm /data/local/tmp/speech-test.webm
+  adb shell run-as app.fanyi cp /data/local/tmp/speech-test.webm files/speech-test.webm
+  adb shell am force-stop app.fanyi
+  adb shell am start -W -n app.fanyi/.MainActivity --es selftest_speech /data/user/0/app.fanyi/files/speech-test.webm
+  for i in $(seq 1 30); do
+    sleep 10
+    if adb logcat -d -s fanyi:I | grep -q "selftest speech:"; then break; fi
+    adb shell pidof app.fanyi >/dev/null || { echo "app died during speech test" >> smoke-events.txt; break; }
+  done
+fi
 adb logcat -d -v brief > logcat-full.txt
 {
   echo "screen: $size, alive checks passed: $alive"
@@ -29,6 +41,8 @@ adb logcat -d -v brief > logcat-full.txt
   adb shell pidof app.fanyi || echo "app is NOT running"
   echo "--- app log"
   grep -E "^./fanyi" logcat-full.txt | tail -20
+  echo "--- offline speech (spoken: good morning everyone, the meeting will start at ten o clock)"
+  grep -E "selftest speech:|fanyi selftest:" logcat-full.txt | cut -c1-400 | tail -6
   echo "--- crashes"
   grep -E "FATAL EXCEPTION|AndroidRuntime" -A 14 logcat-full.txt | head -70
   echo "--- kills"
