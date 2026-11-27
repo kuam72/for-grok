@@ -1,0 +1,274 @@
+"""File formats: read a file, translate its text, write it back."""
+
+from __future__ import annotations
+
+import csv
+import json
+import re
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Callable
+
+from .engine import Engine, TranslationError
+
+CHUNK_CHARS = 3000  # plain text / Markdown per request
+BATCH_CHARS = 2500  # segment formats per request
+BATCH_SEGMENTS = 40
+BRIEF_SAMPLE_CHARS = 60000
+
+CODE_EXT = {
+    ".c": "C", ".h": "C", ".cpp": "C++", ".cc": "C++", ".cxx": "C++", ".hpp": "C++",
+    ".py": "Python", ".js": "JavaScript", ".mjs": "JavaScript", ".jsx": "JavaScript",
+    ".ts": "TypeScript", ".tsx": "TypeScript", ".java": "Java", ".go": "Go",
+    ".rs": "Rust", ".cs": "C#", ".rb": "Ruby", ".php": "PHP", ".swift": "Swift",
+    ".kt": "Kotlin", ".sh": "Bash", ".bash": "Bash", ".zsh": "Zsh", ".ps1": "PowerShell",
+    ".bat": "Batch", ".sql": "SQL", ".lua": "Lua", ".m": "Objective-C", ".scala": "Scala",
+    ".r": "R", ".dart": "Dart", ".pl": "Perl", ".hs": "Haskell", ".ex": "Elixir",
+    ".erl": "Erlang", ".clj": "Clojure", ".fs": "F#", ".vb": "Visual Basic",
+    ".pas": "Pascal", ".f90": "Fortran", ".jl": "Julia", ".zig": "Zig", ".nim": "Nim",
+    ".asm": "Assembly", ".s": "Assembly", ".v": "Verilog", ".vhd": "VHDL",
+    ".sol": "Solidity", ".vue": "Vue", ".css": "CSS", ".scss": "SCSS",
+    ".toml": "TOML", ".ini": "INI", ".cmake": "CMake", ".gradle": "Gradle",
+    ".tf": "Terraform", ".proto": "Protocol Buffers", ".cob": "COBOL", ".lisp": "Lisp",
+    ".ml": "OCaml", ".groovy": "Groovy", ".matlab": "MATLAB", ".ino": "Arduino C++",
+}
+LANG_EXT = {v.lower(): k for k, v in reversed(list(CODE_EXT.items()))}
+LANG_EXT.update({
+    "cpp": ".cpp", "py": ".py", "js": ".js", "ts": ".ts", "golang": ".go",
+    "csharp": ".cs", "shell": ".sh", "html": ".html", "json": ".json", "yaml": ".yaml",
+    "objc": ".m", "fortran": ".f90", "assembly": ".asm", "汇编": ".asm", "c语言": ".c",
+})
+TEXT_EXT = {".txt", ".md", ".markdown", ".rst", ".tex", ".html", ".htm", ".xml", ".json", ".yaml", ".yml", ".csv"}
+
+Progress = Callable[[int, int], None]
+
+
+def read_text(path: Path) -> str:
+    data = path.read_bytes()
+    for enc in ("utf-8-sig", "utf-16", "gb18030"):
+        try:
+            return data.decode(enc)
+        except UnicodeError:
+            continue
+    raise TranslationError(f"无法识别 {path.name} 的文字编码。")
+
+
+def load_glossary(path: Path) -> dict[str, str]:
+    """CSV/TSV with two columns (source, translation) or a JSON object."""
+    text = read_text(path)
+    if path.suffix.lower() == ".json":
+        data = json.loads(text)
+        if not isinstance(data, dict):
+            raise TranslationError("JSON 术语表必须是 {原文: 译文} 形式的对象。")
+        return {str(k): str(v) for k, v in data.items()}
+    delim = "\t" if "\t" in text else ","
+    out = {}
+    for row in csv.reader(text.splitlines(), delimiter=delim):
+        if len(row) >= 2 and row[0].strip() and not row[0].lstrip().startswith("#"):
+            out[row[0].strip()] = row[1].strip()
+    return out
+
+
+# ------------------------------------------------------------ plain text / md
+def split_chunks(text: str, limit: int = CHUNK_CHARS) -> list[str]:
+    """Split on blank lines into chunks of at most `limit` characters.
+
+    Joining the chunks gives back the original text exactly. Fenced code blocks
+    are never split.
+    """
+    parts = re.split(r"(\n\s*\n)", text)
+    blocks, cur, fence = [], "", False
+    for p in parts:
+        cur += p
+        if len(re.findall(r"^\s*(```|~~~)", p, re.M)) % 2:
+            fence = not fence
+        if not fence and not re.fullmatch(r"\n\s*\n", p):
+            blocks.append(cur)
+            cur = ""
+    if cur:
+        blocks.append(cur)
+
+    chunks, cur = [], ""
+    for b in blocks:
+        if cur and len(cur) + len(b) > limit:
+            chunks.append(cur)
+            cur = ""
+        cur += b
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def _split_ws(chunk: str) -> tuple[str, str, str]:
+    body = chunk.strip()
+    if not body:
+        return chunk, "", ""
+    start = chunk.index(body[0])
+    return chunk[:start], body, chunk[start + len(body):]
+
+
+def _run_parallel(jobs: list[Callable[[], object]], workers: int, progress: Progress | None):
+    results: list = [None] * len(jobs)
+    done = 0
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        futures = [pool.submit(j) for j in jobs]
+        for i, f in enumerate(futures):
+            results[i] = f.result()
+            done += 1
+            if progress:
+                progress(done, len(jobs))
+    return results
+
+
+def translate_long_text(engine: Engine, text: str, workers: int = 4, progress: Progress | None = None) -> str:
+    chunks = split_chunks(text)
+    if len(chunks) > 1:
+        engine.make_brief(text[:BRIEF_SAMPLE_CHARS])
+
+    def job(i: int):
+        lead, body, tail = _split_ws(chunks[i])
+        if not body:
+            return chunks[i]
+        ctx = chunks[i - 1].strip()[-800:] if i else ""
+        return lead + engine.translate(body, context=ctx).strip() + tail
+
+    return "".join(_run_parallel([lambda i=i: job(i) for i in range(len(chunks))], workers, progress))
+
+
+# ------------------------------------------------------------------ segments
+def translate_many(engine: Engine, segments: list[str], workers: int = 4, progress: Progress | None = None) -> list[str]:
+    """Translate a list of segments, batching them and keeping order."""
+    batches, cur, size = [], [], 0
+    for i, s in enumerate(segments):
+        if cur and (size + len(s) > BATCH_CHARS or len(cur) >= BATCH_SEGMENTS):
+            batches.append(cur)
+            cur, size = [], 0
+        cur.append(i)
+        size += len(s)
+    if cur:
+        batches.append(cur)
+    if len(batches) > 1:
+        engine.make_brief("\n".join(segments)[:BRIEF_SAMPLE_CHARS])
+
+    def job(idx: list[int]):
+        ctx = "\n".join(segments[max(0, idx[0] - 5): idx[0]])
+        return engine.translate_segments([segments[i] for i in idx], context=ctx)
+
+    out = list(segments)
+    for idx, res in zip(batches, _run_parallel([lambda b=b: job(b) for b in batches], workers, progress)):
+        for i, t in zip(idx, res):
+            out[i] = t
+    return out
+
+
+# ------------------------------------------------------------------ subtitles
+_TIME = re.compile(r"^\s*\d{1,2}:\d{2}(:\d{2})?[.,]\d{1,3}\s*-->")
+
+
+def translate_subtitles(engine: Engine, text: str, **kw) -> str:
+    """SRT and WebVTT: translate cue text, keep numbering and timings."""
+    lines = text.split("\n")
+    cues: list[tuple[int, int]] = []  # [start, end) line ranges of cue text
+    i = 0
+    while i < len(lines):
+        if _TIME.match(lines[i]):
+            j = i + 1
+            while j < len(lines) and lines[j].strip():
+                j += 1
+            if j > i + 1:
+                cues.append((i + 1, j))
+            i = j
+        else:
+            i += 1
+    translated = translate_many(engine, ["\n".join(lines[a:b]) for a, b in cues], **kw)
+    for (a, b), t in reversed(list(zip(cues, translated))):
+        lines[a:b] = t.strip("\n").split("\n")
+    return "\n".join(lines)
+
+
+# ----------------------------------------------------------------------- docx
+def _docx_paragraphs(doc):
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
+
+    def walk(parent, element):
+        for child in element.iterchildren():
+            tag = child.tag.rsplit("}", 1)[-1]
+            if tag == "p":
+                yield Paragraph(child, parent)
+            elif tag == "tbl":
+                for row in Table(child, parent).rows:
+                    for cell in row.cells:
+                        yield from walk(cell, cell._tc)
+
+    seen = set()
+    containers = [(doc, doc.element.body)]
+    for sec in doc.sections:
+        for part in (sec.header, sec.footer):
+            if not part.is_linked_to_previous:
+                containers.append((part, part._element))
+    for parent, el in containers:
+        for p in walk(parent, el):
+            if id(p._p) not in seen:  # merged cells repeat
+                seen.add(id(p._p))
+                yield p
+
+
+def translate_docx(engine: Engine, src: Path, dst: Path, **kw) -> None:
+    import docx
+
+    doc = docx.Document(str(src))
+    paras = [p for p in _docx_paragraphs(doc) if p.text.strip() and p.runs]
+    translated = translate_many(engine, [p.text for p in paras], **kw)
+    for p, t in zip(paras, translated):
+        # Paragraph style is kept; the paragraph takes its first run's character
+        # formatting, so mixed bold/italic inside one paragraph is flattened.
+        p.runs[0].text = t
+        for r in p.runs[1:]:
+            r.text = ""
+    doc.save(str(dst))
+
+
+# ------------------------------------------------------------------------ pdf
+def pdf_to_text(src: Path) -> str:
+    from pypdf import PdfReader
+
+    pages = [(pg.extract_text() or "").strip() for pg in PdfReader(str(src)).pages]
+    text = "\n\n".join(p for p in pages if p)
+    if not text.strip():
+        raise TranslationError("这个 PDF 里提取不到文字（可能是扫描件），需要先做 OCR。")
+    return text
+
+
+# ----------------------------------------------------------------- dispatcher
+def default_output(src: Path, tag: str) -> Path:
+    ext = src.suffix.lower()
+    if ext == ".pdf":
+        ext = ".txt"
+    return src.with_name(f"{src.stem}.{tag}{ext}")
+
+
+def translate_file(engine: Engine, src: Path, dst: Path, workers: int = 4, progress: Progress | None = None) -> None:
+    ext = src.suffix.lower()
+    kw = dict(workers=workers, progress=progress)
+    if ext == ".docx":
+        translate_docx(engine, src, dst, **kw)
+        return
+    if ext == ".pdf":
+        out = translate_long_text(engine, pdf_to_text(src), **kw)
+    elif ext in (".srt", ".vtt"):
+        out = translate_subtitles(engine, read_text(src), **kw)
+    elif ext in TEXT_EXT or not ext:
+        out = translate_long_text(engine, read_text(src), **kw)
+    else:
+        # Everything else is treated as source code or configuration, whatever
+        # the language: only comments are translated.
+        data = src.read_bytes()
+        if b"\0" in data[:8192]:
+            raise TranslationError(
+                f"{src.name} 是二进制文件，无法翻译。支持文本、字幕、docx、pdf 和任意语言的源代码。"
+            )
+        out = engine.translate_comments(read_text(src))
+        if progress:
+            progress(1, 1)
+    dst.write_text(out, encoding="utf-8")

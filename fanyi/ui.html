@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fanyi 翻译器</title>
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1b19; --muted:#6d6a63; --line:#e4e1da;
+  --accent:#2f5d50; --accent-ink:#ffffff; --soft:#eaf1ee; --danger:#b3261e; --warn:#fff4d6;
+  --radius:14px; --font:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#161614; --panel:#201f1d; --ink:#eceae4; --muted:#a09c93; --line:#34322e;
+  --accent:#7fc3ad; --accent-ink:#10231d; --soft:#243530; --danger:#ff8a80; --warn:#3a3219;
+}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);display:flex}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+nav{width:212px;flex:none;padding:20px 12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.brand{font-size:20px;font-weight:700;padding:4px 12px 18px;letter-spacing:.02em}
+.brand small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+nav button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;cursor:pointer;text-align:left;color:var(--muted)}
+nav button:hover{background:var(--soft);color:var(--ink)}
+nav button[aria-current=page]{background:var(--soft);color:var(--accent);font-weight:600}
+nav svg{width:20px;height:20px;flex:none}
+nav .spacer{flex:1}
+.ver{font-size:12px;color:var(--muted);padding:8px 12px}
+.ver a{color:var(--accent);cursor:pointer;text-decoration:underline}
+
+main{flex:1;min-width:0;overflow:auto;padding:28px 32px 48px}
+section{display:none;max-width:1120px;margin:0 auto}
+section.on{display:block}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.banner{background:var(--warn);border-radius:var(--radius);padding:12px 16px;margin:0 auto 20px;max-width:1120px;display:none}
+.banner a{color:var(--accent);font-weight:600;cursor:pointer}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+.field>input,.field>select,.field>textarea{font-size:16px;color:var(--ink)}
+input[type=text],input[type=password],select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+input[type=text],input[type=password],select{height:42px}
+.lang{width:170px}
+.swap{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0}
+.chips span{display:block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:14px}
+.chips input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chips input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;min-height:340px;min-width:0}
+.pane textarea,.pane .out{flex:1;border:0;background:none;resize:none;padding:16px 18px;font-size:17px;line-height:1.7;width:100%;border-radius:var(--radius)}
+.pane textarea:focus{outline:none}
+.pane:focus-within{border-color:var(--accent)}
+.out{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
+.out.code,textarea.code{font-family:var(--mono);font-size:14px;line-height:1.6;tab-size:4}
+.out:empty::before{content:attr(data-ph);color:var(--muted)}
+.foot{display:flex;align-items:center;gap:10px;padding:8px 12px 10px 18px;color:var(--muted);font-size:13px}
+.foot .grow{flex:1}
+.ghost{border:1px solid var(--line);background:none;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:13px}
+.ghost:hover{background:var(--soft)}
+.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 26px;font-weight:600;cursor:pointer;height:42px}
+.primary:disabled{opacity:.55;cursor:progress}
+.actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:16px}
+.hint{color:var(--muted);font-size:13px}
+.err{color:var(--danger)}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--muted);font-size:14px}
+.adv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.adv textarea{min-height:84px;resize:vertical}
+.ver-card{border-top:1px solid var(--line);padding:12px 18px}
+.ver-card:first-child{border-top:0}
+.ver-card em{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+
+.meter{width:120px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:none}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .08s}
+.primary.rec{background:var(--danger);color:#fff}
+.turn{padding:10px 0;border-top:1px solid var(--line)}
+.turn:first-child{border-top:0;padding-top:0}
+.turn .src{color:var(--muted);font-size:15px}
+.turn .dst{font-size:18px}
+.hud{position:relative;background:#000;border-radius:var(--radius);overflow:hidden;aspect-ratio:4/3;max-height:70vh;width:100%}
+.hud video,.hud canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud video{object-fit:cover}
+.hud.glass video{visibility:hidden}
+.hud:fullscreen{border-radius:0;max-height:none;aspect-ratio:auto}
+.hud-tag{position:absolute;left:12px;top:10px;font:12px var(--mono);color:#5ff;letter-spacing:.12em;text-shadow:0 0 6px #0ff8}
+.hud-line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#5ff,transparent);top:0;opacity:0}
+.hud.busy .hud-line{opacity:.9;animation:sweep 1.4s linear infinite}
+@keyframes sweep{from{top:0}to{top:100%}}
+@media (prefers-reduced-motion:reduce){.hud.busy .hud-line{animation:none;top:50%}}
+.obj{border-top:1px solid var(--line);padding:8px 0}
+.obj b{display:block}
+.obj span{color:var(--muted);font-size:14px}
+.drop{background:var(--panel);border:2px dashed var(--line);border-radius:var(--radius);padding:44px 20px;text-align:center;cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--soft)}
+.drop b{display:block;font-size:17px}
+.result{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-top:16px;display:none}
+.result a{color:var(--accent);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;max-width:640px}
+.card .field{margin-bottom:14px}
+.card input,.card select{width:100%}
+table{border-collapse:collapse;font-size:14px}
+td{padding:4px 16px 4px 0;vertical-align:top}
+td:first-child{color:var(--muted);white-space:nowrap}
+code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1px 6px;border-radius:5px}
+
+@media (max-width:820px){
+  body{flex-direction:column-reverse}
+  nav{width:auto;flex-direction:row;padding:6px;border-right:0;border-top:1px solid var(--line);gap:0}
+  nav button{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:6px 2px;justify-content:center;text-align:center}
+  .brand,.spacer,.ver{display:none}
+  main{padding:18px 16px 28px}
+  .panes,.adv{grid-template-columns:1fr}
+  .pane{min-height:200px}
+  .lang{width:auto;flex:1}
+}
+</style>
+</head>
+<body>
+<nav aria-label="主菜单">
+  <div class="brand">fanyi<small>人与人、人与计算机之间的翻译</small></div>
+  <button data-go="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M8.5 3v2M6 5c.5 4 3 7 7 9M11 5c-.5 4-3 7.5-7 9M13 21l4-10 4 10M14.5 18h5"/></svg>文本</button>
+  <button data-go="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg>文件</button>
+  <button data-go="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>识图</button>
+  <button data-go="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg>扫描</button>
+  <button data-go="audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>语音</button>
+  <button data-go="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M7 6v12M11 9v6M15 4v16M19 8v8"/></svg>实时</button>
+  <button data-go="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>代码</button>
+  <div class="spacer"></div>
+  <button data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.3-1.3L14 3h-4l-.3 2.5a7 7 0 0 0-2.3 1.3l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.6l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.3 1.3L10 21h4l.3-2.5a7 7 0 0 0 2.3-1.3l2.3 1 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z"/></svg>设置</button>
+  <div class="ver">版本 <span id="ver"></span> · <a id="upd" tabindex="0">检查更新</a></div>
+</nav>
+
+<main>
+<div class="banner" id="banner">还没有接入大模型。<a data-go="settings">去设置</a>里选一家并填入密钥，就可以开始翻译了。</div>
+
+<section id="text">
+  <h1>文本翻译</h1><p class="sub">任何语言之间互译。按 Ctrl + Enter 开始。</p>
+  <div class="bar">
+    <label class="field">从<input class="lang" id="t-from" type="text" list="langs" placeholder="自动识别"></label>
+    <button class="swap" id="t-swap" title="交换语言" aria-label="交换语言">⇄</button>
+    <label class="field">译成<input class="lang" id="t-to" type="text" list="langs" placeholder="自动（中↔英）"></label>
+  </div>
+  <div class="chips bar" id="t-style" role="radiogroup" aria-label="文体"></div>
+  <div class="panes">
+    <div class="pane"><textarea id="t-src" placeholder="在这里输入或粘贴文字…" aria-label="原文"></textarea>
+      <div class="foot"><span id="t-count">0 字</span><span class="grow"></span><button class="ghost" id="t-clear">清空</button></div></div>
+    <div class="pane"><div class="out" id="t-out" data-ph="译文会显示在这里" aria-live="polite"></div>
+      <div class="foot"><span id="t-status"></span><span class="grow"></span><button class="ghost" data-copy="t-out">复制</button></div></div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="t-go">翻译</button>
+    <label class="check"><input type="checkbox" id="t-review">翻完再审校一遍（更准，更慢）</label>
+    <label class="check"><input type="checkbox" id="t-alt">给 3 种译法</label>
+    <label class="check"><input type="checkbox" id="t-notes">附译注</label>
+  </div>
+  <details><summary>更多要求：专业领域、术语表、额外说明</summary>
+    <div class="adv">
+      <label class="field">专业领域<input type="text" id="t-domain" placeholder="如 法律、医学、半导体"></label>
+      <label class="field">额外说明<input type="text" id="t-inst" placeholder="如 用敬语、人名保留英文"></label>
+      <label class="field" style="grid-column:1/-1">术语表（每行一条：原文 = 译文）<textarea id="t-gloss" placeholder="芯片 = chip&#10;晶圆 = wafer"></textarea></label>
+    </div>
+  </details>
+</section>
+
+<section id="file">
+  <h1>文件翻译</h1><p class="sub">支持 txt、md、html、字幕（srt / vtt）、Word（docx）、PDF，以及任意语言的源代码（只翻译注释）。</p>
+  <div class="bar"><label class="field">译成<input class="lang" id="f-to" type="text" list="langs" placeholder="自动（中↔英）"></label>
+    <label class="check" style="align-self:flex-end;height:42px"><input type="checkbox" id="f-review">审校一遍</label></div>
+  <div class="chips bar" id="f-style" role="radiogroup" aria-label="文体"></div>
+  <div class="drop" id="f-drop" tabindex="0" role="button"><b>把文件拖到这里，或点击选择</b><span class="hint">PDF 只输出文字版，不保留版式</span></div>
+  <input type="file" id="f-input" hidden>
+  <div class="result" id="f-result"></div>
+</section>
+
+<section id="image">
+  <h1>识图</h1><p class="sub">拍照或上传图片，翻译图里的文字，或者直接就图片提问。也可以把截图粘贴进来（Ctrl + V）。</p>
+  <div class="bar"><label class="field">译成<input class="lang" id="i-to" type="text" list="langs" placeholder="自动（中↔英）"></label>
+    <label class="field" style="flex:1;min-width:200px">想问什么（可不填）<input type="text" id="i-q" placeholder="不填就翻译图里的文字；也可以问：这是什么？这个报错怎么解决？"></label></div>
+  <div class="panes">
+    <div class="pane"><div class="drop" id="i-drop" tabindex="0" role="button" style="flex:1;border:0;display:flex;flex-direction:column;justify-content:center;background:none">
+        <img id="i-img" alt="" style="display:none;max-width:100%;max-height:320px;object-fit:contain;margin:0 auto 10px;border-radius:8px">
+        <b>点击选择图片或拍照</b><span class="hint">也可以拖进来或粘贴</span></div></div>
+    <div class="pane"><div class="out" id="i-out" data-ph="结果会显示在这里" aria-live="polite"></div>
+      <div class="foot"><span id="i-status"></span><span class="grow"></span><button class="ghost" data-copy="i-out">复制</button></div></div>
+  </div>
+  <input type="file" id="i-input" accept="image/*" hidden>
+  <div class="actions"><button class="primary" id="i-go" disabled>开始</button></div>
+</section>
+
+<section id="scan">
+  <h1>扫描</h1><p class="sub">打开摄像头，自动圈出画面里的东西并标注说明：物品、文字、钱币、植物、地标等。</p>
+  <div class="bar"><label class="field">标注语言<input class="lang" id="x-lang" type="text" list="langs" placeholder="简体中文"></label>
+    <label class="field" style="flex:1;min-width:180px">重点看什么（可不填）<input type="text" id="x-focus" placeholder="如：钱币面值、外文招牌、这是什么植物"></label></div>
+  <div class="hud" id="x-hud"><video id="x-video" playsinline muted></video><canvas id="x-canvas"></canvas>
+    <div class="hud-tag" id="x-tag">待机</div><div class="hud-line"></div></div>
+  <div class="actions"><button class="primary" id="x-go">开始扫描</button>
+    <label class="check"><input type="checkbox" id="x-auto" checked>连续扫描</label>
+    <label class="check"><input type="checkbox" id="x-speak">读出来</label>
+    <label class="check"><input type="checkbox" id="x-glass">眼镜模式（黑底，只显示标注）</label>
+    <button class="ghost" id="x-full">全屏</button><span id="x-status" class="hint"></span></div>
+  <div id="x-list" style="margin-top:14px"></div>
+</section>
+
+<section id="audio">
+  <h1>语音转文字</h1><p class="sub">上传录音或视频，转成文字并翻译，也可以直接生成字幕。</p>
+  <div class="bar"><label class="field">译成<input class="lang" id="a-to" type="text" list="langs" placeholder="自动（中↔英）"></label>
+    <label class="field">识别精度<select id="a-whisper"><option value="tiny">最快</option><option value="small" selected>均衡</option><option value="medium">较准</option><option value="large-v3">最准（慢，约 3 GB）</option></select></label></div>
+  <div class="actions" style="margin:0 0 14px">
+    <label class="check"><input type="checkbox" id="a-notr">只转文字，不翻译</label>
+    <label class="check"><input type="checkbox" id="a-srt">生成字幕文件（带时间轴）</label>
+    <label class="check"><input type="checkbox" id="a-bi">原文和译文都保留</label></div>
+  <div class="drop" id="a-drop" tabindex="0" role="button"><b>把音频或视频拖到这里，或点击选择</b><span class="hint">mp3、wav、m4a、mp4 等常见格式</span></div>
+  <input type="file" id="a-input" accept="audio/*,video/*" hidden>
+  <div class="result" id="a-result"></div>
+  <div class="pane" id="a-pane" style="margin-top:16px;display:none"><div class="out" id="a-out"></div>
+    <div class="foot"><span class="grow"></span><button class="ghost" data-copy="a-out">复制</button></div></div>
+</section>
+
+<section id="live">
+  <h1>实时语音翻译</h1><p class="sub">两种方式：像打电话一样连续对话，或者说一句翻一句。</p>
+  <div class="chips bar" id="l-mode" role="radiogroup" aria-label="方式">
+    <label><input type="radio" name="l-mode" value="call" checked><span>通话模式（像打电话）</span></label>
+    <label><input type="radio" name="l-mode" value="turn"><span>逐句模式</span></label>
+  </div>
+  <div id="l-call">
+    <div class="chips bar" id="k-role" role="radiogroup" aria-label="通话对象">
+      <label><input type="radio" name="k-role" value="interpreter" checked><span>同声翻译员</span></label>
+      <label><input type="radio" name="k-role" value="assistant"><span>和 AI 聊天</span></label>
+    </div>
+    <p class="hint">直接说话，对方实时用语音回应，可以随时插话。在“设置 → 实时通话”里选通义千问或 OpenAI。请戴耳机以免回声。</p>
+    <div class="bar" id="k-langs"><label class="field">我说<input class="lang" id="k-a" type="text" list="langs" placeholder="中文"></label>
+      <label class="field">对方说<input class="lang" id="k-b" type="text" list="langs" placeholder="English"></label></div>
+    <div class="actions" style="margin:0 0 16px"><button class="primary" id="k-go">开始通话</button>
+      <label class="check"><input type="checkbox" id="k-cam">打开摄像头（让 AI 看着画面回答）</label><span id="k-status" class="hint"></span></div>
+    <video id="k-video" muted playsinline style="display:none;width:100%;max-width:420px;border-radius:var(--radius);margin-bottom:16px;background:#000"></video>
+  </div>
+  <div id="l-turn" style="display:none">
+    <p class="hint">每说完一句停顿一下，译文就会出现，通常延迟几秒。可用任何已配置的大模型。</p>
+    <div class="bar"><label class="field">译成<input class="lang" id="l-to" type="text" list="langs" placeholder="自动（中↔英）"></label>
+      <label class="check" style="align-self:flex-end;height:42px"><input type="checkbox" id="l-speak">朗读译文</label></div>
+    <div class="actions" style="margin:0 0 16px"><button class="primary" id="l-go">开始收听</button>
+      <span class="meter" aria-hidden="true"><i id="l-level"></i></span><span id="l-status" class="hint"></span></div>
+  </div>
+  <div class="pane" style="min-height:300px"><div class="out" id="l-out" data-ph="开始后，原话和译文会显示在这里" aria-live="polite"></div>
+    <div class="foot"><span class="grow"></span><button class="ghost" id="l-clear">清空</button><button class="ghost" data-copy="l-out">复制</button></div></div>
+</section>
+
+<section id="code">
+  <h1>人话 ↔ 代码</h1><p class="sub">把你的想法变成代码，把代码和报错变成你能看懂的话。</p>
+  <div class="chips bar" id="c-mode" role="radiogroup" aria-label="模式">
+    <label><input type="radio" name="c-mode" value="generate" checked><span>我说需求，生成代码</span></label>
+    <label><input type="radio" name="c-mode" value="explain"><span>看不懂的代码 / 报错，讲给我听</span></label>
+    <label><input type="radio" name="c-mode" value="convert"><span>换一种编程语言</span></label>
+  </div>
+  <div class="bar" id="c-langbar"><label class="field">编程语言<input class="lang" id="c-lang" type="text" list="plangs" placeholder="Python"></label></div>
+  <div class="panes">
+    <div class="pane"><textarea id="c-src" aria-label="输入"></textarea>
+      <div class="foot"><span class="grow"></span><button class="ghost" id="c-clear">清空</button></div></div>
+    <div class="pane"><div class="out" id="c-out" data-ph="结果会显示在这里" aria-live="polite"></div>
+      <div class="foot"><span id="c-status"></span><span class="grow"></span><button class="ghost" data-copy="c-out">复制</button></div></div>
+  </div>
+  <div class="actions"><button class="primary" id="c-go">开始</button><span class="hint">Ctrl + Enter</span></div>
+</section>
+
+<section id="settings">
+  <h1>设置</h1><p class="sub">选择接入哪家大模型。密钥只保存在你这台电脑上。</p>
+  <div class="card">
+    <label class="field">大模型服务<select id="s-provider"></select></label>
+    <label class="field">接口地址<input type="text" id="s-url" placeholder="https://…/v1"></label>
+    <label class="field">模型名<input type="text" id="s-model"></label>
+    <label class="field" id="s-keyrow">API 密钥<input type="password" id="s-key" autocomplete="off"></label>
+    <p class="hint" style="margin:0 0 10px">上面是主模型，负责思考和回答你。下面的模型是它的帮手：眼睛（识图）、耳朵（语音识别）和实时通话。</p>
+    <details style="margin:0 0 16px"><summary>识图（可选）</summary>
+      <p class="hint">主模型不能看图时（如 DeepSeek），在这里填一个能看图的模型当“眼睛”，例如通义的 qwen-vl-max。它只负责把图看清楚，回答你的仍然是主模型。</p>
+      <label class="field">视觉模型<input type="text" id="s-vmodel" placeholder="留空则用主模型"></label>
+      <label class="field">接口地址<input type="text" id="s-vurl" placeholder="留空则与主模型相同"></label>
+      <label class="field">密钥<input type="password" id="s-vkey" autocomplete="off" placeholder="留空则与主模型相同"></label>
+    </details>
+    <details style="margin:0 0 16px"><summary>语音识别（可选）</summary>
+      <p class="hint">填了云端语音模型就在云端识别；留空则在本机识别（需另装识别组件）。DeepSeek 等不提供语音识别的服务，可在这里单独填一家。</p>
+      <label class="field">云端语音模型<input type="text" id="s-smodel" placeholder="如 whisper-1，留空用本机识别"></label>
+      <label class="field">语音接口地址<input type="text" id="s-surl" placeholder="留空则与上面相同"></label>
+      <label class="field">语音接口密钥<input type="password" id="s-skey" autocomplete="off" placeholder="留空则与上面相同"></label>
+    </details>
+    <details style="margin:0 0 16px"><summary>实时通话（可选）</summary>
+      <p class="hint">通话和视频用的实时语音模型。与主模型是同一家时，密钥可以不填。</p>
+      <label class="field">实时语音服务<select id="s-rprov"><option value="qwen">通义千问（阿里云百炼）</option><option value="openai">OpenAI</option></select></label>
+      <label class="field">密钥<input type="password" id="s-rkey" autocomplete="off" placeholder="留空则与主模型相同"></label>
+      <label class="field">实时语音模型<input type="text" id="s-rmodel"></label>
+      <label class="field" id="s-rwrow">通义接口地址<input type="text" id="s-rwurl"></label>
+    </details>
+    <div class="actions" style="margin-top:4px"><button class="primary" id="s-save">保存并测试</button><span id="s-status" class="hint"></span></div>
+  </div>
+  <h1 style="font-size:18px;margin-top:32px">下载与更新</h1>
+  <table><tr><td>当前版本</td><td id="s-ver"></td></tr>
+    <tr><td>更新</td><td><span id="s-upd">点左下角“检查更新”，或在终端运行 <code>fanyi update</code></span></td></tr>
+    <tr><td>安装到其他电脑</td><td>装好 Python 后运行 <code>pip install fanyi-版本号-py3-none-any.whl</code>，再运行 <code>fanyi ui</code></td></tr></table>
+</section>
+</main>
+
+<datalist id="langs"></datalist><datalist id="plangs"></datalist>
+<script>
+const TOKEN="__TOKEN__",WSPORT="__WSPORT__", $=id=>document.getElementById(id);
+const LANGS="简体中文 繁體中文 English 日本語 한국어 Français Deutsch Español Português Português (Brasil) Italiano Русский Українська العربية हिन्दी বাংলা اردو فارسی Türkçe Tiếng Việt ไทย Bahasa Indonesia Bahasa Melayu Filipino Nederlands Polski Čeština Svenska Norsk Dansk Suomi Ελληνικά עברית Magyar Română Български Српски Hrvatski Slovenčina Lietuvių Latviešu Eesti Kiswahili Afrikaans አማርኛ தமிழ் తెలుగు मराठी ગુજરાતી ਪੰਜਾਬੀ မြန်မာ ខ្មែរ ລາວ Монгол Қазақша Oʻzbekcha Català Latina 粤语 四川话 上海话 闽南语 客家话 东北话 河南话 陕西话 湖南话 温州话 潮汕话 文言文".split(" ").map(s=>s.replace("Português (Brasil)","Português (Brasil)"));
+const PLANGS="Python JavaScript TypeScript C C++ C# Java Go Rust Swift Kotlin PHP Ruby SQL Bash PowerShell R MATLAB Lua Dart Scala Perl Haskell Julia HTML CSS Excel公式 正则表达式 汇编".split(" ");
+const STYLES={auto:"自动判断",chat:"日常聊天",professional:"专业文档",literary:"文学",marketing:"营销文案"};
+LANGS.forEach(l=>$("langs").append(new Option(l)));PLANGS.forEach(l=>$("plangs").append(new Option(l)));
+for(const box of["t-style","f-style"])for(const[k,v]of Object.entries(STYLES)){
+  const l=document.createElement("label");l.innerHTML=`<input type="radio" name="${box}" value="${k}" ${k=="auto"?"checked":""}><span>${v}</span>`;$(box).append(l)}
+const picked=name=>document.querySelector(`input[name="${name}"]:checked`).value;
+const save=(k,v)=>{try{localStorage.setItem("fanyi."+k,v)}catch{}}, load=k=>{try{return localStorage.getItem("fanyi."+k)||""}catch{return ""}};
+
+/* navigation */
+function go(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==id));
+  document.querySelectorAll("nav button").forEach(b=>b.dataset.go==id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));save("tab",id)}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go);
+  const c=e.target.closest("[data-copy]");if(c){navigator.clipboard.writeText($(c.dataset.copy).innerText).then(()=>{c.textContent="已复制";setTimeout(()=>c.textContent="复制",1200)})}});
+go(load("tab")||"text");
+
+/* api */
+const api=(path,opt={})=>fetch(path,{...opt,headers:{"X-Fanyi-Token":TOKEN,...(opt.headers||{})}});
+async function stream(path,body,on,raw){
+  const r=await api(path,{method:"POST",body:raw?body:JSON.stringify(body)});
+  if(!r.ok)throw new Error("请求失败（"+r.status+"）");
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf="",last={};
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line)continue;
+      const m=JSON.parse(line);if(m.error)throw new Error(m.error);on&&on(m);if(m.done)last=m}}
+  return last}
+async function busy(btn,status,fn){btn.disabled=true;status.className="";status.textContent="处理中…";
+  try{await fn();status.textContent=""}catch(e){status.className="err";status.textContent=e.message}finally{btn.disabled=false}}
+
+/* text */
+["t-from","t-to","f-to","a-to","l-to","i-to","x-lang","k-a","k-b","c-lang"].forEach(id=>{$(id).value=load(id);$(id).onchange=()=>save(id,$(id).value)});
+$("t-src").oninput=()=>$("t-count").textContent=$("t-src").value.length+" 字";
+$("t-clear").onclick=()=>{$("t-src").value="";$("t-out").textContent="";$("t-src").oninput();$("t-src").focus()};
+$("t-swap").onclick=()=>{const a=$("t-from").value,b=$("t-to").value;$("t-from").value=b;$("t-to").value=a;
+  const o=$("t-out").innerText;if(o&&!$("t-out").querySelector(".ver-card")){$("t-src").value=o;$("t-out").textContent="";$("t-src").oninput()}};
+$("t-go").onclick=()=>busy($("t-go"),$("t-status"),async()=>{
+  const out=$("t-out");out.textContent="";
+  const m=await stream("/api/translate",{text:$("t-src").value,target:$("t-to").value,source:$("t-from").value,style:picked("t-style"),
+    review:$("t-review").checked,alt:$("t-alt").checked?3:1,notes:$("t-notes").checked,domain:$("t-domain").value,
+    instructions:$("t-inst").value,glossary:$("t-gloss").value},m=>{if(m.t)out.append(m.t);if(m.p)$("t-status").textContent="翻译中 "+m.p});
+  if(m.versions){out.textContent="";for(const v of m.versions.versions){const d=document.createElement("div");d.className="ver-card";
+      d.append(v.translation);if(m.versions.versions.length>1){const e=document.createElement("em");e.textContent=v.approach;d.append(e)}out.append(d)}
+    for(const n of m.versions.notes){const d=document.createElement("div");d.className="ver-card";const e=document.createElement("em");e.textContent="译注：";d.append(e,n);out.append(d)}}});
+$("t-src").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=="Enter")$("t-go").click()};
+
+/* uploads */
+function uploader(drop,input,result,build,after){
+  const d=$(drop),inp=$(input),res=$(result);let running=false;
+  d.onclick=()=>inp.click();d.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();inp.click()}};
+  d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
+  d.ondrop=e=>{e.preventDefault();d.classList.remove("over");if(e.dataTransfer.files[0])run(e.dataTransfer.files[0])};
+  inp.onchange=()=>{if(inp.files[0])run(inp.files[0]);inp.value=""};
+  async function run(f){if(running)return;running=true;res.style.display="block";res.className="result";res.textContent=f.name+"：上传中…";
+    try{const m=await stream(build(f),f,m=>{if(m.p)res.textContent=f.name+"："+m.p;after&&after(m)},true);
+      res.textContent="完成：";const a=document.createElement("a");a.href=m.download;a.textContent="下载 "+m.name;a.download=m.name;res.append(a)}
+    catch(e){res.className="result err";res.textContent=f.name+"："+e.message}finally{running=false}}}
+const qs=o=>new URLSearchParams(o).toString();
+uploader("f-drop","f-input","f-result",f=>"/api/file?"+qs({name:f.name,target:$("f-to").value,style:picked("f-style"),review:$("f-review").checked?1:0}));
+uploader("a-drop","a-input","a-result",f=>{$("a-pane").style.display="none";return "/api/audio?"+qs({name:f.name,target:$("a-to").value,whisper:$("a-whisper").value,
+  no_translate:$("a-notr").checked?1:0,srt:$("a-srt").checked?1:0,bilingual:$("a-bi").checked?1:0})},
+  m=>{if(m.preview){$("a-pane").style.display="flex";$("a-out").textContent=m.preview}});
+
+/* image */
+let imgBlob=null;
+async function setImage(f){if(!f||!f.type.startsWith("image/"))return;
+  const bmp=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");
+  c.width=bmp.width*k;c.height=bmp.height*k;c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  imgBlob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+  $("i-img").src=URL.createObjectURL(imgBlob);$("i-img").style.display="block";$("i-go").disabled=false;$("i-out").textContent=""}
+{const d=$("i-drop"),inp=$("i-input");d.onclick=()=>inp.click();d.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();inp.click()}};
+ d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
+ d.ondrop=e=>{e.preventDefault();d.classList.remove("over");setImage(e.dataTransfer.files[0])};inp.onchange=()=>{setImage(inp.files[0]);inp.value=""};
+ document.addEventListener("paste",e=>{if(!$("image").classList.contains("on"))return;const f=[...e.clipboardData.files].find(f=>f.type.startsWith("image/"));if(f)setImage(f)})}
+$("i-go").onclick=()=>busy($("i-go"),$("i-status"),async()=>{const out=$("i-out");out.textContent="";
+  await stream("/api/image?"+qs({mime:"image/jpeg",target:$("i-to").value,question:$("i-q").value}),imgBlob,m=>{if(m.t)out.append(m.t)},true)});
+
+/* scan: camera frame -> labelled boxes drawn over the picture */
+let scan=null;
+function drawHud(objs){const hud=$("x-hud"),cv=$("x-canvas"),v=$("x-video"),dpr=devicePixelRatio||1,W=hud.clientWidth,H=hud.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,W,H);if(!v.videoWidth)return;
+  const k=Math.max(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*k)/2,oy=(H-v.videoHeight*k)/2;   /* same crop as object-fit: cover */
+  const px=x=>ox+x/1000*v.videoWidth*k,py=y=>oy+y/1000*v.videoHeight*k;
+  g.lineWidth=2;g.strokeStyle="#5ff";g.shadowColor="#0ff";g.shadowBlur=8;g.font="600 14px system-ui,sans-serif";g.textBaseline="top";
+  objs.forEach((o,i)=>{const x1=Math.max(2,px(o.box[0])),y1=Math.max(2,py(o.box[1])),x2=Math.min(W-2,px(o.box[2])),y2=Math.min(H-2,py(o.box[3])),c=Math.min(18,(x2-x1)/3,(y2-y1)/3);
+    g.beginPath();for(const[x,y,dx,dy]of[[x1,y1,1,1],[x2,y1,-1,1],[x2,y2,-1,-1],[x1,y2,1,-1]]){g.moveTo(x+dx*c,y);g.lineTo(x,y);g.lineTo(x,y+dy*c)}g.stroke();
+    const text=(i+1)+" "+o.label,tw=g.measureText(text).width+12,tx=Math.min(Math.max(2,x1),W-tw-2),ty=y1>24?y1-22:y1+4;
+    g.shadowBlur=0;g.fillStyle="rgba(0,20,24,.78)";g.fillRect(tx,ty,tw,20);g.fillStyle="#bff";g.fillText(text,tx+6,ty+3);g.shadowBlur=8})}
+function listObjs(objs){const box=$("x-list");box.textContent="";objs.forEach((o,i)=>{const d=document.createElement("div");d.className="obj";
+  const b=document.createElement("b");b.textContent=(i+1)+"  "+o.label;const t=document.createElement("span");t.textContent=o.info;d.append(b,t);box.append(d)})}
+async function scanStart(){
+  const v=$("x-video"),hud=$("x-hud"),cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280}}});
+  v.srcObject=cam;await v.play();let on=true,objs=[],spoken=new Set();
+  const redraw=()=>drawHud(objs);addEventListener("resize",redraw);document.addEventListener("fullscreenchange",redraw);
+  (async()=>{while(on){
+    const k=Math.min(1,1024/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=v.videoWidth*k;c.height=v.videoHeight*k;
+    c.getContext("2d").drawImage(v,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.8));
+    hud.classList.add("busy");$("x-tag").textContent="分析中";
+    try{const j=await(await api("/api/scan?"+qs({lang:$("x-lang").value,focus:$("x-focus").value,w:c.width,h:c.height}),{method:"POST",body:blob})).json();
+      if(!on)break;if(j.error)throw new Error(j.error);objs=j.objects;redraw();listObjs(objs);
+      $("x-tag").textContent="识别到 "+objs.length+" 项";$("x-status").className="hint";$("x-status").textContent="";
+      if($("x-speak").checked&&window.speechSynthesis){const o=objs.find(o=>!spoken.has(o.label));if(o){spoken.add(o.label);speechSynthesis.speak(new SpeechSynthesisUtterance(o.label+"。"+o.info))}}}
+    catch(e){$("x-status").className="err";$("x-status").textContent=e.message;$("x-tag").textContent="出错"}
+    hud.classList.remove("busy");
+    if(!$("x-auto").checked){on=false;break}await new Promise(r=>setTimeout(r,400))}
+    if(scan&&!$("x-auto").checked)scanUi(false,true)})();
+  scan={stop(keep){on=false;if(!keep){cam.getTracks().forEach(t=>t.stop());v.srcObject=null;objs=[];redraw();$("x-tag").textContent="待机"}
+    removeEventListener("resize",redraw);document.removeEventListener("fullscreenchange",redraw);hud.classList.remove("busy")}}}
+function scanUi(running,keep){const b=$("x-go");if(!running&&scan){scan.stop(keep);if(!keep)scan=null}
+  b.textContent=running?"停止":(scan?"关闭摄像头":"开始扫描");b.classList.toggle("rec",running)}
+$("x-go").onclick=async()=>{if(scan){const was=scan;scan=null;was.stop(false);return scanUi(false)}
+  try{await scanStart();scanUi(true)}catch(e){$("x-status").className="err";
+    $("x-status").textContent=e.name=="NotAllowedError"?"没有摄像头权限，请在浏览器里允许使用摄像头。":"无法打开摄像头："+e.message}};
+$("x-glass").onchange=()=>$("x-hud").classList.toggle("glass",$("x-glass").checked);
+$("x-full").onclick=()=>{const h=$("x-hud");(h.requestFullscreen||h.webkitRequestFullscreen||(()=>{})).call(h)};
+
+/* live */
+const TTS={"english":"en-US","英语":"en-US","英文":"en-US","en":"en-US","简体中文":"zh-CN","中文":"zh-CN","zh":"zh-CN","繁體中文":"zh-TW","粤语":"zh-HK","日本語":"ja-JP","日语":"ja-JP","한국어":"ko-KR","韩语":"ko-KR","français":"fr-FR","法语":"fr-FR","deutsch":"de-DE","德语":"de-DE","español":"es-ES","西班牙语":"es-ES","русский":"ru-RU","俄语":"ru-RU","italiano":"it-IT","português":"pt-PT","العربية":"ar-SA","ไทย":"th-TH","tiếng việt":"vi-VN"};
+let live=null;
+function say(text){if(!$("l-speak").checked||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);
+  const c=TTS[$("l-to").value.trim().toLowerCase()];if(c)u.lang=c;speechSynthesis.speak(u)}
+async function liveSend(blob,ext){
+  const row=document.createElement("div");row.className="turn";const a=document.createElement("div");a.className="src";a.textContent="识别中…";
+  const b=document.createElement("div");b.className="dst";row.append(a,b);$("l-out").append(row);row.scrollIntoView({block:"nearest"});
+  const ctx=[...$("l-out").querySelectorAll(".src")].slice(-4,-1).map(e=>e.textContent).join("\n");
+  try{let skipped=false;
+    await stream("/api/live?"+qs({name:"live."+ext,target:$("l-to").value,context:ctx}),blob,m=>{
+      if(m.src)a.textContent=m.src;if(m.t)b.append(m.t);if(m.skip)skipped=true},true);
+    if(skipped)row.remove();else say(b.textContent)}
+  catch(e){a.textContent="";b.className="dst err";b.textContent=e.message}}
+async function liveStart(){
+  const stream_=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(stream_).connect(an);
+  const buf=new Float32Array(an.fftSize);let rec,chunks,keep,startAt,voiced,lastVoice=0,chain=Promise.resolve();
+  const begin=()=>{chunks=[];voiced=0;startAt=performance.now();const r=new MediaRecorder(stream_);rec=r;const mine=chunks;
+    r.ondataavailable=e=>e.data.size&&mine.push(e.data);
+    r.onstop=()=>{if(r.keep){const blob=new Blob(mine,{type:r.mimeType}),ext=r.mimeType.includes("mp4")?"mp4":r.mimeType.includes("ogg")?"ogg":"webm";
+      chain=chain.then(()=>liveSend(blob,ext))}};r.start()};
+  const cut=k=>{rec.keep=k;rec.stop();begin()};
+  begin();
+  const timer=setInterval(()=>{an.getFloatTimeDomainData(buf);let sum=0;for(const v of buf)sum+=v*v;const rms=Math.sqrt(sum/buf.length),now=performance.now();
+    $("l-level").style.width=Math.min(100,rms*600)+"%";
+    const talking=rms>0.015&&!(window.speechSynthesis&&speechSynthesis.speaking);
+    if(talking){lastVoice=now;voiced+=50}
+    if(voiced>=250&&(now-lastVoice>800||now-startAt>15000))cut(true);
+    else if(voiced<250&&now-startAt>4000&&now-lastVoice>1000)cut(false)},50);
+  live={stop(){clearInterval(timer);rec.keep=voiced>=250;rec.stop();stream_.getTracks().forEach(t=>t.stop());ac.close()}}}
+$("l-go").onclick=async()=>{const b=$("l-go"),st=$("l-status"),mt=document.querySelector(".meter");
+  if(live){live.stop();live=null;b.textContent="开始收听";b.classList.remove("rec");mt.style.display="none";st.textContent="";return}
+  try{await liveStart();b.textContent="停止";b.classList.add("rec");mt.style.display="block";st.className="hint";st.textContent="正在收听…"}
+  catch(e){st.className="err";st.textContent=e.name=="NotAllowedError"?"没有麦克风权限，请在浏览器地址栏里允许使用麦克风。":"无法打开麦克风："+e.message}};
+$("l-clear").onclick=()=>$("l-out").textContent="";
+$("k-role").onchange=()=>$("k-langs").style.display=picked("k-role")=="assistant"?"none":"flex";
+$("l-mode").onchange=()=>{const c=picked("l-mode")=="call";$("l-call").style.display=c?"block":"none";$("l-turn").style.display=c?"none":"block"};
+
+/* call: speech-to-speech over WebRTC */
+let call=null;
+function callRow(){const row=document.createElement("div");row.className="turn";const a=document.createElement("div");a.className="src";
+  const b=document.createElement("div");b.className="dst";row.append(a,b);$("l-out").append(row);row.scrollIntoView({block:"nearest"});return{a,b}}
+function callRows(){let cur=null,waiting=[],fresh=null;return{   /* pair what was heard with what was said, whichever arrives first */
+  heard(t){let r=waiting.shift();if(!r){r=callRow();fresh=r}r.a.textContent=(t||"").trim()},
+  said(t){if(!cur){if(fresh){cur=fresh;fresh=null}else{cur=callRow();waiting.push(cur)}}cur.b.append(t||"")},done(){cur=null}}}
+async function openCam(){const vid=$("k-video");if(!$("k-cam").checked)return{snap:()=>null,close(){}};
+  const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280}}});
+  vid.srcObject=cam;vid.style.display="block";await vid.play();
+  return{snap(){if(!vid.videoWidth)return null;const k=Math.min(1,768/Math.max(vid.videoWidth,vid.videoHeight)),c=document.createElement("canvas");
+      c.width=vid.videoWidth*k;c.height=vid.videoHeight*k;c.getContext("2d").drawImage(vid,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7)},
+    close(){cam.getTracks().forEach(t=>t.stop());vid.srcObject=null;vid.style.display="none"}}}
+const callErr=m=>{const s=$("k-status");s.className="err";s.textContent=m};
+async function openaiStart(mic,cam){
+  const j=await(await api("/api/call/token",{method:"POST",body:JSON.stringify({a:$("k-a").value,b:$("k-b").value,role:picked("k-role")})})).json();
+  if(j.error)throw new Error(j.error);
+  const pc=new RTCPeerConnection(),audio=new Audio(),rows=callRows();audio.autoplay=true;pc.ontrack=e=>{audio.srcObject=e.streams[0]};
+  pc.addTrack(mic.getTracks()[0],mic);
+  const dc=pc.createDataChannel("oai-events");
+  dc.onopen=()=>dc.send(JSON.stringify({type:"session.update",session:{type:"realtime",audio:{input:{transcription:{model:"gpt-4o-mini-transcribe"}}}}}));
+  dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+    if(m.type=="conversation.item.input_audio_transcription.completed")rows.heard(m.transcript);
+    else if(m.type=="response.output_audio_transcript.delta"||m.type=="response.audio_transcript.delta")rows.said(m.delta);
+    else if(m.type=="response.done")rows.done();
+    else if(m.type=="input_audio_buffer.speech_started"){const img=cam.snap();  /* show the model what the camera sees for this turn */
+      if(img)dc.send(JSON.stringify({type:"conversation.item.create",item:{type:"message",role:"user",content:[{type:"input_image",image_url:img}]}}))}
+    else if(m.type=="error")callErr((m.error&&m.error.message)||"通话出错")};
+  pc.onconnectionstatechange=()=>{if(["failed","disconnected","closed"].includes(pc.connectionState)&&call)callStop("通话已断开")};
+  await pc.setLocalDescription(await pc.createOffer());
+  let r;try{r=await fetch(j.url,{method:"POST",body:pc.localDescription.sdp,headers:{Authorization:"Bearer "+j.key,"Content-Type":"application/sdp"}})}
+  catch(e){pc.close();throw new Error("连不上实时语音服务，请检查网络。")}
+  if(!r.ok){pc.close();throw new Error("无法接通（"+r.status+"）："+(await r.text()).slice(0,200))}
+  await pc.setRemoteDescription({type:"answer",sdp:await r.text()});
+  return()=>{pc.close();audio.srcObject=null}}
+async function qwenStart(mic,cam){
+  const ws=new WebSocket((location.protocol=="https:"?"wss":"ws")+"://"+location.hostname+":"+WSPORT+"/?"+qs({k:TOKEN,a:$("k-a").value,b:$("k-b").value,role:picked("k-role")}));
+  await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=()=>no(new Error("连不上本机的通话服务。"))});
+  const rows=callRows(),inCtx=new AudioContext({sampleRate:16000}),outCtx=new AudioContext();
+  const src=inCtx.createMediaStreamSource(mic),proc=inCtx.createScriptProcessor(2048,1,1),mute=inCtx.createGain();
+  mute.gain.value=0;src.connect(proc);proc.connect(mute);mute.connect(inCtx.destination);
+  const b64=buf=>{const u=new Uint8Array(buf);let t="";for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)};
+  let sent=false,nextT=0,playing=[];
+  proc.onaudioprocess=e=>{if(ws.readyState!=1)return;const f=e.inputBuffer.getChannelData(0),pcm=new Int16Array(f.length);
+    for(let i=0;i<f.length;i++)pcm[i]=Math.max(-1,Math.min(1,f[i]))*32767;
+    ws.send(JSON.stringify({type:"input_audio_buffer.append",audio:b64(pcm.buffer)}));sent=true};
+  const camTimer=setInterval(()=>{if(!sent||ws.readyState!=1)return;const img=cam.snap();   /* one frame a second; the service allows two */
+    if(img)ws.send(JSON.stringify({type:"input_image_buffer.append",image:img.split(",")[1]}))},1000);
+  const play=d=>{const bin=atob(d),n=bin.length>>1;if(!n)return;const buf=outCtx.createBuffer(1,n,24000),ch=buf.getChannelData(0);   /* 16-bit PCM, 24 kHz */
+    for(let i=0;i<n;i++){const v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);ch[i]=(v>=32768?v-65536:v)/32768}
+    const node=outCtx.createBufferSource();node.buffer=buf;node.connect(outCtx.destination);nextT=Math.max(nextT,outCtx.currentTime+.05);
+    node.start(nextT);nextT+=buf.duration;playing.push(node);node.onended=()=>{playing=playing.filter(x=>x!=node)}};
+  const hush=()=>{playing.forEach(n=>{try{n.stop()}catch{}});playing=[];nextT=0};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+    if(m.type=="response.audio.delta")play(m.delta||"");
+    else if(m.type=="response.audio_transcript.delta")rows.said(m.delta);
+    else if(m.type=="conversation.item.input_audio_transcription.completed")rows.heard(m.transcript);
+    else if(m.type=="input_audio_buffer.speech_started")hush();   /* the caller interrupted */
+    else if(m.type=="response.done")rows.done();
+    else if(m.type=="error")callErr((m.error&&m.error.message)||"通话出错")};
+  ws.onclose=()=>{if(call)callStop($("k-status").className=="err"?undefined:"通话已结束")};
+  return()=>{clearInterval(camTimer);proc.disconnect();src.disconnect();inCtx.close();hush();outCtx.close();ws.onclose=null;ws.close()}}
+async function callStart(){
+  const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
+  let cam;try{cam=await openCam()}catch(e){mic.getTracks().forEach(t=>t.stop());throw new Error("无法打开摄像头："+e.message)}
+  const off=()=>{mic.getTracks().forEach(t=>t.stop());cam.close()};
+  try{const end=await(ST.settings.realtime_provider=="qwen"?qwenStart:openaiStart)(mic,cam);call={stop(){end();off()}}}
+  catch(e){off();throw e}}
+function callStop(msg){if(call){const c=call;call=null;c.stop()}const b=$("k-go");b.textContent="开始通话";b.classList.remove("rec");b.disabled=false;
+  if(msg!==undefined){$("k-status").className="hint";$("k-status").textContent=msg}}
+$("k-go").onclick=async()=>{const b=$("k-go"),st=$("k-status");if(call)return callStop("");
+  b.disabled=true;st.className="hint";st.textContent="正在接通…";
+  try{await callStart();b.textContent="挂断";b.classList.add("rec");st.textContent="通话中，直接说话即可"}
+  catch(e){st.className="err";st.textContent=e.name=="NotAllowedError"?"没有麦克风权限，请在浏览器地址栏里允许使用麦克风。":e.message}
+  finally{b.disabled=false}};
+
+/* code */
+const MODES={generate:["用自己的话说你想让电脑做什么，例如：\n读取一个表格文件，把第二列的数字加起来并显示结果","生成代码","生成成哪种编程语言"],
+  explain:["把看不懂的代码、报错信息、日志或命令粘贴到这里","讲给我听",""],convert:["把要转换的代码粘贴到这里","转换","转成哪种编程语言"]};
+function setMode(){const[m0,m1,m2]=MODES[picked("c-mode")];$("c-src").placeholder=m0;$("c-go").textContent=m1;
+  $("c-langbar").style.display=m2?"flex":"none";if(m2)$("c-langbar").querySelector("label").firstChild.textContent=m2;
+  $("c-src").classList.toggle("code",picked("c-mode")!="generate");$("c-out").classList.toggle("code",picked("c-mode")!="explain")}
+$("c-mode").onchange=setMode;setMode();
+$("c-clear").onclick=()=>{$("c-src").value="";$("c-out").textContent="";$("c-src").focus()};
+$("c-go").onclick=()=>busy($("c-go"),$("c-status"),async()=>{const out=$("c-out");out.textContent="";
+  await stream("/api/code",{mode:picked("c-mode"),source:$("c-src").value,lang:$("c-lang").value},m=>{if(m.t)out.append(m.t)})});
+$("c-src").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=="Enter")$("c-go").click()};
+
+/* settings and updates */
+let PROV={},ST={settings:{}};
+async function refresh(){const s=await(await api("/api/state")).json();PROV=s.providers;ST=s;
+  $("ver").textContent=$("s-ver").textContent=s.version;$("banner").style.display=s.configured?"none":"block";
+  const sel=$("s-provider");sel.textContent="";for(const[k,p]of Object.entries(PROV))sel.append(new Option(p.name,k));
+  sel.value=s.settings.provider||"deepseek";$("s-url").value=s.settings.base_url||PROV[sel.value].base_url;$("s-model").value=s.settings.model||PROV[sel.value].model;
+  $("s-smodel").value=s.settings.speech_model;$("s-surl").value=s.settings.speech_base_url;
+  $("s-vmodel").value=s.settings.vision_model;$("s-vurl").value=s.settings.vision_base_url;if(s.settings.has_vision_key)$("s-vkey").placeholder="已保存（留空则不修改）";
+  $("s-rprov").value=s.settings.realtime_provider;$("s-rwurl").value=s.settings.realtime_ws_url;rprov();
+  $("s-rmodel").value=s.settings.realtime_model;if(s.settings.has_realtime_key)$("s-rkey").placeholder="已保存（留空则不修改）";
+  if(s.settings.has_speech_key)$("s-skey").placeholder="已保存（留空则不修改）";
+  $("a-whisper").closest("label").style.display=s.settings.speech_model?"none":"flex";
+  $("s-key").placeholder=s.settings.has_key?"已保存（留空则不修改）":"粘贴你的密钥";keyRow()}
+const rprov=()=>$("s-rwrow").style.display=$("s-rprov").value=="qwen"?"flex":"none";
+$("s-rprov").onchange=()=>{rprov();$("s-rmodel").value=$("s-rprov").value=="qwen"?"qwen3-omni-flash-realtime":"gpt-realtime"};
+const keyRow=()=>$("s-keyrow").style.display=$("s-provider").value=="ollama"?"none":"flex";
+$("s-provider").onchange=()=>{const p=PROV[$("s-provider").value];$("s-url").value=p.base_url;$("s-model").value=p.model;keyRow()};
+$("s-save").onclick=()=>busy($("s-save"),$("s-status"),async()=>{
+  await api("/api/settings",{method:"POST",body:JSON.stringify({provider:$("s-provider").value,base_url:$("s-url").value,model:$("s-model").value,
+    speech_model:$("s-smodel").value,speech_base_url:$("s-surl").value,speech_api_key:$("s-skey").value,
+    vision_model:$("s-vmodel").value,vision_base_url:$("s-vurl").value,vision_api_key:$("s-vkey").value,
+    realtime_provider:$("s-rprov").value,realtime_ws_url:$("s-rwurl").value,
+    realtime_api_key:$("s-rkey").value,realtime_model:$("s-rmodel").value,
+    api_key:$("s-key").value,clear_key:$("s-provider").value=="ollama"})});$("s-key").value="";
+  $("s-status").textContent="正在测试连接…";await stream("/api/test",{});await refresh();
+  setTimeout(()=>{$("s-status").className="hint";$("s-status").textContent="✓ 已保存，连接成功"},0)});
+$("upd").onclick=async()=>{go("settings");const el=$("s-upd");el.textContent="正在检查…";
+  const u=await(await api("/api/update")).json();
+  if(u.error)el.textContent=u.error;else if(!u.newer)el.textContent="已经是最新版本。";
+  else{el.textContent="发现新版本 "+u.latest+"　";const b=document.createElement("button");b.className="ghost";b.textContent="立即更新";
+    b.onclick=async()=>{b.disabled=true;try{const m=await stream("/api/update",{});el.textContent=m.message}catch(e){el.textContent=e.message}};el.append(b)}};
+$("upd").onkeydown=e=>{if(e.key=="Enter")$("upd").click()};
+refresh();
+</script>
+</body>
+</html>

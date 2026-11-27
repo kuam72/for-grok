@@ -1,0 +1,428 @@
+"""Local web interface: `fanyi ui` serves one page and a small JSON API."""
+
+from __future__ import annotations
+
+import json
+import secrets
+import tempfile
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, quote, unquote, urlparse
+
+from . import __version__, config, update
+from .engine import AUTO_TARGET, STYLES, Engine, Options, TranslationError
+from .formats import default_output, translate_file, translate_long_text, translate_many
+
+PAGE = Path(__file__).with_name("ui.html")
+MAX_UPLOAD = 500 * 1024 * 1024
+TOKEN = secrets.token_urlsafe(24)
+LAN = False  # True when serving phones on the local network over HTTPS
+WS_PORT = 0
+WORK = Path(tempfile.mkdtemp(prefix="fanyi-ui-"))
+DOWNLOADS: dict[str, Path] = {}
+
+
+def parse_glossary(text: str) -> dict[str, str]:
+    out = {}
+    for line in (text or "").splitlines():
+        for sep in ("=>", "=", "\t", ",", "，", "："):
+            if sep in line:
+                k, v = line.split(sep, 1)
+                if k.strip() and v.strip():
+                    out[k.strip()] = v.strip()
+                break
+    return out
+
+
+def make_engine(p: dict) -> Engine:
+    style = p.get("style") if p.get("style") in STYLES else "auto"
+    return Engine(Options(
+        target=p.get("target") or AUTO_TARGET,
+        source=p.get("source") or "detect automatically",
+        style=style,
+        domain=p.get("domain", ""),
+        glossary=parse_glossary(p.get("glossary", "")),
+        instructions=p.get("instructions", ""),
+        review=str(p.get("review", "")).lower() in ("1", "true"),
+    ))
+
+
+INTERPRETER = """You are a live interpreter on a phone call between two people.
+One speaks {a}; the other speaks {b}.
+Whenever you hear {a}, say the same thing in {b}. Whenever you hear {b}, say it in {a}.
+Interpret only. Never answer questions yourself, never add comments, greetings or explanations, and never refuse to interpret ordinary speech: you are the voice of whoever just spoke.
+Keep the speaker's meaning, tone and level of politeness. Speak naturally and at a normal pace, and start as soon as you have enough to translate."""
+
+
+ASSISTANT = """You are a friendly, knowledgeable assistant on a voice call.
+Talk the way people talk on the phone: short, natural turns, no lists or headings. Reply in the language the caller is speaking.
+When the caller shares pictures from their camera, look at them and use what you see to answer. If you cannot make something out, say so and ask them to move the camera closer.
+If asked to translate or interpret, do it."""
+
+
+def call_instructions(p: dict) -> str:
+    if p.get("role") == "assistant":
+        return ASSISTANT
+    return INTERPRETER.format(a=(p.get("a") or "中文").strip(), b=(p.get("b") or "English").strip())
+
+
+def realtime_token(p: dict) -> dict:
+    """Mint a short-lived key the browser uses to open the voice call directly."""
+    import urllib.error
+    import urllib.request
+
+    s = config.resolve()
+    if not s["realtime_api_key"]:
+        raise TranslationError("通话模式需要 OpenAI 的密钥。请在“设置 → 实时通话”里填写。")
+    a = (p.get("a") or "中文").strip()
+    b = (p.get("b") or "English").strip()
+    body = {"session": {
+        "type": "realtime",
+        "model": s["realtime_model"],
+        "instructions": ASSISTANT if p.get("role") == "assistant" else INTERPRETER.format(a=a, b=b),
+        "audio": {"output": {"voice": s["realtime_voice"]}},
+    }}
+    base = s["realtime_base_url"].rstrip("/")
+    req = urllib.request.Request(
+        base + "/realtime/client_secrets", data=json.dumps(body).encode(), method="POST",
+        headers={"Authorization": "Bearer " + s["realtime_api_key"], "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            msg = json.load(e)["error"]["message"]
+        except Exception:
+            msg = e.reason
+        raise TranslationError(f"无法建立通话（{e.code}）：{msg}") from e
+    except OSError as e:
+        raise TranslationError(f"连不上实时语音接口 {base}：{e}") from e
+    key = data.get("value") or (data.get("client_secret") or {}).get("value")
+    if not key:
+        raise TranslationError("实时语音接口没有返回临时密钥。")
+    return {"key": key, "url": f"{base}/realtime/calls?model={quote(s['realtime_model'])}"}
+
+
+def safe_name(name: str) -> str:
+    name = Path(unquote(name or "file")).name
+    return name if name not in ("", ".", "..") else "file"
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "fanyi"
+
+    def log_message(self, *a):  # keep the terminal quiet
+        pass
+
+    # ----------------------------------------------------------------- helpers
+    def _ok_host(self) -> bool:
+        if LAN:  # reachable by address on the network; the token is the gate
+            return True
+        host = (self.headers.get("Host") or "").split(":")[0]
+        return host in ("127.0.0.1", "localhost")
+
+    def _authed(self, query: dict) -> bool:
+        tok = self.headers.get("X-Fanyi-Token") or (query.get("k") or [""])[0]
+        return secrets.compare_digest(tok, TOKEN)
+
+    def _json(self, obj, status=200):
+        body = json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _body(self) -> bytes:
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > MAX_UPLOAD:
+            raise TranslationError("文件太大（上限 500 MB）。")
+        return self.rfile.read(n)
+
+    def _stream(self, work):
+        """Run `work(send)`; every send() is one JSON line the page reads live."""
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        lock = threading.Lock()
+
+        def send(obj):
+            with lock:
+                self.wfile.write(json.dumps(obj, ensure_ascii=False).encode() + b"\n")
+                self.wfile.flush()
+
+        try:
+            send({"done": True, **(work(send) or {})})
+        except TranslationError as e:
+            send({"error": str(e)})
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception as e:  # show unexpected failures instead of hanging the page
+            send({"error": f"内部错误：{type(e).__name__}: {e}"})
+
+    # --------------------------------------------------------------------- GET
+    def do_GET(self):
+        url = urlparse(self.path)
+        q = parse_qs(url.query)
+        if not self._ok_host():
+            return self.send_error(403)
+        if url.path == "/":
+            if LAN and not self._authed(q):
+                return self.send_error(403, "Open the full link shown in the terminal")
+            body = PAGE.read_text(encoding="utf-8").replace("__TOKEN__", TOKEN).replace("__WSPORT__", str(WS_PORT)).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return self.wfile.write(body)
+        if not self._authed(q):
+            return self.send_error(403)
+        if url.path == "/api/state":
+            s = config.resolve()
+            return self._json({
+                "version": __version__,
+                "providers": config.PROVIDERS,
+                "settings": {"provider": s["provider"], "base_url": s["base_url"], "model": s["model"],
+                             "has_key": bool(s["api_key"]), "speech_model": s["speech_model"],
+                             "speech_base_url": s["speech_base_url"], "has_speech_key": bool(s["speech_api_key"]),
+                             "vision_model": s["vision_model"], "vision_base_url": s["vision_base_url"],
+                             "has_vision_key": bool(s["vision_api_key"]), "realtime_provider": s["realtime_provider"], "realtime_ws_url": s["realtime_ws_url"],
+                             "has_realtime_key": bool(s["realtime_api_key"]), "realtime_model": s["realtime_model"]},
+                "configured": bool(s["base_url"] and s["model"]),
+            })
+        if url.path == "/api/update":
+            return self._json(update.check())
+        if url.path.startswith("/api/download/"):
+            path = DOWNLOADS.get(url.path.rsplit("/", 1)[-1])
+            if not path or not path.is_file():
+                return self.send_error(404)
+            data = path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(path.name)}")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            return self.wfile.write(data)
+        self.send_error(404)
+
+    # -------------------------------------------------------------------- POST
+    def do_POST(self):
+        url = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        if not self._ok_host() or not self._authed(parse_qs(url.query)):
+            return self.send_error(403)
+        try:
+            raw = self._body()
+        except TranslationError as e:
+            return self._json({"error": str(e)}, 413)
+        route = url.path
+
+        if route == "/api/image":
+            def work(send):
+                if not raw:
+                    raise TranslationError("没有收到图片。")
+                mime = q.get("mime") or "image/jpeg"
+                if not mime.startswith("image/"):
+                    raise TranslationError("请选择一张图片。")
+                make_engine(q).look(raw, mime, q.get("question", ""), on_text=lambda t: send({"t": t}))
+            return self._stream(work)
+        if route == "/api/scan":
+            try:
+                if not raw:
+                    raise TranslationError("没有收到画面。")
+                objs = Engine(Options()).scan(raw, "image/jpeg", q.get("lang") or "简体中文", q.get("focus", ""),
+                                              (int(q.get("w") or 0), int(q.get("h") or 0)))
+                return self._json({"objects": objs})
+            except TranslationError as e:
+                return self._json({"error": str(e)})
+        if route == "/api/live":
+            return self._stream(lambda send: self._live(q, raw, send))
+        if route in ("/api/file", "/api/audio"):
+            return self._stream(lambda send: self._upload(route, q, raw, send))
+        try:
+            p = json.loads(raw or b"{}")
+        except ValueError:
+            return self._json({"error": "bad request"}, 400)
+
+        if route == "/api/settings":
+            cfg = config.load()
+            for k in ("provider", "base_url", "model", "speech_model", "speech_base_url", "vision_model", "vision_base_url",
+                      "realtime_provider", "realtime_model", "realtime_ws_url"):
+                if k in p:
+                    cfg[k] = str(p[k]).strip()
+            if p.get("api_key"):
+                cfg["api_key"] = str(p["api_key"]).strip()
+            if p.get("vision_api_key"):
+                cfg["vision_api_key"] = str(p["vision_api_key"]).strip()
+            if p.get("realtime_api_key"):
+                cfg["realtime_api_key"] = str(p["realtime_api_key"]).strip()
+            if p.get("speech_api_key"):
+                cfg["speech_api_key"] = str(p["speech_api_key"]).strip()
+            if p.get("clear_key"):
+                cfg.pop("api_key", None)
+            config.save(cfg)
+            return self._json({"ok": True})
+        if route == "/api/call/token":
+            try:
+                return self._json(realtime_token(p))
+            except TranslationError as e:
+                return self._json({"error": str(e)})
+        if route == "/api/test":
+            def work(send):
+                reply = Engine(Options()).complete("You are a connection test.", "Reply with the single word: OK")
+                return {"reply": reply.strip()[:80]}
+            return self._stream(work)
+        if route == "/api/translate":
+            def work(send):
+                text = p.get("text", "")
+                if not text.strip():
+                    raise TranslationError("请输入要翻译的内容。")
+                eng = make_engine(p)
+                alt = int(p.get("alt") or 1)
+                if alt > 1 or p.get("notes"):
+                    return {"versions": eng.translate_versions(text, max(1, alt), bool(p.get("notes")))}
+                if len(text) > 6000:
+                    send({"t": translate_long_text(eng, text, progress=lambda d, n: send({"p": f"{d}/{n}"}))})
+                else:
+                    eng.translate(text, on_text=lambda t: send({"t": t}))
+            return self._stream(work)
+        if route == "/api/code":
+            def work(send):
+                src = p.get("source", "")
+                if not src.strip():
+                    raise TranslationError("请输入内容。")
+                eng = Engine(Options(instructions=p.get("instructions", "")))
+                emit = lambda t: send({"t": t})
+                mode = p.get("mode")
+                if mode == "explain":
+                    eng.explain_code(src, p.get("human") or "简体中文", on_text=emit)
+                elif mode == "convert":
+                    eng.convert_code(src, p.get("from_lang", ""), p.get("lang") or "Python", on_text=emit)
+                else:
+                    eng.generate_code(src, p.get("lang") or "Python", on_text=emit)
+            return self._stream(work)
+        if route == "/api/update":
+            return self._stream(lambda send: {"message": update.run()})
+        self.send_error(404)
+
+    def _live(self, q: dict, raw: bytes, send) -> dict:
+        """One spoken sentence from the microphone: recognise it, then translate."""
+        from .audio import TRANSCRIPT_NOTE, transcribe
+
+        if len(raw) < 1000:
+            return {"skip": True}
+        ext = Path(safe_name(q.get("name", ""))).suffix or ".webm"
+        with tempfile.NamedTemporaryFile(dir=WORK, suffix=ext, delete=False) as f:
+            f.write(raw)
+            src = Path(f.name)
+        try:
+            try:
+                segs, _ = transcribe(src, q.get("whisper") or "small")
+            except TranslationError as e:
+                if "没有识别到语音" in str(e):
+                    return {"skip": True}
+                raise
+        finally:
+            src.unlink(missing_ok=True)
+        text = " ".join(s.text for s in segs).strip()
+        if not text:
+            return {"skip": True}
+        send({"src": text})
+        eng = make_engine(q)
+        eng.opts.instructions = (
+            TRANSCRIPT_NOTE + " This is live speech: translate this one utterance now, briefly and naturally."
+        )
+        eng.translate(text, context=q.get("context", ""), on_text=lambda t: send({"t": t}))
+        return {}
+
+    def _upload(self, route: str, q: dict, raw: bytes, send) -> dict:
+        if not raw:
+            raise TranslationError("没有收到文件。")
+        job = secrets.token_urlsafe(8)
+        folder = WORK / job
+        folder.mkdir()
+        src = folder / safe_name(q.get("name", ""))
+        src.write_bytes(raw)
+        eng = make_engine(q)
+        tag = "translated" if eng.opts.target == AUTO_TARGET else eng.opts.target[:20]
+        prog = lambda d, n: send({"p": f"翻译中 {d}/{n}"})
+
+        if route == "/api/file":
+            dst = default_output(src, tag)
+            translate_file(eng, src, dst, progress=prog)
+        else:
+            from .audio import TRANSCRIPT_NOTE, to_srt, transcribe
+
+            send({"p": "正在识别语音…"})
+            segs, lang = transcribe(
+                src, q.get("whisper") or "small", None,
+                lambda d, n: send({"p": f"识别中 {min(100, int(d / n * 100)) if n else 0}%"}),
+            )
+            original = [s.text for s in segs]
+            no_tr = q.get("no_translate") == "1"
+            bilingual = q.get("bilingual") == "1" and not no_tr
+            if no_tr:
+                main, second, tag = original, None, lang
+            else:
+                eng.opts.instructions = (TRANSCRIPT_NOTE + "\n" + eng.opts.instructions).strip()
+                tr = translate_many(eng, original, progress=prog)
+                main, second = (original, tr) if bilingual else (tr, None)
+            srt = q.get("srt") == "1"
+            if srt:
+                out = to_srt(segs, main, second)
+            elif second:
+                out = "\n".join(f"{o}\n{t}\n" for o, t in zip(main, second))
+            else:
+                out = "\n".join(main) + "\n"
+            dst = folder / f"{src.stem}.{tag}.{'srt' if srt else 'txt'}"
+            dst.write_text(out, encoding="utf-8")
+            send({"preview": out[:20000], "lang": lang})
+        DOWNLOADS[job] = dst
+        return {"download": f"/api/download/{job}?k={TOKEN}", "name": dst.name}
+
+
+def serve(port: int = 8765, open_browser: bool = True, lan: bool = False) -> None:
+    global LAN, WS_PORT, TOKEN
+    from . import bridge
+
+    host, ctx, ip = "127.0.0.1", None, "127.0.0.1"
+    if lan:
+        from .lan import local_ip, print_qr, ssl_context
+
+        ip = local_ip()
+        ctx = ssl_context(ip)
+        host, LAN = "0.0.0.0", True
+        TOKEN = secrets.token_urlsafe(9)  # shorter: it travels in a link typed or scanned on a phone
+    httpd = None
+    for p in [port] + list(range(port + 2, port + 40, 2)) + [0]:
+        try:
+            httpd = ThreadingHTTPServer((host, p), Handler)
+            break
+        except OSError:
+            continue
+    if ctx:
+        httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
+    port = httpd.server_address[1]
+    WS_PORT = bridge.start(host, port + 1, TOKEN, call_instructions, ctx)
+    if lan:
+        url = f"https://{ip}:{port}/?k={TOKEN}"
+        print(f"fanyi 界面已启动。手机和这台电脑连同一个 Wi-Fi，用手机扫码或打开：\n\n  {url}\n")
+        print_qr(url)
+        print(f"首次打开手机会提示“连接不是私密连接”，这是因为证书是本机自己生成的，选择“继续访问”即可。\n"
+              f"通话功能还需要在手机上先打开一次 https://{ip}:{WS_PORT}/ 并同样选择继续。\n按 Ctrl+C 退出。")
+    else:
+        url = f"http://127.0.0.1:{port}/"
+        print(f"fanyi 界面已启动：{url}\n按 Ctrl+C 退出。")
+        if open_browser:
+            threading.Timer(0.5, lambda: webbrowser.open(url)).start()
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\n已退出。")
+    finally:
+        httpd.server_close()

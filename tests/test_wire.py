@@ -1,0 +1,128 @@
+"""Engine and CLI against a mock OpenAI-compatible server over real HTTP."""
+import pytest
+
+from fanyi import audio
+from fanyi.cli import main
+from fanyi.engine import Engine, Options, TranslationError
+from tests import mock_llm
+
+
+@pytest.fixture
+def llm(monkeypatch, tmp_path):
+    srv, url = mock_llm.start()
+    mock_llm.H.reject_json_mode = False
+    mock_llm.H.seen.clear()
+    monkeypatch.setenv("FANYI_CONFIG", str(tmp_path / "cfg.json"))
+    monkeypatch.setenv("FANYI_BASE_URL", url)
+    monkeypatch.setenv("FANYI_MODEL", "test-model")
+    monkeypatch.setenv("FANYI_API_KEY", "k")
+    for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy"):
+        monkeypatch.delenv(v, raising=False)
+    yield url
+    srv.shutdown()
+
+
+def test_streaming_and_think_stripped(llm):
+    got = []
+    out = Engine(Options()).translate("hello", on_text=got.append)
+    assert out == "译:hello" and "".join(got) == "译:hello" and len(got) > 1
+    auth, req = mock_llm.H.seen[-1]
+    assert auth == "Bearer k" and req["model"] == "test-model" and req["stream"] is True
+
+
+def test_json_mode_fallback(llm):
+    mock_llm.H.reject_json_mode = True
+    e = Engine(Options())
+    assert e.translate_segments(["a", "b"]) == ["译:a", "译:b"]
+    assert e._json_mode is False
+
+
+def test_bad_key(llm, monkeypatch):
+    monkeypatch.setenv("FANYI_API_KEY", "bad")
+    with pytest.raises(TranslationError, match="密钥"):
+        Engine(Options()).translate("x")
+
+
+def test_not_configured(monkeypatch, tmp_path):
+    monkeypatch.setenv("FANYI_CONFIG", str(tmp_path / "none.json"))
+    for v in ("FANYI_BASE_URL", "FANYI_MODEL", "FANYI_API_KEY"):
+        monkeypatch.delenv(v, raising=False)
+    with pytest.raises(TranslationError, match="setup"):
+        Engine(Options()).translate("x")
+
+
+def test_cloud_speech(llm, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("FANYI_SPEECH_MODEL", "whisper-1")
+    f = tmp_path / "a.wav"
+    f.write_bytes(b"RIFFxxxx")
+    segs, lang = audio.transcribe(f)
+    assert [(s.start, s.end, s.text) for s in segs] == [(0.0, 1.5, "hello"), (1.5, 3.0, "bye")]
+    assert main(["audio", str(f), "-t", "zh", "--srt"]) == 0
+    assert "译:hello" in (tmp_path / "a.zh.srt").read_text()
+
+
+def test_realtime_token(llm, monkeypatch):
+    from fanyi.server import realtime_token
+
+    with pytest.raises(TranslationError, match="OpenAI"):
+        realtime_token({})
+    monkeypatch.setenv("FANYI_REALTIME_BASE_URL", llm)
+    monkeypatch.setenv("FANYI_REALTIME_API_KEY", "rk")
+    r = realtime_token({"a": "中文", "b": "日本語"})
+    assert r["key"] == "ek_test" and r["url"] == llm + "/realtime/calls?model=gpt-realtime"
+    sess = mock_llm.H.seen[-1][1]["session"]
+    assert sess["type"] == "realtime" and "日本語" in sess["instructions"] and sess["audio"]["output"]["voice"]
+    monkeypatch.setenv("FANYI_REALTIME_API_KEY", "wrong")
+    with pytest.raises(TranslationError, match="401"):
+        realtime_token({})
+
+
+def test_vision_is_eyes_main_model_answers(llm, monkeypatch, tmp_path, capsys):
+    f = tmp_path / "a.png"
+    f.write_bytes(b"\x89PNG....")
+    # no separate vision model: the main model looks for itself, one call
+    assert main(["image", str(f), "-t", "zh"]) == 0
+    assert capsys.readouterr().out == "译:img:data:image/png;base64,|test-model\n"
+    assert len(mock_llm.H.seen) == 1
+    # separate vision model: it reports, the main model answers
+    monkeypatch.setenv("FANYI_VISION_MODEL", "eye-model")
+    monkeypatch.setenv("FANYI_VISION_API_KEY", "vk")
+    assert main(["image", str(f), "-q", "这是什么"]) == 0
+    assert capsys.readouterr().out == "脑(test-model):译:img:data:image/png;base64,|eye-model\n"
+    (a1, r1), (a2, r2) = mock_llm.H.seen[-2:]
+    assert (a1, r1["model"]) == ("Bearer vk", "eye-model") and (a2, r2["model"]) == ("Bearer k", "test-model")
+    assert "这是什么" in r2["messages"][-1]["content"]
+    assert main(["image", str(tmp_path / "a.txt")]) == 1
+
+
+def test_scan_boxes_normalised(llm):
+    objs = Engine(Options()).scan(b"x", "image/jpeg")
+    assert [o["label"] for o in objs] == ["一百元人民币", "咖啡杯"]
+    assert objs[0]["box"] == [100, 200, 600, 700] and objs[1]["box"] == [650, 100, 950, 500]
+
+
+def test_realtime_provider_defaults(monkeypatch, tmp_path):
+    from fanyi import config
+
+    cfg = tmp_path / "c.json"
+    monkeypatch.setenv("FANYI_CONFIG", str(cfg))
+    for v in ("FANYI_REALTIME_API_KEY", "FANYI_REALTIME_MODEL", "FANYI_REALTIME_PROVIDER"):
+        monkeypatch.delenv(v, raising=False)
+    config.save({"provider": "qwen", "api_key": "qk"})
+    s = config.resolve()
+    assert (s["realtime_provider"], s["realtime_api_key"], s["realtime_model"]) == ("qwen", "qk", "qwen3-omni-flash-realtime")
+    config.save({"provider": "deepseek", "api_key": "dk"})
+    s = config.resolve()
+    assert (s["realtime_provider"], s["realtime_api_key"], s["realtime_model"]) == ("openai", "", "gpt-realtime")
+
+
+def test_check_runs_every_case(llm, capsys):
+    from fanyi import check
+
+    assert check._runs_and_prints("print(sum(range(1, 101)))", "5050")
+    assert not check._runs_and_prints("print(1)", "5050")
+    failed = check.run()
+    out = capsys.readouterr().out
+    assert out.count("── ") == len(check.cases()) and "自动检查：" in out
+    assert failed > 0  # the mock model does not really translate, so checks must catch it
+    assert "已经是目标语言" in out

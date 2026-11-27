@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fanyi"
+version = "0.2.0"
+description = "Command-line translator powered by a large model of your choice"
+requires-python = ">=3.10"
+dependencies = ["openai>=1.40", "python-docx>=1.1", "pypdf>=4.0", "websockets>=13", "cryptography>=42", "qrcode>=7"]
+
+[project.optional-dependencies]
+audio = ["faster-whisper>=1.0"]
+
+[project.scripts]
+fanyi = "fanyi.cli:main"
+
+[tool.setuptools]
+packages = ["fanyi"]
+
+[tool.setuptools.package-data]
+fanyi = ["ui.html"]
