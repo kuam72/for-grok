@@ -8,3 +8,7 @@ android/.gradle/
 android/build/
 android/app/build/
 android/local.properties
+ios/src/fanyi/
+ios/build/
+ios/dd/
+ios/logs/

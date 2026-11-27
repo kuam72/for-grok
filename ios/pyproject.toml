@@ -1,0 +1,21 @@
+# Builds the iPhone app with Briefcase. The fanyi package is copied into
+# src/fanyi by the build workflow.
+
+[tool.briefcase]
+project_name = "fanyi"
+bundle = "app.fanyi"
+version = "0.3.0"
+license.file = "LICENSE"
+
+[tool.briefcase.app.fanyiapp]
+formal_name = "fanyi"
+description = "Translator for human and computer languages"
+sources = ["src/fanyiapp", "src/fanyi"]
+requires = ["websockets", "pypdf"]
+
+[tool.briefcase.app.fanyiapp.iOS]
+requires = ["toga-iOS~=0.5.0", "std-nslog~=1.0.3"]
+info."NSCameraUsageDescription" = "用于拍照翻译、扫描识物和视频通话。"
+info."NSMicrophoneUsageDescription" = "用于语音翻译和通话。"
+# The interface is served by the app's own server on 127.0.0.1.
+info."NSAppTransportSecurity" = { NSAllowsLocalNetworking = true }

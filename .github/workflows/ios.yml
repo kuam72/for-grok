@@ -1,0 +1,78 @@
+name: iPhone app
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'fanyi/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Copy the Python package into the app
+        run: |
+          rm -rf ios/src/fanyi
+          cp -r fanyi ios/src/fanyi
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          pip install briefcase 2>&1 | tail -1
+          cd ios
+          briefcase create iOS --no-input 2>&1 | tee ../ios-build-log.txt
+          briefcase build iOS --no-input 2>&1 | tee -a ../ios-build-log.txt
+      - name: Start the app in the simulator
+        id: sim
+        continue-on-error: true
+        run: |
+          app=$(find ios/build -path '*iphonesimulator*' -name '*.app' -maxdepth 8 | head -1)
+          echo "app: $app" | tee ios-smoke-log.txt
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          device=$(xcrun simctl list devices available | grep -E 'iPhone 1[5-9]( |\()' | head -1 | sed -E 's/^ *([^(]+) \(.*/\1/')
+          echo "bundle: $bundle  device: $device" | tee -a ios-smoke-log.txt
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b | tail -1
+          xcrun simctl install booted "$app"
+          xcrun simctl launch --console-pty booted "$bundle" > ios-console.txt 2>&1 &
+          sleep 60
+          xcrun simctl io booted screenshot ios-1-start.png
+          {
+            echo "--- running"
+            xcrun simctl spawn booted launchctl list | grep -i fanyi || echo "app is NOT running"
+            echo "--- console"
+            grep -v '^$' ios-console.txt | cut -c1-300 | tail -30
+          } >> ios-smoke-log.txt
+      - name: Build an unsigned package for real iPhones
+        id: ipa
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          project=$(find ios/build -name '*.xcodeproj' -maxdepth 6 | head -1)
+          scheme=$(basename "$project" .xcodeproj)
+          xcodebuild -project "$project" -scheme "$scheme" -configuration Release -sdk iphoneos \
+            -derivedDataPath ios/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tail -60 | tee ios-ipa-log.txt
+          app=$(find ios/dd/Build/Products -path '*Release-iphoneos*' -name '*.app' -maxdepth 3 | head -1)
+          mkdir -p Payload && cp -R "$app" Payload/
+          zip -qry fanyi-unsigned.ipa Payload
+          ls -la fanyi-unsigned.ipa | tee -a ios-smoke-log.txt
+      - name: Publish
+        if: always()
+        run: |
+          touch ios-smoke-log.txt
+          { echo; echo "--- end of build log"; tail -n 40 ios-build-log.txt 2>/dev/null | cut -c1-300; echo "--- end of package log"; tail -n 25 ios-ipa-log.txt 2>/dev/null | cut -c1-300; } >> ios-smoke-log.txt
+          gh release delete ios-latest --yes --cleanup-tag || true
+          sleep 5
+          gh release create ios-latest --prerelease --title "fanyi iPhone 版（第 ${BUILD_NUMBER} 次构建，未签名）" \
+            --notes-file ios-smoke-log.txt $(ls fanyi-unsigned.ipa ios-*.png 2>/dev/null)

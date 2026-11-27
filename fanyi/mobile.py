@@ -6,12 +6,14 @@ import os
 import threading
 
 
-def start(data_dir: str) -> str:
+def start(data_dir: str, platform: str = "android") -> str:
     """Start the server on a free local port and return the address to open."""
     os.makedirs(os.path.join(data_dir, "tmp"), exist_ok=True)
     os.environ["FANYI_CONFIG"] = os.path.join(data_dir, "config.json")
     os.environ["TMPDIR"] = os.path.join(data_dir, "tmp")
-    os.environ["FANYI_ANDROID"] = "1"
+    if platform == "android":
+        os.environ["FANYI_ANDROID"] = "1"
+    os.environ["FANYI_PLATFORM"] = platform
     os.environ["FANYI_DATA"] = data_dir
     import tempfile
 
