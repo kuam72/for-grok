@@ -553,7 +553,7 @@ class Engine:
         return self.brief
 
     # ---------------------------------------------------------------- teaching
-    def teach(self, subject: str, level: str, messages: list, on_text=None) -> str:
+    def teach(self, subject: str, level: str, messages: list, on_text=None, brief: str = "") -> str:
         """One turn of a tutoring conversation. `messages` ends with the learner's turn."""
         turns = [
             {"role": m["role"], "content": str(m["content"])[:8000]}
@@ -565,6 +565,13 @@ class Engine:
         while turns[0]["role"] != "user":  # the window must open on a learner turn
             turns.pop(0)
         system = TUTOR.format(subject=subject.strip() or "whatever the learner asks about", level=level.strip() or "complete beginner")
+        if brief:
+            system += (
+                "\n\nThe learner is following a planned course.\n" + brief + "\nCover this lesson fully over the next "
+                "few turns, one idea per reply. When every point has been taught and checked, say the lesson is "
+                "complete and name the next one. If the learner asks about something else at any time, answer that "
+                "question first, precisely, then offer to return to the lesson."
+            )
         return self.complete(system, turns[-1]["content"], history=turns[:-1], on_text=on_text)
 
     def roadmap(self, subject: str, level: str) -> list[dict]:

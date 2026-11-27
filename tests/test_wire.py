@@ -167,3 +167,40 @@ def test_teach_keeps_the_conversation(llm):
 def test_roadmap(llm):
     r = Engine(Options()).roadmap("数学", "零基础")
     assert [s["title"] for s in r] == ["算术与代数", "微积分"] and r[1]["topics"] == ["极限", "导数", "积分"]
+
+
+def test_builtin_course_briefs(llm):
+    from fanyi import courses
+
+    out = courses.outline("人工智能")
+    assert len(out) == 8 and out[0]["topics"][0] == "人工智能、机器学习、深度学习的关系"
+    assert sum(len(s["topics"]) for s in out) >= 40
+    b = courses.brief("人工智能", "梯度下降")
+    assert "Must cover" in b and "线性回归" in b and "Next lesson will be: 分类与逻辑回归" in b
+    assert courses.brief("数学", "导数").startswith("This lesson: 导数") and courses.brief("数学", "没有这一节") == ""
+    for name, stages in courses.COURSES.items():       # lesson names are unique within a course
+        names = [n for _, _, ls in stages for n, _ in ls]
+        assert len(names) == len(set(names)), name
+    Engine(Options()).teach("人工智能", "零基础", [{"role": "user", "content": "开始"}], brief=b)
+    assert "planned course" in mock_llm.H.seen[-1][1]["messages"][0]["content"]
+
+
+def test_app_command(monkeypatch):
+    import shutil
+    from fanyi.server import app_command
+
+    monkeypatch.setattr(shutil, "which", lambda n: "/usr/bin/chromium" if n == "chromium" else None)
+    assert app_command("http://x/")[:2] == ["/usr/bin/chromium", "--app=http://x/"]
+    monkeypatch.setattr(shutil, "which", lambda n: None)
+    monkeypatch.setattr("os.path.isfile", lambda p: False)
+    assert app_command("http://x/") is None
+
+
+def test_more_courses():
+    from fanyi import courses
+
+    b = courses.brief("物理", "抛体运动")
+    assert "vx = v0*cos" in b and "匀变速直线运动" in b
+    assert len(courses.outline("工程与创造")) == 6 and len(courses.outline("科学基础")) == 4
+    assert "速度等于路程除以时间" in courses.brief("科学基础", "速度、速率与变化率")
+    assert len(courses.outline("物理")) == 7

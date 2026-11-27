@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import __version__, config, update
+from . import __version__, config, courses, update
 from .engine import AUTO_TARGET, STYLES, Engine, Options, TranslationError
 from .formats import default_output, translate_file, translate_long_text, translate_many
 
@@ -196,6 +196,7 @@ class Handler(BaseHTTPRequestHandler):
                 "version": __version__,
                 "providers": config.PROVIDERS,
                 "order": config.ORDER,
+                "courses": {name: courses.outline(name) for name in courses.COURSES},
                 "keys": {p: True for p in config.saved_keys(cfg)},
                 "routes": {r: {"provider": v["provider"], "model": v["model"]} for r, v in eff.items()},
                 "route": pins,
@@ -323,8 +324,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": str(e)})
         if route == "/api/learn":
             def work(send):
-                Engine(Options()).teach(p.get("subject", ""), p.get("level", ""), p.get("messages") or [],
-                                        on_text=lambda t: send({"t": t}))
+                subject = str(p.get("subject", ""))
+                Engine(Options()).teach(subject, p.get("level", ""), p.get("messages") or [],
+                                        on_text=lambda t: send({"t": t}),
+                                        brief=courses.brief(subject, str(p.get("lesson", ""))))
             return self._stream(work)
         if route == "/api/code":
             def work(send):
@@ -421,7 +424,27 @@ class Handler(BaseHTTPRequestHandler):
         return {"download": f"/api/download/{job}?k={TOKEN}", "name": dst.name}
 
 
-def serve(port: int = 8765, open_browser: bool = True, lan: bool = False) -> None:
+def app_command(url: str) -> list[str] | None:
+    """Command that opens `url` in a chromeless window, using Chrome or Edge if installed."""
+    import os
+    import shutil
+    import sys
+
+    names = ["msedge", "chrome", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"]
+    paths = []
+    if sys.platform == "win32":
+        for root in (os.environ.get("PROGRAMFILES"), os.environ.get("PROGRAMFILES(X86)"), os.environ.get("LOCALAPPDATA")):
+            if root:
+                paths += [os.path.join(root, r"Microsoft\Edge\Application\msedge.exe"),
+                          os.path.join(root, r"Google\Chrome\Application\chrome.exe")]
+    elif sys.platform == "darwin":
+        paths += ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
+    exe = next((p for p in paths if os.path.isfile(p)), None) or next((w for w in map(shutil.which, names) if w), None)
+    return [exe, f"--app={url}", "--window-size=1280,860"] if exe else None
+
+
+def serve(port: int = 8765, open_browser: bool = True, lan: bool = False, app_window: bool = False) -> None:
     global LAN, WS_PORT, TOKEN
     from . import bridge
 
@@ -453,7 +476,13 @@ def serve(port: int = 8765, open_browser: bool = True, lan: bool = False) -> Non
     else:
         url = f"http://127.0.0.1:{port}/"
         print(f"fanyi 界面已启动：{url}\n按 Ctrl+C 退出。")
-        if open_browser:
+        cmd = app_command(url) if app_window else None
+        if cmd:
+            import subprocess
+            threading.Timer(0.5, lambda: subprocess.Popen(cmd)).start()
+        elif open_browser:
+            if app_window:
+                print("没有找到 Chrome 或 Edge，改用默认浏览器打开。")
             threading.Timer(0.5, lambda: webbrowser.open(url)).start()
     try:
         httpd.serve_forever()

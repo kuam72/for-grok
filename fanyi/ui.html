@@ -290,7 +290,7 @@ code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1px 6
     <button class="ghost" data-say="我没听懂，请换一种说法再讲一遍，用生活里的例子。">没听懂，换个说法</button>
     <button class="ghost" data-say="出几道题考考我刚学的内容。">出题考我</button>
     <button class="ghost" id="e-clear">重新开始</button></div>
-  <div class="bar" style="align-items:flex-end"><label class="field" style="flex:1"><span>提问或回答</span><textarea id="e-in" rows="2" style="resize:vertical" placeholder="在这里输入，Ctrl + Enter 发送"></textarea></label>
+  <div class="bar" style="align-items:flex-end"><label class="field" style="flex:1"><span>随时提问，或回答上面的题</span><textarea id="e-in" rows="2" style="resize:vertical" placeholder="想到什么问什么，不必和当前这一节有关。Ctrl + Enter 发送"></textarea></label>
     <button class="primary" id="e-go">发送</button></div>
   <span id="e-status" class="hint"></span>
 </section>
@@ -339,6 +339,7 @@ code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1px 6
 <datalist id="langs"></datalist><datalist id="plangs"></datalist>
 <script>
 const TOKEN="__TOKEN__",WSPORT="__WSPORT__", $=id=>document.getElementById(id);
+let PROV={},ST={settings:{},keys:{},routes:{}};
 const LANGS="简体中文 繁體中文 English 日本語 한국어 Français Deutsch Español Português Português (Brasil) Italiano Русский Українська العربية हिन्दी বাংলা اردو فارسی Türkçe Tiếng Việt ไทย Bahasa Indonesia Bahasa Melayu Filipino Nederlands Polski Čeština Svenska Norsk Dansk Suomi Ελληνικά עברית Magyar Română Български Српски Hrvatski Slovenčina Lietuvių Latviešu Eesti Kiswahili Afrikaans አማርኛ தமிழ் తెలుగు मराठी ગુજરાતી ਪੰਜਾਬੀ မြန်မာ ខ្មែរ ລາວ Монгол Қазақша Oʻzbekcha Català Latina 粤语 四川话 上海话 闽南语 客家话 东北话 河南话 陕西话 湖南话 温州话 潮汕话 文言文".split(" ").map(s=>s.replace("Português (Brasil)","Português (Brasil)"));
 const PLANGS="Python JavaScript TypeScript C C++ C# Java Go Rust Swift Kotlin PHP Ruby SQL Bash PowerShell R MATLAB Lua Dart Scala Perl Haskell Julia HTML CSS Excel公式 正则表达式 汇编".split(" ");
 const STYLES={auto:"自动判断",chat:"日常聊天",professional:"专业文档",literary:"文学",marketing:"营销文案"};
@@ -570,7 +571,7 @@ $("k-go").onclick=async()=>{const b=$("k-go"),st=$("k-status");if(call)return ca
   finally{b.disabled=false}};
 
 /* learn */
-const SUBJECTS=["数学","物理","化学","算法与编程","人工智能","外语"];let lesson=[];
+const SUBJECTS=["人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","外语"];let lesson=[];
 SUBJECTS.forEach((v,i)=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="e-subject" value="${v}" ${i?"":"checked"}><span>${v}</span>`;$("e-subject").append(l)});
 const lessonKey=()=>"lesson."+picked("e-subject")+"."+$("e-topic").value.trim();
 function lessonShow(){const out=$("e-out");out.textContent="";for(const m of lesson){const d=document.createElement("div");d.className="msg"+(m.role=="user"?" me":"");d.textContent=m.content;out.append(d)}
@@ -579,30 +580,36 @@ function lessonLoad(){try{lesson=JSON.parse(load(lessonKey())||"[]")}catch{lesso
 async function lessonSay(text){text=text.trim();if(!text||$("e-go").disabled)return;
   lesson.push({role:"user",content:text});lessonShow();$("e-in").value="";
   await busy($("e-go"),$("e-status"),async()=>{const d=document.createElement("div");d.className="msg";$("e-out").append(d);
-    try{await stream("/api/learn",{subject:subjectName(),level:$("e-level").value,messages:lesson},
+    try{await stream("/api/learn",{subject:subjectName(),level:$("e-level").value,messages:lesson,lesson:lessonNow},
         m=>{if(m.t){d.append(m.t);$("e-out").scrollTop=$("e-out").scrollHeight}});
       lesson.push({role:"assistant",content:d.textContent});save(lessonKey(),JSON.stringify(lesson.slice(-40)))}
     catch(e){lesson.pop();d.remove();lessonShow();throw e}})}
 $("e-go").onclick=()=>lessonSay($("e-in").value);
 $("e-in").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=="Enter")$("e-go").click()};
 $("e-quick").onclick=e=>{const b=e.target.closest("[data-say]");if(b)lessonSay(b.dataset.say)};
-$("e-clear").onclick=()=>{lesson=[];save(lessonKey(),"[]");lessonShow()};
+$("e-clear").onclick=()=>{lesson=[];lessonNow="";save(lessonKey(),"[]");save("now."+lessonKey(),"");lessonShow()};
 const subjectName=()=>picked("e-subject")+($("e-topic").value.trim()?"："+$("e-topic").value.trim():"");
-function roadShow(){const box=$("e-road");box.textContent="";let road=null,done=[];
+let lessonNow="";
+function roadShow(){const box=$("e-road");box.textContent="";let road=null,done=[],builtin=false;
   try{road=JSON.parse(load("road."+lessonKey())||"null");done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}
-  if(!road)return;const total=road.reduce((n,s)=>n+s.topics.length,0);$("e-mapst").className="hint";$("e-mapst").textContent="已学 "+done.length+" / "+total;
+  if(!road&&!$("e-topic").value.trim()&&ST.courses&&ST.courses[picked("e-subject")]){road=ST.courses[picked("e-subject")];builtin=true}
+  $("e-map").textContent=builtin?"换成按我的情况生成的路线":"生成学习路线（从零到顶尖）";
+  if(!road){$("e-mapst").textContent="";return}
+  const total=road.reduce((n,s)=>n+s.topics.length,0);$("e-mapst").className="hint";
+  $("e-mapst").textContent=(builtin?"内置课程　":"")+"已学 "+done.length+" / "+total+" 节";
   road.forEach((st,i)=>{const d=document.createElement("details");d.className="stage";d.open=st.topics.some(t=>!done.includes(t))&&!box.querySelector("details[open]");
     const sm=document.createElement("summary");sm.textContent="第 "+(i+1)+" 阶段　"+st.title+"　（"+st.topics.filter(t=>done.includes(t)).length+"/"+st.topics.length+"）";
     const g=document.createElement("p");g.textContent=st.goal;d.append(sm,g);
     for(const t of st.topics){const b=document.createElement("button");b.className="ghost"+(done.includes(t)?" done":"");b.textContent=(done.includes(t)?"✓ ":"")+t;
       b.onclick=()=>{if(!done.includes(t)){done.push(t);save("done."+lessonKey(),JSON.stringify(done))}roadShow();
-        lessonSay("请教我这一节："+t+"（学习路线第 "+(i+1)+" 阶段“"+st.title+"”）。")};d.append(b)}
+        lessonNow=builtin?t:"";save("now."+lessonKey(),lessonNow);
+        lessonSay("请教我这一节："+t+"（第 "+(i+1)+" 阶段“"+st.title+"”）。")};d.append(b)}
     box.append(d)})}
 $("e-map").onclick=async()=>{const b=$("e-map"),st=$("e-mapst");b.disabled=true;st.className="hint";st.textContent="正在规划…";
   try{const j=await(await api("/api/roadmap",{method:"POST",body:JSON.stringify({subject:subjectName(),level:$("e-level").value})})).json();
     if(j.error)throw new Error(j.error);save("road."+lessonKey(),JSON.stringify(j.stages));save("done."+lessonKey(),"[]");roadShow()}
   catch(e){st.className="err";st.textContent=e.message}finally{b.disabled=false}};
-const lessonSwitch=()=>{$("e-mapst").textContent="";lessonLoad();roadShow()};
+const lessonSwitch=()=>{$("e-mapst").textContent="";lessonNow=load("now."+lessonKey());lessonLoad();roadShow()};
 $("e-subject").onchange=lessonSwitch;$("e-topic").onchange=lessonSwitch;lessonSwitch();
 
 /* code */
@@ -618,11 +625,10 @@ $("c-go").onclick=()=>busy($("c-go"),$("c-status"),async()=>{const out=$("c-out"
 $("c-src").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=="Enter")$("c-go").click()};
 
 /* settings and updates */
-let PROV={},ST={settings:{},keys:{},routes:{}};
 const ROLES={text:["大脑","翻译、写代码、回答你"],vision:["眼睛","看图片和摄像头画面"],speech:["耳朵","把语音转成文字"],realtime:["实时通话","像打电话一样对话"]};
 async function refresh(){const s=await(await api("/api/state")).json();PROV=s.providers;ST=s;
   $("ver").textContent=$("s-ver").textContent=s.version;$("banner").style.display=s.configured?"none":"block";
-  $("a-whisper").closest("label").style.display=s.settings.speech_model?"none":"flex";
+  $("a-whisper").closest("label").style.display=s.settings.speech_model?"none":"flex";roadShow();
   const kb=$("s-keys");kb.textContent="";
   for(const[k,p]of Object.entries(PROV)){if(k=="custom"||p.no_key)continue;const row=document.createElement("div");row.className="krow";
     const name=document.createElement("span");name.textContent=p.name;

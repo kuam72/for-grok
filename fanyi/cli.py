@@ -26,7 +26,8 @@ EPILOG = """示例:
   make 2>&1 | fanyi code - --explain            把报错翻译成人话并告诉你怎么修
   fanyi audio 会议.mp3 -t en                    语音转文字并翻译
   fanyi audio 电影.mp4 -t zh --srt --bilingual  给视频生成双语字幕
-  fanyi ui                                      打开图形界面
+  fanyi app                                     在独立窗口里打开（像普通软件）
+  fanyi ui                                      在浏览器里打开图形界面
   fanyi ui --lan                                让手机也能打开（扫码）
   fanyi setup                                   选择接入哪家大模型
   fanyi check                                   用真实模型自检翻译功能
@@ -105,7 +106,9 @@ def build_parser() -> argparse.ArgumentParser:
     ui.add_argument("--port", type=int, default=8765)
     ui.add_argument("--lan", action="store_true", help="让同一 Wi-Fi 下的手机也能打开（HTTPS，摄像头和麦克风可用）")
     ui.add_argument("--no-browser", action="store_true", help="只启动服务，不自动打开浏览器")
-    sub.add_parser("setup", help="选择并配置要接入的大模型")
+    ap2 = sub.add_parser("app", help="像普通软件一样在独立窗口里打开")
+    ap2.add_argument("--port", type=int, default=8765)
+    sub.add_parser("setup", help="填写各家大模型的密钥")
     sub.add_parser("update", help="检查并安装新版本")
     ck = sub.add_parser("check", help="用真实大模型把翻译功能跑一遍并自动检查（会产生少量费用）")
     ck.add_argument("only", nargs="?", default="", help="只跑名称里包含这个词的项目")
@@ -399,6 +402,10 @@ def cmd_setup() -> None:
 def main(argv=None) -> int:
     a = build_parser().parse_args(argv)
     try:
+        if a.cmd == "app":
+            from .server import serve
+            serve(a.port, True, False, app_window=True)
+            return 0
         if a.cmd == "ui":
             from .server import serve
             serve(a.port, not a.no_browser, a.lan)
