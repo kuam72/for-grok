@@ -1,0 +1,94 @@
+/* Virtual lab, part 6 of 6: the page controller. Builds the controls for the chosen experiment,
+   lets every value be typed as well as dragged, keeps the user's own scenes, and checks the tasks. */
+if (typeof module !== "undefined") module.exports = { LABMATH, LABS };
+
+/* units whose values must stay inside the slider's range; other quantities may be typed up to ten times beyond it */
+const LAB_STRICT = new Set(["", "度", "%", "倍", "级", "个", "齿", "串", "并", "次", "步", "岁", "‰", "c", "条", "年", "次/分"]);
+/* counts and other whole-number settings stay whole when typed */
+function labSnap(q, v) { const [lo, hi] = labRange(q); v = Math.max(lo, Math.min(hi, v)); return LAB_STRICT.has(q[6]) && Number.isInteger(q[4]) && Number.isInteger(q[2]) ? Math.round(v) : v; }
+function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [q[2], q[3]]; return [q[2] > 0 ? q[2] / 10 : q[2] * 10, q[3] * 10]; }
+
+(function () {
+  if (typeof document === "undefined") return;
+  const $ = id => document.getElementById(id); if (!$("lab-list")) return;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: nothing is kept */ } } };
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const fields = [...new Set(LABS.map(l => l.field))];
+  let lab = LABS[0], vals = {}, start = performance.now(), raf = 0, field = "", done = new Set(store.get("fanyi-lab-done", [])), mine = store.get("fanyi-lab-scenes", {}), lastTask = 0;
+
+  /* ---- choosing an experiment ---- */
+  function chips(box, name, items, current, onPick) { box.textContent = ""; items.forEach(([value, label, mark]) => { const lb = el("label"), inp = el("input"), sp = el("span", "", label + (mark || "")); inp.type = "radio"; inp.name = name; inp.value = value; inp.checked = value === current; inp.onchange = () => onPick(value); lb.append(inp, sp); box.append(lb); }); }
+  function menu() { chips($("lab-fields"), "labfield", fields.map(f => [f, f + " " + LABS.filter(l => l.field === f).length]).concat([["*", "全部 " + LABS.length]]), field, f => { field = f; menu(); });
+    const shown = LABS.filter(l => field === "*" || l.field === field); chips($("lab-list"), "lab", shown.map(l => [l.id, l.name, l.tasks && l.tasks.length && l.tasks.every((_, i) => done.has(l.id + ":" + i)) ? " ✓" : ""]), lab.id, id => open(id));
+    const total = LABS.reduce((s, l) => s + (l.tasks ? l.tasks.length : 0), 0); $("lab-progress").textContent = "共 " + LABS.length + " 个实验，" + total + " 个动手任务，已完成 " + [...done].filter(k => LABS.some(l => l.id === k.split(":")[0])).length + " 个"; }
+  function open(id, keep) { const next = LABS.find(l => l.id === id); if (!next) return false; lab = next; if (field !== "*" && lab.field !== field) field = lab.field; store.set("fanyi-lab-last", id); if (!keep) { vals = {}; defaults(); if (lab.init) lab.init(vals); } start = performance.now(); menu(); build(); return true; }
+  function params() { return lab.params.concat(lab.dyn ? lab.dyn(vals) : []); }
+  function defaults() { for (const q of params()) if (!(q[0] in vals)) vals[q[0]] = Array.isArray(q[2]) ? q[3] : q[2] === "text" ? q[3] : q[5]; }
+
+  /* ---- the controls ---- */
+  function build() { defaults(); $("lab-about").textContent = lab.about; $("lab-field").textContent = lab.field; $("lab-hint").textContent = lab.drag ? "可以直接在画面上按住拖动。" : lab.click ? "可以直接在画面上点。" : "";
+    const box = $("lab-params"); box.textContent = "";
+    for (const q of params()) { const k = q[0], row = el("label", "lab-row"); row.append(el("span", "lab-name", q[1]));
+      if (Array.isArray(q[2])) { const sel = el("select"); q[2].forEach((o, i) => { const op = el("option", "", o); op.value = i; sel.append(op); }); sel.value = vals[k]; sel.dataset.k = k; sel.onchange = () => { vals[k] = +sel.value; changed(); }; row.classList.add("wide"); row.append(sel); }
+      else if (q[2] === "text") { const inp = el("input"); inp.type = "text"; inp.value = vals[k]; inp.placeholder = q[4] || ""; inp.dataset.k = k; inp.autocomplete = "off"; inp.spellcheck = false; let timer = 0; const apply = () => { clearTimeout(timer); if (vals[k] === inp.value) return; vals[k] = inp.value; if (lab.dyn) { const keep = document.activeElement === inp, pos = inp.selectionStart; build(); if (keep) { const again = box.querySelector('input[data-k="' + k + '"]'); again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) { /* not supported for this input */ } } } changed(); };
+        inp.oninput = () => { clearTimeout(timer); timer = setTimeout(apply, 500); }; inp.onchange = apply; row.classList.add("wide"); row.append(inp); }
+      else { const [lo, hi] = labRange(q), sl = el("input"), nb = el("input", "lab-num"), unit = el("i", "", q[6]); sl.type = "range"; sl.min = q[2]; sl.max = q[3]; sl.step = q[4]; sl.value = vals[k]; sl.dataset.k = k; sl.setAttribute("aria-label", q[1]);
+        nb.type = "number"; nb.min = lo; nb.max = hi; nb.step = "any"; nb.value = vals[k]; nb.dataset.n = k; nb.inputMode = "decimal"; nb.setAttribute("aria-label", q[1] + "（直接输入数值）"); nb.title = "可以直接输入，范围 " + num(lo) + " 到 " + num(hi);
+        sl.oninput = () => { vals[k] = +sl.value; nb.value = sl.value; changed(); }; nb.onchange = () => { let v = parseFloat(nb.value); if (!isFinite(v)) v = vals[k]; v = labSnap(q, v); vals[k] = v; nb.value = v; sl.value = v; changed(); };
+        const wrap = el("span", "lab-val"); wrap.append(nb, unit); row.append(sl, wrap); }
+      box.append(row); }
+    const acts = $("lab-actions"); acts.textContent = ""; for (const [label, fn] of lab.actions || []) { const b = el("button", "ghost", label); b.type = "button"; b.onclick = () => { fn.call(lab, vals); sync(); changed(); }; acts.append(b); }
+    const reset = el("button", "ghost", "恢复默认"); reset.type = "button"; reset.onclick = () => open(lab.id); acts.append(reset);
+    scenes(); const lw = $("lab-laws"); lw.textContent = ""; for (const n of lab.laws) { const b = el("button", "ghost", n); b.type = "button"; b.dataset.law = n; lw.append(b); }
+    tasks(); render(); arm(); }
+  function sync() { document.querySelectorAll("#lab-params [data-k]").forEach(inp => { const v = vals[inp.dataset.k]; if (document.activeElement !== inp && String(inp.value) !== String(v)) inp.value = v; }); document.querySelectorAll("#lab-params [data-n]").forEach(inp => { const v = vals[inp.dataset.n]; if (document.activeElement !== inp) inp.value = typeof v === "number" ? +v.toPrecision(10) : v; }); }
+  function changed() { render(); check(); }
+
+  /* ---- scenes: the ones that come with the experiment, and the user's own ---- */
+  function snapshot() { const o = {}; for (const k in vals) if (k[0] !== "_" && typeof vals[k] !== "function") o[k] = vals[k]; return JSON.parse(JSON.stringify(o)); }
+  function scenes() { const box = $("lab-scenes"); box.textContent = ""; const own = mine[lab.id] || [];
+    for (const [name, v] of lab.scenes || []) { const b = el("button", "ghost", name); b.type = "button"; b.onclick = () => { if (lab.applyScene) lab.applyScene(vals, v); else Object.assign(vals, JSON.parse(JSON.stringify(v))); if (lab.dyn) build(); else { sync(); render(); arm(); } start = performance.now(); }; box.append(b); }
+    own.forEach(([name, v], i) => { const g = el("span", "lab-mine"), b = el("button", "ghost", name), x = el("button", "ghost", "×"); b.type = x.type = "button"; b.title = "我保存的场景"; x.setAttribute("aria-label", "删除我保存的场景：" + name);
+      b.onclick = () => { for (const k in vals) if (k[0] !== "_") delete vals[k]; Object.assign(vals, JSON.parse(JSON.stringify(v))); defaults(); if (lab.dyn) build(); else { sync(); render(); arm(); } }; x.onclick = () => { own.splice(i, 1); mine[lab.id] = own; store.set("fanyi-lab-scenes", mine); scenes(); }; g.append(b, x); box.append(g); });
+    $("lab-scene-row").hidden = !((lab.scenes || []).length + own.length); }
+  $("lab-save").onclick = () => { const inp = $("lab-save-name"), name = inp.value.trim() || "我的场景 " + ((mine[lab.id] || []).length + 1); (mine[lab.id] = mine[lab.id] || []).push([name.slice(0, 20), snapshot()]); if (mine[lab.id].length > 12) mine[lab.id].shift(); store.set("fanyi-lab-scenes", mine); inp.value = ""; scenes(); $("lab-saved").textContent = "已保存。它会出现在上面的“场景”里。"; setTimeout(() => { $("lab-saved").textContent = ""; }, 4000); };
+
+  /* ---- tasks ---- */
+  function tasks() { const box = $("lab-tasks"); box.textContent = ""; (lab.tasks || []).forEach(([text], i) => { const li = el("li", done.has(lab.id + ":" + i) ? "done" : "", text); li.dataset.i = i; box.append(li); }); $("lab-task-card").hidden = !(lab.tasks || []).length; }
+  /* A task counts only when the user's own change makes it come true: one that is already true when an
+     experiment or a ready-made scene is opened has to be left and reached again. */
+  let armed = new Set();
+  const holds = test => { try { return test(vals) === true; } catch (e) { return false; } };
+  function arm() { armed = new Set(); (lab.tasks || []).forEach(([, test], i) => { if (!holds(test)) armed.add(i); }); }
+  function check() { let fresh = false; (lab.tasks || []).forEach(([, test], i) => { const key = lab.id + ":" + i, ok = holds(test); if (!ok) { armed.add(i); return; } if (done.has(key) || !armed.has(i)) return; done.add(key); fresh = true; });
+    if (fresh) { store.set("fanyi-lab-done", [...done]); tasks(); menu(); } }
+
+  /* ---- drawing ---- */
+  const cvs = $("lab-canvas"); let nodes = [], lastNote = "";
+  function point(e) { const r = cvs.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r.width, r.height]; }
+  let held = false;
+  cvs.addEventListener("pointerdown", e => { const [x, y, w, h] = point(e);
+    if (lab.drag) { held = true; try { cvs.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ } lab.drag(x, y, w, h, vals); }
+    else if (lab.click) lab.click(x, y, w, h, vals);
+    else { const hit = (vals._hit || []).find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h); if (!hit) return; hit.fn(); }
+    e.preventDefault(); sync(); changed(); });
+  cvs.addEventListener("pointermove", e => { if (!held) return; const [x, y, w, h] = point(e); lab.drag(x, y, w, h, vals); sync(); changed(); });
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) cvs.addEventListener(ev, () => { held = false; });
+  function render() { const W = cvs.clientWidth; if (!W) return; const tall = ["cpu", "balance", "adder", "logic", "sandbox", "gravity", "neuron", "regression"].includes(lab.id), H = Math.round(tall ? Math.min(480, Math.max(320, W * 0.62)) : Math.min(440, Math.max(260, W * 0.5))), dpr = window.devicePixelRatio || 1;
+    if (cvs.width !== Math.round(W * dpr) || cvs.height !== Math.round(H * dpr)) { cvs.style.height = H + "px"; cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr); }
+    const c = cvs.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); c.font = "13px system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif"; c.lineWidth = 1; c.lineCap = "butt"; c.textAlign = "left"; c.globalAlpha = 1; c.setLineDash([]);
+    const K = { ink: css("--ink"), muted: css("--muted"), line: css("--line"), accent: css("--accent"), soft: css("--soft"), panel: css("--panel"), bad: css("--danger") || "#d64541", good: "#2f9e6b", hot: "#e0723a", blue: "#3b6fd4" };
+    vals._hit = []; let res; try { res = lab.draw(c, W, H, vals, (performance.now() - start) / 1000, K); } catch (e) { res = out([["状态", "这组数值算不出来"]], "bad", "这组数值超出了这个模型能算的范围，请改回一个合理的值，或按“恢复默认”。"); }
+    const box = $("lab-out"); if (nodes.length !== res.length) { box.textContent = ""; nodes = res.map(() => { const d = el("div"), b = el("b"), s = el("span"); d.append(b, s); box.append(d); return [b, s]; }); }
+    res.forEach(([label, value], i) => { if (nodes[i][0].textContent !== value) nodes[i][0].textContent = value; if (nodes[i][1].textContent !== label) nodes[i][1].textContent = label; });
+    const note = res.note || ["ok", ""], sig = note[0] + note[1]; if (sig !== lastNote) { lastNote = sig; const n = $("lab-note"); n.className = "lab-note " + note[0]; n.textContent = ""; n.append(el("b", "", note[0] === "bad" ? "出事了" : note[0] === "warn" ? "注意" : "正常"), el("span", "", note[1])); n.hidden = !note[1]; }
+    window.LAB.last = { rows: res, note }; }
+  function loop() { if (lab.animated && $("lab").classList.contains("on") && !document.hidden) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) { /* still picture only */ } else { render(); const now = performance.now(); if (now - lastTask > 700) { lastTask = now; check(); } } } raf = requestAnimationFrame(loop); }
+
+  window.LAB = { render, open(id) { return open(id); }, get current() { return lab; }, get values() { return vals; }, last: null,
+    forLaw(name) { return LABS.filter(l => l.laws.includes(name)).map(l => [l.id, l.name]); },
+    describe() { const set = params().map(q => q[1] + "：" + (Array.isArray(q[2]) ? q[2][vals[q[0]]] : vals[q[0]] + (q[2] === "text" ? "" : " " + q[6]))).join("；"), L = window.LAB.last; return { name: lab.name, settings: set, readings: L ? L.rows.map(r => r[1] + " " + r[0]).join("；") : "", note: L ? L.note[1] : "" }; } };
+  $("lab-list").onchange = null; addEventListener("resize", render); document.addEventListener("click", e => { if (e.target.closest('[data-go="lab"]')) setTimeout(render, 30); });
+  const first = store.get("fanyi-lab-last", ""); if (!open(first)) open(LABS[0].id); loop();
+})();

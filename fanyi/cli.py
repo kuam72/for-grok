@@ -117,7 +117,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def make_options(a: argparse.Namespace) -> Options:
-    o = Options(model=a.model, instructions=a.instructions)
+    o = Options(model=getattr(a, "model", ""), instructions=getattr(a, "instructions", ""))
     if hasattr(a, "target"):
         o.target = a.target or AUTO_TARGET
         o.source = a.source or "detect automatically"
@@ -400,6 +400,12 @@ def cmd_setup() -> None:
 
 
 def main(argv=None) -> int:
+    import sys
+    if not (sys.argv[1:] if argv is None else argv):
+        # no command given: a newcomer most likely wants the window, so say how to get it
+        build_parser().print_help()
+        print("\n最常用：运行  fanyi ui  打开图形界面；第一次使用请先在界面的“设置”里粘贴密钥。")
+        return 0
     a = build_parser().parse_args(argv)
     try:
         if a.cmd == "app":

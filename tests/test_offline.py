@@ -141,3 +141,40 @@ def test_reply_cleanup():
     assert extract_json('<think>x</think>```json\n{"a": 1}\n```') == {"a": 1}
     with pytest.raises(ValueError):
         extract_json("no json")
+
+
+def test_plain_reasons_and_newcomer_paths(capsys):
+    """Things a first-time user runs into: network errors in plain words, a bare command, the learn command."""
+    import argparse
+
+    from fanyi import cli, fitness, http
+
+    assert "找不到这个地址" in http.reason_zh(OSError("[Errno -2] Name or service not known"))
+    assert "超时" in http.reason_zh(TimeoutError("timed out")) and "拒绝" in http.reason_zh(OSError("[Errno 111] Connection refused"))
+    assert cli.main([]) == 0 and "fanyi ui" in capsys.readouterr().out                      # no command: help, not an error
+    assert cli.make_options(argparse.Namespace(model="")).instructions == ""                # the learn command has no --instructions
+    for kwargs, word in (({"age": 10}, "14 到 100"), ({"height_cm": 17}, "厘米"), ({"weight_kg": 900}, "公斤")):
+        args = dict(sex="男", age=30, height_cm=175, weight_kg=80, target_kg=70)
+        args.update(kwargs)
+        try:
+            fitness.plan(**args)
+        except ValueError as e:
+            assert word in str(e)
+        else:
+            raise AssertionError("accepted " + str(kwargs))
+
+
+def test_deleting_a_key_drops_what_was_pinned_to_it():
+    from fanyi import config
+
+    cfg = {"keys": {"openai": "k1", "deepseek": "k2"}, "route": {"text": "openai"}, "models": {"text": "my-model"}}
+    assert config.assign("text", cfg)["model"] == "my-model"
+    # what the settings handler does when a key is removed
+    for role in list(config.ORDER):
+        if config.assign(role, cfg)["provider"] == "openai":
+            cfg["models"].pop(role, None)
+            if cfg["route"].get(role) == "openai":
+                cfg["route"].pop(role, None)
+    cfg["keys"].pop("openai")
+    got = config.assign("text", cfg)
+    assert got["provider"] == "deepseek" and got["model"] == config.PROVIDERS["deepseek"]["text"]

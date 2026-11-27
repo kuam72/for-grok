@@ -22,6 +22,23 @@ class APIError(Exception):
         self.status, self.message = status, message
 
 
+def reason_zh(e) -> str:
+    """A network failure in words a newcomer can act on."""
+    text = str(getattr(e, "reason", e))
+    low = text.lower()
+    for needles, zh in (
+        (("name or service not known", "getaddrinfo", "nodename nor servname", "name resolution", "no address associated"), "找不到这个地址，可能是没有联网，或接口地址写错了"),
+        (("timed out", "timeout"), "连接超时，网络太慢或被拦截了"),
+        (("connection refused",), "对方拒绝连接，地址或端口可能不对"),
+        (("certificate", "ssl"), "安全证书校验失败，可能是网络被代理或系统时间不对"),
+        (("network is unreachable", "no route to host"), "网络不通"),
+        (("connection reset", "broken pipe", "remote end closed"), "连接被中途断开"),
+    ):
+        if any(n in low for n in needles):
+            return zh
+    return text
+
+
 class ConnectionFailed(Exception):
     """The service could not be reached."""
 
@@ -50,7 +67,7 @@ def _open(req: urllib.request.Request, timeout: float, retries: int):
             if attempt < retries:
                 time.sleep(1.5 * 2 ** attempt)
                 continue
-            raise ConnectionFailed(str(getattr(e, "reason", e))) from e
+            raise ConnectionFailed(reason_zh(e)) from e
 
 
 def chat_stream(base_url: str, api_key: str, payload: dict, timeout: float = 600, retries: int = 3
@@ -85,7 +102,7 @@ def chat_stream(base_url: str, api_key: str, payload: dict, timeout: float = 600
                 delta = choices[0].get("delta") or {}
                 yield delta.get("content") or "", choices[0].get("finish_reason")
         except OSError as e:
-            raise ConnectionFailed(f"连接中断：{e}") from e
+            raise ConnectionFailed("连接中断：" + reason_zh(e)) from e
 
 
 def transcribe(base_url: str, api_key: str, model: str, filename: str, data: bytes,

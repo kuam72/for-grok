@@ -196,7 +196,7 @@ class Engine:
         """
         s = self.settings
         if not s["base_url"] or not self.model:
-            raise TranslationError("还没有配置大模型。请先运行：fanyi setup（或在界面的“设置”里填写）。")
+            raise TranslationError("还没有接入大模型。请打开“设置”，粘贴任意一家的密钥再试（用命令行的话运行 fanyi setup）。")
         payload: dict = {
             "model": self.model,
             "messages": [{"role": "system", "content": system}, *(history or []), {"role": "user", "content": user}],
@@ -218,7 +218,7 @@ class Engine:
         except http.APIError as e:
             raise TranslationError(self._explain(e, self.model)) from e
         except http.ConnectionFailed as e:
-            raise TranslationError(f"连不上大模型接口 {s['base_url']}，请检查网络和地址。（{e}）") from e
+            raise TranslationError(f"连不上大模型接口 {s['base_url']}：{e}。") from e
         if finish == "length":
             raise TranslationError("输出超过了模型的长度上限。可换用输出更长的模型，或设置环境变量 FANYI_MAX_TOKENS。")
         if finish == "content_filter":
@@ -349,7 +349,7 @@ class Engine:
         base = s.get("vision_base_url") or s["base_url"]
         key = s.get("vision_api_key") or s["api_key"]
         if not base or not model:
-            raise TranslationError("还没有配置大模型。请先运行 fanyi setup（或在界面的“设置”里填写）。")
+            raise TranslationError("还没有接入大模型。请打开“设置”，粘贴任意一家的密钥再试（用命令行的话运行 fanyi setup）。")
         url = f"data:{mime};base64,{base64.b64encode(image).decode()}"
         payload = {"model": model, "messages": [{"role": "user", "content": [
             {"type": "image_url", "image_url": {"url": url}},
@@ -378,7 +378,7 @@ class Engine:
                 return extract_json(self.complete(system, user, json_mode=True))
             except ValueError as e:
                 last = e
-        raise TranslationError(f"模型没有按要求返回 JSON：{last}")
+        raise TranslationError("模型没有按要求的格式回答。可以再试一次；如果总是这样，请在“设置”里给“大脑”换一个更强的模型。")
 
     # ------------------------------------------------------------- translation
     def translate(

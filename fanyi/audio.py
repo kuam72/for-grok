@@ -167,7 +167,8 @@ def transcribe_local(
         model = WhisperModel(model_size, device="auto", compute_type="auto")
     except Exception as e:  # download or load failure
         raise TranslationError(
-            f"无法加载语音识别模型 {model_size}（首次使用需要联网从 huggingface.co 下载）：{e}"
+            f"本机语音识别模型（{model_size}）还没有下载好：第一次使用要联网从 huggingface.co 下载，这次没有连上。"
+            "更省事的办法是在“设置”里填一家带语音识别的密钥（如 OpenAI 或硅基流动），改用云端识别。"
         ) from e
     try:
         it, info = model.transcribe(str(path), language=language, vad_filter=True)
@@ -178,7 +179,7 @@ def transcribe_local(
             if progress:
                 progress(s.end, info.duration)
     except Exception as e:
-        raise TranslationError(f"无法识别 {path.name}：{e}") from e
+        raise TranslationError(f"无法识别 {path.name}：这个文件可能不是音频或视频，或者已经损坏。") from e
     if not out:
         raise TranslationError(f"{path.name} 里没有识别到语音。")
     return out, info.language

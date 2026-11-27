@@ -57,8 +57,12 @@ def plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: fl
     limits = [x for x in (limits or []) if x in LIMITS]
     if sex not in FLOOR:
         raise ValueError("请选择性别。")
-    if not (14 <= age <= 100 and 120 <= height_cm <= 230 and 30 <= weight_kg <= 300 and 30 <= target_kg <= 300):
-        raise ValueError("请检查年龄、身高和体重是否填写正确。")
+    if not 14 <= age <= 100:
+        raise ValueError("这里的算法只适用于 14 到 100 岁。儿童和少年还在长身体，体重管理请听儿科医生的。" if age < 14 else "请检查年龄是否填写正确。")
+    if not 120 <= height_cm <= 230:
+        raise ValueError("身高请按厘米填写，范围 120 到 230，例如 170。")
+    if not (30 <= weight_kg <= 300 and 30 <= target_kg <= 300):
+        raise ValueError("体重请填 30 到 300 公斤（60 到 600 斤）之间的数，并确认单位选对了。")
     h = height_cm / 100
     bmi, target_bmi = weight_kg / h ** 2, target_kg / h ** 2
     healthy_low, healthy_high = 18.5 * h ** 2, 23.9 * h ** 2

@@ -76,7 +76,7 @@ def realtime_token(p: dict) -> dict:
 
     s = config.resolve()
     if not s["realtime_api_key"]:
-        raise TranslationError("通话模式需要 OpenAI 的密钥。请在“设置 → 实时通话”里填写。")
+        raise TranslationError("通话模式需要通义千问（阿里云百炼）或 OpenAI 的密钥。请在“设置”里粘贴其中一家的密钥并保存。")
     a = (p.get("a") or "中文").strip()
     b = (p.get("b") or "English").strip()
     body = {"session": {
@@ -174,7 +174,8 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/":
             if LAN and not self._authed(q):
                 return self.send_error(403, "Open the full link shown in the terminal")
-            body = PAGE.read_text(encoding="utf-8").replace("__TOKEN__", TOKEN).replace("__WSPORT__", str(WS_PORT)).encode()
+            body = (PAGE.read_text(encoding="utf-8").replace("__TOKEN__", TOKEN).replace("__WSPORT__", str(WS_PORT))
+                    .replace("/*__LABJS__*/", "\n".join(f.read_text(encoding="utf-8") for f in sorted(PAGE.parent.glob("lab*.js")))).encode())
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
@@ -275,7 +276,16 @@ class Handler(BaseHTTPRequestHandler):
                 if prov in config.PROVIDERS and str(key).strip():
                     cfg["keys"][prov] = str(key).strip()
             for prov in p.get("remove") or []:
+                # a model name typed for this provider must not be handed to whoever takes over its jobs
+                for role in list(config.ORDER):
+                    if config.assign(role, cfg)["provider"] == prov:
+                        (cfg.get("models") or {}).pop(role, None)
+                        if (cfg.get("route") or {}).get(role) == prov:
+                            cfg["route"].pop(role, None)
                 cfg["keys"].pop(prov, None)
+                if cfg.get("provider") == prov:
+                    cfg.pop("provider", None)
+                    cfg.pop("model", None)
             for name in ("route", "models", "urls"):
                 box = cfg.setdefault(name, {})
                 for k, v in (p.get(name) or {}).items():
@@ -318,8 +328,10 @@ class Handler(BaseHTTPRequestHandler):
                     cfg = config.load()
                     info = config.PROVIDERS.get(prov) or {}
                     model = info.get("text") or (cfg.get("models") or {}).get("text", "")
+                    if prov == "custom" and not config.base_url_of(prov, cfg):
+                        raise TranslationError("还没有填接口地址。")
                     if not model:
-                        return {"skipped": "这家需要先填模型名，暂未测试"}
+                        return {"skipped": "这家没有默认的模型名：请在下面“分工”里给“大脑”填上模型名，再保存一次就会测试"}
                     settings = dict(config.resolve(), base_url=config.base_url_of(prov, cfg),
                                     api_key=config.saved_keys(cfg).get(prov, ""), model=model)
                     eng = Engine(Options(), settings=settings)

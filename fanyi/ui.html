@@ -125,6 +125,32 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .law .cond{color:var(--muted);font-size:14px}
 .law details{margin:6px 0 2px}.law ol{margin:6px 0;padding-left:22px}.law li{font-family:var(--mono);font-size:14px}
 .law.finfo{background:var(--soft);border-color:var(--accent)}.law.finfo p{margin:0 0 6px;font-size:15px}
+.lab-about{margin:0 0 10px}.lab-about b{color:var(--accent);margin-right:10px}
+.lab-scenes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.lab-scenes #lab-scenes{display:contents}.lab-mine{display:inline-flex}.lab-mine .ghost:first-child{border-radius:8px 0 0 8px;border-right:0;border-color:var(--accent)}.lab-mine .ghost:last-child{border-radius:0 8px 8px 0;border-color:var(--accent);padding:5px 9px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px;align-items:start}
+.lab-main,.lab-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lab-stage{min-height:0;padding:10px}.lab-stage canvas{width:100%;display:block;touch-action:none;border-radius:10px;cursor:crosshair}
+.lab-card{max-width:none;margin:0}.lab-card h3{margin:0 0 4px;font-size:15px}
+.lab-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name val" "ctl ctl";gap:2px 10px;align-items:center;padding:7px 0;font-size:14px;border-top:1px solid var(--line)}
+.lab-row:first-child{border-top:0}.lab-row .lab-name{grid-area:name;color:var(--muted)}.lab-row input[type=range]{grid-area:ctl;width:100%;accent-color:var(--accent);height:30px;margin:0}
+.lab-row .lab-val{grid-area:val;display:flex;align-items:center;gap:6px}.lab-row .lab-val i{font-style:normal;color:var(--muted);font-size:13px;white-space:nowrap}
+.lab-num{width:92px;height:36px;text-align:right;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:15px;font-variant-numeric:tabular-nums}
+.lab-row.wide{grid-template-areas:"name name" "ctl ctl"}.lab-row.wide select,.lab-row.wide input[type=text]{grid-area:ctl;width:100%;height:42px;font-size:15px}
+.lab-savebar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.lab-savebar input{flex:1;min-width:150px;height:40px}.lab-savebar .ghost{height:40px}
+#lab-actions{margin-top:10px}#lab-actions .ghost,.lab-scenes .ghost,#lab-laws .ghost{min-height:38px;font-size:14px}
+#lab-laws .ghost{margin:0 6px 6px 0}
+.lab-note{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.65;border:1px solid var(--line);background:var(--panel)}
+.lab-note b{flex:none;font-size:12px;border-radius:999px;padding:2px 10px;margin-top:2px;background:var(--soft);color:var(--accent)}
+.lab-note.warn{border-color:#e0a23a;background:color-mix(in srgb,#f6c343 13%,var(--panel))}.lab-note.warn b{background:#e0a23a;color:#fff}
+.lab-note.bad{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--panel))}.lab-note.bad b{background:var(--danger);color:#fff}
+.lab-tasks{margin:0;padding:0;list-style:none}.lab-tasks li{position:relative;padding:7px 0 7px 30px;font-size:14px;border-top:1px solid var(--line)}.lab-tasks li:first-child{border-top:0}
+.lab-tasks li::before{content:"";position:absolute;left:2px;top:9px;width:17px;height:17px;border-radius:50%;border:2px solid var(--line)}
+.lab-tasks li.done{color:var(--muted)}.lab-tasks li.done::before{border-color:var(--accent);background:var(--accent)}.lab-tasks li.done::after{content:"✓";position:absolute;left:6px;top:7px;color:var(--accent-ink);font-size:13px;font-weight:700}
+#lab-out{margin:0}#lab-out b{font-size:18px;overflow-wrap:anywhere}
+.lab-card .lab-num{width:92px;flex:none}.lab-card .lab-savebar input{width:auto}
+/* on a narrow screen the picture stays in view while the controls scroll under it */
+@media (max-width:980px){.lab-grid{grid-template-columns:minmax(0,1fr);gap:12px}.lab-main,.lab-side{display:contents}.lab-stage{position:sticky;top:-10px;z-index:4;box-shadow:0 10px 24px -14px rgba(0,0,0,.45)}}
 .pcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
 .pcard h3{margin:0 0 6px;font-size:17px}.pcard p{margin:0 0 8px}.pcard ul{margin:4px 0 8px;padding-left:20px}.pcard li{margin-bottom:3px}
 .pcard .ghost{margin:0 6px 6px 0;font-size:13px}
@@ -134,10 +160,25 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 /* hidden inputs must stay inside their label, or they widen the page */
 .chips label{position:relative}
 .chips input{left:0;top:0;width:1px;height:1px;margin:0}
-.msg{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap}
-.msg:first-child{border-top:0;padding-top:0}
-.msg.me{color:var(--muted)}
-.msg.me::before{content:"我：";font-weight:600}
+.msg{padding:12px 0;white-space:pre-wrap}
+.msg:first-child{padding-top:0}
+.msg.me{margin:6px 0 6px auto;max-width:86%;width:fit-content;background:var(--soft);border-radius:16px 16px 4px 16px;padding:9px 14px;color:var(--ink)}
+.msg.me::before{content:none}
+.learn-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.25fr);gap:18px;align-items:start}
+.learn-grid #e-road{max-height:calc(100vh - 150px);overflow:auto;padding-right:4px}
+.learn-chat{position:sticky;top:0;min-width:0}
+.learn-pane{min-height:320px;height:min(52vh,560px)}
+.learn-grid #e-road:empty{display:none}.learn-grid:has(#e-road:empty){grid-template-columns:minmax(0,1fr)}
+@media (max-width:980px){.learn-grid{grid-template-columns:minmax(0,1fr)}.learn-grid #e-road{max-height:none}.learn-chat{position:static}.learn-pane{height:min(56vh,480px)}}
+.howkey{margin:0 0 12px;border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--soft)}.howkey summary{color:var(--accent);font-weight:600}.howkey p,.howkey li{font-size:14px;line-height:1.75;overflow-wrap:anywhere}.howkey ol{padding-left:20px;margin:6px 0}
+.ghost.tell{border-color:var(--accent);color:var(--accent);font-weight:600}
+.ghost.stop{margin-left:8px;border-color:var(--danger);color:var(--danger)}
+.brand small{text-wrap:balance}
+/* fingers need bigger targets than a mouse pointer */
+/* on a narrow screen the main button stays reachable while the text above it scrolls */
+@media (max-width:820px){#text .actions:has(#t-go),#code .actions:has(#c-go){position:sticky;bottom:-28px;z-index:3;background:var(--bg);padding:10px 0 34px;margin-bottom:-18px;box-shadow:0 -10px 14px -12px rgba(0,0,0,.25)}}
+@media (pointer:coarse){.ghost{min-height:40px;padding:8px 14px}.chips span{padding:9px 15px}.check{min-height:40px;gap:9px}.check input{width:20px;height:20px}
+  summary{padding:9px 0}input[type=text],input[type=password],select{min-height:42px}.law .ghost,.pcard .ghost{margin-top:6px}}
 .drop{background:var(--panel);border:2px dashed var(--line);border-radius:var(--radius);padding:44px 20px;text-align:center;cursor:pointer}
 .drop.over{border-color:var(--accent);background:var(--soft)}
 .drop b{display:block;font-size:17px}
@@ -253,6 +294,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
   <button data-go="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M7 6v12M11 9v6M15 4v16M19 8v8"/></svg>实时</button>
   <button data-go="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c1.5 1.5 3.2 2 5 2s3.500-.5 5-2v-4.500M21 9v6"/></svg>学习</button>
   <button data-go="laws" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10M9 8h5M9 11h3"/></svg>定律</button>
+  <button data-go="lab" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3"/><path d="M7.500 15h9"/></svg>实验</button>
   <button data-go="make" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg>造物</button>
   <button data-go="fit" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/><path d="M8 11h2l1.500-2 2 4 1.500-2h1.500"/></svg>健康</button>
   <button data-go="code" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>代码</button>
@@ -262,7 +304,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
 </nav>
 
 <main>
-<div class="banner" id="banner">还没有接入大模型。<a data-go="settings">去设置</a>里选一家并填入密钥，就可以开始翻译了。</div>
+<div class="banner" id="banner">还没有接入大模型，或者保存的密钥用不了。<a data-go="settings">去设置</a>里粘贴一家的密钥（里面有一步步的说明），翻译、学习、写代码就都能用了。定律库、虚拟实验室、造物图谱和体重计划现在就能用。</div>
 
 <section id="home">
   <div class="hero">
@@ -402,10 +444,11 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
   <div class="chips bar" id="e-subject" role="radiogroup" aria-label="科目"></div>
   <div class="bar"><label class="field" style="flex:1;min-width:180px">具体想学什么（可不填）<input type="text" id="e-topic" placeholder="如：微积分、相对论、化学键、排序算法、搭建 AI 模型、英语口语、日语入门"></label>
     <label class="field">我的基础<select id="e-level"><option>零基础</option><option>学过一点</option><option>想深入</option><option>专业与研究</option></select></label></div>
-  <div class="actions" style="margin:0 0 12px"><button class="ghost" id="e-map">生成学习路线（从零到顶尖）</button><span id="e-mapst" class="hint"></span></div>
-  <div id="e-road"></div>
-  <div class="pane" style="min-height:360px"><div class="out" id="e-out" data-ph="选一个科目，点“从头开始教我”，或者直接在下面提问" aria-live="polite"></div></div>
-  <div class="chips bar" style="margin-top:12px" id="e-quick">
+  <div class="actions" style="margin:0 0 12px"><button class="ghost" id="e-map">生成学习路线（从零到顶尖）</button><button class="ghost" id="e-back" hidden>回到内置课程（进度还在）</button><span id="e-mapst" class="hint"></span></div>
+  <div class="learn-grid"><div id="e-road"></div><div class="learn-chat">
+  <div class="pane learn-pane"><div class="out" id="e-out" data-ph="选一个科目，点“从头开始教我”，或者直接在下面提问" aria-live="polite"></div></div>
+  <p id="e-status" class="hint" style="margin:8px 0 0;min-height:1.4em" role="status" aria-live="polite"></p>
+  <div class="chips bar" style="margin-top:6px" id="e-quick">
     <button class="ghost" data-say="请从头开始教我，先给我一个学习路线。">从头开始教我</button>
     <button class="ghost" data-say="继续下一步。">继续</button>
     <button class="ghost" data-say="我没听懂，请换一种说法再讲一遍，用生活里的例子。">没听懂，换个说法</button>
@@ -418,7 +461,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
     <button class="ghost" id="e-clear">重新开始</button></div>
   <div class="bar" style="align-items:flex-end"><label class="field" style="flex:1"><span>随时提问，或回答上面的题</span><textarea id="e-in" rows="2" style="resize:vertical" placeholder="想到什么问什么，不必和当前这一节有关。Ctrl + Enter 发送"></textarea></label>
     <button class="primary" id="e-go">发送</button></div>
-  <span id="e-status" class="hint"></span>
+  </div></div>
 </section>
 
 <section id="laws">
@@ -431,6 +474,28 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
   <div class="chips bar" id="w-fields" role="radiogroup" aria-label="领域"></div>
   <p class="hint" id="w-count"></p>
   <div id="w-list"></div>
+</section>
+
+<section id="lab">
+  <h1>虚拟实验室</h1><p class="sub">自己动手改条件、看结果，包括把它弄坏。每个实验都按真实的公式实时计算，不联网、不需要任何密钥。<span id="lab-progress"></span></p>
+  <div class="chips bar" id="lab-fields" role="radiogroup" aria-label="领域"></div>
+  <div class="chips bar" id="lab-list" role="radiogroup" aria-label="实验"></div>
+  <p class="lab-about"><b id="lab-field"></b><span id="lab-about"></span> <span id="lab-hint" class="hint"></span></p>
+  <div class="lab-scenes" id="lab-scene-row"><span class="hint">场景：</span><span id="lab-scenes"></span></div>
+  <div class="lab-grid">
+    <div class="lab-main">
+      <div class="pane lab-stage"><canvas id="lab-canvas" aria-label="实验画面"></canvas></div>
+      <div class="lab-note" id="lab-note" role="status" aria-live="polite" hidden></div>
+      <div class="stat" id="lab-out"></div>
+    </div>
+    <div class="lab-side">
+      <div class="card lab-card"><h3>条件</h3><p class="hint" style="margin:0 0 6px">拖滑块，或在右边的框里直接输入任何数值。</p><div id="lab-params"></div><div class="actions" id="lab-actions"></div>
+        <div class="lab-savebar"><input type="text" id="lab-save-name" maxlength="20" placeholder="给现在这组设置起个名字" aria-label="场景名称"><button class="ghost" id="lab-save" type="button">保存为我的场景</button></div><p class="hint" id="lab-saved" style="margin:4px 0 0"></p></div>
+      <div class="card lab-card" id="lab-task-card"><h3>动手任务</h3><p class="hint" style="margin:0 0 6px">自己动手做到了会自动打勾；直接点现成的场景不算。</p><ul id="lab-tasks" class="lab-tasks"></ul></div>
+    </div>
+  </div>
+  <div class="actions" style="margin-top:12px"><span class="hint">用到的定律：</span><span id="lab-laws"></span></div>
+  <div class="actions"><button class="primary" id="lab-ask" type="button">让 AI 结合我现在的设置讲这个实验</button></div>
 </section>
 
 <section id="make">
@@ -478,11 +543,17 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
   <h1>设置</h1><p class="sub">把你有的密钥贴进来就行，可以填多家。软件会自动安排每家负责什么。密钥只保存在你这台设备上。</p>
   <div class="card" style="max-width:760px">
     <h2 class="h2">密钥</h2>
+    <details class="howkey"><summary>第一次用：密钥是什么，去哪里拿</summary>
+      <p>密钥是大模型公司发给你的一串字符（通常以 sk- 开头），相当于“通行证”：软件凭它替你调用那家的模型，费用按用量从你在那家的账户里扣，平常聊天翻译每天几分到几毛钱。只要有任意一家的密钥，翻译、学习、写代码就都能用。</p>
+      <ol><li>选一家，用浏览器打开它的开放平台并注册、实名：<br>通义千问（阿里云百炼）：bailian.console.aliyun.com　　DeepSeek：platform.deepseek.com　　智谱：open.bigmodel.cn<br>月之暗面 Kimi：platform.moonshot.cn　　硅基流动：cloud.siliconflow.cn　　豆包（火山方舟）：console.volcengine.com/ark　　OpenAI：platform.openai.com</li>
+        <li>在平台里找到“API Key”或“密钥管理”，点“创建”，把生成的那串字符整段复制下来。</li>
+        <li>回到这里，粘贴到对应那一行，点下面的“保存并测试”。出现“✓ 可用”就好了。</li></ol>
+      <p class="hint">想要打电话那样的实时语音、看图、语音转文字都齐全：推荐通义千问一家就够。没有密钥也能用的部分：定律库、虚拟实验室、造物图谱、体重计划和课程目录。密钥等于钱，不要发给别人，也不要贴到聊天里。</p></details>
     <div id="s-keys"></div>
     <details style="margin:6px 0 4px"><summary>其他：自定义接口</summary>
       <p class="hint">任何 OpenAI 兼容的接口都可以。填好后在下面的分工里选“自定义”。</p>
       <label class="field">接口地址<input type="text" id="s-curl" placeholder="https://…/v1"></label>
-      <label class="field">密钥<input type="password" id="s-ckey" autocomplete="off"></label>
+      <label class="field">密钥<input type="password" id="s-ckey" autocomplete="off"></label><span class="st" id="s-st-custom"></span>
     </details>
     <h2 class="h2" style="margin-top:22px">分工</h2>
     <p class="hint" style="margin:0 0 8px">默认自动分配。想指定哪家负责哪件事，或者换模型名，在这里改；模型名留空就用默认的。</p>
@@ -493,7 +564,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
   </div>
   <h1 style="font-size:18px;margin-top:32px">下载与更新</h1>
   <table><tr><td>当前版本</td><td id="s-ver"></td></tr>
-    <tr><td>更新</td><td><span id="s-upd">点左下角“检查更新”，或在终端运行 <code>fanyi update</code></span></td></tr>
+    <tr><td>更新</td><td><button class="ghost" id="upd2" type="button">检查更新</button> <span id="s-upd"></span></td></tr>
     <tr><td>安装到其他电脑</td><td>装好 Python 后运行 <code>pip install fanyi-版本号-py3-none-any.whl</code>，再运行 <code>fanyi ui</code></td></tr></table>
 </section>
 </main>
@@ -525,15 +596,22 @@ function renderMsg(el,text){el.textContent="";let last=0;const re=/(?:```(?:svg|
   if(last<text.length)el.append(text.slice(last))}
 
 /* navigation */
-function go(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==id));
-  document.querySelectorAll("nav button").forEach(b=>b.dataset.go==id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));save("tab",id);document.querySelector("main").scrollTop=0}
+function go(id,fromHistory){if(!document.getElementById(id)||document.getElementById(id).tagName!="SECTION")id="home";
+  const was=(document.querySelector("section.on")||{}).id;
+  if(was=="scan"&&id!="scan"&&typeof scan!="undefined"&&scan){const s0=scan;scan=null;s0.stop(false);scanUi(false)}   /* the camera and its paid requests stop when you leave */
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==id));
+  document.querySelectorAll("nav button").forEach(b=>b.dataset.go==id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));save("tab",id);document.querySelector("main").scrollTop=0;
+  if(!fromHistory&&was!=id){try{history[was?"pushState":"replaceState"]({tab:id},"","#"+id)}catch(e){}}}
+addEventListener("popstate",e=>{go((e.state&&e.state.tab)||location.hash.slice(1)||"home",true)});
+async function copyText(text){try{await navigator.clipboard.writeText(text);return true}catch(e){
+  const t=document.createElement("textarea");t.value=text;t.style.cssText="position:fixed;opacity:0";document.body.append(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}t.remove();return ok}}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go);
-  const c=e.target.closest("[data-copy]");if(c){navigator.clipboard.writeText($(c.dataset.copy).innerText).then(()=>{c.textContent="已复制";setTimeout(()=>c.textContent="复制",1200)})}});
+  const c=e.target.closest("[data-copy]");if(c){copyText($(c.dataset.copy).innerText).then(ok=>{c.textContent=ok?"已复制":"复制失败，请长按文字手动复制";setTimeout(()=>c.textContent="复制",ok?1200:3000)})}});
 /* home tiles reuse the menu icons, each feature with its own colour */
 const TILES={text:["文本翻译","任何语言互译，多种文体和译法","#1f8f76"],live:["实时翻译","同声传译，像打电话一样对话","#d6457a"],
   image:["识图","拍照翻译，就图片提问","#a45bd1"],scan:["扫描","圈出画面里的东西并讲解","#0fa3b1"],
   audio:["语音转文字","录音、视频转成文字和字幕","#e0723a"],file:["文件翻译","Word、PDF、字幕、代码注释","#3b6fd4"],
-  learn:["学习","从零开始的课程，随时提问","#c99a1e"],make:["造物图谱","手机、外骨骼、电动车…拆开看怎么造","#2f6fb5"],fit:["体重计划","减重或增重：算出饮食和运动","#d1495b"],laws:["定律与公式","十八个领域的定律、公式和常数","#7a5cc7"],code:["人话 ↔ 代码","说需求出代码，把报错讲明白","#64748b"]};
+  learn:["学习","从零开始的课程，随时提问","#c99a1e"],lab:["虚拟实验室","55 个可以动手的实验和自由沙盒","#0f9d8a"],make:["造物图谱","手机、外骨骼、电动车…拆开看怎么造","#2f6fb5"],fit:["体重计划","减重或增重：算出饮食和运动","#d1495b"],laws:["定律与公式","十八个领域的定律、公式和常数","#7a5cc7"],code:["人话 ↔ 代码","说需求出代码，把报错讲明白","#64748b"]};
 for(const[k,[name,desc,h]]of Object.entries(TILES)){const b=document.createElement("button");b.className="tile";b.dataset.go=k;
   b.style.setProperty("--h",h);b.style.setProperty("--hb",h+"22");
   const i=document.createElement("i");i.append(document.querySelector('nav [data-go="'+k+'"] svg').cloneNode(true));
@@ -541,8 +619,14 @@ for(const[k,[name,desc,h]]of Object.entries(TILES)){const b=document.createEleme
   b.append(i,d);$("tiles").append(b)}
 go(load("tab")||"home");
 
+/* on a phone there is no keyboard shortcut and nothing to drag */
+if(matchMedia("(pointer:coarse)").matches){document.querySelectorAll(".drop b").forEach(b=>{b.textContent=b.textContent.replace(/把(.+?)拖到这里，或点击选择/,"点这里选择$1")});
+  document.querySelectorAll(".hint,.sub").forEach(e=>{if(e.children.length==0&&/Ctrl \+ Enter/.test(e.textContent))e.textContent=e.textContent.replace(/按 Ctrl \+ Enter 开始。?/,"").replace(/^Ctrl \+ Enter$/,"")});
+  $("e-in").placeholder=$("e-in").placeholder.replace(/Ctrl \+ Enter 发送/,"")}
+
 /* api */
-const api=(path,opt={})=>fetch(path,{...opt,headers:{"X-Fanyi-Token":TOKEN,...(opt.headers||{})}});
+let stopper=null;   /* set while a long request runs, so that it can be cancelled */
+const api=(path,opt={})=>fetch(path,{...opt,signal:opt.signal||(stopper?stopper.signal:undefined),headers:{"X-Fanyi-Token":TOKEN,...(opt.headers||{})}});
 async function stream(path,body,on,raw){
   const r=await api(path,{method:"POST",body:raw?body:JSON.stringify(body)});
   if(!r.ok)throw new Error("请求失败（"+r.status+"）");
@@ -551,8 +635,19 @@ async function stream(path,body,on,raw){
     let i;while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line)continue;
       const m=JSON.parse(line);if(m.error)throw new Error(m.error);on&&on(m);if(m.done)last=m}}
   return last}
+function plain(e){const m=String(e&&e.message||e);   /* browser errors in words a newcomer can act on */
+  if(e&&e.name=="AbortError")return "已停止。";
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return "和本机的 fanyi 程序断开了连接。请确认它还在运行，然后刷新页面。";
+  return m}
 async function busy(btn,status,fn){btn.disabled=true;status.className="";status.textContent="处理中…";
-  try{await fn();status.textContent=""}catch(e){status.className="err";status.textContent=e.message}finally{btn.disabled=false}}
+  const ctl=new AbortController(),stop=document.createElement("button");stopper=ctl;stop.type="button";stop.className="ghost stop";stop.textContent="停止";stop.onclick=()=>ctl.abort();btn.after(stop);
+  try{await fn();status.textContent=""}catch(e){status.className=e.name=="AbortError"?"hint":"err";status.textContent=plain(e)}finally{btn.disabled=false;stop.remove();if(stopper==ctl)stopper=null}}
+function devErr(e,what){const n=e&&e.name,m=String(e&&e.message||"");   /* camera and microphone failures */
+  if(n=="NotAllowedError"||n=="SecurityError")return "没有"+what+"权限。请在浏览器地址栏旁边（手机上是系统设置里）允许使用"+what+"，然后再点一次。";
+  if(n=="NotFoundError"||n=="OverconstrainedError"||/device not found/i.test(m))return "没有找到"+what+"。请确认设备上有"+what+"并且已经接好。";
+  if(n=="NotReadableError"||n=="AbortError")return what+"正被别的程序占用，请先关掉那个程序再试。";
+  if(!navigator.mediaDevices)return "这个浏览器不让网页使用"+what+"。请用 Chrome、Edge 或 Safari，并通过 fanyi 给出的地址打开。";
+  return "无法打开"+what+"："+m}
 
 /* text */
 ["t-from","t-to","f-to","a-to","l-to","i-to","x-lang","a-slang","l-slang","k-a","k-b","c-lang"].forEach(id=>{$(id).value=load(id);$(id).onchange=()=>save(id,$(id).value)});
@@ -592,7 +687,8 @@ uploader("a-drop","a-input","a-result",f=>{$("a-pane").style.display="none";retu
 
 /* image */
 let imgBlob=null;
-async function setImage(f){if(!f||!f.type.startsWith("image/"))return;
+async function setImage(f){if(!f)return;if(!f.type.startsWith("image/")){$("i-status").className="err";$("i-status").textContent="“"+f.name+"”不是图片。这里只接受照片和截图；要翻译文档请用“文件”，录音请用“语音”。";return}
+  $("i-status").textContent="";
   const bmp=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");
   c.width=bmp.width*k;c.height=bmp.height*k;c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
   imgBlob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
@@ -619,7 +715,7 @@ function listObjs(objs){const box=$("x-list");box.textContent="";objs.forEach((o
   const b=document.createElement("b");b.textContent=(i+1)+"  "+o.label;const t=document.createElement("span");t.textContent=o.info;d.append(b,t);box.append(d)})}
 async function scanStart(){
   const v=$("x-video"),hud=$("x-hud"),cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280}}});
-  v.srcObject=cam;await v.play();let on=true,objs=[],spoken=new Set();
+  v.srcObject=cam;await v.play();let on=true,objs=[],spoken=new Set(),failed=false;
   const redraw=()=>drawHud(objs);addEventListener("resize",redraw);document.addEventListener("fullscreenchange",redraw);
   (async()=>{while(on){
     const k=Math.min(1,1024/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=v.videoWidth*k;c.height=v.videoHeight*k;
@@ -629,17 +725,17 @@ async function scanStart(){
       if(!on)break;if(j.error)throw new Error(j.error);objs=j.objects;redraw();listObjs(objs);
       $("x-tag").textContent="识别到 "+objs.length+" 项";$("x-status").className="hint";$("x-status").textContent="";
       if($("x-speak").checked){const o=objs.find(o=>!spoken.has(o.label));if(o){spoken.add(o.label);speak(o.label+"。"+o.info)}}}
-    catch(e){$("x-status").className="err";$("x-status").textContent=e.message;$("x-tag").textContent="出错"}
+    catch(e){$("x-status").className="err";$("x-status").textContent=plain(e)+"　已暂停，修好后再点“开始扫描”。";$("x-tag").textContent="出错";failed=true}
     hud.classList.remove("busy");
-    if(!$("x-auto").checked){on=false;break}await new Promise(r=>setTimeout(r,400))}
-    if(scan&&!$("x-auto").checked)scanUi(false,true)})();
+    if(failed||!$("x-auto").checked){on=false;break}await new Promise(r=>setTimeout(r,400))}
+    if(scan&&(failed||!$("x-auto").checked))scanUi(false,true)})();
   scan={stop(keep){on=false;if(!keep){cam.getTracks().forEach(t=>t.stop());v.srcObject=null;objs=[];redraw();$("x-tag").textContent="待机"}
     removeEventListener("resize",redraw);document.removeEventListener("fullscreenchange",redraw);hud.classList.remove("busy")}}}
 function scanUi(running,keep){const b=$("x-go");if(!running&&scan){scan.stop(keep);if(!keep)scan=null}
   b.textContent=running?"停止":(scan?"关闭摄像头":"开始扫描");b.classList.toggle("rec",running)}
 $("x-go").onclick=async()=>{if(scan){const was=scan;scan=null;was.stop(false);return scanUi(false)}
   try{await scanStart();scanUi(true)}catch(e){$("x-status").className="err";
-    $("x-status").textContent=e.name=="NotAllowedError"?"没有摄像头权限，请在浏览器里允许使用摄像头。":"无法打开摄像头："+e.message}};
+    $("x-status").textContent=devErr(e,"摄像头")}};
 $("x-glass").onchange=()=>$("x-hud").classList.toggle("glass",$("x-glass").checked);
 $("x-full").onclick=()=>{const h=$("x-hud");(h.requestFullscreen||h.webkitRequestFullscreen||(()=>{})).call(h)};
 
@@ -676,7 +772,7 @@ async function liveStart(){
 $("l-go").onclick=async()=>{const b=$("l-go"),st=$("l-status"),mt=document.querySelector(".meter");
   if(live){live.stop();live=null;b.textContent="开始收听";b.classList.remove("rec");mt.style.display="none";st.textContent="";return}
   try{await liveStart();b.textContent="停止";b.classList.add("rec");mt.style.display="block";st.className="hint";st.textContent="正在收听…"}
-  catch(e){st.className="err";st.textContent=e.name=="NotAllowedError"?"没有麦克风权限，请在浏览器地址栏里允许使用麦克风。":"无法打开麦克风："+e.message}};
+  catch(e){st.className="err";st.textContent=devErr(e,"麦克风")}};
 $("l-clear").onclick=()=>$("l-out").textContent="";
 $("k-role").onchange=()=>$("k-langs").style.display=picked("k-role")=="assistant"?"none":"flex";
 $("l-mode").onchange=()=>{const c=picked("l-mode")=="call";$("l-call").style.display=c?"block":"none";$("l-turn").style.display=c?"none":"block"};
@@ -754,7 +850,7 @@ function callStop(msg){if(call){const c=call;call=null;c.stop()}const b=$("k-go"
 $("k-go").onclick=async()=>{const b=$("k-go"),st=$("k-status");if(call)return callStop("");
   b.disabled=true;st.className="hint";st.textContent="正在接通…";
   try{await callStart();b.textContent="挂断";b.classList.add("rec");st.textContent="通话中，直接说话即可"}
-  catch(e){st.className="err";st.textContent=e.name=="NotAllowedError"?"没有麦克风权限，请在浏览器地址栏里允许使用麦克风。":e.message}
+  catch(e){st.className="err";st.textContent=(e.name&&e.name!="Error")?devErr(e,/video|camera|摄像/i.test(String(e.message))?"摄像头":"麦克风"):e.message}
   finally{b.disabled=false}};
 
 /* small helper for building result cards */
@@ -770,7 +866,7 @@ function ulist(items){const u=el("ul");for(const t of items)u.append(el("li","",
     top.append(plan);b.append(top);
     for(const part of p.parts){const c=el("div","pcard");c.append(el("h3","",part.name),el("p","",part.about));
       for(const law of part.laws){const g=el("button","ghost",law);g.onclick=()=>{go("laws");document.querySelector('#w-fields input[value=""]').checked=true;document.querySelector('#w-level input[value=""]').checked=true;$("w-q").value=law;lawsShow()};c.append(g)}
-      const ask=el("button","ghost","讲给我听");ask.onclick=()=>{go("learn");lessonSay("请从头给我讲明白"+p.name+"里的“"+part.name+"”这一部分：它做什么、工作原理、关键的公式和典型数值、常见的设计取舍。我是初学者。")};c.append(ask);b.append(c)}
+      const ask=el("button","ghost tell","讲给我听");ask.onclick=()=>{ask("请从头给我讲明白"+p.name+"里的“"+part.name+"”这一部分：它做什么、工作原理、关键的公式和典型数值、常见的设计取舍。我是初学者。")};c.append(ask);b.append(c)}
     const n=el("div","pcard");n.append(el("h3","","关键数字"),ulist(p.numbers));b.append(n);
     const h=el("div","pcard warn");h.append(el("h3","","难在哪里"),el("p","",p.hard));b.append(h);
     const c2=el("div","pcard");c2.append(el("h3","","该学什么"));for(const cn of p.courses){const g=el("button","ghost",cn);
@@ -782,12 +878,13 @@ function ulist(items){const u=el("ul");for(const t of items)u.append(el("li","",
 (async()=>{const j=await(await api("/api/fitness")).json();for(const a of j.activity)$("h-activity").append(new Option(a,a));
   for(const l of j.limits){const lab=el("label"),inp=el("input"),sp=el("span","",l);inp.type="checkbox";inp.value=l;lab.append(inp,sp);$("h-limits").append(lab)}
   ["h-age","h-height","h-weight","h-target","h-unit","h-activity"].forEach(id=>{const v=load(id);if(v)$(id).value=v;$(id).addEventListener("change",()=>save(id,$(id).value))})})();
+const numIn=id=>{const t=$(id).value.trim().replace(/[，,]/g,".").replace(/[^\d.\-]/g,"");return t===""?NaN:parseFloat(t)};   /* "180,5" and "65公斤" are read as numbers */
 $("h-go").onclick=async()=>{const st=$("h-status"),out=$("h-out"),k=$("h-unit").value=="斤"?0.5:1,u=$("h-unit").value,w=x=>(x/k).toFixed(k==1?1:0)+" "+u;
   const limits=[...document.querySelectorAll("#h-limits input:checked")].map(i=>i.value);
-  const j=await(await api("/api/fitness",{method:"POST",body:JSON.stringify({sex:picked("h-sex"),age:$("h-age").value,height:$("h-height").value,
-    weight:parseFloat($("h-weight").value)*k,target:parseFloat($("h-target").value)*k,activity:$("h-activity").value,limits})})).json();
-  out.textContent="";if(j.error){st.className="err";st.textContent=j.error;return}st.textContent="";const p=j.plan;
-  const s1=el("div","stat");for(const[v,t]of[[p.energy.intake+" 千卡","每天吃进的热量"],[p.pace.kg_per_week/k*1+" "+u+"/周",p.mode=="增重"?"预计增重速度":"预计减重速度"],[p.pace.weeks+" 周","预计用时（约 "+p.pace.months+" 个月）"],
+  const j=await(await api("/api/fitness",{method:"POST",body:JSON.stringify({sex:picked("h-sex"),age:numIn("h-age"),height:numIn("h-height"),
+    weight:numIn("h-weight")*k,target:numIn("h-target")*k,activity:$("h-activity").value,limits})})).json();
+  out.textContent="";if(j.error){st.className="err";st.textContent=j.error;return}st.textContent="";const p=j.plan;setTimeout(()=>{const m=document.querySelector("main");m.scrollTop+=out.getBoundingClientRect().top-m.getBoundingClientRect().top-12},0);
+  const s1=el("div","stat");for(const[v,t]of[[p.energy.intake+" 千卡","每天吃进的热量"],...(p.mode=="保持"?[["保持现在的体重","目标"]]:[[p.pace.kg_per_week/k*1+" "+u+"/周",p.mode=="增重"?"预计增重速度":"预计减重速度"],[p.pace.weeks+" 周","预计用时（约 "+p.pace.months+" 个月）"]]),
     [p.now.bmi+"（"+p.now.class+"）","现在的 BMI"],[p.target.bmi+"（"+p.target.class+"）","目标的 BMI"],[w(p.healthy_range_kg[0])+" 到 "+w(p.healthy_range_kg[1]),"你的健康体重范围"]]){
     const d=el("div");d.append(el("b","",String(v).replace(/(\.\d\d)\d+/,"$1")),el("span","",t));s1.append(d)}out.append(s1);
   if(p.warnings.length){const c=el("div","pcard warn");c.append(el("h3","","请先看这里"),ulist(p.warnings));out.append(c)}
@@ -802,48 +899,64 @@ $("h-go").onclick=async()=>{const st=$("h-status"),out=$("h-out"),k=$("h-unit").
   if(p.exercise.avoid.length)x.append(el("p","","按你选的不方便部位，暂时避开："+p.exercise.avoid.join("、")));
   x.append(el("p","","一周安排："),ulist(p.exercise.week.map(d=>"周"+d.day+"："+d.plan)),el("p","",p.exercise.steps));out.append(x);
   const n=el("div","pcard");n.append(el("h3","","坚持下去的几点"),ulist(p.notes));
-  const ai=el("button","primary","让 AI 按这个方案排出一周食谱");ai.onclick=()=>{go("learn");lessonSay("请按下面的"+p.mode+"方案，给我排出一周七天的具体食谱（家常中餐，写明每样食物的大致分量），并在最后列出采购清单。每天热量约 "+p.energy.intake+" 千卡，蛋白质约 "+p.food.protein_g+" 克，各餐分配为"+p.food.meals.map(m=>m.name+" "+m.kcal).join("、")+" 千卡。少油少盐，不喝含糖饮料。")};
+  const ai=el("button","primary","让 AI 按这个方案排出一周食谱");ai.onclick=()=>{ask("请按下面的"+p.mode+"方案，给我排出一周七天的具体食谱（家常中餐，写明每样食物的大致分量），并在最后列出采购清单。每天热量约 "+p.energy.intake+" 千卡，蛋白质约 "+p.food.protein_g+" 克，各餐分配为"+p.food.meals.map(m=>m.name+" "+m.kcal).join("、")+" 千卡。少油少盐，不喝含糖饮料。")};
   n.append(ai,el("p","hint","依据：Mifflin-St Jeor 公式、世界卫生组织身体活动指南、《中国居民膳食指南》、中国成人体重判定标准。这是面向健康成年人的一般性建议，不能代替医生的诊疗。"));out.append(n)};
+
+/* lab: jump from an experiment to the laws it uses, or ask for an explanation */
+$("lab-laws").onclick=e=>{const b=e.target.closest("[data-law]");if(!b)return;go("laws");document.querySelector('#w-fields input[value=""]').checked=true;document.querySelector('#w-level input[value=""]').checked=true;$("w-q").value=b.dataset.law;lawsShow()};
+$("lab-ask").onclick=()=>{const d=window.LAB.describe();
+  ask("我在虚拟实验室做“"+d.name+"”实验。当前的设置是："+d.settings+"。读数是："+d.readings+"。"+(d.note?"实验室给出的提示是："+d.note:"")+"请从头给我讲明白这个实验背后的原理：为什么是这个结果，改变每个条件会怎样、为什么，现实中它在哪里用得上、什么时候会出问题。再建议我接着试哪几组设置、各能看到什么。我是初学者。")};
 
 /* laws: a reference that lives in the app itself */
 let LAWS=[],FINFO={};
-function lawsShow(){const q=$("w-q").value.trim().toLowerCase(),f=picked("w-field"),box=$("w-list");box.textContent="";
-  const lv=picked("w-level");const hit=LAWS.filter(l=>(!f||l.field==f)&&(!lv||l.level==lv)&&(!q||(l.name+l.formula+l.meaning+l.field).toLowerCase().includes(q)));
+const lawNorm=t=>t.toLowerCase().replace(/[\s*·×^_（）()，,。、“”"'：:]/g,"").replace(/²/g,"2").replace(/³/g,"3");
+const LAWALIAS={newton:"牛顿",ohm:"欧姆",kepler:"开普勒",maxwell:"麦克斯韦",einstein:"质能",bayes:"贝叶斯",fourier:"傅里叶",coulomb:"库仑",faraday:"法拉第",bernoulli:"伯努利",hooke:"胡克",snell:"折射",carnot:"卡诺",pid:"pid",moore:"摩尔定律",shannon:"香农",amdahl:"阿姆达尔",pythagor:"勾股",taylor:"泰勒",euler:"欧拉",gauss:"高斯",boltzmann:"玻尔兹曼",planck:"普朗克",kirchhoff:"基尔霍夫",ampere:"安培",lorentz:"洛伦兹",doppler:"多普勒",arrhenius:"阿伦尼乌斯",nernst:"能斯特",nyquist:"奈奎斯特"};
+function lawsShow(){const raw=$("w-q").value.trim(),f=picked("w-field"),box=$("w-list");box.textContent="";let q=lawNorm(raw);
+  for(const k in LAWALIAS)if(q&&q.startsWith(k.slice(0,Math.max(4,Math.min(k.length,q.length)))))q=LAWALIAS[k];
+  const words=raw.toLowerCase().split(/\s+/).filter(Boolean).map(lawNorm).filter(Boolean);
+  const lv=picked("w-level");const hit=LAWS.filter(l=>{if((f&&l.field!=f)||(lv&&l.level!=lv))return false;if(!q)return true;const t=l.norm||(l.norm=lawNorm(l.name+l.formula+l.meaning+l.field));return t.includes(q)||(words.length>1&&words.every(w=>t.includes(w)))});
   $("w-count").textContent="共 "+hit.length+" 条"+(hit.some(l=>l.example)?"，其中 "+hit.filter(l=>l.example).length+" 条带例题":"");
+  if(!hit.length){const d=document.createElement("div");d.className="law";const m=document.createElement("p");m.textContent="没有找到“"+raw+"”。可以只输入一个关键词（如“牛顿”“欧姆”“熵”“F=ma”），或把上面的领域和深度切回“全部”。库里没有的内容，可以直接问：";
+    const b=document.createElement("button");b.className="ghost tell";b.textContent="让 AI 讲“"+raw.slice(0,20)+"”";b.onclick=()=>ask("请从头给我讲明白“"+raw+"”：它是什么、公式和每个符号的含义、怎么用（带一道例题）、什么情况下不成立。我是初学者。");d.append(m,b);box.append(d)}
   if(f&&FINFO[f]&&!q){const i=FINFO[f],d=document.createElement("div");d.className="law finfo";const h=document.createElement("h3");h.textContent=f+" · 领域概览";d.append(h);
     for(const[t,v]of[["研究什么",i.about],["主要分支",i.branches.join("、")],["先学什么",i.before],["经典教材",i.books.join("；")]]){
       const pp=document.createElement("p"),bb=document.createElement("b");bb.textContent=t+"：";pp.append(bb,v);d.append(pp)}box.append(d)}
   for(const l of hit){const d=document.createElement("div");d.className="law";const h=document.createElement("h3");h.textContent=l.name;
     const sm=document.createElement("small");sm.textContent=l.field+(l.level=="进阶"?" · 进阶":"");h.append(sm);const c=document.createElement("code");c.textContent=l.formula;
     const m=document.createElement("p");m.textContent=l.meaning;const k=document.createElement("p");k.className="cond";k.textContent="适用条件："+l.holds;
-    const b=document.createElement("button");b.className="ghost";b.textContent="讲给我听";b.style.marginTop="6px";
-    b.onclick=()=>{go("learn");lessonSay("请从头给我讲明白“"+l.name+"”："+l.formula+"。它说的是什么、每个符号的含义、怎么来的、怎么用（带一道例题）、什么情况下不成立。"+(l.level=="进阶"?"这是进阶内容：先告诉我学懂它需要哪些前置知识，我没学过的先补上，再讲它本身。":""))};
+    const b=document.createElement("button");b.className="ghost tell";b.textContent="讲给我听";b.style.marginTop="6px";
+    b.onclick=()=>{ask("请从头给我讲明白“"+l.name+"”："+l.formula+"。它说的是什么、每个符号的含义、怎么来的、怎么用（带一道例题）、什么情况下不成立。"+(l.level=="进阶"?"这是进阶内容：先告诉我学懂它需要哪些前置知识，我没学过的先补上，再讲它本身。":""))};
     d.append(h,c,m,k);
     if(l.example){const det=document.createElement("details"),su=document.createElement("summary");su.textContent="例题";det.append(su);
       const qq=document.createElement("p");qq.textContent=l.example.q;det.append(qq);const ol=document.createElement("ol");
       for(const st of l.example.steps){const li=document.createElement("li");li.textContent=st;ol.append(li)}det.append(ol);
       const aa=document.createElement("p");const ab=document.createElement("b");ab.textContent="答：";aa.append(ab,l.example.a);det.append(aa);d.append(det)}
-    d.append(b);box.append(d)}}
+    d.append(b);
+    for(const[id,nm]of(window.LAB?window.LAB.forLaw(l.name):[])){const lb=document.createElement("button");lb.className="ghost";lb.textContent="去实验室动手："+nm;lb.style.margin="6px 0 0 8px";lb.onclick=()=>{go("lab");window.LAB.open(id);window.LAB.render()};d.append(lb)}
+    box.append(d)}}
 (async()=>{const j=await(await api("/api/laws")).json();LAWS=j.laws;FINFO=j.info||{};const box=$("w-fields");
   for(const[v,t]of[["","全部"],...j.fields.map(f=>[f,f])]){const l=document.createElement("label"),i=document.createElement("input"),sp=document.createElement("span");
     i.type="radio";i.name="w-field";i.value=v;i.checked=!v;sp.textContent=t;l.append(i,sp);box.append(l)}
   box.onchange=lawsShow;$("w-level").onchange=lawsShow;$("w-q").oninput=lawsShow;lawsShow()})();
 
 /* learn */
-const SUBJECTS=["人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","电子技术","计算机原理","电脑硬件","汽车工程","机器人","智能手机原理","外骨骼与可穿戴机器人","外语","思维与表达","心理与人际","身体与健康","理财与法律常识","我想做…"];let lesson=[];
-SUBJECTS.forEach((v,i)=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="e-subject" value="${v}" ${i?"":"checked"}><span>${v}</span>`;$("e-subject").append(l)});
+const SUBJECTS=["自由提问","人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","电子技术","计算机原理","电脑硬件","汽车工程","机器人","智能手机原理","外骨骼与可穿戴机器人","外语","思维与表达","心理与人际","身体与健康","理财与法律常识","我想做…"];let lesson=[];
+SUBJECTS.forEach((v,i)=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="e-subject" value="${v}" ${i==1?"checked":""}><span>${v}</span>`;$("e-subject").append(l)});
+const FREE="自由提问";   /* a thread of its own: questions sent from the reference, the lab, the product maps and the weight planner land here, not in whatever lesson was open */
+function ask(text){const r=document.querySelector('#e-subject input[value="'+FREE+'"]');r.checked=true;$("e-topic").value="";lessonSwitch();go("learn");lessonSay(text)}
+function chatIntoView(){const pane=$("e-out").closest(".pane"),m=document.querySelector("main"),r=pane.getBoundingClientRect(),mr=m.getBoundingClientRect();if(r.top<mr.top||r.top>mr.top+mr.height*0.45)m.scrollTop+=r.top-mr.top-10}
 const lessonKey=()=>"lesson."+picked("e-subject")+"."+$("e-topic").value.trim();
 function lessonShow(){const out=$("e-out");out.textContent="";for(const m of lesson){const d=document.createElement("div");d.className="msg"+(m.role=="user"?" me":"");renderMsg(d,m.content);out.append(d)}
   out.scrollTop=out.scrollHeight}
 function lessonLoad(){try{lesson=JSON.parse(load(lessonKey())||"[]")}catch{lesson=[]}lessonShow()}
 async function lessonSay(text){text=text.trim();if(!text||$("e-go").disabled)return;hush();
-  lesson.push({role:"user",content:text});lessonShow();$("e-in").value="";
+  lesson.push({role:"user",content:text});lessonShow();$("e-in").value="";chatIntoView();
   await busy($("e-go"),$("e-status"),async()=>{const d=document.createElement("div");d.className="msg";$("e-out").append(d);
-    try{await stream("/api/learn",{subject:subjectName(),level:$("e-level").value,messages:lesson,lesson:lessonNow},
+    try{await stream("/api/learn",{subject:subjectName(),level:$("e-level").value,messages:lesson,lesson:picked("e-subject")==FREE?"":lessonNow},
         m=>{if(m.t){d.append(m.t);$("e-out").scrollTop=$("e-out").scrollHeight}});
       const reply=d.textContent;lesson.push({role:"assistant",content:reply});save(lessonKey(),JSON.stringify(lesson.slice(-40)));
       renderMsg(d,reply);$("e-out").scrollTop=$("e-out").scrollHeight;if($("e-speak").checked)speak(reply);
-      if(lessonNow&&reply.includes("【本节完成】")){let done=[];try{done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}   /* a lesson counts only once the tutor confirms mastery */
+      if(lessonNow&&picked("e-subject")!=FREE&&reply.includes("【本节完成】")){let done=[];try{done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}   /* a lesson counts only once the tutor confirms mastery */
         if(!done.includes(lessonNow)){done.push(lessonNow);save("done."+lessonKey(),JSON.stringify(done))}roadShow()}}
     catch(e){lesson.pop();d.remove();lessonShow();throw e}})}
 $("e-go").onclick=()=>lessonSay($("e-in").value);
@@ -855,7 +968,7 @@ $("e-review").onclick=()=>{let done=[];try{done=JSON.parse(load("done."+lessonKe
 $("e-speak").onchange=()=>{if(!$("e-speak").checked)hush()};
 $("e-clear").onclick=()=>{hush();lesson=[];lessonNow="";save(lessonKey(),"[]");save("now."+lessonKey(),"");lessonShow()};
 const making=()=>picked("e-subject")=="我想做…";
-const subjectName=()=>making()?"制作："+$("e-topic").value.trim():picked("e-subject")+($("e-topic").value.trim()?"："+$("e-topic").value.trim():"");
+const subjectName=()=>making()?"制作："+$("e-topic").value.trim():picked("e-subject")==FREE?"答疑（学生随时提出的问题，不属于某一门固定课程）":picked("e-subject")+($("e-topic").value.trim()?"："+$("e-topic").value.trim():"");
 let lessonNow="";
 function roadShow(){const box=$("e-road");box.textContent="";let road=null,done=[],builtin=false;
   try{road=JSON.parse(load("road."+lessonKey())||"null");done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}
@@ -863,7 +976,9 @@ function roadShow(){const box=$("e-road");box.textContent="";let road=null,done=
   $("e-map").textContent=making()?"规划怎么做：要学什么、用什么、每一步":builtin?"换成按我的情况生成的路线":"生成学习路线（从零到顶尖）";
   $("e-topic").placeholder=making()?"想做什么？如：会避障的小车、自己的聊天机器人、太阳能充电器、一个记账 App":"如：微积分、相对论、化学键、排序算法、搭建 AI 模型、英语口语；也可以写几门结合，如 物理 + 编程：模拟行星运动";
   $("e-topic").previousSibling.textContent=making()?"想做什么":"具体想学什么（可不填）";
-  if(!road){$("e-mapst").textContent="";return}
+  const hasBuiltin=!!(ST.courses&&ST.courses[picked("e-subject")]&&(!$("e-topic").value.trim()||picked("e-subject")=="外语"));$("e-back").hidden=!(road&&!builtin&&hasBuiltin);
+  $("e-map").hidden=picked("e-subject")==FREE;
+  if(!road){$("e-mapst").textContent=picked("e-subject")==FREE?"这里可以问任何问题，不属于哪一门课。从定律库、实验室、造物图谱点“讲给我听”，也会来到这里。":"";return}
   const total=road.reduce((n,s)=>n+s.topics.length,0);$("e-mapst").className="hint";
   $("e-mapst").textContent=(builtin?"内置课程　":"")+"已掌握 "+done.length+" / "+total+" 节";
   road.forEach((st,i)=>{const d=document.createElement("details");d.className="stage";d.open=st.topics.some(t=>!done.includes(t))&&!box.querySelector("details[open]");
@@ -877,8 +992,10 @@ function roadShow(){const box=$("e-road");box.textContent="";let road=null,done=
 $("e-map").onclick=async()=>{const b=$("e-map"),st=$("e-mapst");b.disabled=true;st.className="hint";st.textContent="正在规划…";
   try{if(making()&&!$("e-topic").value.trim())throw new Error("请先在上面填写想做什么。");
     const j=await(await api("/api/roadmap",{method:"POST",body:JSON.stringify(making()?{kind:"plan",subject:$("e-topic").value.trim(),level:$("e-level").value}:{subject:subjectName(),level:$("e-level").value})})).json();
-    if(j.error)throw new Error(j.error);save("road."+lessonKey(),JSON.stringify(j.stages));save("done."+lessonKey(),"[]");roadShow()}
+    if(j.error)throw new Error(j.error);if(!load("road."+lessonKey()))save("doneb."+lessonKey(),load("done."+lessonKey())||"[]");   /* keep the built-in course's progress */
+    save("road."+lessonKey(),JSON.stringify(j.stages));save("done."+lessonKey(),"[]");roadShow()}
   catch(e){st.className="err";st.textContent=e.message}finally{b.disabled=false}};
+$("e-back").onclick=()=>{save("road."+lessonKey(),"");save("done."+lessonKey(),load("doneb."+lessonKey())||"[]");roadShow()};
 const lessonSwitch=()=>{$("e-mapst").textContent="";lessonNow=load("now."+lessonKey());lessonLoad();roadShow()};
 $("e-subject").onchange=lessonSwitch;$("e-topic").onchange=lessonSwitch;lessonSwitch();
 
@@ -906,7 +1023,7 @@ async function refresh(){const s=await(await api("/api/state")).json();PROV=s.pr
     const name=document.createElement("span");name.textContent=p.name;
     const inp=document.createElement("input");inp.type="password";inp.autocomplete="off";inp.dataset.key=k;inp.setAttribute("aria-label",p.name+" 密钥");
     inp.placeholder=s.keys[k]?"已保存，留空则不修改":"粘贴密钥";
-    const st=document.createElement("span");st.className="st"+(s.keys[k]?" ok":"");st.id="s-st-"+k;st.textContent=s.keys[k]?"✓ 已保存":"";
+    const st=document.createElement("span"),msg=document.createElement("span");st.className="st"+(s.keys[k]?" ok":"");st.id="s-box-"+k;msg.id="s-st-"+k;msg.textContent=s.keys[k]?"✓ 已保存":"";st.append(msg);
     if(s.keys[k]){const del=document.createElement("button");del.className="ghost";del.textContent="删除";del.style.marginLeft="8px";
       del.onclick=async()=>{await api("/api/settings",{method:"POST",body:JSON.stringify({remove:[k]})});refresh()};st.append(del)}
     row.append(name,inp,st);kb.append(row)}
@@ -930,17 +1047,22 @@ $("s-save").onclick=()=>busy($("s-save"),$("s-status"),async()=>{
   document.querySelectorAll("#s-roles input").forEach(x=>models[x.dataset.model]=x.value);
   await api("/api/settings",{method:"POST",body:JSON.stringify({keys,route,models,urls:{custom:$("s-curl").value},realtime_ws_url:$("s-rwurl").value})});
   await refresh();let bad=0;
-  for(const k of Object.keys(keys)){if(k=="custom")continue;const st=$("s-st-"+k);st.className="st";st.textContent="测试中…";
-    try{const m=await stream("/api/test",{provider:k});st.className="st ok";st.textContent=m.skipped?"已保存":"✓ 可用";if(m.skipped)st.title=m.skipped}
-    catch(e){bad++;st.className="st bad";st.textContent="✗ 不可用";st.title=e.message;$("s-status").dataset.err=PROV[k].name+"："+e.message}}
-  setTimeout(()=>{const el=$("s-status");if(bad){el.className="err";el.textContent=el.dataset.err}else{el.className="hint";el.textContent="✓ 已保存"}},0)});
+  const todo=Object.keys(keys);if($("s-curl").value.trim()&&!todo.includes("custom"))todo.push("custom");let good=0,note="";
+  for(const k of todo){const st=$("s-st-"+k),box=$("s-box-"+k)||st;box.className="st";st.textContent="测试中…";
+    try{const m=await stream("/api/test",{provider:k});box.className="st ok";st.textContent=m.skipped?"已保存，还没测试":"✓ 可用";if(m.skipped)note=m.skipped;else good++}
+    catch(e){bad++;box.className="st bad";st.textContent="✗ 不可用";$("s-status").dataset.err=(PROV[k]?PROV[k].name.split("（")[0]:"自定义接口")+"："+plain(e)}}
+  if(bad&&!good)$("banner").style.display="block";
+  setTimeout(()=>{const el=$("s-status");if(bad){el.className="err";el.textContent=el.dataset.err+"　这个密钥已经保存，但用不了：请检查有没有复制完整、账户里有没有余额，或者点“删除”换一个。"}else{el.className="hint";el.textContent=note?"✓ 已保存。"+note:"✓ 已保存"}},0)});
 $("upd").onclick=async()=>{go("settings");const el=$("s-upd");el.textContent="正在检查…";
   const u=await(await api("/api/update")).json();
   if(u.error)el.textContent=u.error;else if(!u.newer)el.textContent="已经是最新版本。";
   else{el.textContent="发现新版本 "+u.latest+"　";const b=document.createElement("button");b.className="ghost";b.textContent="立即更新";
     b.onclick=async()=>{b.disabled=true;try{const m=await stream("/api/update",{});el.textContent=m.message}catch(e){el.textContent=e.message}};el.append(b)}};
-$("upd").onkeydown=e=>{if(e.key=="Enter")$("upd").click()};
+$("upd").onkeydown=e=>{if(e.key=="Enter")$("upd").click()};$("upd2").onclick=()=>$("upd").click();
 refresh();
+</script>
+<script>
+/*__LABJS__*/
 </script>
 </body>
 </html>
