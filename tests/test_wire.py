@@ -252,7 +252,8 @@ def test_laws_and_new_courses():
     from fanyi import courses, laws
 
     rows = laws.as_dicts()
-    assert len(rows) >= 110 and len(laws.FIELDS) == 10
+    assert len(rows) >= 330 and len(laws.FIELDS) == 14
+    assert all(len(r) == 5 for r in laws.LAWS)
     assert len({r["name"] for r in rows}) == len(rows)                 # no duplicate entries
     assert all(r["formula"] and r["meaning"] and r["holds"] for r in rows)
     ohm = next(r for r in rows if r["name"] == "欧姆定律")
@@ -263,3 +264,15 @@ def test_laws_and_new_courses():
     for name, stages in courses.COURSES.items():
         names = [n for _, _, ls in stages for n, _ in ls]
         assert len(names) == len(set(names)), name
+
+
+def test_every_lesson_has_points():
+    from fanyi import courses
+    from fanyi.courses_points import POINTS
+
+    missing = [(c, n) for c, st in courses.COURSES.items() for _, _, ls in st for n, pts in ls if not pts]
+    assert missing == []
+    for course, extra in POINTS.items():                       # no points written for a lesson that does not exist
+        names = {n for _, _, ls in courses.COURSES[course] for n, _ in ls}
+        assert set(extra) <= names, (course, set(extra) - names)
+    assert "配方法" in courses.brief("数学", "一元二次方程") and "迪杰斯特拉" in courses.brief("算法与编程", "最短路径")

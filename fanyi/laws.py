@@ -134,7 +134,13 @@ LAWS = [
     ("信息与计算", "摩尔定律", "芯片上的晶体管数目大约每两年翻一倍", "半导体行业几十年的发展节奏。", "这是经验性的观察，不是自然定律，近年已明显放缓。"),
 ]
 
-FIELDS = list(dict.fromkeys(row[0] for row in LAWS))
+from .laws_more import MORE  # noqa: E402
+
+LAWS = LAWS + MORE
+# Keep each field's entries together, fields in the order they first appear.
+_order = list(dict.fromkeys(row[0] for row in LAWS))
+LAWS = sorted(LAWS, key=lambda row: _order.index(row[0]))
+FIELDS = _order
 
 
 def as_dicts() -> list[dict]:

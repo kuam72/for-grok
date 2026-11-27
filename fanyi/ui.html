@@ -409,7 +409,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
 </section>
 
 <section id="laws">
-  <h1>定律与公式</h1><p class="sub">物理、化学、数学、电子等领域的基本定律。这些内容写在软件里，不联网也能查；点“讲给我听”由 AI 从头讲解。</p>
+  <h1>定律与公式</h1><p class="sub">物理、化学、数学、电子、工程、生物等领域的定律、公式和常数。这些内容写在软件里，不联网也能查；点“讲给我听”由 AI 从头讲解。</p>
   <div class="bar"><label class="field" style="flex:1;min-width:200px">搜索<input type="text" id="w-q" placeholder="如：牛顿、欧姆、熵、F = m*a"></label></div>
   <div class="chips bar" id="w-fields" role="radiogroup" aria-label="领域"></div>
   <p class="hint" id="w-count"></p>
@@ -492,7 +492,7 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g
 const TILES={text:["文本翻译","任何语言互译，多种文体和译法","#1f8f76"],live:["实时翻译","同声传译，像打电话一样对话","#d6457a"],
   image:["识图","拍照翻译，就图片提问","#a45bd1"],scan:["扫描","圈出画面里的东西并讲解","#0fa3b1"],
   audio:["语音转文字","录音、视频转成文字和字幕","#e0723a"],file:["文件翻译","Word、PDF、字幕、代码注释","#3b6fd4"],
-  learn:["学习","从零开始的课程，随时提问","#c99a1e"],laws:["定律与公式","物理、化学、数学、电子的基本定律","#7a5cc7"],code:["人话 ↔ 代码","说需求出代码，把报错讲明白","#64748b"]};
+  learn:["学习","从零开始的课程，随时提问","#c99a1e"],laws:["定律与公式","十四个领域的定律、公式和常数","#7a5cc7"],code:["人话 ↔ 代码","说需求出代码，把报错讲明白","#64748b"]};
 for(const[k,[name,desc,h]]of Object.entries(TILES)){const b=document.createElement("button");b.className="tile";b.dataset.go=k;
   b.style.setProperty("--h",h);b.style.setProperty("--hb",h+"22");
   const i=document.createElement("i");i.append(document.querySelector('nav [data-go="'+k+'"] svg').cloneNode(true));

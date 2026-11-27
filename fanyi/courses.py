@@ -333,6 +333,18 @@ ELECTRONICS = [
 COURSES = {"科学基础": BASICS, "电子技术": ELECTRONICS, "汽车工程": AUTO, "机器人": ROBOTICS, "工程与创造": MAKING, "人工智能": AI, "数学": MATH, "物理": PHYSICS, "化学": CHEMISTRY, "算法与编程": PROGRAMMING}
 
 
+def _fill_points() -> None:
+    """Give every lesson that only has a title its teaching points."""
+    from .courses_points import POINTS
+
+    for name, extra in POINTS.items():
+        COURSES[name] = [(t, g, [(lesson, pts or extra.get(lesson, "")) for lesson, pts in lessons])
+                         for t, g, lessons in COURSES[name]]
+
+
+_fill_points()
+
+
 def outline(subject: str) -> list[dict]:
     """The course as the interface shows it: stages with lesson titles."""
     return [{"title": t, "goal": g, "topics": [name for name, _ in lessons]} for t, g, lessons in COURSES.get(subject, [])]
