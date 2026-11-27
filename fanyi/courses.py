@@ -330,9 +330,12 @@ ELECTRONICS = [
     ]),
 ]
 
+from .courses_hw import HARDWARE, LANGUAGE  # noqa: E402
+from .courses_life import COMPUTER, HEALTH, MONEY, PEOPLE, THINKING  # noqa: E402
 from .courses_products import EXO, PHONE  # noqa: E402
 
-COURSES = {"智能手机原理": PHONE, "外骨骼与可穿戴机器人": EXO, "科学基础": BASICS, "电子技术": ELECTRONICS, "汽车工程": AUTO, "机器人": ROBOTICS, "工程与创造": MAKING, "人工智能": AI, "数学": MATH, "物理": PHYSICS, "化学": CHEMISTRY, "算法与编程": PROGRAMMING}
+COURSES = {"电脑硬件": HARDWARE, "外语": LANGUAGE, "计算机原理": COMPUTER, "思维与表达": THINKING, "心理与人际": PEOPLE, "身体与健康": HEALTH, "理财与法律常识": MONEY,
+           "智能手机原理": PHONE, "外骨骼与可穿戴机器人": EXO, "科学基础": BASICS, "电子技术": ELECTRONICS, "汽车工程": AUTO, "机器人": ROBOTICS, "工程与创造": MAKING, "人工智能": AI, "数学": MATH, "物理": PHYSICS, "化学": CHEMISTRY, "算法与编程": PROGRAMMING}
 
 
 def _fill_points() -> None:
@@ -354,7 +357,7 @@ def outline(subject: str) -> list[dict]:
 
 def brief(subject: str, lesson: str) -> str:
     """What the tutor must cover in this lesson, with where it sits in the course."""
-    stages = COURSES.get(subject) or []
+    stages = COURSES.get(subject.split("：")[0]) or []   # "外语：日语" follows the 外语 course
     for i, (title, goal, lessons) in enumerate(stages):
         for j, (name, points) in enumerate(lessons):
             if name == lesson:

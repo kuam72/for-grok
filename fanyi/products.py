@@ -103,6 +103,11 @@ PRODUCTS = {
 }
 
 
+from .products_more import MORE_PRODUCTS  # noqa: E402
+
+PRODUCTS.update(MORE_PRODUCTS)
+
+
 def as_dicts() -> list[dict]:
     return [{"name": name, "summary": p["summary"],
              "parts": [{"name": n, "about": a, "laws": laws} for n, a, laws in p["parts"]],

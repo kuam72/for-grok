@@ -140,9 +140,11 @@ from .laws_more import MORE  # noqa: E402
 from .laws_body import BODY  # noqa: E402
 from .laws_deep import DEEP  # noqa: E402
 from .laws_eng import ENGINEERING  # noqa: E402
+from .laws_wide import WIDE  # noqa: E402
 
-ADVANCED_NAMES = {row[1] for row in ADVANCED} | {row[1] for row in ENGINEERING + DEEP + BODY if row[5] == "进阶"}
-LAWS = LAWS + MORE + ADVANCED + [row[:5] for row in ENGINEERING + DEEP + BODY]
+_LEVELLED = ENGINEERING + DEEP + BODY + WIDE
+ADVANCED_NAMES = {row[1] for row in ADVANCED} | {row[1] for row in _LEVELLED if row[5] == "进阶"}
+LAWS = LAWS + MORE + ADVANCED + [row[:5] for row in _LEVELLED]
 # Keep each field's entries together, fields in the order they first appear.
 _order = list(dict.fromkeys(row[0] for row in LAWS))
 LAWS = sorted(LAWS, key=lambda row: _order.index(row[0]))

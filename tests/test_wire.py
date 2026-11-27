@@ -252,7 +252,7 @@ def test_laws_and_new_courses():
     from fanyi import courses, laws
 
     rows = laws.as_dicts()
-    assert len(rows) >= 650 and len(laws.FIELDS) == 18
+    assert len(rows) >= 760 and len(laws.FIELDS) == 18
     assert sum(r["level"] == "进阶" for r in rows) >= 170 and {r["level"] for r in rows} == {"基础", "进阶"}
     assert all(len(r) == 5 for r in laws.LAWS)
     assert len({r["name"] for r in rows}) == len(rows)                 # no duplicate entries
@@ -345,7 +345,7 @@ def test_worked_examples_are_numerically_right():
     from fanyi.laws_fields import FIELD_INFO
 
     names = {r[1] for r in laws.LAWS}
-    assert len(EXAMPLES) >= 90 and set(EXAMPLES) <= names
+    assert len(EXAMPLES) >= 120 and set(EXAMPLES) <= names
     for name, (question, steps, answer, checks) in EXAMPLES.items():
         assert question and steps and checks, name
         for expr, value, shown in checks:
@@ -363,7 +363,7 @@ def test_products_reference_real_entries():
     from fanyi import courses, laws, products
 
     names = {r[1] for r in laws.LAWS}
-    assert {"智能手机", "外骨骼"} <= set(products.PRODUCTS) and len(products.PRODUCTS) >= 6
+    assert {"智能手机", "外骨骼", "计算机", "芯片", "锂离子电池", "运载火箭"} <= set(products.PRODUCTS) and len(products.PRODUCTS) >= 15
     for name, prod in products.PRODUCTS.items():
         assert len(prod["parts"]) >= 5 and prod["numbers"] and prod["hard"] and prod["first"], name
         for part, about, refs in prod["parts"]:
@@ -398,3 +398,23 @@ def test_weight_plan_numbers_and_safety():
     assert same["pace"]["weeks"] == 0 and same["energy"]["deficit"] == 0
     with pytest.raises(ValueError):
         fitness.plan("男", 30, 17, 70, 60)
+
+
+def test_gain_plan_and_new_courses():
+    from fanyi import courses, fitness
+
+    g = fitness.plan("男", 25, 178, 58, 68, "轻度（每周运动 1 到 3 天）", [])
+    assert g["mode"] == "增重" and g["target"]["to_gain_kg"] == 10 and g["energy"]["intake"] > g["energy"]["tdee"]
+    assert 0.25 <= g["pace"]["kg_per_week"] <= 0.5 and g["pace"]["weeks"] > 15            # slow enough to be mostly muscle
+    assert sum("力量训练" in d["plan"] for d in g["exercise"]["week"]) == 3
+    kcal = g["food"]["protein_g"] * 4 + g["food"]["fat_g"] * 9 + g["food"]["carb_g"] * 4
+    assert abs(kcal - g["energy"]["intake"]) < 40 and any("低于健康范围" in w for w in g["warnings"])
+    heavy = fitness.plan("男", 30, 170, 68, 80)
+    assert any("上限" in w for w in heavy["warnings"])
+    assert fitness.plan("男", 35, 175, 90, 75)["mode"] == "减重" and fitness.plan("男", 30, 175, 70, 70)["mode"] == "保持"
+
+    for name, stages in (("计算机原理", 8), ("电脑硬件", 7), ("外语", 5), ("思维与表达", 3), ("心理与人际", 3), ("身体与健康", 4), ("理财与法律常识", 3)):
+        assert len(courses.outline(name)) == stages, name
+    assert "多相降压" in courses.brief("电脑硬件", "供电模块") and "RISC-V" in courses.brief("计算机原理", "指令集")
+    assert courses.brief("外语：日语", "发音系统").startswith("This lesson: 发音系统")      # any language follows the built-in route
+    assert sum(len(l) for st in courses.COURSES.values() for _, _, l in st) >= 540

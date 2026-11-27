@@ -70,10 +70,12 @@ def plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: fl
         target_kg = healthy_low
         target_bmi = 18.5
     to_lose = weight_kg - target_kg
+    if to_lose < 0:
+        return _gain(sex, age, height_cm, weight_kg, target_kg, activity, limits, bmi, target_bmi, bmr, tdee, healthy_low, healthy_high)
     if to_lose > 0 and bmi < 24:
         warnings.append("你现在的体重已经在健康范围内。如果只是想让体形更好，增加力量训练、保持体重往往比继续减重更有效。")
     if to_lose <= 0:
-        warnings.append("目标体重不低于现在的体重，下面给出的是保持体重的方案。")
+        warnings.append("目标体重与现在相同，下面给出的是保持体重的方案。")
 
     # Diet deficit: a quarter of expenditure, between 300 and 750 kcal, never below the floor.
     deficit = 0.0 if to_lose <= 0 else max(300.0, min(750.0, 0.25 * tdee))
@@ -116,6 +118,7 @@ def plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: fl
         warnings.append("关节或腰背的问题如果伴有持续疼痛、肿胀或夜间痛，请先就医明确原因；运动以不引起疼痛为准。")
 
     return {
+        "mode": "减重" if to_lose > 0 else "保持",
         "now": {"weight_kg": round(weight_kg, 1), "bmi": round(bmi, 1), "class": bmi_class(bmi)},
         "target": {"weight_kg": round(target_kg, 1), "bmi": round(target_bmi, 1), "class": bmi_class(target_bmi), "to_lose_kg": round(max(0, to_lose), 1)},
         "healthy_range_kg": [round(healthy_low, 1), round(healthy_high, 1)],
@@ -142,6 +145,67 @@ def plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: fl
         "notes": ["体重每天会有一两斤的波动，每周固定一天早晨空腹称重，看几周的趋势。", "每晚睡够 7 小时，睡眠不足会让人更饿、更难坚持。",
                   "连续三四周体重不动属于正常的平台期，先检查实际吃的量和活动量，再小幅调整，不要大幅节食。",
                   "体重每下降 5 公斤重新算一次，因为身体的消耗会随体重下降。", "孕期、哺乳期、有慢性病、正在服药或有进食障碍病史的人不适用本方案，请咨询医生。"],
+    }
+
+
+def _gain(sex, age, height_cm, weight_kg, target_kg, activity, limits, bmi, target_bmi, bmr, tdee, healthy_low, healthy_high) -> dict:
+    """A plan for gaining weight, aimed at muscle rather than fat."""
+    warnings = []
+    to_gain = target_kg - weight_kg
+    surplus = 300.0 if bmi >= 22 else 450.0        # a small surplus keeps most of the gain lean
+    intake = tdee + surplus
+    weekly = surplus * 7 / KCAL_PER_KG
+    weeks = to_gain / weekly
+    protein_g = 1.8 * weight_kg
+    fat_g = 0.28 * intake / 9
+    carb_g = max(0.0, (intake - protein_g * 4 - fat_g * 9) / 4)
+    if target_bmi >= 24:
+        warnings.append(f"目标体重对应的 BMI 为 {target_bmi:.1f}，已超过健康体重上限（约 {healthy_high:.1f} 公斤）。除非增加的主要是肌肉，否则不建议增到这么重。")
+    if bmi < 18.5:
+        warnings.append("你现在的体重低于健康范围。如果是近期不明原因地变瘦，或伴有乏力、食欲差，请先去医院检查。")
+    if age < 18:
+        warnings.append("未成年人处在生长发育期，体重问题请由家长陪同咨询医生。")
+    if age >= 65:
+        warnings.append("65 岁以上增重的重点是保住和增加肌肉，力量训练前请先咨询医生。")
+    if "心肺或血压问题" in limits:
+        warnings.append("有心脏、肺或血压方面的问题，开始力量训练前必须先经医生评估，用力时不要憋气。")
+    if limits:
+        warnings.append("关节或腰背的问题如果伴有持续疼痛、肿胀或夜间痛，请先就医明确原因；训练以不引起疼痛为准。")
+    chosen = [e for e in EXERCISES if not (e[3] & set(limits))]
+    strength = [e for e in chosen if e[2] == "力量"]
+    cardio = [e for e in sorted([e for e in chosen if e[2] == "有氧"], key=lambda e: e[1]) if e[1] <= 5.0][:2]
+    s_names = "、".join(x[0].split("（")[0] for x in strength[:3]) or "不引起疼痛的力量练习"
+    c_name = cardio[-1][0] if cardio else "轻松的活动"
+    week = [{"day": "一", "plan": f"力量训练：{s_names}，约 45 分钟"}, {"day": "二", "plan": f"{c_name} 20 到 30 分钟"},
+            {"day": "三", "plan": f"力量训练：{s_names}，约 45 分钟"}, {"day": "四", "plan": "休息"},
+            {"day": "五", "plan": f"力量训练：{s_names}，约 45 分钟"}, {"day": "六", "plan": f"{c_name} 20 到 30 分钟"}, {"day": "日", "plan": "休息"}]
+    return {
+        "mode": "增重",
+        "now": {"weight_kg": round(weight_kg, 1), "bmi": round(bmi, 1), "class": bmi_class(bmi)},
+        "target": {"weight_kg": round(target_kg, 1), "bmi": round(target_bmi, 1), "class": bmi_class(target_bmi), "to_lose_kg": 0, "to_gain_kg": round(to_gain, 1)},
+        "healthy_range_kg": [round(healthy_low, 1), round(healthy_high, 1)],
+        "energy": {"bmr": round(bmr), "tdee": round(tdee), "intake": int(round(intake / 10) * 10), "deficit": -round(surplus)},
+        "pace": {"kg_per_week": round(weekly, 2), "weeks": int(round(weeks)), "months": round(weeks / 4.345, 1)},
+        "food": {
+            "protein_g": round(protein_g), "fat_g": round(fat_g), "carb_g": round(carb_g), "water_ml": int(round(35 * weight_kg / 100) * 100),
+            "meals": [{"name": n, "kcal": int(round(intake * share / 10) * 10), "protein_g": round(protein_g * share)}
+                      for n, share in (("早餐", 0.25), ("午餐", 0.30), ("晚餐", 0.30), ("加餐（两次）", 0.15))],
+            "daily": [f"每天蛋白质约 {round(protein_g)} 克，分到每一餐：瘦肉、鱼、蛋、奶、豆制品", "主食吃够：每餐一到两个拳头的米饭、面食或薯类，训练前后各有一餐含主食",
+                      "两餐之间加餐：牛奶、酸奶、坚果、香蕉、全麦面包、鸡蛋", "增加热量靠多吃正餐和健康的加餐，不靠油炸食品、甜饮料和零食",
+                      "蔬菜水果照常吃够，烹调油可以比减重时宽松，但仍以植物油为主", "胃口小就少量多餐，喝的比吃的容易：牛奶加燕麦、水果打成奶昔"],
+        },
+        "exercise": {
+            "minutes_per_week": 135,
+            "cardio": [{"name": e[0], "met": e[1], "kcal_30min": round(e[1] * weight_kg * 0.5), "note": e[4]} for e in cardio],
+            "strength": [{"name": e[0], "note": e[4] + "；每两三周略微增加重量或次数"} for e in strength],
+            "avoid": [e[0] for e in EXERCISES if e[3] & set(limits)],
+            "week": week,
+            "steps": "增重期间有氧运动保持少量即可，目的是维持心肺健康，不要做太多以免把多吃的热量消耗掉。",
+        },
+        "warnings": warnings,
+        "notes": ["增重要慢：每周约 0.25 到 0.5 公斤。更快的话，多出来的主要是脂肪。", "肌肉是练出来再吃出来的：没有力量训练，多吃只会长脂肪。",
+                  "每晚睡够 7 到 9 小时，肌肉在休息时生长。", "每周固定一天早晨称重；连续两三周不涨，每天再加 100 到 200 千卡。",
+                  "有慢性病、消化吸收问题或正在服药的人请先咨询医生。"],
     }
 
 
