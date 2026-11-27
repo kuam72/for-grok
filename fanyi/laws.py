@@ -137,8 +137,10 @@ LAWS = [
 from .laws_adv import ADVANCED  # noqa: E402
 from .laws_more import MORE  # noqa: E402
 
-ADVANCED_NAMES = {row[1] for row in ADVANCED}
-LAWS = LAWS + MORE + ADVANCED
+from .laws_eng import ENGINEERING  # noqa: E402
+
+ADVANCED_NAMES = {row[1] for row in ADVANCED} | {row[1] for row in ENGINEERING if row[5] == "进阶"}
+LAWS = LAWS + MORE + ADVANCED + [row[:5] for row in ENGINEERING]
 # Keep each field's entries together, fields in the order they first appear.
 _order = list(dict.fromkeys(row[0] for row in LAWS))
 LAWS = sorted(LAWS, key=lambda row: _order.index(row[0]))
