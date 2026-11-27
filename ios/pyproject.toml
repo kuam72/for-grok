@@ -5,7 +5,8 @@
 project_name = "fanyi"
 bundle = "app.fanyi"
 version = "0.3.0"
-license.file = "LICENSE"
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE"]
 
 [tool.briefcase.app.fanyiapp]
 formal_name = "fanyi"

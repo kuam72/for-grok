@@ -21,6 +21,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: maxim-lobanov/setup-xcode@v1
+        continue-on-error: true
+        with:
+          xcode-version: latest-stable
+      - name: Show the Xcode versions on this machine
+        run: |
+          { xcodebuild -version | tr '\n' ' '; echo; ls /Applications | grep -i xcode | tr '\n' ' '; echo; } | tee ios-smoke-log.txt
       - name: Copy the Python package into the app
         run: |
           rm -rf ios/src/fanyi
@@ -37,7 +44,7 @@ jobs:
         continue-on-error: true
         run: |
           app=$(find ios/build -path '*iphonesimulator*' -name '*.app' -maxdepth 8 | head -1)
-          echo "app: $app" | tee ios-smoke-log.txt
+          echo "app: $app" | tee -a ios-smoke-log.txt
           bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
           device=$(xcrun simctl list devices available | grep -E 'iPhone 1[5-9]( |\()' | head -1 | sed -E 's/^ *([^(]+) \(.*/\1/')
           echo "bundle: $bundle  device: $device" | tee -a ios-smoke-log.txt
