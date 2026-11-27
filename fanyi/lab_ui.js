@@ -10,11 +10,12 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
 
 (function () {
   if (typeof document === "undefined") return;
+  if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } r = Math.max(0, Math.min(typeof r === "number" ? r : 0, w / 2, h / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
   const $ = id => document.getElementById(id); if (!$("lab-list")) return;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: nothing is kept */ } } };
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const fields = [...new Set(LABS.map(l => l.field))];
+  const fields = [...new Set(LABS.map(l => l.field))], cvs = $("lab-canvas");
   let lab = LABS[0], vals = {}, start = performance.now(), raf = 0, field = "", done = new Set(store.get("fanyi-lab-done", [])), mine = store.get("fanyi-lab-scenes", {}), lastTask = 0;
 
   /* ---- choosing an experiment ---- */
@@ -22,24 +23,25 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
   function menu() { chips($("lab-fields"), "labfield", fields.map(f => [f, f + " " + LABS.filter(l => l.field === f).length]).concat([["*", "全部 " + LABS.length]]), field, f => { field = f; menu(); });
     const shown = LABS.filter(l => field === "*" || l.field === field); chips($("lab-list"), "lab", shown.map(l => [l.id, l.name, l.tasks && l.tasks.length && l.tasks.every((_, i) => done.has(l.id + ":" + i)) ? " ✓" : ""]), lab.id, id => open(id));
     const total = LABS.reduce((s, l) => s + (l.tasks ? l.tasks.length : 0), 0); $("lab-progress").textContent = "共 " + LABS.length + " 个实验，" + total + " 个动手任务，已完成 " + [...done].filter(k => LABS.some(l => l.id === k.split(":")[0])).length + " 个"; }
-  function open(id, keep) { const next = LABS.find(l => l.id === id); if (!next) return false; lab = next; if (field !== "*" && lab.field !== field) field = lab.field; store.set("fanyi-lab-last", id); if (!keep) { vals = {}; defaults(); if (lab.init) lab.init(vals); } start = performance.now(); menu(); build(); return true; }
+  const kept = {};   /* what each experiment looked like when it was left, so that coming back does not lose the work */
+  function open(id, reset) { const next = LABS.find(l => l.id === id); if (!next) return false; if (lab && Object.keys(vals).length) kept[lab.id] = vals; lab = next; const keep = !reset && kept[id]; if (keep) vals = kept[id]; if (field !== "*" && lab.field !== field) field = lab.field; store.set("fanyi-lab-last", id); if (!keep) { vals = {}; defaults(); if (lab.init) lab.init(vals); } start = performance.now(); menu(); build(); return true; }
   function params() { return lab.params.concat(lab.dyn ? lab.dyn(vals) : []); }
   function defaults() { for (const q of params()) if (!(q[0] in vals)) vals[q[0]] = Array.isArray(q[2]) ? q[3] : q[2] === "text" ? q[3] : q[5]; }
 
   /* ---- the controls ---- */
-  function build() { defaults(); $("lab-about").textContent = lab.about; $("lab-field").textContent = lab.field; $("lab-hint").textContent = lab.drag ? "可以直接在画面上按住拖动。" : lab.click ? "可以直接在画面上点。" : "";
+  function build() { defaults(); $("lab-about").textContent = lab.about; $("lab-field").textContent = lab.field; cvs.style.touchAction = lab.drag ? "none" : "manipulation"; $("lab-hint").textContent = lab.drag ? "可以直接在画面上按住拖动。" : lab.click ? "可以直接在画面上点。" : "";
     const box = $("lab-params"); box.textContent = "";
     for (const q of params()) { const k = q[0], row = el("label", "lab-row"); row.append(el("span", "lab-name", q[1]));
       if (Array.isArray(q[2])) { const sel = el("select"); q[2].forEach((o, i) => { const op = el("option", "", o); op.value = i; sel.append(op); }); sel.value = vals[k]; sel.dataset.k = k; sel.onchange = () => { vals[k] = +sel.value; changed(); }; row.classList.add("wide"); row.append(sel); }
       else if (q[2] === "text") { const inp = el("input"); inp.type = "text"; inp.value = vals[k]; inp.placeholder = q[4] || ""; inp.dataset.k = k; inp.autocomplete = "off"; inp.spellcheck = false; let timer = 0; const apply = () => { clearTimeout(timer); if (vals[k] === inp.value) return; vals[k] = inp.value; if (lab.dyn) { const keep = document.activeElement === inp, pos = inp.selectionStart; build(); if (keep) { const again = box.querySelector('input[data-k="' + k + '"]'); again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) { /* not supported for this input */ } } } changed(); };
         inp.oninput = () => { clearTimeout(timer); timer = setTimeout(apply, 500); }; inp.onchange = apply; row.classList.add("wide"); row.append(inp); }
       else { const [lo, hi] = labRange(q), sl = el("input"), nb = el("input", "lab-num"), unit = el("i", "", q[6]); sl.type = "range"; sl.min = q[2]; sl.max = q[3]; sl.step = q[4]; sl.value = vals[k]; sl.dataset.k = k; sl.setAttribute("aria-label", q[1]);
-        nb.type = "number"; nb.min = lo; nb.max = hi; nb.step = "any"; nb.value = vals[k]; nb.dataset.n = k; nb.inputMode = "decimal"; nb.setAttribute("aria-label", q[1] + "（直接输入数值）"); nb.title = "可以直接输入，范围 " + num(lo) + " 到 " + num(hi);
+        nb.type = "number"; nb.min = lo; nb.max = hi; nb.step = "any"; nb.value = vals[k]; nb.dataset.n = k; nb.inputMode = lo < 0 ? "text" : "decimal"; nb.setAttribute("aria-label", q[1] + "（直接输入数值）"); nb.title = "可以直接输入，范围 " + num(lo) + " 到 " + num(hi);
         sl.oninput = () => { vals[k] = +sl.value; nb.value = sl.value; changed(); }; nb.onchange = () => { let v = parseFloat(nb.value); if (!isFinite(v)) v = vals[k]; v = labSnap(q, v); vals[k] = v; nb.value = v; sl.value = v; changed(); };
         const wrap = el("span", "lab-val"); wrap.append(nb, unit); row.append(sl, wrap); }
       box.append(row); }
     const acts = $("lab-actions"); acts.textContent = ""; for (const [label, fn] of lab.actions || []) { const b = el("button", "ghost", label); b.type = "button"; b.onclick = () => { fn.call(lab, vals); sync(); changed(); }; acts.append(b); }
-    const reset = el("button", "ghost", "恢复默认"); reset.type = "button"; reset.onclick = () => open(lab.id); acts.append(reset);
+    const reset = el("button", "ghost", "恢复默认"); reset.type = "button"; reset.onclick = () => open(lab.id, true); acts.append(reset);
     scenes(); const lw = $("lab-laws"); lw.textContent = ""; for (const n of lab.laws) { const b = el("button", "ghost", n); b.type = "button"; b.dataset.law = n; lw.append(b); }
     tasks(); render(); arm(); }
   function sync() { document.querySelectorAll("#lab-params [data-k]").forEach(inp => { const v = vals[inp.dataset.k]; if (document.activeElement !== inp && String(inp.value) !== String(v)) inp.value = v; }); document.querySelectorAll("#lab-params [data-n]").forEach(inp => { const v = vals[inp.dataset.n]; if (document.activeElement !== inp) inp.value = typeof v === "number" ? +v.toPrecision(10) : v; }); }
@@ -65,7 +67,7 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
     if (fresh) { store.set("fanyi-lab-done", [...done]); tasks(); menu(); } }
 
   /* ---- drawing ---- */
-  const cvs = $("lab-canvas"); let nodes = [], lastNote = "";
+  let nodes = [], lastNote = "";
   function point(e) { const r = cvs.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r.width, r.height]; }
   let held = false;
   cvs.addEventListener("pointerdown", e => { const [x, y, w, h] = point(e);
