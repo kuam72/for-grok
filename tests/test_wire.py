@@ -204,3 +204,4 @@ def test_more_courses():
     assert len(courses.outline("工程与创造")) == 6 and len(courses.outline("科学基础")) == 4
     assert "速度等于路程除以时间" in courses.brief("科学基础", "速度、速率与变化率")
     assert len(courses.outline("物理")) == 7
+    assert len(courses.outline("机器人")) == 6 and "Must cover" in courses.brief("机器人", "逆运动学")

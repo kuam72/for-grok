@@ -571,7 +571,7 @@ $("k-go").onclick=async()=>{const b=$("k-go"),st=$("k-status");if(call)return ca
   finally{b.disabled=false}};
 
 /* learn */
-const SUBJECTS=["人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","外语"];let lesson=[];
+const SUBJECTS=["人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","机器人","外语"];let lesson=[];
 SUBJECTS.forEach((v,i)=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="e-subject" value="${v}" ${i?"":"checked"}><span>${v}</span>`;$("e-subject").append(l)});
 const lessonKey=()=>"lesson."+picked("e-subject")+"."+$("e-topic").value.trim();
 function lessonShow(){const out=$("e-out");out.textContent="";for(const m of lesson){const d=document.createElement("div");d.className="msg"+(m.role=="user"?" me":"");d.textContent=m.content;out.append(d)}
