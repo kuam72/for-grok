@@ -52,6 +52,32 @@ jobs:
           gh release create android-latest fanyi.apk \
             --title "fanyi 安卓版（第 ${BUILD_NUMBER} 次构建）" \
             --notes "在安卓手机上下载 fanyi.apk 并安装。首次安装需要允许“安装未知来源的应用”。"
+      # Start the app on an emulator and publish screenshots, so a broken build is caught here.
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start the app on an emulator
+        id: smoke
+        continue-on-error: true
+        timeout-minutes: 20
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash android/smoke.sh
+      - name: Publish the emulator screenshots
+        if: always()
+        continue-on-error: true
+        run: |
+          touch smoke-log.txt
+          gh release delete android-smoke --yes --cleanup-tag || true
+          sleep 5
+          gh release create android-smoke --prerelease --title "Emulator smoke test (run ${BUILD_NUMBER})" \
+            --notes-file smoke-log.txt $(ls smoke-*.png 2>/dev/null)
       - name: Publish the build log if the build failed
         if: failure()
         run: |
