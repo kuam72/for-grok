@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
 # Install the app on the emulator, start it, and record what is on screen.
 set -u
+sleep 20   # let the freshly booted system settle
 adb install -r fanyi.apk
 adb logcat -c
 adb shell am start -W -n app.fanyi/.MainActivity
-sleep 45
+alive=0
+for i in 1 2 3 4 5 6; do
+  sleep 12
+  if adb shell pidof app.fanyi >/dev/null; then alive=$((alive + 1)); else
+    echo "check $i: not running, starting again" >> smoke-events.txt
+    adb shell am start -W -n app.fanyi/.MainActivity
+  fi
+  if adb logcat -d -s fanyi:I | grep -q "page loaded"; then break; fi
+done
 adb exec-out screencap -p > smoke-1-start.png
 # Tap the last item of the bottom menu (Settings) to prove the page is live.
 size=$(adb shell wm size | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1)
@@ -14,12 +23,17 @@ sleep 6
 adb exec-out screencap -p > smoke-2-settings.png
 adb logcat -d -v brief > logcat-full.txt
 {
-  echo "screen: $size"
+  echo "screen: $size, alive checks passed: $alive"
+  cat smoke-events.txt 2>/dev/null
   echo "--- process"
   adb shell pidof app.fanyi || echo "app is NOT running"
+  echo "--- app log"
+  grep -E "^./fanyi" logcat-full.txt | tail -20
   echo "--- crashes"
-  grep -E "FATAL EXCEPTION|AndroidRuntime" -A 12 logcat-full.txt | head -60 || true
-  echo "--- python / webview"
-  grep -i -E "python|chaquo|fanyi|chromium.*(error|console)" logcat-full.txt | tail -40 || true
+  grep -E "FATAL EXCEPTION|AndroidRuntime" -A 14 logcat-full.txt | head -70
+  echo "--- kills"
+  grep -E "Killing .*app.fanyi|WIN DEATH.*app.fanyi" logcat-full.txt | cut -c1-240 | tail -5
+  echo "--- python / webview console"
+  grep -i -E "python.std|chaquo|chromium.*CONSOLE" logcat-full.txt | cut -c1-300 | tail -25
 } > smoke-log.txt
 exit 0

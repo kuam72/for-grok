@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.util.Log
 import android.view.Gravity
 import android.view.ViewGroup
 import android.webkit.PermissionRequest
@@ -94,10 +95,18 @@ class MainActivity : ComponentActivity() {
             }
 
             override fun onPageFinished(view: WebView, url: String) {
+                Log.i("fanyi", "page loaded: ${url.substringBefore('?')}")
                 root.removeView(loading)
             }
         }
         web.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(message: android.webkit.ConsoleMessage): Boolean {
+                if (message.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
+                    Log.e("fanyi", "page error: ${message.message()} (line ${message.lineNumber()})")
+                }
+                return true
+            }
+
             override fun onPermissionRequest(request: PermissionRequest) {
                 // Only this app's own page may use the microphone and camera.
                 if (request.origin.host != "127.0.0.1") {
@@ -139,8 +148,10 @@ class MainActivity : ComponentActivity() {
                 if (!Python.isStarted()) Python.start(AndroidPlatform(this))
                 val address = Python.getInstance().getModule("fanyi.mobile")
                     .callAttr("start", filesDir.absolutePath).toString()
+                Log.i("fanyi", "server started at $address")
                 runOnUiThread { web.loadUrl(address) }
             } catch (e: Throwable) {
+                Log.e("fanyi", "start failed", e)
                 runOnUiThread { loading.text = "启动失败：\n${e.message}" }
             }
         }
