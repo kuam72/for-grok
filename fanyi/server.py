@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import __version__, config, courses, laws, update
+from . import __version__, config, courses, fitness, laws, products, update
 from .engine import AUTO_TARGET, STYLES, Engine, Options, TranslationError
 from .formats import default_output, translate_file, translate_long_text, translate_many
 
@@ -209,6 +209,10 @@ class Handler(BaseHTTPRequestHandler):
                 "android": bool(os.environ.get("FANYI_ANDROID")),
                 "platform": os.environ.get("FANYI_PLATFORM", ""),
             })
+        if url.path == "/api/products":
+            return self._json({"products": products.as_dicts()})
+        if url.path == "/api/fitness":
+            return self._json({"activity": list(fitness.ACTIVITY), "limits": fitness.LIMITS})
         if url.path == "/api/laws":
             return self._json({"fields": laws.FIELDS, "laws": laws.as_dicts(), "info": laws.field_info()})
         if url.path == "/api/update":
@@ -284,6 +288,13 @@ class Handler(BaseHTTPRequestHandler):
                 cfg["realtime_ws_url"] = str(p["realtime_ws_url"]).strip()
             config.save(cfg)
             return self._json({"ok": True})
+        if route == "/api/fitness":
+            try:
+                return self._json({"plan": fitness.plan(
+                    str(p.get("sex", "")), float(p.get("age") or 0), float(p.get("height") or 0),
+                    float(p.get("weight") or 0), float(p.get("target") or 0), str(p.get("activity", "")), p.get("limits") or [])})
+            except (ValueError, TypeError) as e:
+                return self._json({"error": str(e) if "请" in str(e) else "请把各项都填上数字。"})
         if route == "/api/share":
             # iPhone: a web view cannot download, so hand the file to the system share sheet.
             from . import mobile

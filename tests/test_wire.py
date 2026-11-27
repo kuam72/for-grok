@@ -252,7 +252,7 @@ def test_laws_and_new_courses():
     from fanyi import courses, laws
 
     rows = laws.as_dicts()
-    assert len(rows) >= 630 and len(laws.FIELDS) == 17
+    assert len(rows) >= 650 and len(laws.FIELDS) == 18
     assert sum(r["level"] == "进阶" for r in rows) >= 170 and {r["level"] for r in rows} == {"基础", "进阶"}
     assert all(len(r) == 5 for r in laws.LAWS)
     assert len({r["name"] for r in rows}) == len(rows)                 # no duplicate entries
@@ -357,3 +357,44 @@ def test_worked_examples_are_numerically_right():
     assert set(FIELD_INFO) == set(laws.FIELDS)
     info = laws.field_info()["电子电路"]
     assert "模拟电路" in info["branches"] and any("电子学的艺术" in b for b in info["books"])
+
+
+def test_products_reference_real_entries():
+    from fanyi import courses, laws, products
+
+    names = {r[1] for r in laws.LAWS}
+    assert {"智能手机", "外骨骼"} <= set(products.PRODUCTS) and len(products.PRODUCTS) >= 6
+    for name, prod in products.PRODUCTS.items():
+        assert len(prod["parts"]) >= 5 and prod["numbers"] and prod["hard"] and prod["first"], name
+        for part, about, refs in prod["parts"]:
+            assert set(refs) <= names, (name, part, set(refs) - names)      # every linked law exists
+        assert set(prod["courses"]) <= set(courses.COURSES), name
+    assert len(courses.outline("智能手机原理")) == 7 and len(courses.outline("外骨骼与可穿戴机器人")) == 6
+    assert "N·m" in next(r["formula"] for r in laws.as_dicts() if r["name"] == "行走时的关节力矩")
+
+
+def test_weight_plan_numbers_and_safety():
+    from fanyi import fitness
+
+    p = fitness.plan("男", 35, 175, 90, 75, "久坐（基本不运动）", ["膝盖"])
+    assert p["energy"]["bmr"] == round(10 * 90 + 6.25 * 175 - 5 * 35 + 5) == 1824       # Mifflin-St Jeor
+    assert p["energy"]["tdee"] == round(1823.75 * 1.2) and p["now"]["bmi"] == 29.4 and p["now"]["class"] == "肥胖"
+    assert p["energy"]["intake"] >= fitness.FLOOR["男"] and 0.3 <= p["pace"]["kg_per_week"] <= 1.0
+    names = [c["name"] for c in p["exercise"]["cardio"]]
+    assert "慢跑" not in names and "跳绳" not in names and "慢跑" in p["exercise"]["avoid"]   # knees are spared
+    assert names and len(p["exercise"]["week"]) == 7
+    kcal = p["food"]["protein_g"] * 4 + p["food"]["fat_g"] * 9 + p["food"]["carb_g"] * 4
+    assert abs(kcal - p["energy"]["intake"]) < 40                                          # the macros add up
+    assert sum(m["kcal"] for m in p["food"]["meals"]) == pytest.approx(p["energy"]["intake"], abs=20)
+
+    thin = fitness.plan("女", 28, 160, 52, 42, "轻度（每周运动 1 到 3 天）", [])
+    assert thin["target"]["bmi"] == 18.5 and thin["target"]["weight_kg"] == pytest.approx(47.4, abs=0.1)   # never plans below a healthy weight
+    assert thin["energy"]["intake"] >= 1200 and any("健康下限" in w for w in thin["warnings"])
+    legs = fitness.plan("男", 50, 170, 100, 80, "久坐（基本不运动）", ["膝盖", "脚踝或足部", "髋部"])
+    assert {c["name"] for c in legs["exercise"]["cardio"]} <= {"游泳", "水中行走", "手摇车（上肢功率车）", "坐姿健身操", "太极拳或瑜伽"}
+    heart = fitness.plan("男", 50, 170, 110, 80, "久坐（基本不运动）", ["心肺或血压问题"])
+    assert any("医生" in w for w in heart["warnings"]) and any("35" in w for w in heart["warnings"])
+    same = fitness.plan("男", 30, 175, 70, 70)
+    assert same["pace"]["weeks"] == 0 and same["energy"]["deficit"] == 0
+    with pytest.raises(ValueError):
+        fitness.plan("男", 30, 17, 70, 60)

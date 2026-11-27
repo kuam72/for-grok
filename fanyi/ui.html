@@ -125,6 +125,15 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .law .cond{color:var(--muted);font-size:14px}
 .law details{margin:6px 0 2px}.law ol{margin:6px 0;padding-left:22px}.law li{font-family:var(--mono);font-size:14px}
 .law.finfo{background:var(--soft);border-color:var(--accent)}.law.finfo p{margin:0 0 6px;font-size:15px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
+.pcard h3{margin:0 0 6px;font-size:17px}.pcard p{margin:0 0 8px}.pcard ul{margin:4px 0 8px;padding-left:20px}.pcard li{margin-bottom:3px}
+.pcard .ghost{margin:0 6px 6px 0;font-size:13px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.stat div{background:var(--soft);border-radius:14px;padding:12px 14px}.stat b{display:block;font-size:22px;color:var(--accent)}.stat span{font-size:13px;color:var(--muted)}
+.warn{background:var(--warn);border:1px solid rgba(201,154,30,.35)}
+/* hidden inputs must stay inside their label, or they widen the page */
+.chips label{position:relative}
+.chips input{left:0;top:0;width:1px;height:1px;margin:0}
 .msg{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap}
 .msg:first-child{border-top:0;padding-top:0}
 .msg.me{color:var(--muted)}
@@ -244,6 +253,8 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
   <button data-go="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M7 6v12M11 9v6M15 4v16M19 8v8"/></svg>实时</button>
   <button data-go="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c1.5 1.5 3.2 2 5 2s3.500-.5 5-2v-4.500M21 9v6"/></svg>学习</button>
   <button data-go="laws" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10M9 8h5M9 11h3"/></svg>定律</button>
+  <button data-go="make" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg>造物</button>
+  <button data-go="fit" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/><path d="M8 11h2l1.500-2 2 4 1.500-2h1.500"/></svg>健康</button>
   <button data-go="code" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>代码</button>
   <div class="spacer"></div>
   <button data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.3-1.3L14 3h-4l-.3 2.5a7 7 0 0 0-2.3 1.3l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.6l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.3 1.3L10 21h4l.3-2.5a7 7 0 0 0 2.3-1.3l2.3 1 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z"/></svg>设置</button>
@@ -422,6 +433,30 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
   <div id="w-list"></div>
 </section>
 
+<section id="make">
+  <h1>造物图谱</h1><p class="sub">把一件东西拆开看：由哪些部分组成、每部分的原理、关键数字、难在哪里、该学什么。这些内容写在软件里。</p>
+  <div class="chips bar" id="m-list" role="radiogroup" aria-label="产品"></div>
+  <div id="m-body"></div>
+</section>
+
+<section id="fit">
+  <h1>减重计划</h1><p class="sub">填上你的情况，按公认的计算方法算出每日热量、饮食份量、适合你的运动和预计时间。全部由软件计算，不联网也能用。</p>
+  <div class="card" style="max-width:760px">
+    <div class="chips bar" id="h-sex" role="radiogroup" aria-label="性别">
+      <label><input type="radio" name="h-sex" value="男" checked><span>男</span></label><label><input type="radio" name="h-sex" value="女"><span>女</span></label>
+      <label class="field" style="margin-left:8px">体重单位<select id="h-unit"><option value="斤">斤</option><option value="公斤">公斤</option></select></label></div>
+    <div class="bar"><label class="field">年龄<input type="text" inputmode="decimal" id="h-age" style="width:90px"></label>
+      <label class="field">身高（厘米）<input type="text" inputmode="decimal" id="h-height" style="width:110px"></label>
+      <label class="field">现在体重<input type="text" inputmode="decimal" id="h-weight" style="width:110px"></label>
+      <label class="field">目标体重<input type="text" inputmode="decimal" id="h-target" style="width:110px"></label></div>
+    <label class="field" style="margin-bottom:12px">平时的活动量<select id="h-activity"></select></label>
+    <p class="hint" style="margin:0 0 6px">哪里不方便？（可多选，会避开相应的运动）</p>
+    <div class="chips bar" id="h-limits"></div>
+    <div class="actions" style="margin-top:6px"><button class="primary" id="h-go">生成计划</button><span id="h-status" class="hint"></span></div>
+  </div>
+  <div id="h-out" style="margin-top:16px"></div>
+</section>
+
 <section id="code">
   <h1>人话 ↔ 代码</h1><p class="sub">把你的想法变成代码，把代码和报错变成你能看懂的话。</p>
   <div class="chips bar" id="c-mode" role="radiogroup" aria-label="模式">
@@ -498,7 +533,7 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g
 const TILES={text:["文本翻译","任何语言互译，多种文体和译法","#1f8f76"],live:["实时翻译","同声传译，像打电话一样对话","#d6457a"],
   image:["识图","拍照翻译，就图片提问","#a45bd1"],scan:["扫描","圈出画面里的东西并讲解","#0fa3b1"],
   audio:["语音转文字","录音、视频转成文字和字幕","#e0723a"],file:["文件翻译","Word、PDF、字幕、代码注释","#3b6fd4"],
-  learn:["学习","从零开始的课程，随时提问","#c99a1e"],laws:["定律与公式","十七个领域的定律、公式和常数","#7a5cc7"],code:["人话 ↔ 代码","说需求出代码，把报错讲明白","#64748b"]};
+  learn:["学习","从零开始的课程，随时提问","#c99a1e"],make:["造物图谱","手机、外骨骼、电动车…拆开看怎么造","#2f6fb5"],fit:["减重计划","按你的情况算出饮食和运动","#d1495b"],laws:["定律与公式","十八个领域的定律、公式和常数","#7a5cc7"],code:["人话 ↔ 代码","说需求出代码，把报错讲明白","#64748b"]};
 for(const[k,[name,desc,h]]of Object.entries(TILES)){const b=document.createElement("button");b.className="tile";b.dataset.go=k;
   b.style.setProperty("--h",h);b.style.setProperty("--hb",h+"22");
   const i=document.createElement("i");i.append(document.querySelector('nav [data-go="'+k+'"] svg').cloneNode(true));
@@ -722,6 +757,53 @@ $("k-go").onclick=async()=>{const b=$("k-go"),st=$("k-status");if(call)return ca
   catch(e){st.className="err";st.textContent=e.name=="NotAllowedError"?"没有麦克风权限，请在浏览器地址栏里允许使用麦克风。":e.message}
   finally{b.disabled=false}};
 
+/* small helper for building result cards */
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function ulist(items){const u=el("ul");for(const t of items)u.append(el("li","",t));return u}
+
+/* product maps */
+(async()=>{const j=await(await api("/api/products")).json(),box=$("m-list");
+  j.products.forEach((p,i)=>{const l=el("label"),inp=el("input"),sp=el("span","",p.name);inp.type="radio";inp.name="m-prod";inp.value=i;inp.checked=!i;l.append(inp,sp);box.append(l)});
+  const show=()=>{const p=j.products[+picked("m-prod")],b=$("m-body");b.textContent="";
+    const top=el("div","pcard");top.append(el("h3","",p.name),el("p","",p.summary));
+    const plan=el("button","primary","规划我怎么做一个");plan.onclick=()=>{go("learn");document.querySelector('#e-subject input[value="我想做…"]').checked=true;$("e-topic").value=p.name;lessonSwitch();$("e-map").click()};
+    top.append(plan);b.append(top);
+    for(const part of p.parts){const c=el("div","pcard");c.append(el("h3","",part.name),el("p","",part.about));
+      for(const law of part.laws){const g=el("button","ghost",law);g.onclick=()=>{go("laws");document.querySelector('#w-fields input[value=""]').checked=true;document.querySelector('#w-level input[value=""]').checked=true;$("w-q").value=law;lawsShow()};c.append(g)}
+      const ask=el("button","ghost","讲给我听");ask.onclick=()=>{go("learn");lessonSay("请从头给我讲明白"+p.name+"里的“"+part.name+"”这一部分：它做什么、工作原理、关键的公式和典型数值、常见的设计取舍。我是初学者。")};c.append(ask);b.append(c)}
+    const n=el("div","pcard");n.append(el("h3","","关键数字"),ulist(p.numbers));b.append(n);
+    const h=el("div","pcard warn");h.append(el("h3","","难在哪里"),el("p","",p.hard));b.append(h);
+    const c2=el("div","pcard");c2.append(el("h3","","该学什么"));for(const cn of p.courses){const g=el("button","ghost",cn);
+      g.onclick=()=>{go("learn");const r=document.querySelector('#e-subject input[value="'+cn+'"]');if(r){r.checked=true;$("e-topic").value="";lessonSwitch()}};c2.append(g)}
+    c2.append(el("h3","","第一个可以动手的项目"),el("p","",p.first));b.append(c2)};
+  box.onchange=show;show()})();
+
+/* weight-loss plan: computed by the app itself */
+(async()=>{const j=await(await api("/api/fitness")).json();for(const a of j.activity)$("h-activity").append(new Option(a,a));
+  for(const l of j.limits){const lab=el("label"),inp=el("input"),sp=el("span","",l);inp.type="checkbox";inp.value=l;lab.append(inp,sp);$("h-limits").append(lab)}
+  ["h-age","h-height","h-weight","h-target","h-unit","h-activity"].forEach(id=>{const v=load(id);if(v)$(id).value=v;$(id).addEventListener("change",()=>save(id,$(id).value))})})();
+$("h-go").onclick=async()=>{const st=$("h-status"),out=$("h-out"),k=$("h-unit").value=="斤"?0.5:1,u=$("h-unit").value,w=x=>(x/k).toFixed(k==1?1:0)+" "+u;
+  const limits=[...document.querySelectorAll("#h-limits input:checked")].map(i=>i.value);
+  const j=await(await api("/api/fitness",{method:"POST",body:JSON.stringify({sex:picked("h-sex"),age:$("h-age").value,height:$("h-height").value,
+    weight:parseFloat($("h-weight").value)*k,target:parseFloat($("h-target").value)*k,activity:$("h-activity").value,limits})})).json();
+  out.textContent="";if(j.error){st.className="err";st.textContent=j.error;return}st.textContent="";const p=j.plan;
+  const s1=el("div","stat");for(const[v,t]of[[p.energy.intake+" 千卡","每天吃进的热量"],[p.pace.kg_per_week/k*1+" "+u+"/周","预计减重速度"],[p.pace.weeks+" 周","预计用时（约 "+p.pace.months+" 个月）"],
+    [p.now.bmi+"（"+p.now.class+"）","现在的 BMI"],[p.target.bmi+"（"+p.target.class+"）","目标的 BMI"],[w(p.healthy_range_kg[0])+" 到 "+w(p.healthy_range_kg[1]),"你的健康体重范围"]]){
+    const d=el("div");d.append(el("b","",String(v).replace(/(\.\d\d)\d+/,"$1")),el("span","",t));s1.append(d)}out.append(s1);
+  if(p.warnings.length){const c=el("div","pcard warn");c.append(el("h3","","请先看这里"),ulist(p.warnings));out.append(c)}
+  const e=el("div","pcard");e.append(el("h3","","热量是怎么算出来的"),ulist(["基础代谢约 "+p.energy.bmr+" 千卡/天（躺着不动也要消耗的）","按你的活动量，每天总消耗约 "+p.energy.tdee+" 千卡",
+    "每天少吃约 "+p.energy.deficit+" 千卡，再加上运动的消耗，就是减重的来源","每减 1 公斤脂肪约需累计 7700 千卡的缺口，共需减 "+w(p.target.to_lose_kg)]));out.append(e);
+  const f=el("div","pcard");f.append(el("h3","","每天怎么吃"),el("p","","蛋白质约 "+p.food.protein_g+" 克，脂肪约 "+p.food.fat_g+" 克，碳水约 "+p.food.carb_g+" 克；喝水约 "+p.food.water_ml+" 毫升。"),
+    ulist(p.food.meals.map(m=>m.name+"：约 "+m.kcal+" 千卡，含蛋白质约 "+m.protein_g+" 克")),ulist(p.food.daily));out.append(f);
+  const x=el("div","pcard");x.append(el("h3","","每周怎么动"),el("p","","每周有氧运动合计约 "+p.exercise.minutes_per_week+" 分钟，外加两次力量训练。"),
+    el("p","","适合你的有氧运动（每 30 分钟的大致消耗）："),ulist(p.exercise.cardio.map(c=>c.name+"：约 "+c.kcal_30min+" 千卡。"+c.note)),
+    el("p","","力量训练："),ulist(p.exercise.strength.map(c=>c.name+"。"+c.note)));
+  if(p.exercise.avoid.length)x.append(el("p","","按你选的不方便部位，暂时避开："+p.exercise.avoid.join("、")));
+  x.append(el("p","","一周安排："),ulist(p.exercise.week.map(d=>"周"+d.day+"："+d.plan)),el("p","",p.exercise.steps));out.append(x);
+  const n=el("div","pcard");n.append(el("h3","","坚持下去的几点"),ulist(p.notes));
+  const ai=el("button","primary","让 AI 按这个方案排出一周食谱");ai.onclick=()=>{go("learn");lessonSay("请按下面的减重方案，给我排出一周七天的具体食谱（家常中餐，写明每样食物的大致分量），并在最后列出采购清单。每天热量约 "+p.energy.intake+" 千卡，蛋白质约 "+p.food.protein_g+" 克，三餐分配为早餐 "+p.food.meals[0].kcal+"、午餐 "+p.food.meals[1].kcal+"、晚餐 "+p.food.meals[2].kcal+" 千卡。少油少盐，不喝含糖饮料。")};
+  n.append(ai,el("p","hint","依据：Mifflin-St Jeor 公式、世界卫生组织身体活动指南、《中国居民膳食指南》、中国成人体重判定标准。这是面向健康成年人的一般性建议，不能代替医生的诊疗。"));out.append(n)};
+
 /* laws: a reference that lives in the app itself */
 let LAWS=[],FINFO={};
 function lawsShow(){const q=$("w-q").value.trim().toLowerCase(),f=picked("w-field"),box=$("w-list");box.textContent="";
@@ -747,7 +829,7 @@ function lawsShow(){const q=$("w-q").value.trim().toLowerCase(),f=picked("w-fiel
   box.onchange=lawsShow;$("w-level").onchange=lawsShow;$("w-q").oninput=lawsShow;lawsShow()})();
 
 /* learn */
-const SUBJECTS=["人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","电子技术","汽车工程","机器人","外语","我想做…"];let lesson=[];
+const SUBJECTS=["人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","电子技术","汽车工程","机器人","智能手机原理","外骨骼与可穿戴机器人","外语","我想做…"];let lesson=[];
 SUBJECTS.forEach((v,i)=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="e-subject" value="${v}" ${i?"":"checked"}><span>${v}</span>`;$("e-subject").append(l)});
 const lessonKey=()=>"lesson."+picked("e-subject")+"."+$("e-topic").value.trim();
 function lessonShow(){const out=$("e-out");out.textContent="";for(const m of lesson){const d=document.createElement("div");d.className="msg"+(m.role=="user"?" me":"");renderMsg(d,m.content);out.append(d)}

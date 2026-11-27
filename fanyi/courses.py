@@ -330,7 +330,9 @@ ELECTRONICS = [
     ]),
 ]
 
-COURSES = {"科学基础": BASICS, "电子技术": ELECTRONICS, "汽车工程": AUTO, "机器人": ROBOTICS, "工程与创造": MAKING, "人工智能": AI, "数学": MATH, "物理": PHYSICS, "化学": CHEMISTRY, "算法与编程": PROGRAMMING}
+from .courses_products import EXO, PHONE  # noqa: E402
+
+COURSES = {"智能手机原理": PHONE, "外骨骼与可穿戴机器人": EXO, "科学基础": BASICS, "电子技术": ELECTRONICS, "汽车工程": AUTO, "机器人": ROBOTICS, "工程与创造": MAKING, "人工智能": AI, "数学": MATH, "物理": PHYSICS, "化学": CHEMISTRY, "算法与编程": PROGRAMMING}
 
 
 def _fill_points() -> None:
