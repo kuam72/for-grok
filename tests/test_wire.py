@@ -205,3 +205,10 @@ def test_more_courses():
     assert "速度等于路程除以时间" in courses.brief("科学基础", "速度、速率与变化率")
     assert len(courses.outline("物理")) == 7
     assert len(courses.outline("机器人")) == 6 and "Must cover" in courses.brief("机器人", "逆运动学")
+
+
+def test_plan(llm):
+    r = Engine(Options()).plan("避障小车", "零基础")
+    assert [s["title"] for s in r] == ["目标与可行性", "需要先学会的知识", "制作步骤"] and r[2]["topics"][0] == "让一个电机转起来"
+    sent = mock_llm.H.seen[-1][1]["messages"][-1]["content"]
+    assert "避障小车" in sent and "无法规划" in sent

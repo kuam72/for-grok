@@ -319,7 +319,10 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if not str(p.get("subject", "")).strip():
                     raise TranslationError("请先选择或填写想学什么。")
-                return self._json({"stages": Engine(Options()).roadmap(p["subject"], p.get("level", ""))})
+                eng = Engine(Options())
+                if p.get("kind") == "plan":
+                    return self._json({"stages": eng.plan(str(p["subject"]), p.get("level", ""))})
+                return self._json({"stages": eng.roadmap(p["subject"], p.get("level", ""))})
             except TranslationError as e:
                 return self._json({"error": str(e)})
         if route == "/api/learn":

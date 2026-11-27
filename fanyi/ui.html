@@ -280,7 +280,7 @@ code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1px 6
   <h1>学习</h1><p class="sub">把难懂的学问翻译成你能懂的话，从零开始一步步教，学完一点考一点。</p>
   <div class="chips bar" id="e-subject" role="radiogroup" aria-label="科目"></div>
   <div class="bar"><label class="field" style="flex:1;min-width:180px">具体想学什么（可不填）<input type="text" id="e-topic" placeholder="如：微积分、相对论、化学键、排序算法、搭建 AI 模型、英语口语、日语入门"></label>
-    <label class="field">我的基础<select id="e-level"><option>零基础</option><option>学过一点</option><option>想深入</option></select></label></div>
+    <label class="field">我的基础<select id="e-level"><option>零基础</option><option>学过一点</option><option>想深入</option><option>专业与研究</option></select></label></div>
   <div class="actions" style="margin:0 0 12px"><button class="ghost" id="e-map">生成学习路线（从零到顶尖）</button><span id="e-mapst" class="hint"></span></div>
   <div id="e-road"></div>
   <div class="pane" style="min-height:360px"><div class="out" id="e-out" data-ph="选一个科目，点“从头开始教我”，或者直接在下面提问" aria-live="polite"></div></div>
@@ -288,7 +288,10 @@ code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1px 6
     <button class="ghost" data-say="请从头开始教我，先给我一个学习路线。">从头开始教我</button>
     <button class="ghost" data-say="继续下一步。">继续</button>
     <button class="ghost" data-say="我没听懂，请换一种说法再讲一遍，用生活里的例子。">没听懂，换个说法</button>
-    <button class="ghost" data-say="出几道题考考我刚学的内容。">出题考我</button>
+    <button class="ghost" data-say="出几道题考考我刚学的内容，一次问一道，由易到难。">出题考我</button>
+    <button class="ghost" data-say="把刚才这个概念再讲深一层：给出严格的定义和推导，说明成立的条件，以及它在更高阶的内容里怎么用。">再深一层</button>
+    <button class="ghost" data-say="把到目前为止学的内容整理成笔记。">整理笔记</button>
+    <button class="ghost" id="e-review">复习学过的</button>
     <button class="ghost" id="e-clear">重新开始</button></div>
   <div class="bar" style="align-items:flex-end"><label class="field" style="flex:1"><span>随时提问，或回答上面的题</span><textarea id="e-in" rows="2" style="resize:vertical" placeholder="想到什么问什么，不必和当前这一节有关。Ctrl + Enter 发送"></textarea></label>
     <button class="primary" id="e-go">发送</button></div>
@@ -571,7 +574,7 @@ $("k-go").onclick=async()=>{const b=$("k-go"),st=$("k-status");if(call)return ca
   finally{b.disabled=false}};
 
 /* learn */
-const SUBJECTS=["人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","机器人","外语"];let lesson=[];
+const SUBJECTS=["人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","机器人","外语","我想做…"];let lesson=[];
 SUBJECTS.forEach((v,i)=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="e-subject" value="${v}" ${i?"":"checked"}><span>${v}</span>`;$("e-subject").append(l)});
 const lessonKey=()=>"lesson."+picked("e-subject")+"."+$("e-topic").value.trim();
 function lessonShow(){const out=$("e-out");out.textContent="";for(const m of lesson){const d=document.createElement("div");d.className="msg"+(m.role=="user"?" me":"");d.textContent=m.content;out.append(d)}
@@ -582,31 +585,40 @@ async function lessonSay(text){text=text.trim();if(!text||$("e-go").disabled)ret
   await busy($("e-go"),$("e-status"),async()=>{const d=document.createElement("div");d.className="msg";$("e-out").append(d);
     try{await stream("/api/learn",{subject:subjectName(),level:$("e-level").value,messages:lesson,lesson:lessonNow},
         m=>{if(m.t){d.append(m.t);$("e-out").scrollTop=$("e-out").scrollHeight}});
-      lesson.push({role:"assistant",content:d.textContent});save(lessonKey(),JSON.stringify(lesson.slice(-40)))}
+      lesson.push({role:"assistant",content:d.textContent});save(lessonKey(),JSON.stringify(lesson.slice(-40)));
+      if(lessonNow&&d.textContent.includes("【本节完成】")){let done=[];try{done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}   /* a lesson counts only once the tutor confirms mastery */
+        if(!done.includes(lessonNow)){done.push(lessonNow);save("done."+lessonKey(),JSON.stringify(done))}roadShow()}}
     catch(e){lesson.pop();d.remove();lessonShow();throw e}})}
 $("e-go").onclick=()=>lessonSay($("e-in").value);
 $("e-in").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=="Enter")$("e-go").click()};
 $("e-quick").onclick=e=>{const b=e.target.closest("[data-say]");if(b)lessonSay(b.dataset.say)};
+$("e-review").onclick=()=>{let done=[];try{done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}
+  if(!done.length){$("e-status").className="hint";$("e-status").textContent="还没有学完的小节。学完一节并答对题目后，它会被打勾，之后就能复习。";return}
+  lessonSay("请帮我复习这些已经学完的小节，从最早学的开始，把它们混在一起考，一次问一道题，答错的地方重新讲："+done.join("、"))};
 $("e-clear").onclick=()=>{lesson=[];lessonNow="";save(lessonKey(),"[]");save("now."+lessonKey(),"");lessonShow()};
-const subjectName=()=>picked("e-subject")+($("e-topic").value.trim()?"："+$("e-topic").value.trim():"");
+const making=()=>picked("e-subject")=="我想做…";
+const subjectName=()=>making()?"制作："+$("e-topic").value.trim():picked("e-subject")+($("e-topic").value.trim()?"："+$("e-topic").value.trim():"");
 let lessonNow="";
 function roadShow(){const box=$("e-road");box.textContent="";let road=null,done=[],builtin=false;
   try{road=JSON.parse(load("road."+lessonKey())||"null");done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}
   if(!road&&!$("e-topic").value.trim()&&ST.courses&&ST.courses[picked("e-subject")]){road=ST.courses[picked("e-subject")];builtin=true}
-  $("e-map").textContent=builtin?"换成按我的情况生成的路线":"生成学习路线（从零到顶尖）";
+  $("e-map").textContent=making()?"规划怎么做：要学什么、用什么、每一步":builtin?"换成按我的情况生成的路线":"生成学习路线（从零到顶尖）";
+  $("e-topic").placeholder=making()?"想做什么？如：会避障的小车、自己的聊天机器人、太阳能充电器、一个记账 App":"如：微积分、相对论、化学键、排序算法、搭建 AI 模型、英语口语；也可以写几门结合，如 物理 + 编程：模拟行星运动";
+  $("e-topic").previousSibling.textContent=making()?"想做什么":"具体想学什么（可不填）";
   if(!road){$("e-mapst").textContent="";return}
   const total=road.reduce((n,s)=>n+s.topics.length,0);$("e-mapst").className="hint";
-  $("e-mapst").textContent=(builtin?"内置课程　":"")+"已学 "+done.length+" / "+total+" 节";
+  $("e-mapst").textContent=(builtin?"内置课程　":"")+"已掌握 "+done.length+" / "+total+" 节";
   road.forEach((st,i)=>{const d=document.createElement("details");d.className="stage";d.open=st.topics.some(t=>!done.includes(t))&&!box.querySelector("details[open]");
     const sm=document.createElement("summary");sm.textContent="第 "+(i+1)+" 阶段　"+st.title+"　（"+st.topics.filter(t=>done.includes(t)).length+"/"+st.topics.length+"）";
     const g=document.createElement("p");g.textContent=st.goal;d.append(sm,g);
     for(const t of st.topics){const b=document.createElement("button");b.className="ghost"+(done.includes(t)?" done":"");b.textContent=(done.includes(t)?"✓ ":"")+t;
-      b.onclick=()=>{if(!done.includes(t)){done.push(t);save("done."+lessonKey(),JSON.stringify(done))}roadShow();
-        lessonNow=builtin?t:"";save("now."+lessonKey(),lessonNow);
-        lessonSay("请教我这一节："+t+"（第 "+(i+1)+" 阶段“"+st.title+"”）。")};d.append(b)}
+      if(t==lessonNow&&!done.includes(t)){b.textContent="● "+t;b.style.borderColor="var(--accent)"}
+      b.onclick=()=>{lessonNow=t;save("now."+lessonKey(),lessonNow);roadShow();
+        lessonSay(making()?"请详细教我这一项，精确到每一个操作，并告诉我怎样检查做对了："+t+"（“"+st.title+"”）。":"请教我这一节："+t+"（第 "+(i+1)+" 阶段“"+st.title+"”）。")};d.append(b)}
     box.append(d)})}
 $("e-map").onclick=async()=>{const b=$("e-map"),st=$("e-mapst");b.disabled=true;st.className="hint";st.textContent="正在规划…";
-  try{const j=await(await api("/api/roadmap",{method:"POST",body:JSON.stringify({subject:subjectName(),level:$("e-level").value})})).json();
+  try{if(making()&&!$("e-topic").value.trim())throw new Error("请先在上面填写想做什么。");
+    const j=await(await api("/api/roadmap",{method:"POST",body:JSON.stringify(making()?{kind:"plan",subject:$("e-topic").value.trim(),level:$("e-level").value}:{subject:subjectName(),level:$("e-level").value})})).json();
     if(j.error)throw new Error(j.error);save("road."+lessonKey(),JSON.stringify(j.stages));save("done."+lessonKey(),"[]");roadShow()}
   catch(e){st.className="err";st.textContent=e.message}finally{b.disabled=false}};
 const lessonSwitch=()=>{$("e-mapst").textContent="";lessonNow=load("now."+lessonKey());lessonLoad();roadShow()};

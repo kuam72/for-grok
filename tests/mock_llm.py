@@ -40,10 +40,12 @@ class H(BaseHTTPRequestHandler):
         if H.reject_json_mode and "response_format" in req:
             return self._err(400, "response_format unsupported")
         user = req["messages"][-1]["content"]
-        if "design curricula" in str(req["messages"][0]["content"]):
+        if "plans projects" in str(req["messages"][0]["content"]):
+            user = "<plan>"
+        elif "design curricula" in str(req["messages"][0]["content"]):
             user = "<roadmap>"
         elif "private tutor" in str(req["messages"][0]["content"]):
-            user = "<source_text>\n课%d:%s\n</source_text>" % (len(req["messages"]), user)
+            user = "<source_text>\n课%d:%s%s\n</source_text>" % (len(req["messages"]), user, "【本节完成】" if "我答对了" in user else "")
         if isinstance(user, list):  # vision request
             img = next(c for c in user if c["type"] == "image_url")["image_url"]["url"]
             if '"objects"' in next(c for c in user if c["type"] == "text")["text"]:
@@ -55,6 +57,10 @@ class H(BaseHTTPRequestHandler):
         if m:
             segs = json.loads(m.group(1))
             reply = "```json\n" + json.dumps({"segments": [{"id": s["id"], "text": "译:" + s["text"]} for s in segs]}, ensure_ascii=False) + "\n```"
+        elif user == "<plan>":
+            reply = json.dumps({"stages": [{"title": "目标与可行性", "goal": "适合入门，约两个周末，约 200 元。", "topics": ["车身长约 15 厘米"]},
+                                           {"title": "需要先学会的知识", "goal": "", "topics": ["电子：欧姆定律", "编程：循环与判断"]},
+                                           {"title": "制作步骤", "goal": "能跑。", "topics": ["让一个电机转起来", "装上两个轮子"]}]}, ensure_ascii=False)
         elif user == "<roadmap>":
             reply = json.dumps({"stages": [{"title": "算术与代数", "goal": "会解方程。", "topics": ["数与运算", "一元一次方程"]},
                                            {"title": "微积分", "goal": "会求导和积分。", "topics": ["极限", "导数", "积分"]},
