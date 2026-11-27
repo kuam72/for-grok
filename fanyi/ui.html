@@ -411,6 +411,10 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
 <section id="laws">
   <h1>定律与公式</h1><p class="sub">物理、化学、数学、电子、工程、生物等领域的定律、公式和常数。这些内容写在软件里，不联网也能查；点“讲给我听”由 AI 从头讲解。</p>
   <div class="bar"><label class="field" style="flex:1;min-width:200px">搜索<input type="text" id="w-q" placeholder="如：牛顿、欧姆、熵、F = m*a"></label></div>
+  <div class="chips bar" id="w-level" role="radiogroup" aria-label="深度">
+    <label><input type="radio" name="w-level" value="" checked><span>全部深度</span></label>
+    <label><input type="radio" name="w-level" value="基础"><span>基础（中学到大学低年级）</span></label>
+    <label><input type="radio" name="w-level" value="进阶"><span>进阶（大学高年级到研究生）</span></label></div>
   <div class="chips bar" id="w-fields" role="radiogroup" aria-label="领域"></div>
   <p class="hint" id="w-count"></p>
   <div id="w-list"></div>
@@ -719,18 +723,18 @@ $("k-go").onclick=async()=>{const b=$("k-go"),st=$("k-status");if(call)return ca
 /* laws: a reference that lives in the app itself */
 let LAWS=[];
 function lawsShow(){const q=$("w-q").value.trim().toLowerCase(),f=picked("w-field"),box=$("w-list");box.textContent="";
-  const hit=LAWS.filter(l=>(!f||l.field==f)&&(!q||(l.name+l.formula+l.meaning+l.field).toLowerCase().includes(q)));
+  const lv=picked("w-level");const hit=LAWS.filter(l=>(!f||l.field==f)&&(!lv||l.level==lv)&&(!q||(l.name+l.formula+l.meaning+l.field).toLowerCase().includes(q)));
   $("w-count").textContent="共 "+hit.length+" 条";
   for(const l of hit){const d=document.createElement("div");d.className="law";const h=document.createElement("h3");h.textContent=l.name;
-    const sm=document.createElement("small");sm.textContent=l.field;h.append(sm);const c=document.createElement("code");c.textContent=l.formula;
+    const sm=document.createElement("small");sm.textContent=l.field+(l.level=="进阶"?" · 进阶":"");h.append(sm);const c=document.createElement("code");c.textContent=l.formula;
     const m=document.createElement("p");m.textContent=l.meaning;const k=document.createElement("p");k.className="cond";k.textContent="适用条件："+l.holds;
     const b=document.createElement("button");b.className="ghost";b.textContent="讲给我听";b.style.marginTop="6px";
-    b.onclick=()=>{go("learn");lessonSay("请从头给我讲明白“"+l.name+"”："+l.formula+"。它说的是什么、每个符号的含义、怎么来的、怎么用（带一道有数字的例题）、什么情况下不成立。")};
+    b.onclick=()=>{go("learn");lessonSay("请从头给我讲明白“"+l.name+"”："+l.formula+"。它说的是什么、每个符号的含义、怎么来的、怎么用（带一道例题）、什么情况下不成立。"+(l.level=="进阶"?"这是进阶内容：先告诉我学懂它需要哪些前置知识，我没学过的先补上，再讲它本身。":""))};
     d.append(h,c,m,k,b);box.append(d)}}
 (async()=>{const j=await(await api("/api/laws")).json();LAWS=j.laws;const box=$("w-fields");
   for(const[v,t]of[["","全部"],...j.fields.map(f=>[f,f])]){const l=document.createElement("label"),i=document.createElement("input"),sp=document.createElement("span");
     i.type="radio";i.name="w-field";i.value=v;i.checked=!v;sp.textContent=t;l.append(i,sp);box.append(l)}
-  box.onchange=lawsShow;$("w-q").oninput=lawsShow;lawsShow()})();
+  box.onchange=lawsShow;$("w-level").onchange=lawsShow;$("w-q").oninput=lawsShow;lawsShow()})();
 
 /* learn */
 const SUBJECTS=["人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","电子技术","汽车工程","机器人","外语","我想做…"];let lesson=[];

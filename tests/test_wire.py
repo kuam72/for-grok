@@ -252,7 +252,8 @@ def test_laws_and_new_courses():
     from fanyi import courses, laws
 
     rows = laws.as_dicts()
-    assert len(rows) >= 330 and len(laws.FIELDS) == 14
+    assert len(rows) >= 470 and len(laws.FIELDS) == 14
+    assert sum(r["level"] == "进阶" for r in rows) >= 135 and {r["level"] for r in rows} == {"基础", "进阶"}
     assert all(len(r) == 5 for r in laws.LAWS)
     assert len({r["name"] for r in rows}) == len(rows)                 # no duplicate entries
     assert all(r["formula"] and r["meaning"] and r["holds"] for r in rows)

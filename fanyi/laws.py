@@ -134,9 +134,11 @@ LAWS = [
     ("信息与计算", "摩尔定律", "芯片上的晶体管数目大约每两年翻一倍", "半导体行业几十年的发展节奏。", "这是经验性的观察，不是自然定律，近年已明显放缓。"),
 ]
 
+from .laws_adv import ADVANCED  # noqa: E402
 from .laws_more import MORE  # noqa: E402
 
-LAWS = LAWS + MORE
+ADVANCED_NAMES = {row[1] for row in ADVANCED}
+LAWS = LAWS + MORE + ADVANCED
 # Keep each field's entries together, fields in the order they first appear.
 _order = list(dict.fromkeys(row[0] for row in LAWS))
 LAWS = sorted(LAWS, key=lambda row: _order.index(row[0]))
@@ -144,4 +146,5 @@ FIELDS = _order
 
 
 def as_dicts() -> list[dict]:
-    return [{"field": f, "name": n, "formula": fm, "meaning": m, "holds": c} for f, n, fm, m, c in LAWS]
+    return [{"field": f, "name": n, "formula": fm, "meaning": m, "holds": c,
+             "level": "进阶" if n in ADVANCED_NAMES else "基础"} for f, n, fm, m, c in LAWS]
