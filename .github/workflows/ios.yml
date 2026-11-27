@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel   # the arm64 macOS runners had no capacity
     timeout-minutes: 60
     env:
       GH_TOKEN: ${{ github.token }}
