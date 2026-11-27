@@ -128,6 +128,7 @@ LABS.push({ id: "lift", name: "机翼与升力", field: "流体与材料",
     const sc = (H / 2 - 30) / Math.max(L, Wt, 1); arrow(c, K.blue, cx, cy - 8, cx, cy - 8 - L * sc, 4); txt(c, "升力", cx + 8, cy - 8 - L * sc + 12, K.blue); arrow(c, K.hot, cx, cy + 8, cx, cy + 8 + Wt * sc, 4); txt(c, "重力", cx + 8, cy + 8 + Wt * sc - 4, K.hot);
     const rows = [["升力", num(L / 1000) + " kN"], ["重力", num(Wt / 1000) + " kN"], ["升力系数", cl.toFixed(2)], ["空气密度", rho.toFixed(3) + " kg/m³"]];
     if (stall) return out(rows, "bad", "失速：迎角超过约 15 度，气流不再贴着机翼上表面流动，升力骤降、阻力猛增。改出的办法是推杆减小迎角、加速，而不是继续拉杆。");
+    if (p.v > 250) return out(rows, "warn", "速度已接近或超过声速（约 300 m/s）：空气被压缩，机翼前方出现激波，这里用的低速升力公式不再成立，真实的升力和阻力要用另一套理论计算。超音速飞机的机翼因此又薄又尖。");
     if (L < Wt) return out(rows, "warn", "升力不够（只有重力的 " + (L / Wt * 100).toFixed(0) + "%），飞机会下沉或离不开跑道。可以加速、增大迎角、换更大的机翼；高空空气稀薄，同样的速度升力更小。");
     return out(rows, "ok", "升力够用。平飞时升力正好等于重力，多出来的部分会让飞机爬升。升力与速度的平方成正比，所以速度最管用。"); } });
 
@@ -165,6 +166,7 @@ LABS.push({ id: "gas", name: "气体与活塞", field: "热学", animated: true,
     txt(c, num(kPa) + " kPa", x0 + 8, y0 - 12, boom ? K.bad : K.ink, "left", 15);
     const rows = [["压强", num(kPa) + " kPa（" + (kPa / 101.325).toFixed(2) + " 个大气压）"], ["压强 × 体积", num(P * p.V / 1000) + " J"], ["分子的平均速度（氮气）", vr.toFixed(0) + " m/s"]];
     if (boom) return out(rows, "bad", "超压：超过了这个容器能承受的 1000 kPa，现实中它会爆裂。高压气瓶不能暴晒、不能靠近火源，就是因为温度升高压强跟着升高。");
+    if (p.T > 3000) return out(rows, "warn", "温度超过 3000 K：分子开始分解成原子、进而电离成等离子体，粒子数变了，理想气体公式不再适用。");
     if (p.T < 130) return out(rows, "warn", "温度很低：真实的空气在约 80 K 就会变成液体，理想气体公式在接近液化时不再准确。");
     return out(rows, "ok", "压强 = 气体的量 × 常数 × 温度 ÷ 体积。体积减半，分子撞壁的次数加倍，压强加倍；升温让分子更快，撞得更猛。"); } });
 

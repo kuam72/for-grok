@@ -171,6 +171,8 @@ class Handler(BaseHTTPRequestHandler):
         q = parse_qs(url.query)
         if not self._ok_host():
             return self.send_error(403)
+        if os.environ.get("FANYI_SELFTEST") and url.path in ("/", "/api/state"):
+            print("fanyi: request", url.path, flush=True)   # lets the simulator test tell "page never asked" from "page asked but did not draw"
         if url.path == "/":
             if LAN and not self._authed(q):
                 return self.send_error(403, "Open the full link shown in the terminal")

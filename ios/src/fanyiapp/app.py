@@ -25,6 +25,16 @@ class Fanyi(toga.App):
         self.main_window.show()
         if os.environ.get("FANYI_SELFTEST") == "share":  # used by the automated simulator test
             self.loop.call_later(25, self.selftest_share)
+            for delay in (6, 14, 22, 45):
+                self.loop.call_later(delay, self.selftest_page)
+
+    def selftest_page(self):
+        """Report what the web view has loaded, for the automated simulator test."""
+        try:
+            w = self._web
+            print("fanyi: page state title=%r loading=%s progress=%.2f" % (str(w.title), bool(w.isLoading()), float(w.estimatedProgress)))
+        except Exception as e:
+            print("fanyi: page state unavailable:", repr(e))
 
     def configured_web_view(self, url):
         """A WKWebView that plays video inside the page, which the camera preview needs.
