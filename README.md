@@ -2,7 +2,11 @@
 
 人与人之间翻译，人与计算机之间也翻译。有图形界面，也能在命令行里用。
 
-## 安装
+## 安卓手机
+
+到 [Releases](https://github.com/kuam72/for-grok/releases/tag/android-latest) 下载 `fanyi.apk` 安装，首次需要允许“安装未知来源的应用”。整套程序在手机里独立运行，打开后在“设置”里贴入密钥。每次代码更新后 GitHub 会自动重新编译并替换这个安装包。手机版暂不支持 Word 文件翻译和本机语音识别。
+
+## 安装（电脑）
 
 ```bash
 pip install dist/fanyi-0.2.0-py3-none-any.whl
