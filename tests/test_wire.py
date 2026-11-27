@@ -276,3 +276,63 @@ def test_every_lesson_has_points():
         names = {n for _, _, ls in courses.COURSES[course] for n, _ in ls}
         assert set(extra) <= names, (course, set(extra) - names)
     assert "配方法" in courses.brief("数学", "一元二次方程") and "迪杰斯特拉" in courses.brief("算法与编程", "最短路径")
+
+
+def test_docx_without_python_docx(tmp_path):
+    """The standard-library Word path must produce a file Word-compatible readers still open."""
+    import docx
+    from tests.test_offline import Fake
+    from fanyi import formats
+
+    d = docx.Document()
+    d.add_heading("title", 1)
+    para = d.add_paragraph("plain ")
+    para.add_run("bold & <tag>").bold = True
+    d.add_paragraph("")
+    t = d.add_table(rows=1, cols=2)
+    t.cell(0, 0).text, t.cell(0, 1).text = "c1", "c2"
+    d.sections[0].header.paragraphs[0].text = "head"
+    src, dst = tmp_path / "a.docx", tmp_path / "b.docx"
+    d.save(src)
+    formats.translate_docx_plain(Fake(), src, dst)
+    r = docx.Document(dst)
+    assert [p.text for p in r.paragraphs] == ["TITLE", "PLAIN BOLD & <TAG>", ""]
+    assert r.paragraphs[0].style.name == "Heading 1"
+    assert [c.text for c in r.tables[0].rows[0].cells] == ["C1", "C2"]
+    assert r.sections[0].header.paragraphs[0].text == "HEAD"
+    import zipfile
+    a, b = zipfile.ZipFile(src), zipfile.ZipFile(dst)
+    assert a.namelist() == b.namelist()
+    assert a.read("word/styles.xml") == b.read("word/styles.xml")       # untouched parts pass through unchanged
+    assert formats._leaf_paragraphs("<w:p><w:r/><w:p>x</w:p></w:p><w:p/>") == [(11, 23)]
+
+
+def test_share_endpoint(monkeypatch, tmp_path):
+    import json, threading, urllib.request
+    from http.server import ThreadingHTTPServer
+    from fanyi import mobile, server
+
+    for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy"):
+        monkeypatch.delenv(v, raising=False)
+    f = tmp_path / "out.txt"
+    f.write_text("x")
+    server.DOWNLOADS["job1"] = f
+    shared = []
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+    def post(body, token=server.TOKEN):
+        req = urllib.request.Request(f"http://127.0.0.1:{httpd.server_address[1]}/api/share", data=json.dumps(body).encode(),
+                                     headers={"X-Fanyi-Token": token}, method="POST")
+        return json.load(urllib.request.urlopen(req))
+
+    try:
+        monkeypatch.setattr(mobile, "share_hook", None)
+        assert "不支持" in post({"job": "job1"})["error"]
+        monkeypatch.setattr(mobile, "share_hook", shared.append)
+        assert post({"job": "job1"}) == {"ok": True} and shared == [str(f)]
+        assert "不存在" in post({"job": "nope"})["error"]
+        with pytest.raises(urllib.error.HTTPError):
+            post({"job": "job1"}, token="wrong")
+    finally:
+        httpd.shutdown()

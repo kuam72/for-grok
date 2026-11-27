@@ -217,8 +217,8 @@ def _docx_paragraphs(doc):
 def translate_docx(engine: Engine, src: Path, dst: Path, **kw) -> None:
     try:
         import docx
-    except ImportError as e:
-        raise TranslationError("这台设备上缺少处理 Word 文件的组件，暂时无法翻译 docx。") from e
+    except ImportError:  # no python-docx on this device (iPhone): edit the file's XML directly
+        return translate_docx_plain(engine, src, dst, **kw)
 
     doc = docx.Document(str(src))
     paras = [p for p in _docx_paragraphs(doc) if p.text.strip() and p.runs]
@@ -230,6 +230,78 @@ def translate_docx(engine: Engine, src: Path, dst: Path, **kw) -> None:
         for r in p.runs[1:]:
             r.text = ""
     doc.save(str(dst))
+
+
+_DOCX_PARTS = re.compile(r"word/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$")
+_P_TAG = re.compile(r"<w:p[ >]|<w:p/>|</w:p>")
+_T_RUN = re.compile(r"(<w:t(?:\s[^>]*)?>)(.*?)(</w:t>)", re.S)
+
+
+def _leaf_paragraphs(xml: str) -> list[tuple[int, int]]:
+    """(start, end) of every paragraph that contains no other paragraph."""
+    out, stack = [], []
+    for m in _P_TAG.finditer(xml):
+        tag = m.group()
+        if tag == "<w:p/>":
+            continue
+        if tag == "</w:p>":
+            if stack:
+                start, has_child = stack.pop()
+                if not has_child:
+                    out.append((start, m.end()))
+                if stack:
+                    stack[-1][1] = True
+        else:
+            stack.append([m.start(), False])
+    return out
+
+
+def translate_docx_plain(engine: Engine, src: Path, dst: Path, **kw) -> None:
+    """Translate a .docx with the standard library only.
+
+    The XML is edited as text, so everything that is not paragraph text
+    (styles, tables, images, namespaces) passes through byte for byte. As with
+    the python-docx path, a paragraph keeps its first run's character formatting.
+    """
+    import html
+    import zipfile
+
+    with zipfile.ZipFile(src) as zin:
+        items = [(info, zin.read(info.filename)) for info in zin.infolist()]
+    jobs = []  # (item index, paragraph span, matches of its text runs)
+    texts = []
+    parts = {}
+    for i, (info, data) in enumerate(items):
+        if not _DOCX_PARTS.match(info.filename):
+            continue
+        xml = data.decode("utf-8")
+        parts[i] = xml
+        for start, end in _leaf_paragraphs(xml):
+            runs = list(_T_RUN.finditer(xml, start, end))
+            text = html.unescape("".join(r.group(2) for r in runs))
+            if runs and text.strip():
+                jobs.append((i, runs))
+                texts.append(text)
+    if not texts:
+        raise TranslationError("这个 Word 文件里没有找到可翻译的文字。")
+    translated = translate_many(engine, texts, **kw)
+    edits: dict[int, list[tuple[int, int, str]]] = {}
+    for (i, runs), new in zip(jobs, translated):
+        first = runs[0]
+        opening = first.group(1)
+        if "xml:space" not in opening:  # keep leading and trailing spaces of the translation
+            opening = opening[:-1] + ' xml:space="preserve">'
+        edits.setdefault(i, []).append((first.start(), first.end(), opening + html.escape(new, quote=False) + first.group(3)))
+        for r in runs[1:]:
+            edits[i].append((r.start(), r.end(), r.group(1) + r.group(3)))
+    for i, changes in edits.items():
+        xml = parts[i]
+        for start, end, text in sorted(changes, reverse=True):
+            xml = xml[:start] + text + xml[end:]
+        parts[i] = xml
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
+        for i, (info, data) in enumerate(items):
+            zout.writestr(info, parts[i].encode("utf-8") if i in edits else data)
 
 
 # ------------------------------------------------------------------------ pdf

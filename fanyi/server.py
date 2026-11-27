@@ -207,6 +207,7 @@ class Handler(BaseHTTPRequestHandler):
                              "realtime_ws_url": s["realtime_ws_url"]},
                 "configured": bool(s["base_url"] and s["model"]),
                 "android": bool(os.environ.get("FANYI_ANDROID")),
+                "platform": os.environ.get("FANYI_PLATFORM", ""),
             })
         if url.path == "/api/laws":
             return self._json({"fields": laws.FIELDS, "laws": laws.as_dicts()})
@@ -282,6 +283,17 @@ class Handler(BaseHTTPRequestHandler):
             if "realtime_ws_url" in p:
                 cfg["realtime_ws_url"] = str(p["realtime_ws_url"]).strip()
             config.save(cfg)
+            return self._json({"ok": True})
+        if route == "/api/share":
+            # iPhone: a web view cannot download, so hand the file to the system share sheet.
+            from . import mobile
+
+            path = DOWNLOADS.get(str(p.get("job", "")))
+            if not path or not path.is_file():
+                return self._json({"error": "文件已不存在，请重新翻译一次。"})
+            if mobile.share_hook is None:
+                return self._json({"error": "这台设备不支持分享面板。"})
+            mobile.share_hook(str(path))
             return self._json({"ok": True})
         if route == "/api/call/token":
             try:

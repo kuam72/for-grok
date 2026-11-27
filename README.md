@@ -4,7 +4,7 @@
 
 ## 安卓手机
 
-到 [Releases](https://github.com/kuam72/for-grok/releases/tag/android-latest) 下载 `fanyi.apk` 安装，首次需要允许“安装未知来源的应用”。整套程序在手机里独立运行，打开后在“设置”里贴入密钥。每次代码更新后 GitHub 会自动重新编译并替换这个安装包。手机版暂不支持本机语音识别。
+到 [Releases](https://github.com/kuam72/for-grok/releases/tag/android-latest) 下载 `fanyi.apk` 安装，首次需要允许“安装未知来源的应用”。整套程序在手机里独立运行，打开后在“设置”里贴入密钥。每次代码更新后 GitHub 会自动重新编译并替换这个安装包。
 
 ## 安装（电脑）
 

@@ -51,14 +51,17 @@ jobs:
           xcrun simctl boot "$device"
           xcrun simctl bootstatus "$device" -b | tail -1
           xcrun simctl install booted "$app"
-          xcrun simctl launch --console-pty booted "$bundle" > ios-console.txt 2>&1 &
-          sleep 60
+          # FANYI_SELFTEST=share makes the app open the share sheet 25 seconds after starting.
+          SIMCTL_CHILD_FANYI_SELFTEST=share xcrun simctl launch --console-pty booted "$bundle" > ios-console.txt 2>&1 &
+          sleep 20
           xcrun simctl io booted screenshot ios-1-start.png
+          sleep 25
+          xcrun simctl io booted screenshot ios-2-share.png
           {
             echo "--- running"
             xcrun simctl spawn booted launchctl list | grep -i fanyi || echo "app is NOT running"
             echo "--- console"
-            grep -v '^$' ios-console.txt | cut -c1-300 | tail -30
+            grep -E "fanyi: |Traceback|Error|error" ios-console.txt | cut -c1-300 | tail -30
           } >> ios-smoke-log.txt
       - name: Build an unsigned package for real iPhones
         id: ipa

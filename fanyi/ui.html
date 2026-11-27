@@ -538,7 +538,10 @@ function uploader(drop,input,result,build,after){
   inp.onchange=()=>{if(inp.files[0])run(inp.files[0]);inp.value=""};
   async function run(f){if(running)return;running=true;res.style.display="block";res.className="result";res.textContent=f.name+"：上传中…";
     try{const m=await stream(build(f),f,m=>{if(m.p)res.textContent=f.name+"："+m.p;after&&after(m)},true);
-      res.textContent="完成：";const a=document.createElement("a");a.href=m.download;a.textContent="下载 "+m.name;a.download=m.name;res.append(a)}
+      res.textContent="完成：";const a=document.createElement("a");a.href=m.download;a.textContent="下载 "+m.name;a.download=m.name;res.append(a);
+      if(ST.platform=="ios"){a.textContent="保存或分享 "+m.name;a.removeAttribute("download");   /* no downloads in an iPhone web view: use the share sheet */
+        a.onclick=async e=>{e.preventDefault();const job=m.download.split("/").pop().split("?")[0];
+          const r=await(await api("/api/share",{method:"POST",body:JSON.stringify({job})})).json();if(r.error){res.className="result err";res.textContent=r.error}}}}
     catch(e){res.className="result err";res.textContent=f.name+"："+e.message}finally{running=false}}}
 const qs=o=>new URLSearchParams(o).toString();
 uploader("f-drop","f-input","f-result",f=>"/api/file?"+qs({name:f.name,target:$("f-to").value,style:picked("f-style"),review:$("f-review").checked?1:0}));

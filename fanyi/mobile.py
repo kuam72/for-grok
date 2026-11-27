@@ -6,6 +6,10 @@ import os
 import threading
 
 
+# Set by the iPhone app: called with a file path to show the system share sheet.
+share_hook = None
+
+
 def start(data_dir: str, platform: str = "android") -> str:
     """Start the server on a free local port and return the address to open."""
     os.makedirs(os.path.join(data_dir, "tmp"), exist_ok=True)
