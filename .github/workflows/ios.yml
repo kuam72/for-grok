@@ -53,9 +53,17 @@ jobs:
           xcrun simctl install booted "$app"
           # FANYI_SELFTEST=share makes the app open the share sheet 25 seconds after starting.
           SIMCTL_CHILD_FANYI_SELFTEST=share xcrun simctl launch --console-pty booted "$bundle" > ios-console.txt 2>&1 &
-          sleep 32
+          # Runners differ a lot in speed, so wait for what the app reports instead of a fixed time.
+          seen() { xcrun simctl spawn booted log show --last 5m --style compact --predicate 'process == "fanyi"' 2>/dev/null | grep -q "$1"; }
+          for i in $(seq 1 30); do
+            if seen "fanyi: request /api/state"; then echo "the page ran its script and asked for its state (about $((i * 4)) s after launch)" | tee -a ios-smoke-log.txt; break; fi
+            sleep 4
+          done
+          seen "fanyi: request /api/state" || echo "the page never asked for its state: it did not load or its script did not run" | tee -a ios-smoke-log.txt
+          sleep 8
           xcrun simctl io booted screenshot ios-1-start.png
-          sleep 16
+          for i in $(seq 1 20); do seen "share sheet presented" && break; sleep 3; done
+          sleep 4
           xcrun simctl io booted screenshot ios-2-share.png
           {
             echo "--- running"
