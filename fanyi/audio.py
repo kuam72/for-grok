@@ -42,25 +42,19 @@ def transcribe(
 
 
 def transcribe_cloud(path: Path, s: dict, language: Optional[str] = None) -> tuple[list[Segment], str]:
-    import openai
+    from . import http
 
     base = s["speech_base_url"] or s["base_url"]
     key = s["speech_api_key"] or s["api_key"]
     if not base:
-        raise TranslationError("还没有配置云端接口，请先运行 fanyi setup。")
-    client = openai.OpenAI(base_url=base, api_key=key or "none", max_retries=2)
-    kwargs = dict(model=s["speech_model"], response_format="verbose_json")
-    if language:
-        kwargs["language"] = language
+        raise TranslationError("还没有配置云端接口，请先在设置里填写密钥。")
     try:
-        with path.open("rb") as f:
-            r = client.audio.transcriptions.create(file=f, **kwargs)
-    except openai.APIStatusError as e:
-        hint = "（云端单个文件通常限 25 MB，大文件请先压缩或切分）" if e.status_code == 413 else ""
-        raise TranslationError(f"云端语音识别失败 {e.status_code}：{e.message}{hint}") from e
-    except openai.APIConnectionError as e:
+        data = http.transcribe(base, key, s["speech_model"], path.name, path.read_bytes(), language)
+    except http.APIError as e:
+        hint = "（云端单个文件通常限 25 MB，大文件请先压缩或切分）" if e.status == 413 else ""
+        raise TranslationError(f"云端语音识别失败 {e.status}：{e.message}{hint}") from e
+    except http.ConnectionFailed as e:
         raise TranslationError(f"连不上语音识别接口 {base}。") from e
-    data = r if isinstance(r, dict) else r.model_dump()
     out = [
         Segment(float(g.get("start", 0)), float(g.get("end", 0)), g["text"].strip())
         for g in data.get("segments") or []

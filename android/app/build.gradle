@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'com.chaquo.python'
+}
+
+android {
+    namespace 'app.fanyi'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "app.fanyi"
+        minSdk 24
+        targetSdk 34
+        versionCode((System.getenv("BUILD_NUMBER") ?: "1") as Integer)
+        versionName "0.3." + (System.getenv("BUILD_NUMBER") ?: "0")
+        ndk {
+            // Phones (arm64) and emulators (x86_64).
+            abiFilters "arm64-v8a", "x86_64"
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.11"
+        // The fanyi package (copied into src/main/python by the build) reads
+        // ui.html from disk, so it must be unpacked rather than left in the zip.
+        extractPackages "fanyi"
+        pip {
+            install "pypdf"
+            install "websockets"
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity-ktx:1.9.0'
+    implementation 'androidx.core:core-ktx:1.13.1'
+}

@@ -1,0 +1,30 @@
+"""Entry point for the Android app: run the local server inside the app process."""
+
+from __future__ import annotations
+
+import os
+import threading
+
+
+def start(data_dir: str) -> str:
+    """Start the server on a free local port and return the address to open."""
+    os.makedirs(os.path.join(data_dir, "tmp"), exist_ok=True)
+    os.environ["FANYI_CONFIG"] = os.path.join(data_dir, "config.json")
+    os.environ["TMPDIR"] = os.path.join(data_dir, "tmp")
+    import tempfile
+
+    tempfile.tempdir = os.environ["TMPDIR"]
+
+    from http.server import ThreadingHTTPServer
+
+    from . import server
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    try:
+        from . import bridge
+
+        server.WS_PORT = bridge.start("127.0.0.1", 0, server.TOKEN, server.call_instructions, None)
+    except Exception:  # live calls via the bridge are optional
+        server.WS_PORT = 0
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{httpd.server_address[1]}/"

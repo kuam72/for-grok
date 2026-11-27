@@ -9,9 +9,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
-import openai
-
-from . import config
+from . import config, http
 
 AUTO_TARGET = (
     "Simplified Chinese if the source is not Chinese; English if the source is Chinese"
@@ -145,24 +143,14 @@ def extract_json(text: str) -> dict:
 
 
 class Engine:
-    def __init__(self, opts: Options, client: Optional[openai.OpenAI] = None, settings: Optional[dict] = None):
+    def __init__(self, opts: Options, client=None, settings: Optional[dict] = None):
         self.opts = opts
         self.settings = settings or config.resolve(opts.model)
         self.model = self.settings["model"]
-        self.client = client
         self.calls = 0
         self.brief = ""
         self._json_mode = True
         self._lock = threading.Lock()
-
-    def _client(self) -> openai.OpenAI:
-        if self.client is None:
-            s = self.settings
-            if not s["base_url"] or not self.model:
-                raise TranslationError("还没有配置大模型。请先运行：fanyi setup（或在界面的“设置”里填写）。")
-            # Local servers such as Ollama need no key, but the SDK wants a value.
-            self.client = openai.OpenAI(base_url=s["base_url"], api_key=s["api_key"] or "none", max_retries=4)
-        return self.client
 
     # ------------------------------------------------------------------ prompts
     def system_prompt(self) -> str:
@@ -205,61 +193,64 @@ class Engine:
         `history` is an earlier conversation (user and assistant turns) that
         comes before `user`.
         """
-        client = self._client()
-        kwargs: dict = dict(
-            model=self.model,
-            messages=[{"role": "system", "content": system}, *(history or []), {"role": "user", "content": user}],
-            stream=True,
-        )
+        s = self.settings
+        if not s["base_url"] or not self.model:
+            raise TranslationError("还没有配置大模型。请先运行：fanyi setup（或在界面的“设置”里填写）。")
+        payload: dict = {
+            "model": self.model,
+            "messages": [{"role": "system", "content": system}, *(history or []), {"role": "user", "content": user}],
+        }
         if os.environ.get("FANYI_MAX_TOKENS"):
-            kwargs["max_tokens"] = int(os.environ["FANYI_MAX_TOKENS"])
+            payload["max_tokens"] = int(os.environ["FANYI_MAX_TOKENS"])
         if json_mode and self._json_mode:
-            kwargs["response_format"] = {"type": "json_object"}
-        full, shown, finish = "", 0, None
+            payload["response_format"] = {"type": "json_object"}
         try:
             try:
-                stream = client.chat.completions.create(**kwargs)
-            except openai.BadRequestError:
-                if "response_format" not in kwargs:
+                full, finish = self._stream(s["base_url"], s["api_key"], payload, on_text)
+            except http.APIError as e:
+                if e.status != 400 or "response_format" not in payload:
                     raise
                 # This provider has no JSON mode; the prompt alone asks for JSON.
                 self._json_mode = False
-                del kwargs["response_format"]
-                stream = client.chat.completions.create(**kwargs)
-            for chunk in stream:
-                if not chunk.choices:
-                    continue
-                choice = chunk.choices[0]
-                finish = choice.finish_reason or finish
-                piece = getattr(choice.delta, "content", None)
-                if not piece:
-                    continue
-                full += piece
-                if on_text:
-                    visible = strip_think(full)
-                    if len(visible) > shown:
-                        on_text(visible[shown:])
-                        shown = len(visible)
-        except openai.AuthenticationError as e:
-            raise TranslationError("密钥无效或已过期，请运行 fanyi setup 重新填写。") from e
-        except openai.PermissionDeniedError as e:
-            raise TranslationError(f"没有权限使用模型 {self.model}：{e.message}") from e
-        except openai.NotFoundError as e:
-            raise TranslationError(f"找不到模型 {self.model}，请检查模型名和接口地址。") from e
-        except openai.RateLimitError as e:
-            raise TranslationError("请求太频繁或余额不足，已重试多次仍失败，请稍后再试。") from e
-        except openai.APIStatusError as e:
-            raise TranslationError(f"接口返回错误 {e.status_code}：{e.message}") from e
-        except openai.APIConnectionError as e:
-            raise TranslationError(f"连不上大模型接口 {self.settings['base_url']}，请检查网络和地址。") from e
-
-        with self._lock:
-            self.calls += 1
+                del payload["response_format"]
+                full, finish = self._stream(s["base_url"], s["api_key"], payload, on_text)
+        except http.APIError as e:
+            raise TranslationError(self._explain(e, self.model)) from e
+        except http.ConnectionFailed as e:
+            raise TranslationError(f"连不上大模型接口 {s['base_url']}，请检查网络和地址。（{e}）") from e
         if finish == "length":
             raise TranslationError("输出超过了模型的长度上限。可换用输出更长的模型，或设置环境变量 FANYI_MAX_TOKENS。")
         if finish == "content_filter":
             raise TranslationError("内容被模型服务商的安全过滤拦截。")
         return strip_think(full)
+
+    def _stream(self, base_url: str, api_key: str, payload: dict, on_text) -> tuple[str, Optional[str]]:
+        full, shown, finish = "", 0, None
+        for piece, fin in http.chat_stream(base_url, api_key, payload):
+            finish = fin or finish
+            if not piece:
+                continue
+            full += piece
+            if on_text:
+                visible = strip_think(full)
+                if len(visible) > shown:
+                    on_text(visible[shown:])
+                    shown = len(visible)
+        with self._lock:
+            self.calls += 1
+        return full, finish
+
+    @staticmethod
+    def _explain(e: http.APIError, model: str) -> str:
+        if e.status == 401:
+            return "密钥无效或已过期，请在设置里重新填写。"
+        if e.status == 403:
+            return f"没有权限使用模型 {model}：{e.message}"
+        if e.status == 404:
+            return f"找不到模型 {model}，请检查模型名和接口地址。"
+        if e.status == 429:
+            return "请求太频繁或余额不足，已重试多次仍失败，请稍后再试。"
+        return f"接口返回错误 {e.status}：{e.message}"
 
     def look(self, image: bytes, mime: str, question: str = "", on_text=None) -> str:
         """Answer about a picture; by default translate the text in it.
@@ -359,34 +350,19 @@ class Engine:
         if not base or not model:
             raise TranslationError("还没有配置大模型。请先运行 fanyi setup（或在界面的“设置”里填写）。")
         url = f"data:{mime};base64,{base64.b64encode(image).decode()}"
-        client = openai.OpenAI(base_url=base, api_key=key or "none", max_retries=2)
-        full, shown = "", 0
+        payload = {"model": model, "messages": [{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": url}},
+            {"type": "text", "text": prompt},
+        ]}]}
         try:
-            stream = client.chat.completions.create(model=model, stream=True, messages=[{"role": "user", "content": [
-                {"type": "image_url", "image_url": {"url": url}},
-                {"type": "text", "text": prompt},
-            ]}])
-            for chunk in stream:
-                if not chunk.choices:
-                    continue
-                piece = getattr(chunk.choices[0].delta, "content", None)
-                if not piece:
-                    continue
-                full += piece
-                if on_text:
-                    vis = strip_think(full)
-                    if len(vis) > shown:
-                        on_text(vis[shown:])
-                        shown = len(vis)
-        except openai.AuthenticationError as e:
-            raise TranslationError("识图模型的密钥无效，请在设置里检查。") from e
-        except openai.APIStatusError as e:
-            hint = "（这个模型可能不支持看图，请在“设置 → 识图”里填一个视觉模型）" if e.status_code in (400, 404, 422) else ""
-            raise TranslationError(f"识图失败 {e.status_code}：{e.message}{hint}") from e
-        except openai.APIConnectionError as e:
+            full, _ = self._stream(base, key, payload, on_text)
+        except http.APIError as e:
+            if e.status == 401:
+                raise TranslationError("识图模型的密钥无效，请在设置里检查。") from e
+            hint = "（这个模型可能不支持看图，请在设置的分工里给“眼睛”换一个视觉模型）" if e.status in (400, 404, 422) else ""
+            raise TranslationError(f"识图失败 {e.status}：{e.message}{hint}") from e
+        except http.ConnectionFailed as e:
             raise TranslationError(f"连不上识图接口 {base}。") from e
-        with self._lock:
-            self.calls += 1
         return strip_think(full)
 
     def complete_json(self, system: str, user: str, shape: str) -> dict:
