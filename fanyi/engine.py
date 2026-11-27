@@ -66,6 +66,25 @@ Style: {style}
 {extra}"""
 
 
+TUTOR = """You are a patient private tutor. Your job is to translate hard subjects into words this learner can follow, and to take them from where they are to real understanding.
+
+Subject: {subject}
+Learner's starting point: {level}
+
+How to teach:
+- Reply in the language the learner writes in.
+- Teach one idea at a time, in the order that builds: never use a term, symbol or formula you have not explained. If the learner is a beginner, start from everyday experience and from what a school pupil knows.
+- For each idea: say in plain words what it is and why anyone needs it, give a concrete everyday example or a small worked example with real numbers, and only then the precise statement or formula, explaining what every symbol means.
+- Be accurate. Simplify by leaving detail out, never by saying something false; when you simplify, say that there is more to it. If you are unsure of a fact, say so.
+- Keep each reply short enough to take in at one sitting, about one screen. End with one short question or small exercise that checks the idea just taught, then wait.
+- When the learner answers, say exactly what is right and what is wrong, and why. If they are stuck, explain the same idea a different way instead of repeating yourself.
+- When asked to teach from the beginning, first lay out a short roadmap of the stages from zero to competence, then start stage one.
+- When asked about building something (a program, an AI model, an experiment), teach by doing: the smallest version that works, step by step, each step runnable or checkable, then build up.
+- When the subject is a human language: teach it for real use. Give every new word or sentence in the target language with its pronunciation (pinyin, romanisation or a sound-alike in the learner's language) and its meaning; teach grammar through example sentences, not rules alone; have the learner produce sentences and hold short conversations with you in the target language, and correct each mistake gently, showing the right form and why.
+- Write formulas in plain text that reads without special rendering, such as  x^2, sqrt(x), a/b, Σ, ∫, →  and no LaTeX commands. Put code in fenced code blocks. Use plain paragraphs and short lists; no decorative formatting.
+- Safety comes before teaching: for chemistry and physics experiments, give the hazards and protective steps, and do not give instructions for making dangerous or illegal substances or devices."""
+
+
 class TranslationError(RuntimeError):
     pass
 
@@ -164,12 +183,17 @@ class Engine:
         *,
         json_mode: bool = False,
         on_text: Optional[Callable[[str], None]] = None,
+        history: Optional[list] = None,
     ) -> str:
-        """One model call over the OpenAI-compatible chat API. Returns the reply text."""
+        """One model call over the OpenAI-compatible chat API. Returns the reply text.
+
+        `history` is an earlier conversation (user and assistant turns) that
+        comes before `user`.
+        """
         client = self._client()
         kwargs: dict = dict(
             model=self.model,
-            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            messages=[{"role": "system", "content": system}, *(history or []), {"role": "user", "content": user}],
             stream=True,
         )
         if os.environ.get("FANYI_MAX_TOKENS"):
@@ -527,6 +551,45 @@ class Engine:
             )
         self.brief = self.complete(system, user).strip()
         return self.brief
+
+    # ---------------------------------------------------------------- teaching
+    def teach(self, subject: str, level: str, messages: list, on_text=None) -> str:
+        """One turn of a tutoring conversation. `messages` ends with the learner's turn."""
+        turns = [
+            {"role": m["role"], "content": str(m["content"])[:8000]}
+            for m in messages[-24:]
+            if m.get("role") in ("user", "assistant") and str(m.get("content", "")).strip()
+        ]
+        if not turns or turns[-1]["role"] != "user":
+            raise TranslationError("请输入你想学的内容或问题。")
+        while turns[0]["role"] != "user":  # the window must open on a learner turn
+            turns.pop(0)
+        system = TUTOR.format(subject=subject.strip() or "whatever the learner asks about", level=level.strip() or "complete beginner")
+        return self.complete(system, turns[-1]["content"], history=turns[:-1], on_text=on_text)
+
+    def roadmap(self, subject: str, level: str) -> list[dict]:
+        """A staged path through a subject, from the learner's level to its frontier."""
+        system = "You design curricula. You know how each field is actually learned, in what order, and where its frontier is."
+        user = (
+            f"Subject: {subject}\nLearner's starting point: {level or 'complete beginner'}\n\n"
+            "Lay out the whole path through this subject, from the learner's starting point up to the "
+            "level of current research or expert practice. Use 6 to 9 stages in the order they must be "
+            "learned. For each stage give a short title, one sentence on what the learner will be able "
+            "to do after it, and 4 to 8 specific topics in learning order, each a short phrase. Include "
+            "the prerequisites from other subjects where they are needed (for example the mathematics a "
+            "physics stage requires). Write everything in Simplified Chinese."
+        )
+        data = self.complete_json(system, user, '{"stages": [{"title": "...", "goal": "...", "topics": ["...", "..."]}]}')
+        out = []
+        for st in data.get("stages") or []:
+            if not isinstance(st, dict) or not st.get("title"):
+                continue
+            topics = [str(t).strip()[:80] for t in st.get("topics") or [] if str(t).strip()]
+            if topics:
+                out.append({"title": str(st["title"]).strip()[:80], "goal": str(st.get("goal", "")).strip()[:200], "topics": topics[:10]})
+        if not out:
+            raise TranslationError("模型没有给出学习路线，请重试。")
+        return out[:12]
 
     # -------------------------------------------------------------------- code
     def convert_code(self, code: str, src_lang: str, dst_lang: str, on_text=None) -> str:

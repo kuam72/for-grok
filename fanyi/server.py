@@ -183,16 +183,26 @@ class Handler(BaseHTTPRequestHandler):
         if not self._authed(q):
             return self.send_error(403)
         if url.path == "/api/state":
+            cfg = config.load()
             s = config.resolve()
+            eff = config.routes(cfg)
+            eff["vision"]["model"], eff["speech"]["model"] = s["vision_model"], s["speech_model"]
+            eff["realtime"].update(provider=s["realtime_provider"] if s["realtime_api_key"] else "", model=s["realtime_model"])
+            eff["text"]["model"] = s["model"]
+            pins = dict(cfg.get("route") or {})
+            if cfg.get("provider"):
+                pins.setdefault("text", cfg["provider"])
             return self._json({
                 "version": __version__,
                 "providers": config.PROVIDERS,
-                "settings": {"provider": s["provider"], "base_url": s["base_url"], "model": s["model"],
-                             "has_key": bool(s["api_key"]), "speech_model": s["speech_model"],
-                             "speech_base_url": s["speech_base_url"], "has_speech_key": bool(s["speech_api_key"]),
-                             "vision_model": s["vision_model"], "vision_base_url": s["vision_base_url"],
-                             "has_vision_key": bool(s["vision_api_key"]), "realtime_provider": s["realtime_provider"], "realtime_ws_url": s["realtime_ws_url"],
-                             "has_realtime_key": bool(s["realtime_api_key"]), "realtime_model": s["realtime_model"]},
+                "order": config.ORDER,
+                "keys": {p: True for p in config.saved_keys(cfg)},
+                "routes": {r: {"provider": v["provider"], "model": v["model"]} for r, v in eff.items()},
+                "route": pins,
+                "models": cfg.get("models") or {},
+                "urls": {"custom": config.base_url_of("custom", cfg)},
+                "settings": {"realtime_provider": s["realtime_provider"], "speech_model": s["speech_model"],
+                             "realtime_ws_url": s["realtime_ws_url"]},
                 "configured": bool(s["base_url"] and s["model"]),
             })
         if url.path == "/api/update":
@@ -250,21 +260,22 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": "bad request"}, 400)
 
         if route == "/api/settings":
-            cfg = config.load()
-            for k in ("provider", "base_url", "model", "speech_model", "speech_base_url", "vision_model", "vision_base_url",
-                      "realtime_provider", "realtime_model", "realtime_ws_url"):
-                if k in p:
-                    cfg[k] = str(p[k]).strip()
-            if p.get("api_key"):
-                cfg["api_key"] = str(p["api_key"]).strip()
-            if p.get("vision_api_key"):
-                cfg["vision_api_key"] = str(p["vision_api_key"]).strip()
-            if p.get("realtime_api_key"):
-                cfg["realtime_api_key"] = str(p["realtime_api_key"]).strip()
-            if p.get("speech_api_key"):
-                cfg["speech_api_key"] = str(p["speech_api_key"]).strip()
-            if p.get("clear_key"):
-                cfg.pop("api_key", None)
+            cfg = config.migrate(config.load())
+            for prov, key in (p.get("keys") or {}).items():
+                if prov in config.PROVIDERS and str(key).strip():
+                    cfg["keys"][prov] = str(key).strip()
+            for prov in p.get("remove") or []:
+                cfg["keys"].pop(prov, None)
+            for name in ("route", "models", "urls"):
+                box = cfg.setdefault(name, {})
+                for k, v in (p.get(name) or {}).items():
+                    v = str(v).strip()
+                    if v:
+                        box[k] = v
+                    else:
+                        box.pop(k, None)
+            if "realtime_ws_url" in p:
+                cfg["realtime_ws_url"] = str(p["realtime_ws_url"]).strip()
             config.save(cfg)
             return self._json({"ok": True})
         if route == "/api/call/token":
@@ -274,7 +285,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": str(e)})
         if route == "/api/test":
             def work(send):
-                reply = Engine(Options()).complete("You are a connection test.", "Reply with the single word: OK")
+                prov = p.get("provider", "")
+                if prov:  # test one provider's key, whatever job it ends up doing
+                    cfg = config.load()
+                    info = config.PROVIDERS.get(prov) or {}
+                    model = info.get("text") or (cfg.get("models") or {}).get("text", "")
+                    if not model:
+                        return {"skipped": "这家需要先填模型名，暂未测试"}
+                    settings = dict(config.resolve(), base_url=config.base_url_of(prov, cfg),
+                                    api_key=config.saved_keys(cfg).get(prov, ""), model=model)
+                    eng = Engine(Options(), settings=settings)
+                else:
+                    eng = Engine(Options())
+                reply = eng.complete("You are a connection test.", "Reply with the single word: OK")
                 return {"reply": reply.strip()[:80]}
             return self._stream(work)
         if route == "/api/translate":
@@ -290,6 +313,18 @@ class Handler(BaseHTTPRequestHandler):
                     send({"t": translate_long_text(eng, text, progress=lambda d, n: send({"p": f"{d}/{n}"}))})
                 else:
                     eng.translate(text, on_text=lambda t: send({"t": t}))
+            return self._stream(work)
+        if route == "/api/roadmap":
+            try:
+                if not str(p.get("subject", "")).strip():
+                    raise TranslationError("请先选择或填写想学什么。")
+                return self._json({"stages": Engine(Options()).roadmap(p["subject"], p.get("level", ""))})
+            except TranslationError as e:
+                return self._json({"error": str(e)})
+        if route == "/api/learn":
+            def work(send):
+                Engine(Options()).teach(p.get("subject", ""), p.get("level", ""), p.get("messages") or [],
+                                        on_text=lambda t: send({"t": t}))
             return self._stream(work)
         if route == "/api/code":
             def work(send):

@@ -126,3 +126,44 @@ def test_check_runs_every_case(llm, capsys):
     assert out.count("── ") == len(check.cases()) and "自动检查：" in out
     assert failed > 0  # the mock model does not really translate, so checks must catch it
     assert "已经是目标语言" in out
+
+
+def test_keys_assign_jobs_automatically(monkeypatch, tmp_path):
+    from fanyi import config
+
+    monkeypatch.setenv("FANYI_CONFIG", str(tmp_path / "c.json"))
+    for v in ("FANYI_REALTIME_API_KEY", "FANYI_REALTIME_MODEL", "FANYI_REALTIME_PROVIDER", "FANYI_BASE_URL",
+              "FANYI_MODEL", "FANYI_API_KEY", "FANYI_VISION_MODEL", "FANYI_SPEECH_MODEL"):
+        monkeypatch.delenv(v, raising=False)
+    config.save({"keys": {"deepseek": "dk"}})
+    s = config.resolve()
+    assert (s["provider"], s["model"], s["api_key"]) == ("deepseek", "deepseek-chat", "dk")
+    assert s["vision_model"] == "" and s["speech_model"] == "" and s["realtime_api_key"] == ""
+    config.save({"keys": {"deepseek": "dk", "qwen": "qk", "openai": "ok"}, "route": {"text": "deepseek"}})
+    s = config.resolve()
+    assert (s["provider"], s["api_key"]) == ("deepseek", "dk")                      # pinned brain
+    assert (s["vision_model"], s["vision_api_key"]) == ("qwen-vl-max", "qk")         # eyes: qwen first
+    assert (s["speech_model"], s["speech_api_key"]) == ("whisper-1", "ok")           # ears: only openai can
+    assert (s["realtime_provider"], s["realtime_api_key"]) == ("qwen", "qk")
+    config.save({"keys": {"qwen": "qk"}, "models": {"text": "qwen-max"}, "route": {"text": "openai"}})
+    s = config.resolve()
+    assert (s["provider"], s["model"]) == ("qwen", "qwen-max")                       # pin without a key is ignored
+    old = config.migrate({"provider": "deepseek", "api_key": "dk", "model": "deepseek-reasoner"})
+    assert old == {"route": {"text": "deepseek"}, "models": {"text": "deepseek-reasoner"}, "keys": {"deepseek": "dk"}}
+
+
+def test_teach_keeps_the_conversation(llm):
+    e = Engine(Options())
+    out = e.teach("数学", "零基础", [{"role": "user", "content": "教我导数"}])
+    assert out == "译:课2:教我导数"
+    msgs = [{"role": "user", "content": "教我导数"}, {"role": "assistant", "content": out}, {"role": "user", "content": "继续"}]
+    assert e.teach("数学", "零基础", msgs) == "译:课4:继续"
+    sent = mock_llm.H.seen[-1][1]["messages"]
+    assert [m["role"] for m in sent] == ["system", "user", "assistant", "user"] and "数学" in sent[0]["content"]
+    with pytest.raises(TranslationError):
+        e.teach("数学", "", [{"role": "assistant", "content": "x"}])
+
+
+def test_roadmap(llm):
+    r = Engine(Options()).roadmap("数学", "零基础")
+    assert [s["title"] for s in r] == ["算术与代数", "微积分"] and r[1]["topics"] == ["极限", "导数", "积分"]

@@ -40,6 +40,10 @@ class H(BaseHTTPRequestHandler):
         if H.reject_json_mode and "response_format" in req:
             return self._err(400, "response_format unsupported")
         user = req["messages"][-1]["content"]
+        if "design curricula" in str(req["messages"][0]["content"]):
+            user = "<roadmap>"
+        elif "private tutor" in str(req["messages"][0]["content"]):
+            user = "<source_text>\n课%d:%s\n</source_text>" % (len(req["messages"]), user)
         if isinstance(user, list):  # vision request
             img = next(c for c in user if c["type"] == "image_url")["image_url"]["url"]
             if '"objects"' in next(c for c in user if c["type"] == "text")["text"]:
@@ -51,6 +55,10 @@ class H(BaseHTTPRequestHandler):
         if m:
             segs = json.loads(m.group(1))
             reply = "```json\n" + json.dumps({"segments": [{"id": s["id"], "text": "译:" + s["text"]} for s in segs]}, ensure_ascii=False) + "\n```"
+        elif user == "<roadmap>":
+            reply = json.dumps({"stages": [{"title": "算术与代数", "goal": "会解方程。", "topics": ["数与运算", "一元一次方程"]},
+                                           {"title": "微积分", "goal": "会求导和积分。", "topics": ["极限", "导数", "积分"]},
+                                           {"title": "空", "topics": []}]}, ensure_ascii=False)
         elif user == "<scan>":
             reply = json.dumps({"objects": [
                 {"label": "一百元人民币", "info": "中国纸币，面值 100 元。", "box": [100, 200, 600, 700]},

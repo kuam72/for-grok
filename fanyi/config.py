@@ -1,4 +1,15 @@
-"""Which large model to use: provider presets and the saved settings."""
+"""Keys and routing: which provider and model does each job.
+
+The user saves one key per provider. Four jobs are then assigned automatically
+to the providers whose keys are present:
+
+    text      the brain: translates, writes code, answers
+    vision    the eyes: reads pictures
+    speech    the ears: turns speech into text
+    realtime  phone-call mode: speech in, speech out
+
+A job can also be pinned to a provider, and its model name overridden.
+"""
 
 from __future__ import annotations
 
@@ -6,17 +17,41 @@ import json
 import os
 from pathlib import Path
 
-# Every provider here speaks the OpenAI-compatible chat API.
+ROLES = ("text", "vision", "speech", "realtime")
+
+# Every provider here speaks the OpenAI-compatible chat API. A provider can do a
+# job only if it lists a model for it. Model names are defaults and can go out
+# of date; the settings page lets the user change them.
 PROVIDERS = {
-    "deepseek": {"name": "DeepSeek", "base_url": "https://api.deepseek.com", "model": "deepseek-chat"},
-    "qwen": {"name": "通义千问（阿里云百炼）", "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "model": "qwen-plus"},
-    "zhipu": {"name": "智谱 GLM", "base_url": "https://open.bigmodel.cn/api/paas/v4", "model": "glm-4-plus"},
-    "moonshot": {"name": "Kimi（月之暗面）", "base_url": "https://api.moonshot.cn/v1", "model": "moonshot-v1-32k"},
-    "doubao": {"name": "豆包（火山方舟）", "base_url": "https://ark.cn-beijing.volces.com/api/v3", "model": ""},
-    "openai": {"name": "OpenAI", "base_url": "https://api.openai.com/v1", "model": "gpt-4o"},
-    "ollama": {"name": "Ollama（本机运行，免费，无需密钥）", "base_url": "http://localhost:11434/v1", "model": "qwen2.5"},
-    "custom": {"name": "自定义（任何 OpenAI 兼容接口）", "base_url": "", "model": ""},
+    "qwen": {"name": "通义千问（阿里云百炼）", "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+             "text": "qwen-plus", "vision": "qwen-vl-max", "realtime": "qwen3-omni-flash-realtime"},
+    "deepseek": {"name": "DeepSeek", "base_url": "https://api.deepseek.com", "text": "deepseek-chat"},
+    "zhipu": {"name": "智谱 GLM", "base_url": "https://open.bigmodel.cn/api/paas/v4",
+              "text": "glm-4-plus", "vision": "glm-4v-plus"},
+    "moonshot": {"name": "Kimi（月之暗面）", "base_url": "https://api.moonshot.cn/v1",
+                 "text": "moonshot-v1-32k", "vision": "moonshot-v1-32k-vision-preview"},
+    "siliconflow": {"name": "硅基流动 SiliconFlow", "base_url": "https://api.siliconflow.cn/v1",
+                    "text": "deepseek-ai/DeepSeek-V3", "vision": "Qwen/Qwen2.5-VL-72B-Instruct",
+                    "speech": "FunAudioLLM/SenseVoiceSmall"},
+    "openai": {"name": "OpenAI", "base_url": "https://api.openai.com/v1",
+               "text": "gpt-4o", "vision": "gpt-4o", "speech": "whisper-1", "realtime": "gpt-realtime"},
+    "doubao": {"name": "豆包（火山方舟，模型名需填接入点 ID）", "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+               "text": ""},
+    "ollama": {"name": "Ollama（本机运行，免费，无需密钥）", "base_url": "http://localhost:11434/v1",
+               "text": "qwen2.5", "vision": "llava", "no_key": True},
+    "custom": {"name": "自定义（任何 OpenAI 兼容接口）", "base_url": "", "text": "", "vision": "", "speech": ""},
 }
+for _p in PROVIDERS.values():
+    _p["model"] = _p.get("text", "")  # older name for the text model
+
+# Who gets a job when several saved keys could do it.
+ORDER = {
+    "text": ["qwen", "deepseek", "openai", "zhipu", "moonshot", "siliconflow", "doubao"],
+    "vision": ["qwen", "openai", "zhipu", "moonshot", "siliconflow"],
+    "speech": ["openai", "siliconflow"],
+    "realtime": ["qwen", "openai"],
+}
+REALTIME_DEFAULT_MODEL = {"openai": "gpt-realtime", "qwen": "qwen3-omni-flash-realtime"}
 
 
 def config_path() -> Path:
@@ -38,50 +73,102 @@ def save(cfg: dict) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
     try:
-        p.chmod(0o600)  # the file holds the API key
+        p.chmod(0o600)  # the file holds API keys
     except OSError:
         pass
 
 
-REALTIME_DEFAULT_MODEL = {"openai": "gpt-realtime", "qwen": "qwen3-omni-flash-realtime"}
+def saved_keys(cfg: dict) -> dict:
+    """Keys by provider, including ones saved by older versions of the settings."""
+    keys = {k: v for k, v in (cfg.get("keys") or {}).items() if v}
+    if cfg.get("api_key") and cfg.get("provider"):
+        keys.setdefault(cfg["provider"], cfg["api_key"])
+    if cfg.get("realtime_api_key"):
+        keys.setdefault(cfg.get("realtime_provider") or "openai", cfg["realtime_api_key"])
+    return keys
 
 
-def _realtime(cfg: dict) -> dict:
-    """Phone-call mode: OpenAI Realtime or Qwen-Omni-Realtime (speech-to-speech)."""
+def base_url_of(provider: str, cfg: dict) -> str:
+    if provider in ("custom", "ollama") or provider == cfg.get("provider"):
+        return (cfg.get("urls") or {}).get(provider) or (
+            cfg.get("base_url") if provider == cfg.get("provider") else "") or PROVIDERS.get(provider, {}).get("base_url", "")
+    return (cfg.get("urls") or {}).get(provider) or PROVIDERS.get(provider, {}).get("base_url", "")
+
+
+def assign(role: str, cfg: dict) -> dict:
+    """The provider, model, address and key that do `role`; empty provider if none can."""
+    keys = saved_keys(cfg)
+    pinned = (cfg.get("route") or {}).get(role, "")
+    if not pinned and role == "text":
+        pinned = cfg.get("provider", "")  # the single provider of older settings
+
+    def usable(p: str) -> bool:
+        info = PROVIDERS.get(p)
+        return bool(info) and role in info and (bool(keys.get(p)) or info.get("no_key") or p == "custom")
+
+    provider = pinned if pinned and usable(pinned) else next((p for p in ORDER[role] if usable(p)), "")
+    if not provider:
+        return {"provider": "", "model": "", "base_url": "", "api_key": ""}
+    model = (cfg.get("models") or {}).get(role) or PROVIDERS[provider].get(role, "")
+    if role == "text" and not (cfg.get("models") or {}).get("text") and provider == cfg.get("provider"):
+        model = cfg.get("model") or model
+    return {"provider": provider, "model": model, "base_url": base_url_of(provider, cfg), "api_key": keys.get(provider, "")}
+
+
+def migrate(cfg: dict) -> dict:
+    """Move settings saved by older versions into the keys / route / models layout."""
+    keys = saved_keys(cfg)
+    old = cfg.get("provider", "")
+    if old:
+        cfg.setdefault("route", {}).setdefault("text", old)
+        if cfg.get("model") and cfg["model"] != PROVIDERS.get(old, {}).get("text"):
+            cfg.setdefault("models", {}).setdefault("text", cfg["model"])
+        if cfg.get("base_url") and cfg["base_url"] != PROVIDERS.get(old, {}).get("base_url"):
+            cfg.setdefault("urls", {}).setdefault(old, cfg["base_url"])
+    if cfg.get("realtime_model"):
+        cfg.setdefault("models", {}).setdefault("realtime", cfg["realtime_model"])
+    cfg["keys"] = keys
+    for k in ("provider", "api_key", "base_url", "model", "realtime_api_key", "realtime_provider", "realtime_model"):
+        cfg.pop(k, None)
+    return cfg
+
+
+def routes(cfg: dict | None = None) -> dict:
+    cfg = load() if cfg is None else cfg
+    return {role: assign(role, cfg) for role in ROLES}
+
+
+def resolve(model: str = "") -> dict:
+    """Settings in effect. Environment variables win over the saved file."""
+    cfg = load()
     env = os.environ.get
-    prov = env("FANYI_REALTIME_PROVIDER") or cfg.get("realtime_provider") or (
-        "qwen" if cfg.get("provider") == "qwen" else "openai")
-    main_p = "qwen" if cfg.get("provider") == "qwen" else cfg.get("provider")
+    r = routes(cfg)
+    text, vision, speech, rt = r["text"], r["vision"], r["speech"], r["realtime"]
+
+    # Older settings stored these per job; they still win when present.
+    vision_model = env("FANYI_VISION_MODEL") or cfg.get("vision_model") or vision["model"]
+    speech_model = env("FANYI_SPEECH_MODEL") or cfg.get("speech_model") or speech["model"]
+    rt_provider = env("FANYI_REALTIME_PROVIDER") or rt["provider"] or cfg.get("realtime_provider") or "openai"
+    rt_key = env("FANYI_REALTIME_API_KEY") or (rt["api_key"] if rt["provider"] == rt_provider else "") \
+        or saved_keys(cfg).get(rt_provider, "")
     return {
-        "realtime_provider": prov,
-        "realtime_api_key": env("FANYI_REALTIME_API_KEY") or cfg.get("realtime_api_key")
-        or (cfg.get("api_key", "") if main_p == prov else ""),
-        "realtime_model": env("FANYI_REALTIME_MODEL") or cfg.get("realtime_model") or REALTIME_DEFAULT_MODEL.get(prov, ""),
+        "provider": text["provider"],
+        "base_url": env("FANYI_BASE_URL") or text["base_url"],
+        "api_key": env("FANYI_API_KEY") or text["api_key"],
+        "model": model or env("FANYI_MODEL") or text["model"],
+        "vision_model": vision_model,
+        "vision_base_url": env("FANYI_VISION_BASE_URL") or cfg.get("vision_base_url") or vision["base_url"],
+        "vision_api_key": env("FANYI_VISION_API_KEY") or cfg.get("vision_api_key") or vision["api_key"],
+        # Empty speech model: recognise speech on this computer instead of in the cloud.
+        "speech_model": speech_model,
+        "speech_base_url": env("FANYI_SPEECH_BASE_URL") or cfg.get("speech_base_url") or speech["base_url"],
+        "speech_api_key": env("FANYI_SPEECH_API_KEY") or cfg.get("speech_api_key") or speech["api_key"],
+        "realtime_provider": rt_provider,
+        "realtime_api_key": rt_key,
+        "realtime_model": env("FANYI_REALTIME_MODEL") or (cfg.get("models") or {}).get("realtime")
+        or cfg.get("realtime_model") or REALTIME_DEFAULT_MODEL.get(rt_provider, ""),
         "realtime_base_url": env("FANYI_REALTIME_BASE_URL") or cfg.get("realtime_base_url") or "https://api.openai.com/v1",
         "realtime_ws_url": env("FANYI_REALTIME_WS_URL") or cfg.get("realtime_ws_url")
         or "wss://dashscope.aliyuncs.com/api-ws/v1/realtime",
         "realtime_voice": cfg.get("realtime_voice") or "marin",
-    }
-
-
-def resolve(model: str = "") -> dict:
-    """Settings in effect: environment variables win over the saved file."""
-    cfg = load()
-    preset = PROVIDERS.get(cfg.get("provider", ""), {})
-    return {
-        "provider": cfg.get("provider", ""),
-        "base_url": os.environ.get("FANYI_BASE_URL") or cfg.get("base_url") or preset.get("base_url", ""),
-        "api_key": os.environ.get("FANYI_API_KEY") or cfg.get("api_key", ""),
-        "model": model or os.environ.get("FANYI_MODEL") or cfg.get("model") or preset.get("model", ""),
-        # Cloud speech recognition: an OpenAI-compatible transcription model such
-        # as whisper-1. Empty means recognise speech on this computer instead.
-        "speech_model": os.environ.get("FANYI_SPEECH_MODEL") or cfg.get("speech_model", ""),
-        "speech_base_url": os.environ.get("FANYI_SPEECH_BASE_URL") or cfg.get("speech_base_url", ""),
-        # Vision: the model that looks at pictures. Falls back to the main model.
-        "vision_model": os.environ.get("FANYI_VISION_MODEL") or cfg.get("vision_model", ""),
-        "vision_base_url": os.environ.get("FANYI_VISION_BASE_URL") or cfg.get("vision_base_url", ""),
-        "vision_api_key": os.environ.get("FANYI_VISION_API_KEY") or cfg.get("vision_api_key", ""),
-        # Phone-call mode uses OpenAI's Realtime (speech-to-speech) API.
-        **_realtime(cfg),
-        "speech_api_key": os.environ.get("FANYI_SPEECH_API_KEY") or cfg.get("speech_api_key", ""),
     }

@@ -32,6 +32,7 @@ EPILOG = """示例:
   fanyi check                                   用真实模型自检翻译功能
   fanyi image 菜单.jpg -t zh                    翻译图片里的文字
   fanyi image 截图.png -q "这个报错是什么意思"   就图片提问
+  fanyi learn 微积分                            从零开始学，一步步教
   fanyi chat -t en                              交互模式，输入一句翻一句
 """
 
@@ -93,6 +94,10 @@ def build_parser() -> argparse.ArgumentParser:
     im.add_argument("-q", "--question", default="", help="针对图片的问题；省略则翻译图中文字")
     add_common(im)
 
+    le = sub.add_parser("learn", help="学习：数学、物理、化学、算法、人工智能等，从零开始一步步教")
+    le.add_argument("subject", nargs="?", default="", help="想学什么，如 微积分、量子力学、神经网络")
+    le.add_argument("--level", default="零基础", help="你的基础：零基础、学过一点、想深入（默认零基础）")
+    le.add_argument("--model", default="", help="临时换一个模型")
     ch = sub.add_parser("chat", help="交互模式：输入一行翻译一行")
     add_common(ch)
 
@@ -260,6 +265,34 @@ def cmd_image(a, eng: Engine) -> None:
         emit("\n")
 
 
+def cmd_learn(a, eng: Engine) -> None:
+    print("学习模式。直接提问或回答；/quit 退出。", file=sys.stderr)
+    msgs = []
+    first = f"我想学{a.subject}，请从头开始教我。" if a.subject else ""
+    while True:
+        if first:
+            line, first = first, ""
+            print(f"» {line}")
+        else:
+            try:
+                line = input("» ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print(file=sys.stderr)
+                return
+        if not line:
+            continue
+        if line in ("/quit", "/exit", "/q"):
+            return
+        msgs.append({"role": "user", "content": line})
+        try:
+            out = eng.teach(a.subject, a.level, msgs, on_text=emit)
+            emit("\n\n")
+            msgs.append({"role": "assistant", "content": out})
+        except TranslationError as e:
+            msgs.pop()
+            print(f"✗ {e}", file=sys.stderr)
+
+
 def cmd_code(a, eng: Engine) -> None:
     if a.source == "-":
         a.source = sys.stdin.read()
@@ -320,34 +353,47 @@ def cmd_chat(a, eng: Engine) -> None:
 
 
 def cmd_setup() -> None:
-    cfg = config.load()
-    keys = list(config.PROVIDERS)
-    print("选择要接入的大模型：")
-    for i, k in enumerate(keys, 1):
-        print(f"  {i}. {config.PROVIDERS[k]['name']}")
+    import getpass
+
+    cfg = config.migrate(config.load())
+    names = [k for k in config.PROVIDERS if k not in ("custom", "ollama")]
+    print("把你有的密钥填进来，可以填多家；软件会自动安排每家负责什么。\n")
     while True:
-        n = input("输入序号：").strip()
-        if n.isdigit() and 1 <= int(n) <= len(keys):
+        for i, k in enumerate(names, 1):
+            mark = "✓ 已保存" if cfg["keys"].get(k) else ""
+            print(f"  {i}. {config.PROVIDERS[k]['name']}  {mark}")
+        n = input("\n输入序号添加密钥，直接回车结束：").strip()
+        if not n:
             break
-    key = keys[int(n) - 1]
-    preset = config.PROVIDERS[key]
-    cfg["provider"] = key
-    cfg["base_url"] = input(f"接口地址 [{preset['base_url']}]：").strip() or preset["base_url"]
-    cfg["model"] = input(f"模型名 [{preset['model']}]：").strip() or preset["model"]
-    if key != "ollama":
-        import getpass
-        k = getpass.getpass("API 密钥（输入时不显示，直接回车保持不变）：").strip()
-        if k:
-            cfg["api_key"] = k
-    else:
-        cfg.pop("api_key", None)
-    config.save(cfg)
-    print(f"已保存到 {config.config_path()}")
-    try:
-        r = Engine(Options()).complete("You are a connection test.", "Reply with the single word: OK")
-        print(f"✓ 连接成功，模型回复：{r.strip()[:40]}")
-    except TranslationError as e:
-        print(f"✗ 连接测试失败：{e}")
+        if not (n.isdigit() and 1 <= int(n) <= len(names)):
+            continue
+        prov = names[int(n) - 1]
+        k = getpass.getpass(f"{config.PROVIDERS[prov]['name']} 的密钥（输入时不显示）：").strip()
+        if not k:
+            continue
+        cfg["keys"][prov] = k
+        config.save(cfg)
+        model = config.PROVIDERS[prov].get("text")
+        if not model:
+            print("  已保存。这家需要在界面的设置里填模型名后才能使用。\n")
+            continue
+        try:
+            settings = dict(config.resolve(), base_url=config.base_url_of(prov, cfg), api_key=k, model=model)
+            Engine(Options(), settings=settings).complete("You are a connection test.", "Reply with the single word: OK")
+            print("  ✓ 已保存，连接成功\n")
+        except TranslationError as e:
+            print(f"  ✗ 已保存，但连接测试失败：{e}\n")
+    labels = {"text": "大脑（翻译、回答）", "vision": "眼睛（识图）", "speech": "耳朵（语音识别）", "realtime": "实时通话"}
+    print("\n当前分工：")
+    s = config.resolve()
+    shown = {"text": (s["provider"], s["model"]), "vision": ("", s["vision_model"]),
+             "speech": ("", s["speech_model"]), "realtime": (s["realtime_provider"] if s["realtime_api_key"] else "", s["realtime_model"])}
+    eff = config.routes(cfg)
+    for role, label in labels.items():
+        prov = eff[role]["provider"] or shown[role][0]
+        name = config.PROVIDERS[prov]["name"] if prov in config.PROVIDERS and (role != "realtime" or s["realtime_api_key"]) else ""
+        print(f"  {label}：{name + ' · ' + shown[role][1] if name else '未配置'}")
+    print(f"\n设置保存在 {config.config_path()}；想调整分工或模型名，运行 fanyi ui 打开“设置”。")
 
 
 def main(argv=None) -> int:
@@ -371,7 +417,7 @@ def main(argv=None) -> int:
             print(run())
             return 0
         eng = Engine(make_options(a))
-        {"text": cmd_text, "file": cmd_file, "code": cmd_code, "audio": cmd_audio, "image": cmd_image, "chat": cmd_chat}[a.cmd](a, eng)
+        {"text": cmd_text, "file": cmd_file, "code": cmd_code, "audio": cmd_audio, "image": cmd_image, "learn": cmd_learn, "chat": cmd_chat}[a.cmd](a, eng)
     except TranslationError as e:
         print(f"✗ {e}", file=sys.stderr)
         return 1
