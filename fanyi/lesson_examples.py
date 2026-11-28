@@ -7,6 +7,7 @@ and is verified by the tests, so the numbers a learner reads are numbers a progr
 from __future__ import annotations
 
 import importlib
+import re
 
 PARTS = "abcdef"
 _ALL: dict | None = None
@@ -18,13 +19,7 @@ def raw() -> dict:
     if _ALL is None:
         _ALL = {}
         for part in PARTS:
-            name = f"{__package__}.lesson_examples_{part}"
-            try:
-                module = importlib.import_module(name)
-            except ModuleNotFoundError as e:
-                if e.name != name:
-                    raise
-                continue                                  # a part that is not installed leaves its lessons without an example
+            module = importlib.import_module(f"{__package__}.lesson_examples_{part}")
             for course, items in module.EXAMPLES.items():
                 _ALL.setdefault(course, {}).update(items)
     return _ALL
@@ -36,6 +31,7 @@ def get(course: str, lesson: str) -> dict | None:
     if not item:
         return None
     question, steps, answer, checks = item
+    question = re.sub(r"^题目(?:（(.+?)）)?[：:]\s*", lambda m: m.group(1) + "：" if m.group(1) else "", question)   # the page already labels it
     return {"q": question, "steps": list(steps), "a": answer, "checked": bool(checks)}
 
 

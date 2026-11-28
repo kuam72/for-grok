@@ -509,9 +509,6 @@ def test_every_lesson_has_a_worked_example():
     spec.loader.exec_module(checker)
     assert set(LESSON_EXAMPLE_SHARE) == set(courses.COURSES)
     raw = lesson_examples.raw()
-    if not raw:
-        import pytest
-        pytest.skip("the example files are not in this checkout")
     found = checker.problems(raw, LESSON_EXAMPLE_SHARE)
     assert not found, "\n".join(found[:30])
     assert set(raw) == set(courses.COURSES) and sum(lesson_examples.count().values()) == sum(len(ls) for st in courses.COURSES.values() for _, _, ls in st)
