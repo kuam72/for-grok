@@ -323,6 +323,28 @@ def default_output(src: Path, tag: str) -> Path:
     return src.with_name(f"{src.stem}.{tag}{ext}")
 
 
+APPLE_DOCS = {".pages": ("Pages 文稿", "Pages", "Word"), ".numbers": ("Numbers 表格", "Numbers", "CSV"), ".key": ("Keynote 讲演", "Keynote", "PDF")}
+PICTURES = {".heic", ".heif", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".tif", ".tiff"}
+SOUNDS = {".m4a", ".mp3", ".wav", ".aac", ".caf", ".aif", ".aiff", ".amr", ".flac", ".ogg", ".opus", ".mp4", ".mov", ".m4v", ".webm", ".mkv"}
+OFFICE = {".doc": "Word（.docx）", ".rtf": "Word（.docx）", ".xls": "CSV", ".xlsx": "CSV", ".ppt": "PDF", ".pptx": "PDF", ".epub": "纯文本（.txt）"}
+
+
+def wrong_place(src: Path) -> str:
+    """For a file this page cannot translate: what it is and what to do with it. Empty when the file is fine."""
+    ext = src.suffix.lower()
+    if ext in APPLE_DOCS and not (src.is_file() and src.read_bytes()[:2] != b"PK"):   # a plain-text .key file is not a Keynote deck
+        kind, app, to = APPLE_DOCS[ext]
+        return (f"{src.name} 是苹果的 {kind}，不能直接翻译。请在 iPhone、iPad 或 Mac 上用 {app} 打开它，"
+                f"点右上角的“…”或“文件”菜单里的“导出”，导出为 {to} 或 PDF，再把导出的文件拿来翻译。")
+    if ext in PICTURES:
+        return f"{src.name} 是图片。要翻译图片里的文字，请用“识图”；这里翻译的是文档。"
+    if ext in SOUNDS:
+        return f"{src.name} 是录音或视频。要把里面说的话转成文字并翻译，请用“语音”；这里翻译的是文档。"
+    if ext in OFFICE:
+        return f"{src.name} 这种格式不能直接翻译。请先用原来的软件把它另存为 {OFFICE[ext]} 或 PDF，再拿来翻译。"
+    return ""
+
+
 def translate_file(engine: Engine, src: Path, dst: Path, workers: int = 4, progress: Progress | None = None) -> None:
     ext = src.suffix.lower()
     kw = dict(workers=workers, progress=progress)
@@ -338,6 +360,9 @@ def translate_file(engine: Engine, src: Path, dst: Path, workers: int = 4, progr
     else:
         # Everything else is treated as source code or configuration, whatever
         # the language: only comments are translated.
+        hint = wrong_place(src)
+        if hint:
+            raise TranslationError(hint)
         data = src.read_bytes()
         if b"\0" in data[:8192]:
             raise TranslationError(

@@ -134,10 +134,15 @@ def transcribe_cloud(path: Path, s: dict, language: Optional[str] = None) -> tup
     key = s["speech_api_key"] or s["api_key"]
     if not base:
         raise TranslationError("还没有配置云端接口，请先在设置里填写密钥。")
+    ext = path.suffix.lower()
+    # An iPhone video (.mov) is the same kind of container as .mp4, but many services go by the name alone.
+    name = path.with_suffix(".mp4").name if ext in (".mov", ".m4v", ".qt") else path.name
     try:
-        data = http.transcribe(base, key, s["speech_model"], path.name, path.read_bytes(), language)
+        data = http.transcribe(base, key, s["speech_model"], name, path.read_bytes(), language)
     except http.APIError as e:
         hint = "（云端单个文件通常限 25 MB，大文件请先压缩或切分）" if e.status == 413 else ""
+        if e.status in (400, 415) and ext in (".caf", ".aif", ".aiff", ".amr", ".3gp"):
+            hint = f"（云端接口多半不认 {ext} 这种格式。在 iPhone 上可以把录音从“语音备忘录”分享出来，得到的是 m4a；或先转成 m4a、mp3 再试）"
         raise TranslationError(f"云端语音识别失败 {e.status}：{e.message}{hint}") from e
     except http.ConnectionFailed as e:
         raise TranslationError(f"连不上语音识别接口 {base}。") from e
@@ -162,6 +167,10 @@ def transcribe_local(
     try:
         from faster_whisper import WhisperModel
     except ImportError as e:
+        import os
+
+        if os.environ.get("FANYI_PLATFORM") == "ios":
+            raise TranslationError("iPhone 版没有本机语音识别，要靠云端的语音模型。请在“设置”里填一家带语音识别的密钥（如 OpenAI 或硅基流动），再回来试。") from e
         raise TranslationError("没有配置云端语音模型，本机语音识别组件也未安装。请在设置里填写云端语音模型，或运行：pip install faster-whisper") from e
     try:
         model = WhisperModel(model_size, device="auto", compute_type="auto")

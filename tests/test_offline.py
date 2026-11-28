@@ -178,3 +178,39 @@ def test_deleting_a_key_drops_what_was_pinned_to_it():
     cfg["keys"].pop("openai")
     got = config.assign("text", cfg)
     assert got["provider"] == "deepseek" and got["model"] == config.PROVIDERS["deepseek"]["text"]
+
+
+def test_iphone_file_formats(tmp_path, monkeypatch):
+    """Files an iPhone produces: clear guidance for the ones that cannot be translated, and .mov goes to the cloud as .mp4."""
+    from fanyi import audio, formats, http
+
+    pages = tmp_path / "报告.pages"
+    pages.write_bytes(b"PK\x03\x04" + b"\0" * 50)
+    assert "Pages" in formats.wrong_place(pages) and "导出" in formats.wrong_place(pages)
+    key_text = tmp_path / "server.key"
+    key_text.write_text("-----BEGIN PRIVATE KEY-----\n")
+    assert formats.wrong_place(key_text) == ""                      # a text file that only shares the extension
+    assert "识图" in formats.wrong_place(tmp_path / "IMG_0042.HEIC")
+    assert "语音" in formats.wrong_place(tmp_path / "新录音 3.m4a") and "语音" in formats.wrong_place(tmp_path / "IMG_0101.MOV")
+    assert "另存为" in formats.wrong_place(tmp_path / "old.doc")
+    assert formats.wrong_place(tmp_path / "main.py") == "" and formats.wrong_place(tmp_path / "notes.txt") == ""
+
+    sent = {}
+
+    def fake(base, key, model, name, data, language=None, timeout=600):
+        sent["name"] = name
+        return {"text": "你好", "duration": 1.0, "language": "zh"}
+
+    monkeypatch.setattr(http, "transcribe", fake)
+    clip = tmp_path / "IMG_0101.MOV"
+    clip.write_bytes(b"\0" * 64)
+    segs, lang = audio.transcribe_cloud(clip, {"speech_base_url": "http://x/v1", "base_url": "", "speech_api_key": "k", "api_key": "", "speech_model": "m"})
+    assert sent["name"] == "IMG_0101.mp4" and segs[0].text == "你好"
+    import builtins
+
+    real = builtins.__import__
+    monkeypatch.setattr(builtins, "__import__", lambda n, *a, **k: (_ for _ in ()).throw(ImportError(n)) if n == "faster_whisper" else real(n, *a, **k))
+    monkeypatch.setenv("FANYI_PLATFORM", "ios")           # on an iPhone the advice must not be a command to type
+    with pytest.raises(Exception) as e:
+        audio.transcribe_local(clip)
+    assert "iPhone" in str(e.value) and "pip install" not in str(e.value)

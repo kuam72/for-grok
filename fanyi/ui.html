@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>fanyi 翻译器</title>
 <style>
 :root{
@@ -109,7 +109,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .rrow{display:grid;grid-template-columns:minmax(110px,1fr) 1.2fr 1.6fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .rrow:first-child{border-top:0}
 .rrow small{display:block;color:var(--muted);font-size:12px}
-@media (max-width:820px){.krow{grid-template-columns:1fr auto}.krow>span:first-child{grid-column:1/-1;font-weight:600}
+@media (max-width:820px),(max-height:540px){.krow{grid-template-columns:1fr auto}.krow>span:first-child{grid-column:1/-1;font-weight:600}
   .rrow{grid-template-columns:1fr 1fr}.rrow>div:first-child{grid-column:1/-1}}
 .stage{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 14px;margin-bottom:8px}
 .stage summary{color:var(--ink);font-weight:600;font-size:15px}
@@ -187,7 +187,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .brand small{text-wrap:balance}
 /* fingers need bigger targets than a mouse pointer */
 /* on a narrow screen the main button stays reachable while the text above it scrolls */
-@media (max-width:820px){.actions.stickbar{position:sticky;bottom:-28px;z-index:3;background:var(--bg);padding:10px 0 34px;margin-bottom:-18px;box-shadow:0 -10px 14px -12px rgba(0,0,0,.25)}}
+@media (max-width:820px),(max-height:540px){.actions.stickbar{position:sticky;bottom:-28px;z-index:3;background:var(--bg);padding:10px 0 34px;margin-bottom:-18px;box-shadow:0 -10px 14px -12px rgba(0,0,0,.25)}}
 @media (pointer:coarse){.ghost{min-height:40px;padding:8px 14px}.chips span{padding:9px 15px}.check{min-height:40px;gap:9px}.check input{width:20px;height:20px}
   summary{padding:9px 0}input[type=text],input[type=password],select{min-height:42px}.law .ghost,.pcard .ghost{margin-top:6px}}
 .drop{background:var(--panel);border:2px dashed var(--line);border-radius:var(--radius);padding:44px 20px;text-align:center;cursor:pointer}
@@ -203,7 +203,7 @@ td{padding:4px 16px 4px 0;vertical-align:top}
 td:first-child{color:var(--muted);white-space:nowrap}
 code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1px 6px;border-radius:5px}
 
-@media (max-width:820px){
+@media (max-width:820px),(max-height:540px){
   body{flex-direction:column-reverse}
   nav{width:auto;flex-direction:row;padding:6px;border-right:0;border-top:1px solid var(--line);gap:0}
   nav button{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:6px 2px;justify-content:center;text-align:center}
@@ -277,7 +277,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
 .tile i svg{width:24px;height:24px}
 .tile b{display:block;font-size:17px;margin-bottom:2px}
 .tile span{display:block;color:var(--muted);font-size:14px;line-height:1.45}
-@media (max-width:820px){
+@media (max-width:820px),(max-height:540px){
   nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
   nav button.sec{display:none}
   nav button{border-radius:14px;padding:8px 2px;font-size:12px}
@@ -291,6 +291,29 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
   .tile b{font-size:16px}.tile span{font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){section.on{animation:none}.tile,.primary,.ghost,.swap{transition:none}.swap:hover{transform:none}}
+/* iPhone and other phones with cut-outs: keep clear of the status bar, the Dynamic Island, the home indicator and, sideways, the notch */
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{box-sizing:border-box;padding-top:var(--sat)}
+nav{padding-left:calc(12px + var(--sal));padding-bottom:max(20px,var(--sab))}
+main{padding-right:max(32px,var(--sar));padding-bottom:max(48px,calc(20px + var(--sab)))}
+.learn-grid #e-road{max-height:calc(100dvh - 150px)}
+button,a,summary,label,select,.tile{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (max-width:820px),(max-height:540px){nav{padding-left:calc(6px + var(--sal));padding-right:calc(6px + var(--sar));padding-bottom:calc(6px + var(--sab))}
+  main{padding-left:max(16px,var(--sal));padding-right:max(16px,var(--sar));padding-bottom:28px}}
+/* a phone held sideways: a slimmer bar, and the experiment beside its controls instead of above them */
+@media (max-height:540px) and (orientation:landscape){nav{padding-top:3px;padding-bottom:calc(3px + var(--sab))}nav button{flex-direction:row;gap:6px;padding:5px 2px}nav svg{width:18px;height:18px}main{padding-top:12px}}
+@media (max-height:540px) and (min-width:640px) and (orientation:landscape){.lab-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}.lab-main,.lab-side{display:flex}.lab-stage{position:static;box-shadow:none}
+  .lab-main{position:sticky;top:0}}
+/* an unfolded folding phone or a small tablet held upright: phone navigation, but room for two columns and every section in the bar */
+@media (min-width:600px) and (max-width:820px) and (min-height:541px){.panes,.adv{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(3,1fr)}.hero{padding:26px 28px}
+  .krow{grid-template-columns:minmax(120px,1.1fr) 2fr auto}.krow>span:first-child{grid-column:auto;font-weight:inherit}}
+@media (min-width:680px) and (max-width:820px) and (min-height:541px){nav button.sec{display:flex}nav button{font-size:11px;padding:8px 0}}
+/* a short, wide window (an unfolded phone on its side, a small laptop): the side menu scrolls instead of being cut off */
+nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+@media (min-width:821px) and (max-height:760px){nav{padding-top:10px;gap:1px}nav button{padding:7px 12px}.brand{padding-bottom:8px}}
+/* iOS enlarges the whole page when a field with small text is focused; 16px text avoids that */
+@supports (-webkit-touch-callout:none){input[type=text],input[type=password],input[type=number],input:not([type]),select,textarea{font-size:16px!important}}
 </style>
 </head>
 <body>
@@ -413,7 +436,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
     <label class="check"><input type="checkbox" id="a-notr">只转文字，不翻译</label>
     <label class="check"><input type="checkbox" id="a-srt">生成字幕文件（带时间轴）</label>
     <label class="check"><input type="checkbox" id="a-bi">原文和译文都保留</label></div>
-  <div class="drop" id="a-drop" tabindex="0" role="button"><b>把音频或视频拖到这里，或点击选择</b><span class="hint">mp3、wav、m4a、mp4 等常见格式</span></div>
+  <div class="drop" id="a-drop" tabindex="0" role="button"><b>把音频或视频拖到这里，或点击选择</b><span class="hint">mp3、wav、m4a、mp4、mov 等常见格式；iPhone 的语音备忘录和录的视频可以直接用</span></div>
   <input type="file" id="a-input" accept="audio/*,video/*" hidden>
   <div class="result" id="a-result"></div>
   <div class="pane" id="a-pane" style="margin-top:16px;display:none"><div class="out" id="a-out"></div>
@@ -716,16 +739,20 @@ uploader("a-drop","a-input","a-result",f=>{$("a-pane").style.display="none";retu
 
 /* image */
 let imgBlob=null;
-async function setImage(f){if(!f)return;if(!f.type.startsWith("image/")){$("i-status").className="err";$("i-status").textContent="“"+f.name+"”不是图片。这里只接受照片和截图；要翻译文档请用“文件”，录音请用“语音”。";return}
+const isHeic=f=>/\.(heic|heif)$/i.test(f.name)||/hei[cf]/.test(f.type);
+async function decodeImage(f){try{return await createImageBitmap(f)}catch{}
+  const url=URL.createObjectURL(f),im=new Image();try{im.src=url;await im.decode();return im}finally{setTimeout(()=>URL.revokeObjectURL(url),1e4)}}
+async function setImage(f){if(!f)return;if(!f.type.startsWith("image/")&&!isHeic(f)){$("i-status").className="err";$("i-status").textContent="“"+f.name+"”不是图片。这里只接受照片和截图；要翻译文档请用“文件”，录音请用“语音”。";return}
   $("i-status").textContent="";
-  const bmp=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");
-  c.width=bmp.width*k;c.height=bmp.height*k;c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  let bmp;try{bmp=await decodeImage(f)}catch{$("i-status").className="err";$("i-status").textContent=isHeic(f)?"这是 iPhone 拍的 HEIC 格式照片，这个浏览器打不开它。在 iPhone 上直接选这张照片就可以；在电脑上请先把它转成 JPG 再拖进来（以后想直接拍成 JPG：iPhone 设置 → 相机 → 格式 → 兼容性最佳）。":"“"+f.name+"”打不开：文件可能损坏，或者是这个浏览器不认识的图片格式。请换成 JPG 或 PNG 再试。";return}
+  const bw=bmp.width||bmp.naturalWidth,bh=bmp.height||bmp.naturalHeight,k=Math.min(1,1600/Math.max(bw,bh)),c=document.createElement("canvas");
+  c.width=bw*k;c.height=bh*k;c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
   imgBlob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
   $("i-img").src=URL.createObjectURL(imgBlob);$("i-img").style.display="block";$("i-go").disabled=false;$("i-out").textContent=""}
 {const d=$("i-drop"),inp=$("i-input");d.onclick=()=>inp.click();d.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();inp.click()}};
  d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
  d.ondrop=e=>{e.preventDefault();d.classList.remove("over");setImage(e.dataTransfer.files[0])};inp.onchange=()=>{setImage(inp.files[0]);inp.value=""};
- document.addEventListener("paste",e=>{if(!$("image").classList.contains("on"))return;const f=[...e.clipboardData.files].find(f=>f.type.startsWith("image/"));if(f)setImage(f)})}
+ document.addEventListener("paste",e=>{if(!$("image").classList.contains("on"))return;const f=[...e.clipboardData.files].find(f=>f.type.startsWith("image/")||isHeic(f));if(f)setImage(f)})}
 $("i-go").onclick=()=>busy($("i-go"),$("i-status"),async()=>{const out=$("i-out");out.textContent="";
   await stream("/api/image?"+qs({mime:"image/jpeg",target:$("i-to").value,question:$("i-q").value}),imgBlob,m=>{if(m.t)out.append(m.t)},true)});
 
