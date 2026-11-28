@@ -171,6 +171,8 @@ def transcribe_local(
 
         if os.environ.get("FANYI_PLATFORM") == "ios":
             raise TranslationError("iPhone 版没有本机语音识别，要靠云端的语音模型。请在“设置”里填一家带语音识别的密钥（如 OpenAI 或硅基流动），再回来试。") from e
+        if os.environ.get("FANYI_DESKTOP"):
+            raise TranslationError("这个安装包没有带本机语音识别，语音转文字要靠云端的语音模型。请在“设置”里填一家带语音识别的密钥（如 OpenAI 或硅基流动），再回来试。") from e
         raise TranslationError("没有配置云端语音模型，本机语音识别组件也未安装。请在设置里填写云端语音模型，或运行：pip install faster-whisper") from e
     try:
         model = WhisperModel(model_size, device="auto", compute_type="auto")

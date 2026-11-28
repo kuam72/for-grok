@@ -1,0 +1,138 @@
+name: Computer app
+
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', 'fanyi/**', 'pyproject.toml', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build fanyi.exe
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install . pyinstaller
+          python -m PyInstaller --noconfirm --onefile --windowed --name fanyi --collect-data fanyi --collect-submodules fanyi desktop/fanyi_app.py
+          Get-Item dist\fanyi.exe | Select-Object Name, Length
+      - name: Check that everything was packed in
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD "selftest-windows.txt"
+          $p = Start-Process -FilePath dist\fanyi.exe -ArgumentList '--selftest', $out -PassThru
+          if (-not $p.WaitForExit(180000)) { throw "self-test did not finish" }
+          Get-Content $out
+          if ($p.ExitCode -ne 0) { throw "self-test failed" }
+      - name: Start it the way a double-click does
+        shell: pwsh
+        run: |
+          $env:FANYI_NO_BROWSER = "1"
+          $t = Get-Date
+          $first = Start-Process -FilePath dist\fanyi.exe -PassThru
+          if (-not $first.WaitForExit(120000)) { throw "the launcher did not return" }
+          "first start: launcher returned $($first.ExitCode) after $([int]((Get-Date) - $t).TotalSeconds) s" | Tee-Object -FilePath selftest-windows.txt -Append
+          $ok = $false
+          try { $r = Invoke-WebRequest -Uri http://127.0.0.1:8765/ -UseBasicParsing -TimeoutSec 10; $ok = $r.Content -match '<title>fanyi' } catch { $_ | Out-String | Write-Host }
+          "page served by the background process: $ok" | Tee-Object -FilePath selftest-windows.txt -Append
+          $t = Get-Date
+          $second = Start-Process -FilePath dist\fanyi.exe -PassThru
+          if (-not $second.WaitForExit(120000)) { throw "the second launcher did not return" }
+          "second start: found the running copy, returned $($second.ExitCode) after $([int]((Get-Date) - $t).TotalSeconds) s" | Tee-Object -FilePath selftest-windows.txt -Append
+          "background processes: $((Get-Process fanyi -ErrorAction SilentlyContinue | Measure-Object).Count)" | Tee-Object -FilePath selftest-windows.txt -Append
+          Get-Content (Join-Path $env:APPDATA "fanyi\fanyi.log") -ErrorAction SilentlyContinue | Select-Object -Last 8
+          Get-Process fanyi -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          if (-not $ok -or $first.ExitCode -ne 0 -or $second.ExitCode -ne 0) { throw "the app did not start properly" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/fanyi.exe
+            selftest-windows.txt
+
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build fanyi.app
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install . pyinstaller
+          python -m PyInstaller --noconfirm --windowed --name fanyi --osx-bundle-identifier app.fanyi.desktop --collect-data fanyi --collect-submodules fanyi desktop/fanyi_app.py
+          # No Dock icon: the app only starts a background process and opens the page.
+          /usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" dist/fanyi.app/Contents/Info.plist
+          codesign --force --deep -s - dist/fanyi.app
+          ls -la dist
+      - name: Check that everything was packed in
+        run: |
+          echo "machine: $(uname -m), macOS $(sw_vers -productVersion)" | tee selftest-mac.txt
+          code=0; dist/fanyi.app/Contents/MacOS/fanyi --selftest "$PWD/selftest-mac-run.txt" || code=$?
+          cat selftest-mac-run.txt | tee -a selftest-mac.txt
+          exit $code
+      - name: Start it the way a double-click does
+        run: |
+          export FANYI_NO_BROWSER=1
+          a=0; s=$SECONDS; dist/fanyi.app/Contents/MacOS/fanyi || a=$?
+          echo "first start: launcher returned $a after $((SECONDS - s)) s" | tee -a selftest-mac.txt
+          ok=no; curl -s --max-time 10 http://127.0.0.1:8765/ | grep -q '<title>fanyi' && ok=yes
+          echo "page served by the background process: $ok" | tee -a selftest-mac.txt
+          b=0; s=$SECONDS; dist/fanyi.app/Contents/MacOS/fanyi || b=$?
+          echo "second start: found the running copy, returned $b after $((SECONDS - s)) s" | tee -a selftest-mac.txt
+          echo "background processes: $(pgrep -f 'fanyi.app/Contents/MacOS/fanyi' | wc -l | tr -d ' ')" | tee -a selftest-mac.txt
+          tail -5 ~/.config/fanyi/fanyi.log || true
+          pkill -f 'fanyi.app/Contents/MacOS/fanyi' || true
+          [ "$ok" = yes ] && [ "$a" = 0 ] && [ "$b" = 0 ]
+      - name: Pack
+        run: |
+          codesign --verify --deep dist/fanyi.app 2>&1 | tee -a selftest-mac.txt || true
+          ditto -c -k --keepParent dist/fanyi.app fanyi-mac.zip
+          ls -la fanyi-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: |
+            fanyi-mac.zip
+            selftest-mac.txt
+
+  publish:
+    needs: [windows, mac]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - name: Publish
+        run: |
+          find out -type f | sort
+          {
+            echo "Windows：下载 fanyi.exe，双击运行。第一次会出现“Windows 已保护你的电脑”，点“更多信息”再点“仍要运行”。"
+            echo
+            echo "苹果电脑（M1 及以后的芯片）：下载 fanyi-mac.zip，双击解压得到 fanyi，拖到“应用程序”里。第一次打开要在“系统设置 → 隐私与安全性”里点“仍要打开”。"
+            echo
+            echo "两个安装包都没有签名，所以系统会多问一次。"
+            echo
+            echo "--- Windows: ${{ needs.windows.result }}"; cat out/windows/selftest-windows.txt 2>/dev/null || echo "no result"
+            echo "--- Mac: ${{ needs.mac.result }}"; cat out/mac/selftest-mac.txt 2>/dev/null || echo "no result"
+          } > notes.txt
+          files=$(ls out/windows/dist/fanyi.exe out/mac/fanyi-mac.zip 2>/dev/null || true)
+          gh release delete desktop-latest --yes --cleanup-tag || true
+          sleep 5
+          gh release create desktop-latest --prerelease --title "fanyi 电脑版（第 ${BUILD_NUMBER} 次构建，未签名）" --notes-file notes.txt $files

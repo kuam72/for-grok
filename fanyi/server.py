@@ -211,6 +211,7 @@ class Handler(BaseHTTPRequestHandler):
                 "configured": bool(s["base_url"] and s["model"]),
                 "android": bool(os.environ.get("FANYI_ANDROID")),
                 "platform": os.environ.get("FANYI_PLATFORM", ""),
+                "desktop": bool(os.environ.get("FANYI_DESKTOP")),
             })
         if url.path == "/api/products":
             return self._json({"products": products.as_dicts()})
@@ -254,6 +255,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": str(e)}, 413)
         route = url.path
 
+        if route == "/api/quit":   # the packaged computer app has no window of its own to close
+            if not os.environ.get("FANYI_DESKTOP"):
+                return self._json({"error": "只有电脑安装包可以从这里退出。"}, 400)
+            self._json({"ok": True})
+            threading.Timer(0.3, lambda: os._exit(0)).start()
+            return
         if route == "/api/perf":   # the page reports how long it took to come up
             if os.environ.get("FANYI_SELFTEST") or os.environ.get("FANYI_PERF"):
                 print("fanyi: page timing (ms)", raw[:900].decode("utf-8", "replace"), flush=True)
