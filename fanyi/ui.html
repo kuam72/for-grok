@@ -306,7 +306,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
 <main>
 <div class="banner" id="banner">还没有接入大模型，或者保存的密钥用不了。<a data-go="settings">去设置</a>里粘贴一家的密钥（里面有一步步的说明），翻译、学习、写代码就都能用了。定律库、虚拟实验室、造物图谱和体重计划现在就能用。</div>
 
-<section id="home">
+<section id="home" class="on">
   <div class="hero">
     <div><h1>让<em>语言</em>不再是障碍</h1>
       <p>人与人之间翻译，人与计算机之间也翻译。看得见的、听得到的、想学会的，都能讲成你能懂的话。</p>
@@ -572,7 +572,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
 <datalist id="langs"></datalist><datalist id="plangs"></datalist>
 <script>
 const TOKEN="__TOKEN__",WSPORT="__WSPORT__", $=id=>document.getElementById(id);
-const PERF={mainStart:Math.round(performance.now())};   /* how long the page took to come up; reported once to the app, which logs it during automated tests */
+const PERF={mainStart:Math.round(performance.now())},mark=n=>{PERF[n]=Math.round(performance.now())};   /* how long the page took to come up; reported once to the app, which logs it during automated tests */
 let PROV={},ST={settings:{},keys:{},routes:{}};
 const LANGS="简体中文 繁體中文 English 日本語 한국어 Français Deutsch Español Português Português (Brasil) Italiano Русский Українська العربية हिन्दी বাংলা اردو فارسی Türkçe Tiếng Việt ไทย Bahasa Indonesia Bahasa Melayu Filipino Nederlands Polski Čeština Svenska Norsk Dansk Suomi Ελληνικά עברית Magyar Română Български Српски Hrvatski Slovenčina Lietuvių Latviešu Eesti Kiswahili Afrikaans አማርኛ தமிழ் తెలుగు मराठी ગુજરાતી ਪੰਜਾਬੀ မြန်မာ ខ្មែរ ລາວ Монгол Қазақша Oʻzbekcha Català Latina 粤语 四川话 上海话 闽南语 客家话 东北话 河南话 陕西话 湖南话 温州话 潮汕话 文言文".split(" ").map(s=>s.replace("Português (Brasil)","Português (Brasil)"));
 const PLANGS="Python JavaScript TypeScript C C++ C# Java Go Rust Swift Kotlin PHP Ruby SQL Bash PowerShell R MATLAB Lua Dart Scala Perl Haskell Julia HTML CSS Excel公式 正则表达式 汇编".split(" ");
@@ -618,7 +618,7 @@ for(const[k,[name,desc,h]]of Object.entries(TILES)){const b=document.createEleme
   const i=document.createElement("i");i.append(document.querySelector('nav [data-go="'+k+'"] svg').cloneNode(true));
   const d=document.createElement("div"),t=document.createElement("b"),sp=document.createElement("span");t.textContent=name;sp.textContent=desc;d.append(t,sp);
   b.append(i,d);$("tiles").append(b)}
-go(load("tab")||"home");
+mark("tiles");const tab0=load("tab");mark("storage");go(tab0||"home");mark("go");
 
 /* on a phone there is no keyboard shortcut and nothing to drag */
 if(matchMedia("(pointer:coarse)").matches){document.querySelectorAll(".drop b").forEach(b=>{b.textContent=b.textContent.replace(/把(.+?)拖到这里，或点击选择/,"点这里选择$1")});
@@ -650,6 +650,7 @@ function devErr(e,what){const n=e&&e.name,m=String(e&&e.message||"");   /* camer
   if(!navigator.mediaDevices)return "这个浏览器不让网页使用"+what+"。请用 Chrome、Edge 或 Safari，并通过 fanyi 给出的地址打开。";
   return "无法打开"+what+"："+m}
 
+mark("api");
 /* text */
 ["t-from","t-to","f-to","a-to","l-to","i-to","x-lang","a-slang","l-slang","k-a","k-b","c-lang"].forEach(id=>{$(id).value=load(id);$(id).onchange=()=>save(id,$(id).value)});
 $("t-src").oninput=()=>$("t-count").textContent=$("t-src").value.length+" 字";
@@ -666,6 +667,7 @@ $("t-go").onclick=()=>busy($("t-go"),$("t-status"),async()=>{
     for(const n of m.versions.notes){const d=document.createElement("div");d.className="ver-card";const e=document.createElement("em");e.textContent="译注：";d.append(e,n);out.append(d)}}});
 $("t-src").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=="Enter")$("t-go").click()};
 
+mark("text");
 /* uploads */
 function uploader(drop,input,result,build,after){
   const d=$(drop),inp=$(input),res=$(result);let running=false;
@@ -701,6 +703,7 @@ async function setImage(f){if(!f)return;if(!f.type.startsWith("image/")){$("i-st
 $("i-go").onclick=()=>busy($("i-go"),$("i-status"),async()=>{const out=$("i-out");out.textContent="";
   await stream("/api/image?"+qs({mime:"image/jpeg",target:$("i-to").value,question:$("i-q").value}),imgBlob,m=>{if(m.t)out.append(m.t)},true)});
 
+mark("image");
 /* scan: camera frame -> labelled boxes drawn over the picture */
 let scan=null;
 function drawHud(objs){const hud=$("x-hud"),cv=$("x-canvas"),v=$("x-video"),dpr=devicePixelRatio||1,W=hud.clientWidth,H=hud.clientHeight;
@@ -740,6 +743,7 @@ $("x-go").onclick=async()=>{if(scan){const was=scan;scan=null;was.stop(false);re
 $("x-glass").onchange=()=>$("x-hud").classList.toggle("glass",$("x-glass").checked);
 $("x-full").onclick=()=>{const h=$("x-hud");(h.requestFullscreen||h.webkitRequestFullscreen||(()=>{})).call(h)};
 
+mark("scan");
 /* live */
 const TTS={"english":"en-US","英语":"en-US","英文":"en-US","en":"en-US","简体中文":"zh-CN","中文":"zh-CN","zh":"zh-CN","繁體中文":"zh-TW","粤语":"zh-HK","日本語":"ja-JP","日语":"ja-JP","한국어":"ko-KR","韩语":"ko-KR","français":"fr-FR","法语":"fr-FR","deutsch":"de-DE","德语":"de-DE","español":"es-ES","西班牙语":"es-ES","русский":"ru-RU","俄语":"ru-RU","italiano":"it-IT","português":"pt-PT","العربية":"ar-SA","ไทย":"th-TH","tiếng việt":"vi-VN"};
 let live=null;
@@ -858,6 +862,7 @@ $("k-go").onclick=async()=>{const b=$("k-go"),st=$("k-status");if(call)return ca
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function ulist(items){const u=el("ul");for(const t of items)u.append(el("li","",t));return u}
 
+mark("call");
 /* product maps */
 (async()=>{const j=await(await api("/api/products")).json(),box=$("m-list");
   j.products.forEach((p,i)=>{const l=el("label"),inp=el("input"),sp=el("span","",p.name);inp.type="radio";inp.name="m-prod";inp.value=i;inp.checked=!i;l.append(inp,sp);box.append(l)});
@@ -912,6 +917,7 @@ $("lab-laws").onclick=e=>{const b=e.target.closest("[data-law]");if(!b)return;go
 $("lab-ask").onclick=()=>{const d=window.LAB.describe();
   ask("我在虚拟实验室做“"+d.name+"”实验。当前的设置是："+d.settings+"。读数是："+d.readings+"。"+(d.note?"实验室给出的提示是："+d.note:"")+"请从头给我讲明白这个实验背后的原理：为什么是这个结果，改变每个条件会怎样、为什么，现实中它在哪里用得上、什么时候会出问题。再建议我接着试哪几组设置、各能看到什么。我是初学者。")};
 
+mark("fit");
 /* laws: a reference that lives in the app itself */
 let LAWS=[],FINFO={};
 const lawNorm=t=>t.toLowerCase().replace(/[\s*·×^_（）()，,。、“”"'：:]/g,"").replace(/²/g,"2").replace(/³/g,"3");
@@ -946,6 +952,7 @@ function lawsShow(){const raw=$("w-q").value.trim(),f=picked("w-field"),box=$("w
     i.type="radio";i.name="w-field";i.value=v;i.checked=!v;sp.textContent=t;l.append(i,sp);box.append(l)}
   box.onchange=lawsShow;$("w-level").onchange=lawsShow;$("w-q").oninput=lawsShow;lawsShow()})();
 
+mark("laws");
 /* learn */
 const SUBJECTS=["自由提问","人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","电子技术","计算机原理","电脑硬件","汽车工程","机器人","智能手机原理","外骨骼与可穿戴机器人","外语","思维与表达","心理与人际","身体与健康","理财与法律常识","历史与文明","哲学与逻辑","艺术与审美","写作与文学","演讲与谈判","经济学","法律基础","生物与医学基础","地理与环境","领导与管理","我想做…"];let lesson=[];
 SUBJECTS.forEach((v,i)=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="e-subject" value="${v}" ${i==1?"checked":""}><span>${v}</span>`;$("e-subject").append(l)});
@@ -1006,6 +1013,7 @@ $("e-back").onclick=()=>{save("road."+lessonKey(),"");save("done."+lessonKey(),l
 const lessonSwitch=()=>{$("e-mapst").textContent="";lessonNow=load("now."+lessonKey());lessonLoad();roadShow()};
 $("e-subject").onchange=lessonSwitch;$("e-topic").onchange=lessonSwitch;lessonSwitch();
 
+mark("learn");
 /* code */
 const MODES={generate:["用自己的话说你想让电脑做什么，例如：\n读取一个表格文件，把第二列的数字加起来并显示结果","生成代码","生成成哪种编程语言"],
   explain:["把看不懂的代码、报错信息、日志或命令粘贴到这里","讲给我听",""],convert:["把要转换的代码粘贴到这里","转换","转成哪种编程语言"]};
@@ -1018,6 +1026,7 @@ $("c-go").onclick=()=>busy($("c-go"),$("c-status"),async()=>{const out=$("c-out"
   await stream("/api/code",{mode:picked("c-mode"),source:$("c-src").value,lang:$("c-lang").value},m=>{if(m.t)out.append(m.t)})});
 $("c-src").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=="Enter")$("c-go").click()};
 
+mark("code");
 /* settings and updates */
 const ROLES={text:["大脑","翻译、写代码、回答你"],vision:["眼睛","看图片和摄像头画面"],speech:["耳朵","把语音转成文字"],realtime:["实时通话","像打电话一样对话"]};
 async function refresh(){const s=await(await api("/api/state")).json();PROV=s.providers;ST=s;
