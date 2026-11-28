@@ -177,6 +177,8 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .p-course b{font-size:15px}.p-course small{color:var(--muted)}.p-course p{grid-column:2;margin:0;color:var(--muted);line-height:1.6}
 .p-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 8px}.p-head b{font-size:18px;margin-right:auto}
 .p-block{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--panel)}
+.ex{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--soft)}.ex>b{font-size:13px;color:var(--muted);font-weight:600}.ex>p{margin:4px 0 6px;font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+.ex summary{color:var(--accent);font-weight:600;padding:4px 0}.ex ol{margin:6px 0;padding-left:22px}.ex li{font-size:14px;line-height:1.75;margin:2px 0;overflow-wrap:anywhere}.ex .ans{font-weight:600}.ex small{color:var(--muted);display:block}.ex .ghost{margin-top:6px}
 .p-block h4{margin:0 0 6px;font-size:15px;display:flex;gap:8px;align-items:baseline}.p-block h4 small{color:var(--muted);font-weight:400;font-size:13px}
 .p-block p{margin:4px 0;font-size:14px;line-height:1.65;color:var(--muted)}.p-block ul{margin:4px 0 8px;padding-left:20px;font-size:14px;line-height:1.7}.p-block .ghost{margin:4px 6px 2px 0}.p-block .ghost.done{border-color:var(--accent);color:var(--accent)}
 .lab-deep{border:1px solid var(--line);border-radius:14px;padding:6px 14px;background:var(--panel)}.lab-deep summary{color:var(--accent);font-weight:600;padding:6px 0}.lab-deep p{font-size:14px;line-height:1.75;margin:6px 0}.lab-deep b{color:var(--ink)}
@@ -468,6 +470,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
   <div class="pane learn-pane"><div class="out" id="e-out" data-ph="选一个科目，点“从头开始教我”，或者直接在下面提问" aria-live="polite"></div></div>
   <p id="e-status" class="hint" style="margin:8px 0 0;min-height:1.4em" role="status" aria-live="polite"></p>
   <div id="e-extra" class="actions" style="margin:0 0 4px" hidden></div>
+  <div id="e-example" hidden></div>
   <div class="chips bar" style="margin-top:6px" id="e-quick">
     <button class="ghost" data-say="请从头开始教我，先给我一个学习路线。">从头开始教我</button>
     <button class="ghost" data-say="继续下一步。">继续</button>
@@ -1041,9 +1044,15 @@ $("e-subject").onchange=lessonSwitch;$("e-topic").onchange=lessonSwitch;lessonSw
 const planState=()=>{try{return JSON.parse(load("plan")||"null")}catch{return null}};
 function openLesson(course,lessonName,prompt){const r=document.querySelector('#e-subject input[value="'+course+'"]');if(!r)return;r.checked=true;$("e-topic").value="";lessonSwitch();
   if(lessonName){lessonNow=lessonName;save("now."+lessonKey(),lessonNow);roadShow()}lessonSay(prompt)}
-function lessonExtra(){const box=$("e-extra");box.textContent="";const c=picked("e-subject"),x=STUDY&&lessonNow&&STUDY.links[c]&&STUDY.links[c][lessonNow];box.hidden=!x;if(!x)return;
+function exampleBox(course,lesson,x){const b=el("div","ex"),d=document.createElement("details"),su=document.createElement("summary"),ol=document.createElement("ol");
+  b.append(el("b","","例题 · "+lesson),el("p","",x.q));su.textContent="我做完了，展开看解答";for(const st of x.steps)ol.append(el("li","",st));
+  d.append(su,ol,el("p","ans","答案："+x.a),el("small","",x.checked?"这道题的数字已经由程序重新算过一遍。":"这是一道分析题，答案是示范，你的说法不同但理由站得住也算对。"));
+  const q=el("button","ghost","哪一步没看懂，问 AI");q.onclick=()=>openLesson(course,lesson,"这道例题我有地方没看懂，请一步一步重新讲，每一步先问我会怎么做，再告诉我对不对。讲完再出一道同类型但数字不同的题让我做。\n题目："+x.q+"\n解答步骤："+x.steps.join("；")+"\n答案："+x.a);d.append(q);b.append(d);return b}
+async function lessonExample(){const box=$("e-example"),c=picked("e-subject"),l=lessonNow;box.textContent="";box.hidden=true;if(!l)return;
+  try{const j=await(await api("/api/example?"+qs({course:c,lesson:l}))).json();if(j.example&&l===lessonNow&&c===picked("e-subject")){box.textContent="";box.append(exampleBox(c,l,j.example));box.hidden=false}}catch{}}
+function lessonExtra(){lessonExample();const box=$("e-extra");box.textContent="";const c=picked("e-subject"),x=STUDY&&lessonNow&&STUDY.links[c]&&STUDY.links[c][lessonNow];box.hidden=!x;if(!x)return;
   box.append(el("span","hint","“"+lessonNow+"”这一节配套："));for(const id of x.labs||[]){const b=el("button","ghost tell","动手实验："+(window.LAB?window.LAB.name(id):id));b.onclick=()=>{go("lab");window.LAB.open(id);window.LAB.render()};box.append(b)}
-  for(const n of x.laws||[]){const b=el("button","ghost","例题："+n);b.onclick=()=>showLaw(n);box.append(b)}}
+  for(const n of x.laws||[]){const b=el("button","ghost","更多例题："+n);b.onclick=()=>showLaw(n);box.append(b)}}
 function showLaw(n){go("laws");document.querySelector('#w-fields input[value=""]').checked=true;document.querySelector('#w-level input[value=""]').checked=true;$("w-q").value=n;lawsShow();const d=document.querySelector("#w-list details");if(d)d.open=true}
 function planOrder(){const box=$("p-order");box.textContent="";PLAN.courses.forEach((c,i)=>{const row=el("div","p-course"),need=c.needs.map(n=>n.course+(n.stages?"（前 "+n.stages+" 个阶段）":"（全部）")).join("、");
     const head=el("div");head.append(el("b","",c.course),el("small","","　"+c.lessons+" 节，第 "+c.from_day+" 到 "+c.to_day+" 天"));row.append(el("i","",String(i+1)),head,el("p","",c.why+(need?"　要先学："+need+"。":"　不需要先学别的。")));box.append(row)});
@@ -1068,7 +1077,8 @@ function planDay(){const box=$("p-day");box.textContent="";const d=PLAN.days[0],
     const qs=[],tasks=[];for(const t of d.lessons)for(const pt of t.points.split("；").map(x=>x.trim()).filter(Boolean)){const m2=/^(练习|项目|算一算|做一做|实验|画图分析|画图)[：:]?(.*)$/.exec(pt);if(m2&&m2[2])tasks.push(m2[2]);else if(/^(用|画|算|写|做|比较|分析|计算|设计|拆解|查出|记录|选|找)/.test(pt)&&pt.length>8)tasks.push(pt);else qs.push(pt)}
     b.append(el("p","","自测：合上资料，把下面每一条用自己的话写出来或讲出来，各举一个例子。写不出来的，回到第 ② 步重看那一处。"));b.append(ulist(qs.slice(0,8)));
     if(tasks.length){b.append(el("p","","动手题：照着做，做完和课上讲的对照。"));b.append(ulist(tasks.slice(0,4)))}
-    if(d.examples.length){b.append(el("p","","计算题：先盖住步骤自己算，算完再展开对照；错了就把错在哪一步写下来。"));for(const n of d.examples){const x=el("button","ghost","例题："+n);x.onclick=()=>showLaw(n);b.append(x)}}
+    const own=d.lessons.filter(t=>t.example);if(own.length){b.append(el("p","","例题：今天每一节各一道。先拿纸笔自己做，做完再展开解答对照；错了就把错在哪一步写下来。"));for(const t of own)b.append(exampleBox(t.course,t.lesson,t.example))}
+    if(d.examples.length){b.append(el("p","","再练几道（定律库里的例题，都来自已经学过的内容）："));for(const n of d.examples){const x=el("button","ghost","例题："+n);x.onclick=()=>showLaw(n);b.append(x)}}
     const q=el("button","ghost","让 AI 再出 5 道题考我");q.onclick=()=>openLesson(mainCourse,"","请就今天学的这些小节出 5 道题，由易到难，一次只问一道，等我回答后再讲评，最后告诉我哪里还不牢："+names);b.append(q)});
   block("⑤ 自己创作",m.make,b=>{if(!d.make){b.append(el("p","","用今天学的东西做一件小事：向家人或朋友讲明白今天的一个概念，或者写一页笔记。"));return}
     b.append(el("p","",(d.make.due?"今天要完成这件作品：":"正在做的作品（到“"+d.make.course+"”第 "+d.make.by_stage+" 阶段结束时完成）：")+d.make.text+"。"));

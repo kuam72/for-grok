@@ -485,3 +485,44 @@ def test_study_plan():
     assert study.plan("没有这个目标", 4)["track"] == "打好地基"
     day1 = study.plan("打好地基", 4, 1, 1)["days"][0]
     assert day1["make"] and day1["labs"] == ["pendulum"] and day1["review"] == []
+
+
+LESSON_EXAMPLE_SHARE = {     # least share of a course's examples whose numbers are recomputed by the test
+    "数学": 0.8, "物理": 0.8, "化学": 0.7, "科学基础": 0.4, "身体与健康": 0.3,
+    "算法与编程": 0.7, "计算机原理": 0.6, "电脑硬件": 0.5, "人工智能": 0.6,
+    "电子技术": 0.75, "智能手机原理": 0.6, "机器人": 0.6, "汽车工程": 0.6, "工程与创造": 0.5, "外骨骼与可穿戴机器人": 0.55,
+    "经济学": 0.55, "理财与法律常识": 0.5, "法律基础": 0, "领导与管理": 0.2, "心理与人际": 0, "思维与表达": 0.15,
+    "历史与文明": 0, "哲学与逻辑": 0.15, "艺术与审美": 0.1, "地理与环境": 0.55,
+    "写作与文学": 0, "演讲与谈判": 0.15, "生物与医学基础": 0.5, "外语": 0.2,
+}
+
+
+def test_every_lesson_has_a_worked_example():
+    """One example with a full solution per lesson; every stated number is recomputed here."""
+    import importlib.util
+    from pathlib import Path
+
+    from fanyi import courses, lesson_examples, study
+
+    spec = importlib.util.spec_from_file_location("check_lesson_examples", Path(__file__).with_name("check_lesson_examples.py"))
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+    assert set(LESSON_EXAMPLE_SHARE) == set(courses.COURSES)
+    raw = lesson_examples.raw()
+    if not raw:
+        import pytest
+        pytest.skip("the example files are not in this checkout")
+    found = checker.problems(raw, LESSON_EXAMPLE_SHARE)
+    assert not found, "\n".join(found[:30])
+    assert set(raw) == set(courses.COURSES) and sum(lesson_examples.count().values()) == sum(len(ls) for st in courses.COURSES.values() for _, _, ls in st)
+    questions = [item[0] for items in raw.values() for item in items.values()]
+    assert len(set(questions)) == len(questions)                 # no example reused for two lessons
+    one = lesson_examples.get("物理", "抛体运动")
+    assert one and one["checked"] and len(one["steps"]) >= 2 and lesson_examples.get("物理", "没有这一节") is None
+    for track in ("打好地基", "全部课程"):                        # so no day of a plan is without worked examples
+        first = study.plan(track, 4, 1, 31)
+        days, start = [], 1
+        while start <= first["total_days"]:
+            days += study.plan(track, 4, start, 31)["days"]
+            start += 31
+        assert all(t["example"] and t["example"]["q"] for d in days for t in d["lessons"]), track

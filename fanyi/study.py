@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 
-from . import courses, laws
+from . import courses, laws, lesson_examples
 
 # What each course rests on: (course, how many of its stages are needed; None = all of it).
 PREREQ: dict[str, list[tuple[str, int | None]]] = {
@@ -345,7 +345,8 @@ def plan(track: str, hours: float = 4, start: int = 1, count: int = 7) -> dict:
             span.setdefault(c, [n_day, n_day])[1] = n_day
             last_of_stage = done[c] >= len(flat[c]) or stage_idx[c][done[c]] != stage - 1
             today.append({"course": c, "stage": stage, "stage_title": stage_title, "lesson": lesson, "points": points,
-                          "labs": labs_for(c, lesson, points), "laws": examples_for(c, lesson, points, 3, stage), "stage_ends": last_of_stage})
+                          "labs": labs_for(c, lesson, points), "laws": examples_for(c, lesson, points, 3, stage), "stage_ends": last_of_stage,
+                          "example": lesson_examples.get(c, lesson)})
         labs = list(dict.fromkeys(l for t in today for l in t["labs"]))[:2]
         review_lab = False
         if not labs and lab_history:                      # no experiment of its own today: go back to the one seen longest ago
