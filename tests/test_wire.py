@@ -345,13 +345,13 @@ def test_worked_examples_are_numerically_right():
     from fanyi.laws_fields import FIELD_INFO
 
     names = {r[1] for r in laws.LAWS}
-    assert len(EXAMPLES) >= 120 and set(EXAMPLES) <= names
+    assert len(EXAMPLES) >= 190 and set(EXAMPLES) <= names
     for name, (question, steps, answer, checks) in EXAMPLES.items():
         assert question and steps and checks, name
         for expr, value, shown in checks:
             got = eval(expr)                                   # the arithmetic of the example, recomputed
             assert abs(got - value) <= 5e-3 * max(1, abs(value)), (name, expr, got, value)
-            assert shown in answer, (name, shown)
+            assert shown in answer or any(shown in step for step in steps), (name, shown)   # the checked number is what the learner reads
     rows = {r["name"]: r for r in laws.as_dicts()}
     assert rows["欧姆定律"]["example"]["a"] == "I = 0.2 A" and "example" not in rows["诺特定理"]
     assert set(FIELD_INFO) == set(laws.FIELDS)
@@ -433,3 +433,55 @@ def test_humanities_and_social_courses():
         assert courses.brief(name, lessons[-1][0]).startswith("This lesson: " + lessons[-1][0])
     assert "不构成法律意见" in courses.brief("法律基础", "课程说明与法律的作用")
     assert "不能用来自我诊断" in courses.brief("生物与医学基础", "课程说明与生命的层次")
+
+
+def test_study_plan():
+    """The built-in plan: a valid order, every lesson scheduled once, nothing practised before it is taught."""
+    from fanyi import courses, study
+
+    pos = {c: i for i, c in enumerate(study.MASTER)}
+    assert set(study.MASTER) == set(courses.COURSES) == set(study.PREREQ) == set(study.WHY) == set(study.CREATE)
+    for c, pre in study.PREREQ.items():                      # a course never comes before what it rests on
+        for p, k in pre:
+            assert pos[p] < pos[c] and (k is None or 1 <= k <= len(courses.COURSES[p])), (c, p, k)
+    for c, items in study.CREATE.items():                    # three things to make, the last one at the end of the course
+        assert len(items) == 3 and items[-1][0] == len(courses.COURSES[c]) and all(len(t) > 15 for _, t in items), c
+    links = study.links()
+    linked = {lab for c in links for l in links[c] for lab in links[c][l].get("labs", [])}
+    assert linked == set(study.LAB_LINKS) and len(linked) >= 69          # every experiment belongs to some lesson
+    assert "projectile" in links["物理"]["抛体运动"]["labs"] and "抛体运动的射程与最大高度" in links["物理"]["抛体运动"]["laws"]
+    assert sum(1 for c in links for l in links[c] if links[c][l].get("laws")) >= 60
+    field_of = {r["name"]: r["field"] for r in __import__("fanyi.laws", fromlist=["x"]).as_dicts()}
+
+    for name, _, wanted in study.TRACKS:
+        first = study.plan(name, 4, 1, 31)
+        days, start = [], 1
+        while start <= first["total_days"]:
+            days += study.plan(name, 4, start, 31)["days"]
+            start += 31
+        assert [d["day"] for d in days] == list(range(1, first["total_days"] + 1))
+        taught = [(t["course"], t["lesson"]) for d in days for t in d["lessons"]]
+        want = [(c, l) for c in study.closure(wanted) for _, _, ls in courses.COURSES[c] for l, _ in ls]
+        assert sorted(taught) == sorted(want) and len(set(taught)) == len(taught), name      # each lesson exactly once
+        seen, used = {}, set()
+        for d in days:
+            assert 1 <= len(d["lessons"]) <= 2 and len({t["course"] for t in d["lessons"]}) <= 2
+            for t in d["lessons"]:
+                for p, k in study.PREREQ[t["course"]]:       # what the course rests on has been taught far enough
+                    need = sum(len(ls) for _, _, ls in courses.COURSES[p][:k if k is not None else None])
+                    assert seen.get(p, 0) >= need, (name, d["day"], t["course"], p)
+            for t in d["lessons"]:
+                seen[t["course"]] = seen.get(t["course"], 0) + 1
+            own = {e for dd in days[:d["day"]] for t in dd["lessons"] for e in study.examples_for(t["course"], t["lesson"], t["points"], 6, t["stage"])}
+            fields = {f for c, n in seen.items() for f in study.COURSE_FIELDS.get(c, [])}             # fields of courses already under way
+            assert all(e in own or field_of[e] in fields for e in d["examples"]), (name, d["day"], d["examples"])   # no problem from a field not yet begun
+            assert not set(d["examples"]) & used, (name, d["day"])                                    # and none twice
+            used |= set(d["examples"])
+            past = {lab for dd in days[:d["day"]] for t in dd["lessons"] for lab in t["labs"]}
+            assert set(d["labs"]) <= past, (name, d["day"])
+            assert [r["lesson"] for r in d["review"]] == ([t["lesson"] for t in days[d["day"] - 2]["lessons"]] if d["day"] > 1 else [])
+        assert sum(first["minutes"].values()) == 240 and first["per_day"] == 2
+    assert study.plan("打好地基", 8)["per_day"] == 4 and sum(study.plan("打好地基", 1)["minutes"].values()) == 60
+    assert study.plan("没有这个目标", 4)["track"] == "打好地基"
+    day1 = study.plan("打好地基", 4, 1, 1)["days"][0]
+    assert day1["make"] and day1["labs"] == ["pendulum"] and day1["review"] == []

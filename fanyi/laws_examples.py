@@ -191,3 +191,7 @@ EXAMPLES = {
 from .laws_examples2 import MORE_EXAMPLES  # noqa: E402
 
 EXAMPLES.update(MORE_EXAMPLES)
+
+from .laws_examples3 import EXAMPLES3  # noqa: E402
+
+EXAMPLES.update(EXAMPLES3)

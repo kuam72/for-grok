@@ -36,6 +36,8 @@ def test_every_experiment_survives_any_setting():
     assert sum("bad" in v for v in o["levels"].values()) >= 30
     # every field of the reference has at least one experiment, plus the open sandboxes
     assert set(o["fields"]) >= {f for f in {r[0] for r in laws.LAWS} if f != "常用常数"} | {"自由创造", "整机设计"}
+    # every experiment has its deeper notes: where the formula comes from, where the model stops, how professionals do it, something to make
+    assert sorted(o["deep"]["keys"]) == sorted(o["ids"]) and not o["deep"]["bad"], o["deep"]["bad"]
     # every entry of the product maps has experiments, and they exist
     from fanyi import products
 

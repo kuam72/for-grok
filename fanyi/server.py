@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import __version__, config, courses, fitness, laws, products, update
+from . import __version__, config, courses, fitness, laws, products, study, update
 from .engine import AUTO_TARGET, STYLES, Engine, Options, TranslationError
 from .formats import default_output, translate_file, translate_long_text, translate_many
 
@@ -218,6 +218,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"activity": list(fitness.ACTIVITY), "limits": fitness.LIMITS})
         if url.path == "/api/laws":
             return self._json({"fields": laws.FIELDS, "laws": laws.as_dicts(), "info": laws.field_info()})
+        if url.path == "/api/study":
+            if q.get("track"):
+                try:
+                    return self._json(study.plan(q["track"][0], float((q.get("hours") or ["4"])[0]), int((q.get("start") or ["1"])[0]), int((q.get("count") or ["7"])[0])))
+                except ValueError:
+                    return self._json({"error": "请填写每天学习的小时数。"})
+            return self._json(study.overview())
         if url.path == "/api/update":
             return self._json(update.check())
         if url.path.startswith("/api/download/"):

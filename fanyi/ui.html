@@ -171,6 +171,15 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .learn-grid #e-road:empty{display:none}.learn-grid.noroad{grid-template-columns:minmax(0,1fr)}
 @media (max-width:980px){.learn-grid{grid-template-columns:minmax(0,1fr)}.learn-grid #e-road{max-height:none}.learn-chat{position:static}.learn-pane{height:min(56vh,480px)}}
 .howkey{margin:0 0 12px;border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--soft)}.howkey summary{color:var(--accent);font-weight:600}.howkey p,.howkey li{font-size:14px;line-height:1.75;overflow-wrap:anywhere}.howkey ol{padding-left:20px;margin:6px 0}
+#p-card{max-width:none;margin:0 0 18px}.plan select{height:42px}
+.p-course{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.p-course:first-child{border-top:0}
+.p-course i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:13px}
+.p-course b{font-size:15px}.p-course small{color:var(--muted)}.p-course p{grid-column:2;margin:0;color:var(--muted);line-height:1.6}
+.p-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 8px}.p-head b{font-size:18px;margin-right:auto}
+.p-block{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--panel)}
+.p-block h4{margin:0 0 6px;font-size:15px;display:flex;gap:8px;align-items:baseline}.p-block h4 small{color:var(--muted);font-weight:400;font-size:13px}
+.p-block p{margin:4px 0;font-size:14px;line-height:1.65;color:var(--muted)}.p-block ul{margin:4px 0 8px;padding-left:20px;font-size:14px;line-height:1.7}.p-block .ghost{margin:4px 6px 2px 0}.p-block .ghost.done{border-color:var(--accent);color:var(--accent)}
+.lab-deep{border:1px solid var(--line);border-radius:14px;padding:6px 14px;background:var(--panel)}.lab-deep summary{color:var(--accent);font-weight:600;padding:6px 0}.lab-deep p{font-size:14px;line-height:1.75;margin:6px 0}.lab-deep b{color:var(--ink)}
 .ghost.tell{border-color:var(--accent);color:var(--accent);font-weight:600}
 .ghost.stop{margin-left:8px;border-color:var(--danger);color:var(--danger)}
 .brand small{text-wrap:balance}
@@ -441,6 +450,16 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
 
 <section id="learn">
   <h1>学习</h1><p class="sub">把难懂的学问翻译成你能懂的话，从零开始一步步教，学完一点考一点。</p>
+  <div class="card plan" id="p-card">
+    <h2 class="h2" style="margin-top:0">学习计划</h2>
+    <p class="hint" style="margin:0 0 10px">不知道先学哪门？选一个目标，软件会告诉你先后顺序和原因，并排出每天的安排：听课、做实验、做题、自己动手创作。计划是内置的，不需要密钥；讲课和出题需要接入大模型。</p>
+    <div class="bar" style="align-items:flex-end"><label class="field" style="flex:1;min-width:170px">我的目标<select id="p-track"></select></label>
+      <label class="field">每天学习<select id="p-hours"><option value="1">1 小时</option><option value="2">2 小时</option><option value="3">3 小时</option><option value="4" selected>4 小时</option><option value="5">5 小时</option><option value="6">6 小时</option><option value="8">8 小时</option></select></label>
+      <button class="primary" id="p-go" type="button">排出计划</button></div>
+    <p class="hint" id="p-about" style="margin:0 0 6px"></p>
+    <details id="p-orderbox" hidden><summary id="p-ordersum"></summary><div id="p-order"></div></details>
+    <div id="p-day"></div>
+  </div>
   <div class="chips bar" id="e-subject" role="radiogroup" aria-label="科目"></div>
   <div class="bar"><label class="field" style="flex:1;min-width:180px">具体想学什么（可不填）<input type="text" id="e-topic" placeholder="如：微积分、相对论、化学键、排序算法、搭建 AI 模型、英语口语、日语入门"></label>
     <label class="field">我的基础<select id="e-level"><option>零基础</option><option>学过一点</option><option>想深入</option><option>专业与研究</option></select></label></div>
@@ -448,6 +467,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
   <div class="learn-grid"><div id="e-road"></div><div class="learn-chat">
   <div class="pane learn-pane"><div class="out" id="e-out" data-ph="选一个科目，点“从头开始教我”，或者直接在下面提问" aria-live="polite"></div></div>
   <p id="e-status" class="hint" style="margin:8px 0 0;min-height:1.4em" role="status" aria-live="polite"></p>
+  <div id="e-extra" class="actions" style="margin:0 0 4px" hidden></div>
   <div class="chips bar" style="margin-top:6px" id="e-quick">
     <button class="ghost" data-say="请从头开始教我，先给我一个学习路线。">从头开始教我</button>
     <button class="ghost" data-say="继续下一步。">继续</button>
@@ -487,6 +507,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
       <div class="pane lab-stage"><canvas id="lab-canvas" aria-label="实验画面"></canvas></div>
       <div class="lab-note" id="lab-note" role="status" aria-live="polite" hidden></div>
       <div class="stat" id="lab-out"></div>
+      <details class="lab-deep" id="lab-deep" hidden><summary>再深一层：公式怎么来的、模型的边界、专业上怎么做、一道创作题</summary><div id="lab-deep-body"></div></details>
     </div>
     <div class="lab-side">
       <div class="card lab-card"><h3>条件</h3><p class="hint" style="margin:0 0 6px">拖滑块，或在右边的框里直接输入任何数值。</p><div id="lab-params"></div><div class="actions" id="lab-actions"></div>
@@ -574,6 +595,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
 const TOKEN="__TOKEN__",WSPORT="__WSPORT__", $=id=>document.getElementById(id);
 const PERF={mainStart:Math.round(performance.now())},mark=n=>{PERF[n]=Math.round(performance.now())};   /* how long the page took to come up; reported once to the app, which logs it during automated tests */
 let PROV={},ST={settings:{},keys:{},routes:{}};
+let STUDY=null,PLAN=null;   /* study plan data; declared here because the lesson list consults it while the page starts */
 const LANGS="简体中文 繁體中文 English 日本語 한국어 Français Deutsch Español Português Português (Brasil) Italiano Русский Українська العربية हिन्दी বাংলা اردو فارسی Türkçe Tiếng Việt ไทย Bahasa Indonesia Bahasa Melayu Filipino Nederlands Polski Čeština Svenska Norsk Dansk Suomi Ελληνικά עברית Magyar Română Български Српски Hrvatski Slovenčina Lietuvių Latviešu Eesti Kiswahili Afrikaans አማርኛ தமிழ் తెలుగు मराठी ગુજરાતી ਪੰਜਾਬੀ မြန်မာ ខ្មែរ ລາວ Монгол Қазақша Oʻzbekcha Català Latina 粤语 四川话 上海话 闽南语 客家话 东北话 河南话 陕西话 湖南话 温州话 潮汕话 文言文".split(" ").map(s=>s.replace("Português (Brasil)","Português (Brasil)"));
 const PLANGS="Python JavaScript TypeScript C C++ C# Java Go Rust Swift Kotlin PHP Ruby SQL Bash PowerShell R MATLAB Lua Dart Scala Perl Haskell Julia HTML CSS Excel公式 正则表达式 汇编".split(" ");
 const STYLES={auto:"自动判断",chat:"日常聊天",professional:"专业文档",literary:"文学",marketing:"营销文案"};
@@ -992,10 +1014,11 @@ function roadShow(){const box=$("e-road");box.textContent="";let road=null,done=
   $("e-topic").placeholder=making()?"想做什么？如：会避障的小车、自己的聊天机器人、太阳能充电器、一个记账 App":"如：微积分、相对论、化学键、排序算法、搭建 AI 模型、英语口语；也可以写几门结合，如 物理 + 编程：模拟行星运动";
   $("e-topic").previousSibling.textContent=making()?"想做什么":"具体想学什么（可不填）";
   const hasBuiltin=!!(ST.courses&&ST.courses[picked("e-subject")]&&(!$("e-topic").value.trim()||picked("e-subject")=="外语"));$("e-back").hidden=!(road&&!builtin&&hasBuiltin);
-  $("e-map").hidden=picked("e-subject")==FREE;
+  $("e-map").hidden=picked("e-subject")==FREE;lessonExtra();
+  const need=STUDY&&STUDY.needs[picked("e-subject")];
   if(!road){$("e-mapst").textContent=picked("e-subject")==FREE?"这里可以问任何问题，不属于哪一门课。从定律库、实验室、造物图谱点“讲给我听”，也会来到这里。":"";return}
   const total=road.reduce((n,s)=>n+s.topics.length,0);$("e-mapst").className="hint";
-  $("e-mapst").textContent=(builtin?"内置课程　":"")+"已掌握 "+done.length+" / "+total+" 节";
+  $("e-mapst").textContent=(builtin?"内置课程　":"")+"已掌握 "+done.length+" / "+total+" 节"+(builtin&&need&&need.length?"　建议先学："+need.map(n=>n.course+(n.stages?"的前 "+n.stages+" 个阶段":"")).join("、"):"");
   road.forEach((st,i)=>{const d=document.createElement("details");d.className="stage";d.open=st.topics.some(t=>!done.includes(t))&&!box.querySelector("details[open]");
     const sm=document.createElement("summary");sm.textContent="第 "+(i+1)+" 阶段　"+st.title+"　（"+st.topics.filter(t=>done.includes(t)).length+"/"+st.topics.length+"）";
     const g=document.createElement("p");g.textContent=st.goal;d.append(sm,g);
@@ -1013,6 +1036,51 @@ $("e-map").onclick=async()=>{const b=$("e-map"),st=$("e-mapst");b.disabled=true;
 $("e-back").onclick=()=>{save("road."+lessonKey(),"");save("done."+lessonKey(),load("doneb."+lessonKey())||"[]");roadShow()};
 const lessonSwitch=()=>{$("e-mapst").textContent="";lessonNow=load("now."+lessonKey());lessonLoad();roadShow()};
 $("e-subject").onchange=lessonSwitch;$("e-topic").onchange=lessonSwitch;lessonSwitch();
+
+/* study plan: order of courses and a timetable for each day, computed by the app */
+const planState=()=>{try{return JSON.parse(load("plan")||"null")}catch{return null}};
+function openLesson(course,lessonName,prompt){const r=document.querySelector('#e-subject input[value="'+course+'"]');if(!r)return;r.checked=true;$("e-topic").value="";lessonSwitch();
+  if(lessonName){lessonNow=lessonName;save("now."+lessonKey(),lessonNow);roadShow()}lessonSay(prompt)}
+function lessonExtra(){const box=$("e-extra");box.textContent="";const c=picked("e-subject"),x=STUDY&&lessonNow&&STUDY.links[c]&&STUDY.links[c][lessonNow];box.hidden=!x;if(!x)return;
+  box.append(el("span","hint","“"+lessonNow+"”这一节配套："));for(const id of x.labs||[]){const b=el("button","ghost tell","动手实验："+(window.LAB?window.LAB.name(id):id));b.onclick=()=>{go("lab");window.LAB.open(id);window.LAB.render()};box.append(b)}
+  for(const n of x.laws||[]){const b=el("button","ghost","例题："+n);b.onclick=()=>showLaw(n);box.append(b)}}
+function showLaw(n){go("laws");document.querySelector('#w-fields input[value=""]').checked=true;document.querySelector('#w-level input[value=""]').checked=true;$("w-q").value=n;lawsShow();const d=document.querySelector("#w-list details");if(d)d.open=true}
+function planOrder(){const box=$("p-order");box.textContent="";PLAN.courses.forEach((c,i)=>{const row=el("div","p-course"),need=c.needs.map(n=>n.course+(n.stages?"（前 "+n.stages+" 个阶段）":"（全部）")).join("、");
+    const head=el("div");head.append(el("b","",c.course),el("small","","　"+c.lessons+" 节，第 "+c.from_day+" 到 "+c.to_day+" 天"));row.append(el("i","",String(i+1)),head,el("p","",c.why+(need?"　要先学："+need+"。":"　不需要先学别的。")));box.append(row)});
+  $("p-orderbox").hidden=false;$("p-ordersum").textContent="先后顺序和原因："+PLAN.courses.map(c=>c.course).join(" → ");}
+function planDay(){const box=$("p-day");box.textContent="";const d=PLAN.days[0],m=PLAN.minutes,st=planState();if(!d)return;
+  const head=el("div","p-head");head.append(el("b","","第 "+d.day+" 天　共 "+PLAN.total_days+" 天"));
+  const prev=el("button","ghost","‹ 前一天"),next=el("button","ghost","后一天 ›"),fin=el("button","primary","今天完成了");prev.disabled=d.day<=1;next.disabled=d.day>=PLAN.total_days;
+  prev.onclick=()=>planLoad(d.day-1);next.onclick=()=>planLoad(d.day+1);fin.onclick=()=>{const done=new Set((st&&st.done)||[]);done.add(d.day);save("plan",JSON.stringify({...st,done:[...done]}));planLoad(Math.min(PLAN.total_days,d.day+1))};
+  head.append(prev,next,fin);box.append(head);
+  if(st&&(st.done||[]).includes(d.day))box.append(el("p","hint","这一天已经标记为完成。"));
+  const block=(title,min,fill)=>{const b=el("div","p-block"),h=el("h4");h.append(title,el("small","",min+" 分钟"));b.append(h);fill(b);box.append(b)};
+  const names=d.lessons.map(t=>t.lesson).join("、"),mainCourse=d.lessons[0].course;
+  block("① 复习",m.review,b=>{if(!d.review.length){b.append(el("p","","第一天没有要复习的内容。花几分钟想一想：你为什么要学这个，学完想做出什么。"));return}
+    b.append(el("p","","先不看任何东西，回想昨天的 "+d.review.map(r=>r.lesson).join("、")+"：各讲了什么、怎么用。想不起来的地方再回去看。"));
+    const q=el("button","ghost","考我昨天的内容");q.onclick=()=>openLesson(d.review[0].course,"","请考我这些已经学过的小节，一次问一道题，由易到难，答错的地方重新讲："+d.review.map(r=>r.lesson).join("、"));b.append(q)});
+  block("② 听课",m.lessons,b=>{for(const t of d.lessons){const x=el("button","ghost tell",t.course+" · "+t.lesson);x.onclick=()=>openLesson(t.course,t.lesson,"请教我这一节："+t.lesson+"（第 "+t.stage+" 阶段“"+t.stage_title+"”）。讲的时候多举生活里的例子，每讲完一个概念就出一道小题让我练。");
+      b.append(x,el("p","","要学会："+t.points))}});
+  block("③ 动手实验",m.lab,b=>{if(!d.labs.length){b.append(el("p","","今天的课没有配套的实验。把这段时间加到做题和创作上。"));return}
+    b.append(el("p","",d.review_lab?"今天的课没有新的实验，回到之前做过的这个实验，把还没打勾的动手任务做完：":"打开实验，先点几个现成的场景看现象，再自己改数值，把它的动手任务一个个做到打勾，最后故意把它“弄坏”一次，看提示怎么解释："));
+    for(const id of d.labs){const x=el("button","ghost tell","去实验室："+(window.LAB?window.LAB.name(id):id));x.onclick=()=>{go("lab");window.LAB.open(id);window.LAB.render()};b.append(x)}});
+  block("④ 做题",m.practice,b=>{   /* every lesson has its own recall questions; worked examples are added where the reference has them */
+    const qs=[],tasks=[];for(const t of d.lessons)for(const pt of t.points.split("；").map(x=>x.trim()).filter(Boolean)){const m2=/^(练习|项目|算一算|做一做|实验|画图分析|画图)[：:]?(.*)$/.exec(pt);if(m2&&m2[2])tasks.push(m2[2]);else if(/^(用|画|算|写|做|比较|分析|计算|设计|拆解|查出|记录|选|找)/.test(pt)&&pt.length>8)tasks.push(pt);else qs.push(pt)}
+    b.append(el("p","","自测：合上资料，把下面每一条用自己的话写出来或讲出来，各举一个例子。写不出来的，回到第 ② 步重看那一处。"));b.append(ulist(qs.slice(0,8)));
+    if(tasks.length){b.append(el("p","","动手题：照着做，做完和课上讲的对照。"));b.append(ulist(tasks.slice(0,4)))}
+    if(d.examples.length){b.append(el("p","","计算题：先盖住步骤自己算，算完再展开对照；错了就把错在哪一步写下来。"));for(const n of d.examples){const x=el("button","ghost","例题："+n);x.onclick=()=>showLaw(n);b.append(x)}}
+    const q=el("button","ghost","让 AI 再出 5 道题考我");q.onclick=()=>openLesson(mainCourse,"","请就今天学的这些小节出 5 道题，由易到难，一次只问一道，等我回答后再讲评，最后告诉我哪里还不牢："+names);b.append(q)});
+  block("⑤ 自己创作",m.make,b=>{if(!d.make){b.append(el("p","","用今天学的东西做一件小事：向家人或朋友讲明白今天的一个概念，或者写一页笔记。"));return}
+    b.append(el("p","",(d.make.due?"今天要完成这件作品：":"正在做的作品（到“"+d.make.course+"”第 "+d.make.by_stage+" 阶段结束时完成）：")+d.make.text+"。"));
+    const q=el("button","ghost","请 AI 一步步带我做");q.onclick=()=>openLesson(d.make.course,"","我要自己动手完成这件作品："+d.make.text+"。请先帮我把它拆成几步，告诉我每一步要准备什么、怎样检查做对了；不要替我做，我做完一步向你汇报，你再指出问题。我现在学到："+names+"。");b.append(q)});
+  box.append(el("p","hint","合计 "+(m.review+m.lessons+m.lab+m.practice+m.make)+" 分钟。中间每 50 分钟休息 10 分钟；哪一块没做完，第二天先补上再往下走。"))}
+async function planLoad(day){const st=planState();if(!st)return;const j=await(await api("/api/study?"+qs({track:st.track,hours:st.hours,start:day||st.day||1,count:1}))).json();if(j.error){$("p-about").textContent=j.error;return}
+  PLAN=j;save("plan",JSON.stringify({...st,day:j.days[0].day}));planOrder();planDay()}
+(async()=>{STUDY=await(await api("/api/study")).json();const sel=$("p-track");for(const t of STUDY.tracks)sel.append(new Option(t.name+"（"+t.courses.length+" 门课）",t.name));
+  const about=()=>{const t=STUDY.tracks.find(t=>t.name==sel.value);$("p-about").textContent=t.about};sel.onchange=about;
+  const st=planState();if(st){sel.value=st.track;$("p-hours").value=String(st.hours)}about();
+  $("p-go").onclick=()=>{const old=planState(),same=old&&old.track==sel.value;save("plan",JSON.stringify({track:sel.value,hours:+$("p-hours").value,day:same?old.day:1,done:same?old.done:[]}));planLoad()};
+  if(st)planLoad();roadShow()})();
 
 mark("learn");
 /* code */

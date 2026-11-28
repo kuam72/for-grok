@@ -4,8 +4,8 @@ const fs = require("fs"), path = require("path");
 const dir = process.argv[2], mode = process.argv[3];
 const src = fs.readdirSync(dir).filter(f => /^lab.*\.js$/.test(f)).sort().map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
 const mod = { exports: {} };
-new Function("module", src + "\nmodule.exports.labRange = labRange; module.exports.labSnap = labSnap; module.exports.LAB_PRODUCTS = LAB_PRODUCTS;")(mod);
-const { LABMATH: M, LABS, labRange, labSnap, LAB_PRODUCTS } = mod.exports;
+new Function("module", src + "\nmodule.exports.labRange = labRange; module.exports.labSnap = labSnap; module.exports.LAB_PRODUCTS = LAB_PRODUCTS; module.exports.LAB_DEEP = typeof LAB_DEEP !== 'undefined' ? LAB_DEEP : {};")(mod);
+const { LABMATH: M, LABS, labRange, labSnap, LAB_PRODUCTS, LAB_DEEP } = mod.exports;
 
 /* a canvas that accepts every call, so drawings can run without a browser */
 const ctx = new Proxy({}, { get: (t, k) => k === "canvas" ? { width: 800 } : k === "measureText" ? () => ({ width: 10 }) : typeof k === "string" ? () => {} : undefined, set: () => true });
@@ -50,7 +50,8 @@ if (mode === "sweep") {
     levels[lab.id] = [...seen].sort();
   }
   console.log(JSON.stringify({ labs: LABS.length, draws, problems, levels, fields: [...new Set(LABS.map(l => l.field))], tasks: LABS.reduce((s, l) => s + (l.tasks || []).length, 0), scenes: LABS.reduce((s, l) => s + (l.scenes || []).length, 0),
-    laws: [...new Set(LABS.flatMap(l => l.laws))], ids: LABS.map(l => l.id), products: LAB_PRODUCTS, mathNames: Object.keys(M).length, noTasks: LABS.filter(l => !(l.tasks || []).length).map(l => l.id), noScenes: LABS.filter(l => !(l.scenes || []).length && l.params.length).map(l => l.id) }));
+    laws: [...new Set(LABS.flatMap(l => l.laws))], ids: LABS.map(l => l.id), products: LAB_PRODUCTS, mathNames: Object.keys(M).length,
+    deep: { keys: Object.keys(LAB_DEEP), bad: Object.entries(LAB_DEEP).flatMap(([k, d]) => ["why", "limits", "pro", "make"].filter(f => typeof d[f] !== "string" || d[f].length < 60 || d[f].length > 180).map(f => k + "." + f).concat(/[=∝≈]/.test(d.why || "") ? [] : [k + ".why has no formula"])) }, noTasks: LABS.filter(l => !(l.tasks || []).length).map(l => l.id), noScenes: LABS.filter(l => !(l.scenes || []).length && l.params.length).map(l => l.id) }));
 } else if (mode === "tasks") {
   /* every task must be achievable: by the default, by a built-in scene, by the steps written here, or by some slider setting */
   const run = (lab, p, secs) => { for (let t = 0; t <= secs; t += 0.04) draw(lab, p, 820, 410, t); };

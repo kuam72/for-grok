@@ -42,6 +42,8 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
       box.append(row); }
     const acts = $("lab-actions"); acts.textContent = ""; for (const [label, fn] of lab.actions || []) { const b = el("button", "ghost", label); b.type = "button"; b.onclick = () => { fn.call(lab, vals); sync(); changed(); }; acts.append(b); }
     const reset = el("button", "ghost", "恢复默认"); reset.type = "button"; reset.onclick = () => open(lab.id, true); acts.append(reset);
+    const deep = typeof LAB_DEEP !== "undefined" && LAB_DEEP[lab.id], dbox = $("lab-deep"); dbox.hidden = !deep; dbox.open = false;
+    if (deep) { const body = $("lab-deep-body"); body.textContent = ""; for (const [k, title] of [["why", "公式从哪来"], ["limits", "这个模型的边界"], ["pro", "专业上怎么做"], ["make", "自己创作"]]) { const para = el("p"); para.append(el("b", "", title + "："), deep[k]); body.append(para); } }
     scenes(); const lw = $("lab-laws"); lw.textContent = ""; for (const n of lab.laws) { const b = el("button", "ghost", n); b.type = "button"; b.dataset.law = n; lw.append(b); }
     tasks(); render(); arm(); }
   function sync() { document.querySelectorAll("#lab-params [data-k]").forEach(inp => { const v = vals[inp.dataset.k]; if (document.activeElement !== inp && String(inp.value) !== String(v)) inp.value = v; }); document.querySelectorAll("#lab-params [data-n]").forEach(inp => { const v = vals[inp.dataset.n]; if (document.activeElement !== inp) inp.value = typeof v === "number" ? +v.toPrecision(10) : v; }); }
@@ -91,6 +93,7 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
 
   window.LAB = { render, open(id) { return open(id); }, get current() { return lab; }, get values() { return vals; }, last: null,
     forLaw(name) { return LABS.filter(l => l.laws.includes(name)).map(l => [l.id, l.name]); },
+    name(id) { const l = LABS.find(x => x.id === id); return l ? l.name : id; },
     forProduct(name) { return (LAB_PRODUCTS[name] || []).map(id => LABS.find(l => l.id === id)).filter(Boolean).map(l => [l.id, l.name]); },
     describe() { const set = params().map(q => q[1] + "：" + (Array.isArray(q[2]) ? q[2][vals[q[0]]] : vals[q[0]] + (q[2] === "text" ? "" : " " + q[6]))).join("；"), L = window.LAB.last; return { name: lab.name, settings: set, readings: L ? L.rows.map(r => r[1] + " " + r[0]).join("；") : "", note: L ? L.note[1] : "" }; } };
   $("lab-list").onchange = null; addEventListener("resize", render); document.addEventListener("click", e => { if (e.target.closest('[data-go="lab"]')) setTimeout(render, 30); });
