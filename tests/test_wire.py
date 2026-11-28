@@ -418,3 +418,18 @@ def test_gain_plan_and_new_courses():
     assert "多相降压" in courses.brief("电脑硬件", "供电模块") and "RISC-V" in courses.brief("计算机原理", "指令集")
     assert courses.brief("外语：日语", "发音系统").startswith("This lesson: 发音系统")      # any language follows the built-in route
     assert sum(len(l) for st in courses.COURSES.values() for _, _, l in st) >= 540
+
+
+def test_humanities_and_social_courses():
+    from fanyi import courses
+
+    new = ["历史与文明", "哲学与逻辑", "艺术与审美", "写作与文学", "演讲与谈判", "经济学", "法律基础", "生物与医学基础", "地理与环境", "领导与管理"]
+    assert len(courses.COURSES) >= 29
+    for name in new:
+        stages = courses.COURSES[name]
+        lessons = [l for _, _, ls in stages for l in ls]
+        assert len(stages) == 7 and 32 <= len(lessons) <= 40, name
+        assert len({l for l, _ in lessons}) == len(lessons) and all(len(p) >= 30 for _, p in lessons), name
+        assert courses.brief(name, lessons[-1][0]).startswith("This lesson: " + lessons[-1][0])
+    assert "不构成法律意见" in courses.brief("法律基础", "课程说明与法律的作用")
+    assert "不能用来自我诊断" in courses.brief("生物与医学基础", "课程说明与生命的层次")

@@ -332,10 +332,14 @@ ELECTRONICS = [
 
 from .courses_hw import HARDWARE, LANGUAGE  # noqa: E402
 from .courses_life import COMPUTER, HEALTH, MONEY, PEOPLE, THINKING  # noqa: E402
+from .courses_human1 import ART, HISTORY, PHILOSOPHY, SPEAKING, WRITING  # noqa: E402
+from .courses_human2 import BIOMED, ECONOMICS, GEOGRAPHY, LAW, MANAGEMENT  # noqa: E402
 from .courses_products import EXO, PHONE  # noqa: E402
 
 COURSES = {"电脑硬件": HARDWARE, "外语": LANGUAGE, "计算机原理": COMPUTER, "思维与表达": THINKING, "心理与人际": PEOPLE, "身体与健康": HEALTH, "理财与法律常识": MONEY,
-           "智能手机原理": PHONE, "外骨骼与可穿戴机器人": EXO, "科学基础": BASICS, "电子技术": ELECTRONICS, "汽车工程": AUTO, "机器人": ROBOTICS, "工程与创造": MAKING, "人工智能": AI, "数学": MATH, "物理": PHYSICS, "化学": CHEMISTRY, "算法与编程": PROGRAMMING}
+           "智能手机原理": PHONE, "外骨骼与可穿戴机器人": EXO, "科学基础": BASICS, "电子技术": ELECTRONICS, "汽车工程": AUTO, "机器人": ROBOTICS, "工程与创造": MAKING, "人工智能": AI, "数学": MATH, "物理": PHYSICS, "化学": CHEMISTRY, "算法与编程": PROGRAMMING,
+           "历史与文明": HISTORY, "哲学与逻辑": PHILOSOPHY, "艺术与审美": ART, "写作与文学": WRITING, "演讲与谈判": SPEAKING,
+           "经济学": ECONOMICS, "法律基础": LAW, "生物与医学基础": BIOMED, "地理与环境": GEOGRAPHY, "领导与管理": MANAGEMENT}
 
 
 def _fill_points() -> None:

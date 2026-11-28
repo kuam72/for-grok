@@ -77,7 +77,7 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
     e.preventDefault(); sync(); changed(); });
   cvs.addEventListener("pointermove", e => { if (!held) return; const [x, y, w, h] = point(e); lab.drag(x, y, w, h, vals); sync(); changed(); });
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) cvs.addEventListener(ev, () => { held = false; });
-  function render() { const W = cvs.clientWidth; if (!W) return; const tall = ["cpu", "balance", "adder", "logic", "sandbox", "gravity", "neuron", "regression"].includes(lab.id), H = Math.round(tall ? Math.min(480, Math.max(320, W * 0.62)) : Math.min(440, Math.max(260, W * 0.5))), dpr = window.devicePixelRatio || 1;
+  function render() { const W = cvs.clientWidth; if (!W) return; const tall = ["cpu", "balance", "adder", "logic", "sandbox", "gravity", "neuron", "regression", "pc", "exosuit", "chip", "phone", "satellite", "humanoid"].includes(lab.id), H = Math.round(tall ? Math.min(480, Math.max(320, W * 0.62)) : Math.min(440, Math.max(260, W * 0.5))), dpr = window.devicePixelRatio || 1;
     if (cvs.width !== Math.round(W * dpr) || cvs.height !== Math.round(H * dpr)) { cvs.style.height = H + "px"; cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr); }
     const c = cvs.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); c.font = "13px system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif"; c.lineWidth = 1; c.lineCap = "butt"; c.textAlign = "left"; c.globalAlpha = 1; c.setLineDash([]);
     const K = { ink: css("--ink"), muted: css("--muted"), line: css("--line"), accent: css("--accent"), soft: css("--soft"), panel: css("--panel"), bad: css("--danger") || "#d64541", good: "#2f9e6b", hot: "#e0723a", blue: "#3b6fd4" };
@@ -90,7 +90,9 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
 
   window.LAB = { render, open(id) { return open(id); }, get current() { return lab; }, get values() { return vals; }, last: null,
     forLaw(name) { return LABS.filter(l => l.laws.includes(name)).map(l => [l.id, l.name]); },
+    forProduct(name) { return (LAB_PRODUCTS[name] || []).map(id => LABS.find(l => l.id === id)).filter(Boolean).map(l => [l.id, l.name]); },
     describe() { const set = params().map(q => q[1] + "：" + (Array.isArray(q[2]) ? q[2][vals[q[0]]] : vals[q[0]] + (q[2] === "text" ? "" : " " + q[6]))).join("；"), L = window.LAB.last; return { name: lab.name, settings: set, readings: L ? L.rows.map(r => r[1] + " " + r[0]).join("；") : "", note: L ? L.note[1] : "" }; } };
   $("lab-list").onchange = null; addEventListener("resize", render); document.addEventListener("click", e => { if (e.target.closest('[data-go="lab"]')) setTimeout(render, 30); });
   const first = store.get("fanyi-lab-last", ""); if (!open(first)) open(LABS[0].id); loop();
+  if (typeof window.onLabReady === "function") window.onLabReady();
 })();

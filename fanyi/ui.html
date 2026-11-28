@@ -612,7 +612,7 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g
 const TILES={text:["文本翻译","任何语言互译，多种文体和译法","#1f8f76"],live:["实时翻译","同声传译，像打电话一样对话","#d6457a"],
   image:["识图","拍照翻译，就图片提问","#a45bd1"],scan:["扫描","圈出画面里的东西并讲解","#0fa3b1"],
   audio:["语音转文字","录音、视频转成文字和字幕","#e0723a"],file:["文件翻译","Word、PDF、字幕、代码注释","#3b6fd4"],
-  learn:["学习","从零开始的课程，随时提问","#c99a1e"],lab:["虚拟实验室","55 个可以动手的实验和自由沙盒","#0f9d8a"],make:["造物图谱","手机、外骨骼、电动车…拆开看怎么造","#2f6fb5"],fit:["体重计划","减重或增重：算出饮食和运动","#d1495b"],laws:["定律与公式","十八个领域的定律、公式和常数","#7a5cc7"],code:["人话 ↔ 代码","说需求出代码，把报错讲明白","#64748b"]};
+  learn:["学习","从零开始的课程，随时提问","#c99a1e"],lab:["虚拟实验室","69 个实验：从单个定律到整机设计","#0f9d8a"],make:["造物图谱","手机、外骨骼、电动车…拆开看怎么造","#2f6fb5"],fit:["体重计划","减重或增重：算出饮食和运动","#d1495b"],laws:["定律与公式","十八个领域的定律、公式和常数","#7a5cc7"],code:["人话 ↔ 代码","说需求出代码，把报错讲明白","#64748b"]};
 for(const[k,[name,desc,h]]of Object.entries(TILES)){const b=document.createElement("button");b.className="tile";b.dataset.go=k;
   b.style.setProperty("--h",h);b.style.setProperty("--hb",h+"22");
   const i=document.createElement("i");i.append(document.querySelector('nav [data-go="'+k+'"] svg').cloneNode(true));
@@ -864,16 +864,20 @@ function ulist(items){const u=el("ul");for(const t of items)u.append(el("li","",
   const show=()=>{const p=j.products[+picked("m-prod")],b=$("m-body");b.textContent="";
     const top=el("div","pcard");top.append(el("h3","",p.name),el("p","",p.summary));
     const plan=el("button","primary","规划我怎么做一个");plan.onclick=()=>{go("learn");document.querySelector('#e-subject input[value="我想做…"]').checked=true;$("e-topic").value=p.name;lessonSwitch();$("e-map").click()};
-    top.append(plan);b.append(top);
+    top.append(plan);
+    for(const[id,nm]of(window.LAB?window.LAB.forProduct(p.name):[])){const lb=el("button","ghost tell","去实验室动手："+nm);lb.style.marginLeft="8px";lb.onclick=()=>{go("lab");window.LAB.open(id);window.LAB.render()};top.append(lb)}
+    b.append(top);
     for(const part of p.parts){const c=el("div","pcard");c.append(el("h3","",part.name),el("p","",part.about));
       for(const law of part.laws){const g=el("button","ghost",law);g.onclick=()=>{go("laws");document.querySelector('#w-fields input[value=""]').checked=true;document.querySelector('#w-level input[value=""]').checked=true;$("w-q").value=law;lawsShow()};c.append(g)}
-      const ask=el("button","ghost tell","讲给我听");ask.onclick=()=>{ask("请从头给我讲明白"+p.name+"里的“"+part.name+"”这一部分：它做什么、工作原理、关键的公式和典型数值、常见的设计取舍。我是初学者。")};c.append(ask);b.append(c)}
+      const tell=el("button","ghost tell","讲给我听");tell.onclick=()=>ask("请从头给我讲明白"+p.name+"里的“"+part.name+"”这一部分：它做什么、工作原理、关键的公式和典型数值、常见的设计取舍。我是初学者。");c.append(tell);b.append(c)}
     const n=el("div","pcard");n.append(el("h3","","关键数字"),ulist(p.numbers));b.append(n);
     const h=el("div","pcard warn");h.append(el("h3","","难在哪里"),el("p","",p.hard));b.append(h);
     const c2=el("div","pcard");c2.append(el("h3","","该学什么"));for(const cn of p.courses){const g=el("button","ghost",cn);
       g.onclick=()=>{go("learn");const r=document.querySelector('#e-subject input[value="'+cn+'"]');if(r){r.checked=true;$("e-topic").value="";lessonSwitch()}};c2.append(g)}
     c2.append(el("h3","","第一个可以动手的项目"),el("p","",p.first));b.append(c2)};
-  box.onchange=show;show()})();
+  box.onchange=show;show();window.makeShow=show})();
+/* the lab script loads after this one; once it is there, redraw what links to it */
+window.onLabReady=()=>{if(window.makeShow)window.makeShow();if(LAWS.length)lawsShow()};
 
 /* weight-loss plan: computed by the app itself */
 (async()=>{const j=await(await api("/api/fitness")).json();for(const a of j.activity)$("h-activity").append(new Option(a,a));
@@ -943,7 +947,7 @@ function lawsShow(){const raw=$("w-q").value.trim(),f=picked("w-field"),box=$("w
   box.onchange=lawsShow;$("w-level").onchange=lawsShow;$("w-q").oninput=lawsShow;lawsShow()})();
 
 /* learn */
-const SUBJECTS=["自由提问","人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","电子技术","计算机原理","电脑硬件","汽车工程","机器人","智能手机原理","外骨骼与可穿戴机器人","外语","思维与表达","心理与人际","身体与健康","理财与法律常识","我想做…"];let lesson=[];
+const SUBJECTS=["自由提问","人工智能","科学基础","数学","物理","化学","算法与编程","工程与创造","电子技术","计算机原理","电脑硬件","汽车工程","机器人","智能手机原理","外骨骼与可穿戴机器人","外语","思维与表达","心理与人际","身体与健康","理财与法律常识","历史与文明","哲学与逻辑","艺术与审美","写作与文学","演讲与谈判","经济学","法律基础","生物与医学基础","地理与环境","领导与管理","我想做…"];let lesson=[];
 SUBJECTS.forEach((v,i)=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="e-subject" value="${v}" ${i==1?"checked":""}><span>${v}</span>`;$("e-subject").append(l)});
 const FREE="自由提问";   /* a thread of its own: questions sent from the reference, the lab, the product maps and the weight planner land here, not in whatever lesson was open */
 function ask(text){const r=document.querySelector('#e-subject input[value="'+FREE+'"]');r.checked=true;$("e-topic").value="";lessonSwitch();go("learn");lessonSay(text)}

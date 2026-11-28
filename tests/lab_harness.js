@@ -4,8 +4,8 @@ const fs = require("fs"), path = require("path");
 const dir = process.argv[2], mode = process.argv[3];
 const src = fs.readdirSync(dir).filter(f => /^lab.*\.js$/.test(f)).sort().map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
 const mod = { exports: {} };
-new Function("module", src + "\nmodule.exports.labRange = labRange; module.exports.labSnap = labSnap;")(mod);
-const { LABMATH: M, LABS, labRange, labSnap } = mod.exports;
+new Function("module", src + "\nmodule.exports.labRange = labRange; module.exports.labSnap = labSnap; module.exports.LAB_PRODUCTS = LAB_PRODUCTS;")(mod);
+const { LABMATH: M, LABS, labRange, labSnap, LAB_PRODUCTS } = mod.exports;
 
 /* a canvas that accepts every call, so drawings can run without a browser */
 const ctx = new Proxy({}, { get: (t, k) => k === "canvas" ? { width: 800 } : k === "measureText" ? () => ({ width: 10 }) : typeof k === "string" ? () => {} : undefined, set: () => true });
@@ -50,7 +50,7 @@ if (mode === "sweep") {
     levels[lab.id] = [...seen].sort();
   }
   console.log(JSON.stringify({ labs: LABS.length, draws, problems, levels, fields: [...new Set(LABS.map(l => l.field))], tasks: LABS.reduce((s, l) => s + (l.tasks || []).length, 0), scenes: LABS.reduce((s, l) => s + (l.scenes || []).length, 0),
-    laws: [...new Set(LABS.flatMap(l => l.laws))], ids: LABS.map(l => l.id), noTasks: LABS.filter(l => !(l.tasks || []).length).map(l => l.id), noScenes: LABS.filter(l => !(l.scenes || []).length && l.params.length).map(l => l.id) }));
+    laws: [...new Set(LABS.flatMap(l => l.laws))], ids: LABS.map(l => l.id), products: LAB_PRODUCTS, mathNames: Object.keys(M).length, noTasks: LABS.filter(l => !(l.tasks || []).length).map(l => l.id), noScenes: LABS.filter(l => !(l.scenes || []).length && l.params.length).map(l => l.id) }));
 } else if (mode === "tasks") {
   /* every task must be achievable: by the default, by a built-in scene, by the steps written here, or by some slider setting */
   const run = (lab, p, secs) => { for (let t = 0; t <= secs; t += 0.04) draw(lab, p, 820, 410, t); };
@@ -69,6 +69,8 @@ if (mode === "sweep") {
     "softmax:1": p => { p.T = 4.5; }, "softmax:2": (p, lab) => press(lab, p, "按概率抽 20 个词", 3), "money:2": p => Object.assign(p, { m: 0, rate: 6, y: 12 }),
     "sandbox:0": (p, lab) => { Object.assign(p, { g: 0, e: 1, drag: 0 }); press(lab, p, "撒 10 个球"); const ke = () => p.balls.reduce((s, b) => s + b.r * b.r * (b.vx * b.vx + b.vy * b.vy) / 2, 0), k0 = ke(); run(lab, p, 11); if (Math.abs(ke() - k0) / k0 > 1e-6) throw new Error("kinetic energy drifted from " + k0 + " to " + ke()); },
     "sandbox:1": (p, lab) => { run(lab, p, 40); }, "sandbox:2": (p, lab) => { p.e = 1.1; run(lab, p, 6); },
+    "printer:0": p => Object.assign(p, { noz: 1, layer: 0.3, speed: 75, temp: 220, mat: 0, bed: 60, hang: 30, vol: 30 }), "solarsys:1": p => Object.assign(p, { pv: 6, bat: 20, load: 12, psh: 4.5, cloudy: 1, inv: 5, peak: 3.5 }),
+    "llm:1": p => Object.assign(p, { B: 7, bits: 2, vram: 24, ctx: 8, users: 20, bw: 1000, doc: 3 }),
     "titration:0": p => Object.assign(p, { Ca: 0.1, Va: 25, Cb: 0.1, Vb: 25.05, ind: 0 }), "quadratic:2": p => Object.assign(p, { a: 1, b: -4, c: -1 }), "arm:0": p => Object.assign(p, { t1: 6, t2: 97 }), "heart:1": p => Object.assign(p, { age: 60, x: 65 }),
     "gravity:0": (p, lab) => { lab.click(410 + 60, 205, 820, 410, p); lab.click(410, 205 - 120, 820, 410, p); run(lab, p, 21); if (p.bodies.length < 4) throw new Error("planets were lost: " + p.bodies.length); },
     "gravity:1": (p, lab) => { p.bodies = []; const s = 410 / 9; lab.click(410 + s, 205, 820, 410, p); lab.click(410 + 4 * s, 205, 820, 410, p); },
@@ -128,5 +130,20 @@ if (mode === "sweep") {
   o.drive = M.drive(1800, 100 / 3.6, 0.58, 0.01, 0); o.pack = M.pack(96, 46); o.sun = [M.solar(20, 0.21, 60, 30), M.solar(20, 0.21, 0, 30), M.solar(20, 0.21, 30, 0)];
   o.drug = [M.drug(500, 6, 8, 0), M.drug(500, 6, 8, 6), M.drug(500, 6, 8, 800)]; o.logi = [M.logistic(50, 0.5, 1000, 0), M.logistic(50, 0.5, 1000, 100)]; o.fv = [M.fv(10000, 0, 0.06, 12), M.fv(0, 1000, 0, 10), M.fv(0, 1000, 0.07, 30)];
   o.elbow = M.elbow(10, 0, 0); o.elbowDown = M.elbow(10, -90, 0).muscle; o.heart = M.heart(30, 65, 0.65);
+  /* whole products */
+  o.ev = M.ev(75, 200, 1400, 0.58, 150, 0); o.ev4 = M.ev(100, 600, 1500, 0.55, 250, 1).t100; o.ev2 = M.ev(100, 600, 1500, 0.55, 250, 0).t100; o.evWeak = M.ev(60, 40, 1500, 0.9, 60, 0).top; delete o.ev.curve;
+  o.drone = M.drone(600, 4, 5000, 10, 1200, 0); o.droneBig = M.drone(600, 4, 5000, 20, 1200, 0).hoverW; o.droneHeavy = M.drone(600, 4, 5000, 10, 1200, 4000).twr;
+  o.phone = M.phone(5000, 6.7, 2400, 500, 120, 4, 8, 67); o.phoneThin = M.phone(6000, 6.3, 2772, 500, 120, 8, 6, 45).share;
+  o.pc = M.pc(1, 1, 16, 650, 1, 1, 1); o.pcHot = M.pc(2, 1, 32, 750, 0, 1, 2); o.pcBottle = M.pc(0, 3, 16, 850, 1, 0, 1);
+  o.launch = M.launch(1.35, 300, 348, 0.02, 0.2, 280); o.launchNo = M.launch(0.95, 300, 348, 0.02, 0.2, 280).fail; o.launchGreedy = M.launch(1.35, 300, 348, 0.05, 0.2, 280).orbit; o.launchEarly = M.launch(1.35, 300, 348, 0.02, 0.2, 60).maxq; delete o.launch.pts;
+  o.sat400 = M.satellite(400, 300, 2, 700, 250); o.geo = M.satellite(35786, 3000, 15, 6000, 3000); o.satLow = M.satellite(200, 300, 2, 700, 250).days;
+  o.air = M.aircraft(70, 122.5, 9.5, 240, 0.25, 11, 2.2); o.airWeak = M.aircraft(70, 122.5, 9.5, 70, 0.25, 11, 2.2); o.glider = M.aircraft(0.6, 14, 28, 1, 0.05, 2, 1.4).ld;
+  o.exo = M.exosuit(30, 70, 0.4, 1.5, 50, 400, 12, 5); o.exoHeavy = M.exosuit(30, 70, 0.3, 1.5, 50, 800, 35, 5).saving; o.exoSlow = M.exosuit(30, 70, 0.4, 1.5, 190, 400, 12, 6);
+  o.push = [15, 40].map(v => M.pushed(0.9, 60, 0.24, v, 0)).map(r => [r.fell, r.limit]); o.pushStep = [M.pushed(0.9, 60, 0.24, 40, 1), M.pushed(0.9, 60, 0.24, 230, 1)].map(r => [r.fell, r.steps]);
+  o.print = M.printer(1, 0.2, 80, 210, 0, 30);
+  o.week = M.solarWeek(6, 20, 12, 4.5, 1); o.weekNoBat = M.solarWeek(6, 0, 12, 4.5, 0); o.weekSmall = M.solarWeek(6, 8, 12, 4.5, 1).dark; for (const k of ["week", "weekNoBat"]) { o[k].sumUse = o[k].hours.reduce((a, q) => a + q[1], 0); delete o[k].hours; }
+  o.chip = M.chip(2, 100, 3, 0.7, 0.006, 0.1); o.chipSlow = M.chip(2, 100, 4.5, 0.55, 0.006, 0.1).fmax; o.chipBig = M.chip(4, 600, 3, 0.7, 0.03, 0.8).Y;
+  o.charge = M.charge(5, 1, 25, 4.2, 10); o.chargeFast = M.charge(5, 3, 30, 4.2, 10); o.chargeCare = M.charge(5, 0.7, 25, 4.05, 10).cycles; for (const k of ["charge", "chargeFast"]) { o[k].end = o[k].pts[o[k].pts.length - 1][1]; delete o[k].pts; }
+  o.llm = M.llm(7, 4, 24, 8, 1, 1000); o.llmBig = M.llm(70, 16, 24, 8, 1, 1000).fits; o.llm70 = M.llm(70, 4, 48, 8, 1, 1000);
   console.log(JSON.stringify(o));
 }

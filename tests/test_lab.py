@@ -26,8 +26,8 @@ def test_every_experiment_survives_any_setting():
 
     o = run("sweep")
     assert not o["problems"], o["problems"][:10]
-    assert o["labs"] >= 55 and o["draws"] > 30000 and len(set(o["ids"])) == o["labs"]
-    assert not o["noTasks"] and o["tasks"] >= 150 and o["scenes"] >= 250
+    assert o["labs"] >= 69 and o["draws"] > 40000 and len(set(o["ids"])) == o["labs"]
+    assert not o["noTasks"] and o["tasks"] >= 190 and o["scenes"] >= 350
     names = {r[1] for r in laws.LAWS}
     assert set(o["laws"]) <= names, set(o["laws"]) - names
     # besides the normal state, an experiment must be able to show what goes wrong
@@ -35,14 +35,19 @@ def test_every_experiment_survives_any_setting():
     assert flat in ([], ["gravity"]), flat          # the gravity sandbox reports crashes and escapes as they happen
     assert sum("bad" in v for v in o["levels"].values()) >= 30
     # every field of the reference has at least one experiment, plus the open sandboxes
-    assert set(o["fields"]) >= {f for f in {r[0] for r in laws.LAWS} if f != "常用常数"} | {"自由创造"}
+    assert set(o["fields"]) >= {f for f in {r[0] for r in laws.LAWS} if f != "常用常数"} | {"自由创造", "整机设计"}
+    # every entry of the product maps has experiments, and they exist
+    from fanyi import products
+
+    names = {p["name"] for p in products.as_dicts()}
+    assert set(o["products"]) == names and all(ids and set(ids) <= set(o["ids"]) for ids in o["products"].values())
 
 
 @needs_node
 def test_every_task_can_be_done():
     o = run("tasks")
     assert not o["unsolved"], o["unsolved"]
-    assert o["tasks"] >= 150 and sum(o["how"].values()) == o["tasks"]
+    assert o["tasks"] >= 190 and sum(o["how"].values()) == o["tasks"]
 
 
 @needs_node
@@ -103,3 +108,51 @@ def test_lab_math():
     assert o["drug"] == ap([500, 250, 500 / (1 - 2 ** (-8 / 6))], rel=1e-6) and o["logi"] == ap([50, 1000])
     assert o["fv"] == ap([10000 * 1.005 ** 144, 120000, 1219970.996], rel=1e-9)
     assert o["elbow"]["muscle"] == ap(864.5, abs=0.1) and o["elbowDown"] < 1e-6 and o["heart"] == ap(146.25)
+
+
+@needs_node
+def test_whole_product_models():
+    """The whole-product experiments: each strings part-level formulas together, so check the chain by hand."""
+    import math
+
+    o = run("math")
+    # electric car
+    m = 1400 + 75000 / 170 + 80
+    res = m * 9.81 * 0.01 + 1.225 * 0.58 * (120 / 3.6) ** 2 / 2
+    assert o["ev"]["m"] == ap(m) and o["ev"]["r120"] == ap(75 * 0.9 / ((res * 120 / 3.6 / 0.9 + 800) / 1000 / 120 * 100) * 100)
+    assert o["ev"]["tCharge"] == ap(0.7 * 75 / (150 * 0.8) * 60) and 5 < o["ev"]["t100"] < 7
+    assert o["ev4"] < o["ev2"] and o["ev4"] >= 27.78 / (0.95 * 9.81) and o["evWeak"] < 140          # grip limits a powerful two-wheel drive
+    # quadcopter
+    wh = 4 * 3.7 * 5
+    mass = 600 + wh / 180 * 1000
+    hover = 4 * (mass / 1000 * 9.81 / 4) ** 1.5 / math.sqrt(2 * 1.225 * math.pi * 0.127 ** 2) / 0.38 + 5
+    assert o["drone"]["m"] == ap(mass) and o["drone"]["twr"] == ap(4800 / mass) and o["drone"]["hoverW"] == ap(hover) and o["drone"]["minutes"] == ap(wh * 0.8 / hover * 60)
+    assert o["droneBig"] < o["drone"]["hoverW"] / 1.8 and o["droneHeavy"] < 1                            # big propellers hover on far less power
+    # phone, computer
+    assert o["phone"]["ppi"] == ap(math.hypot(2400, 1080) / 6.7) and o["phone"]["wh"] == ap(19.35) and o["phone"]["hVideo"] > o["phone"]["hGame"] and o["phoneThin"] > 0.5
+    assert o["pc"]["peak"] == 385 and o["pc"]["power"] == ap(125 * 0.6 + 200 + 60) and o["pc"]["temp"] == ap(30 + 75 * 0.22) and o["pc"]["fps"] == 100
+    assert o["pcHot"]["raw"] > 95 and o["pcHot"]["hold"] == ap(65 / 0.45 / 253) and o["pcBottle"]["cpuFps"] < o["pcBottle"]["gpuFps"]
+    # launch: the default reaches orbit, and the ideal velocity gain is the rocket equation for the two stages
+    g0 = 9.80665
+    assert o["launch"]["orbit"] and o["launch"]["rp"] >= 120 and 20000 < o["launch"]["maxq"] < 45000
+    assert o["launch"]["dvIdeal"] == ap(300 * g0 * math.log(1 / (1 - 0.78 * 0.93)) + 348 * g0 * math.log(0.22 / (0.2 * 0.07 + 0.02)))
+    assert 7600 < o["launch"]["v"] < 8200 and o["launch"]["dvIdeal"] - o["launch"]["v"] > 1500         # gravity and drag losses
+    assert o["launchNo"] == "twr" and not o["launchGreedy"] and o["launchEarly"] > 60000
+    # satellite
+    assert o["sat400"]["T"] == ap(2 * math.pi * math.sqrt(6771 ** 3 / 398600.4)) and o["sat400"]["v"] == ap(7.67, abs=0.01) and o["sat400"]["ecl"] == ap(math.asin(6371 / 6771) / math.pi)
+    assert o["geo"]["geo"] and o["geo"]["T"] == ap(86164, abs=30) and o["geo"]["delay"] == ap(119.4, abs=0.1) and o["satLow"] < 30
+    # aircraft
+    ld = 1 / (2 * math.sqrt(0.022 / (math.pi * 0.8 * 9.5)))
+    assert o["air"]["ld"] == ap(ld) and o["air"]["vs"] == ap(math.sqrt(2 * 70000 * 9.81 / (1.225 * 122.5 * 2.2))) and 0.7 < o["air"]["mach"] < 0.8
+    assert o["air"]["range"] == ap(o["air"]["vc"] / (9.81 * 1.6e-5) * ld * math.log(1 / 0.75) / 1000) and 5500 < o["air"]["range"] < 7500
+    assert o["airWeak"]["tAlt"] < o["airWeak"]["drag"] and o["glider"] > 25
+    # exoskeleton, pushed robot
+    assert o["exo"]["need"] == ap(0.6 * 112) and 0 < o["exo"]["saving"] < 0.4 and o["exoHeavy"] < 0 and o["exoSlow"]["wCan"] < o["exoSlow"]["wNeed"]
+    limit = 0.12 * math.sqrt(9.81 / 0.9) * 60
+    assert o["push"] == [[False, ap(limit)], [True, ap(limit)]] and o["pushStep"][0][0] is False and o["pushStep"][0][1] >= 1 and o["pushStep"][1][0] is True
+    # printer, solar week, chip, charging, language model
+    assert o["print"]["flow"] == ap(1.2 * 0.4 * 0.2 * 80) and o["print"]["hours"] == ap(30000 / 7.68 / 3600 * 1.25)
+    assert o["week"]["dark"] == 0 and o["week"]["sumUse"] == ap(84) and o["week"]["made"] == ap(6 * 4.5 * 0.8 * (6 + 0.2)) and o["weekNoBat"]["dark"] > 60 and o["weekSmall"] > 0
+    assert o["chip"]["tr"] == ap(1.4e10) and o["chip"]["Y"] == ap(math.exp(-0.1)) and o["chip"]["P"] < 5 and o["chipSlow"] < 4.5 and o["chipBig"] < 0.02
+    assert o["charge"]["t80"] == ap((0.65 - 0.25 * math.log(1 - 0.05 / 0.25)) * 60) and o["charge"]["end"] > 99 and o["chargeFast"]["t80"] < 20 and o["chargeFast"]["cycles"] < o["charge"]["cycles"] < o["chargeCare"]
+    assert o["llm"]["w"] == ap(3.5) and o["llm"]["tok"] == ap(0.8 * 1000 / 3.5) and o["llm"]["fits"] and not o["llmBig"] and o["llm70"]["fits"] and o["llm70"]["tok"] > 10
