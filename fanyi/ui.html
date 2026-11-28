@@ -601,7 +601,8 @@ function go(id,fromHistory){if(!document.getElementById(id)||document.getElement
   const was=(document.querySelector("section.on")||{}).id;
   if(was=="scan"&&id!="scan"&&typeof scan!="undefined"&&scan){const s0=scan;scan=null;s0.stop(false);scanUi(false)}   /* the camera and its paid requests stop when you leave */
   document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==id));
-  document.querySelectorAll("nav button").forEach(b=>b.dataset.go==id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));save("tab",id);document.querySelector("main").scrollTop=0;
+  document.querySelectorAll("nav button").forEach(b=>b.dataset.go==id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));save("tab",id);if(go.ready)document.querySelector("main").scrollTop=0;   /* not during start-up: measuring forces a layout, the slowest step on a cold phone */
+  if(go.ready&&id=="learn")setTimeout(()=>{const o=$("e-out");o.scrollTop=o.scrollHeight},0);if(go.ready&&id=="lab"&&window.LAB)setTimeout(window.LAB.render,0);
   if(!fromHistory&&was!=id){try{history[was?"pushState":"replaceState"]({tab:id},"","#"+id)}catch(e){}}}
 addEventListener("popstate",e=>{go((e.state&&e.state.tab)||location.hash.slice(1)||"home",true)});
 async function copyText(text){try{await navigator.clipboard.writeText(text);return true}catch(e){
@@ -961,7 +962,7 @@ function ask(text){const r=document.querySelector('#e-subject input[value="'+FRE
 function chatIntoView(){const pane=$("e-out").closest(".pane"),m=document.querySelector("main"),r=pane.getBoundingClientRect(),mr=m.getBoundingClientRect();if(r.top<mr.top||r.top>mr.top+mr.height*0.45)m.scrollTop+=r.top-mr.top-10}
 const lessonKey=()=>"lesson."+picked("e-subject")+"."+$("e-topic").value.trim();
 function lessonShow(){const out=$("e-out");out.textContent="";for(const m of lesson){const d=document.createElement("div");d.className="msg"+(m.role=="user"?" me":"");renderMsg(d,m.content);out.append(d)}
-  out.scrollTop=out.scrollHeight}
+  if($("learn").classList.contains("on"))out.scrollTop=out.scrollHeight}
 function lessonLoad(){try{lesson=JSON.parse(load(lessonKey())||"[]")}catch{lesson=[]}lessonShow()}
 async function lessonSay(text){text=text.trim();if(!text||$("e-go").disabled)return;hush();
   lesson.push({role:"user",content:text});lessonShow();$("e-in").value="";chatIntoView();
@@ -1075,7 +1076,7 @@ $("upd").onclick=async()=>{go("settings");const el=$("s-upd");el.textContent="�
   else{el.textContent="发现新版本 "+u.latest+"　";const b=document.createElement("button");b.className="ghost";b.textContent="立即更新";
     b.onclick=async()=>{b.disabled=true;try{const m=await stream("/api/update",{});el.textContent=m.message}catch(e){el.textContent=e.message}};el.append(b)}};
 $("upd").onkeydown=e=>{if(e.key=="Enter")$("upd").click()};$("upd2").onclick=()=>$("upd").click();
-PERF.beforeRefresh=Math.round(performance.now());refresh();PERF.mainEnd=Math.round(performance.now());
+PERF.beforeRefresh=Math.round(performance.now());refresh();go.ready=true;PERF.mainEnd=Math.round(performance.now());
 </script>
 <script>
 PERF.mainEnd=PERF.mainEnd||Math.round(performance.now());
