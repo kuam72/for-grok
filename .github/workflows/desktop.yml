@@ -170,6 +170,12 @@ jobs:
           b=0; "$app" || b=$?
           echo "second start found the running copy: exit code $b" | tee -a selftest-mac.txt
           pkill -f 'fanyi.app/Contents/MacOS/fanyi' || true
+          sleep 2
+          # The first start of a newly copied app is slow on a Mac; time a later one too.
+          c=0; s=$SECONDS; "$app" || c=$?
+          echo "a later start: launcher returned $c after $((SECONDS - s)) s" | tee -a selftest-mac.txt
+          pkill -f 'fanyi.app/Contents/MacOS/fanyi' || true
+          tail -8 ~/.config/fanyi/fanyi.log || true
           [ "$ok" = yes ] && [ "$a" = 0 ] && [ "$b" = 0 ]
       - uses: actions/upload-artifact@v4
         if: always()
