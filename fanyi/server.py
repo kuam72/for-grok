@@ -491,6 +491,22 @@ class Handler(BaseHTTPRequestHandler):
         return {"download": f"/api/download/{job}?k={TOKEN}", "name": dst.name}
 
 
+class LocalServer(ThreadingHTTPServer):
+    """The page's server. It skips the reverse name lookup that the standard class does when it starts.
+
+    That lookup asks the network for the name of this machine's own address. On
+    some Macs it takes about half a minute to give up, and nothing needs the answer.
+    """
+
+    daemon_threads = True
+
+    def server_bind(self):
+        import socketserver
+
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def app_command(url: str) -> list[str] | None:
     """Command that opens `url` in a chromeless window, using Chrome or Edge if installed."""
     import os
@@ -526,7 +542,7 @@ def serve(port: int = 8765, open_browser: bool = True, lan: bool = False, app_wi
     httpd = None
     for p in [port] + list(range(port + 2, port + 40, 2)) + [0]:
         try:
-            httpd = ThreadingHTTPServer((host, p), Handler)
+            httpd = LocalServer((host, p), Handler)
             break
         except OSError:
             continue
@@ -542,7 +558,7 @@ def serve(port: int = 8765, open_browser: bool = True, lan: bool = False, app_wi
               f"通话功能还需要在手机上先打开一次 https://{ip}:{WS_PORT}/ 并同样选择继续。\n按 Ctrl+C 退出。")
     else:
         url = f"http://127.0.0.1:{port}/"
-        print(f"fanyi 界面已启动：{url}\n按 Ctrl+C 退出。")
+        print(f"fanyi 界面已启动：{url}\n按 Ctrl+C 退出。", flush=True)
         cmd = app_command(url) if app_window else None
         if cmd:
             import subprocess

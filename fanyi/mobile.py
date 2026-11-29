@@ -31,11 +31,9 @@ def start(data_dir: str, platform: str = "android") -> str:
         except Exception as e:
             print(f"fanyi feature {name}: unavailable ({type(e).__name__}: {e})")
 
-    from http.server import ThreadingHTTPServer
-
     from . import server
 
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    httpd = server.LocalServer(("127.0.0.1", 0), server.Handler)
     try:
         from . import bridge
 

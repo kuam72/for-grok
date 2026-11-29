@@ -86,11 +86,9 @@ def selftest(out: str) -> int:
 
     def page() -> str:
         import threading
-        from http.server import ThreadingHTTPServer
-
         from . import server
 
-        httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        httpd = server.LocalServer(("127.0.0.1", 0), server.Handler)
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
         try:
             base = f"http://127.0.0.1:{httpd.server_address[1]}"
@@ -170,6 +168,9 @@ def main(argv: list[str] | None = None) -> int:
             from .server import serve
 
             print(time.strftime("%Y-%m-%d %H:%M:%S"), "server starting")
+            import threading
+
+            threading.Timer(3, lambda: print(time.strftime("%Y-%m-%d %H:%M:%S"), "answering:", bool(running()))).start()
             serve(PORT, False, False)
             return 0
         url = running()
