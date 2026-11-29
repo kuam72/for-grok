@@ -9,54 +9,116 @@ on:
 permissions:
   contents: write
 
+env:
+  BUILD_NUMBER: ${{ github.run_number }}
+
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Build fanyi.exe
+      - name: Prepare
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          python -m pip install . pyinstaller
-          python -m PyInstaller --noconfirm --onefile --windowed --name fanyi --collect-data fanyi --collect-submodules fanyi desktop/fanyi_app.py
-          Get-Item dist\fanyi.exe | Select-Object Name, Length
-      - name: Check that everything was packed in
+          # Only what fanyi needs is installed; the package itself is taken from this checkout.
+          python -m pip install . pyinstaller pillow
+          python -m pip uninstall -y fanyi
+          python desktop/make_icons.py
+          $v = python desktop/version.py
+          "FANYI_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "version $v build $env:BUILD_NUMBER"
+      - name: Build the single file (fanyi.exe)
         shell: pwsh
         run: |
-          $out = Join-Path $PWD "selftest-windows.txt"
-          $p = Start-Process -FilePath dist\fanyi.exe -ArgumentList '--selftest', $out -PassThru
+          python desktop/version.py windows-portable
+          python -m PyInstaller --noconfirm --onefile --windowed --name fanyi --icon desktop/fanyi.ico --paths . --collect-data fanyi --collect-submodules fanyi desktop/fanyi_app.py
+          New-Item -ItemType Directory -Force out | Out-Null
+          Move-Item dist\fanyi.exe out\fanyi.exe
+          Get-Item out\fanyi.exe | Select-Object Name, Length
+      - name: Build the installer (fanyi-setup.exe)
+        shell: pwsh
+        run: |
+          python desktop/version.py windows
+          python -m PyInstaller --noconfirm --windowed --name fanyi --icon desktop/fanyi.ico --paths . --collect-data fanyi --collect-submodules fanyi desktop/fanyi_app.py
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y | Select-Object -Last 3 }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          # The installer speaks Chinese when the translation can be fetched, English otherwise.
+          try { Invoke-WebRequest -Uri https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/ChineseSimplified.isl -OutFile desktop\ChineseSimplified.isl -TimeoutSec 30 } catch { "no Chinese translation: $_" }
+          & $iscc /Q desktop\fanyi.iss
+          if ($LASTEXITCODE -ne 0) { throw "the installer was not built" }
+          Move-Item dist\fanyi-setup.exe out\fanyi-setup.exe
+          Get-Item out\fanyi-setup.exe | Select-Object Name, Length
+      - name: Check the single file
+        shell: pwsh
+        run: |
+          $log = Join-Path $PWD "selftest-windows.txt"
+          "== fanyi.exe (single file)" | Out-File $log -Encoding utf8
+          $res = Join-Path $PWD "st1.txt"
+          $p = Start-Process -FilePath out\fanyi.exe -ArgumentList '--selftest', $res -PassThru
           if (-not $p.WaitForExit(180000)) { throw "self-test did not finish" }
-          Get-Content $out
+          Get-Content $res | Tee-Object -FilePath $log -Append
           if ($p.ExitCode -ne 0) { throw "self-test failed" }
-      - name: Start it the way a double-click does
-        shell: pwsh
-        run: |
           $env:FANYI_NO_BROWSER = "1"
           $t = Get-Date
-          $first = Start-Process -FilePath dist\fanyi.exe -PassThru
+          $first = Start-Process -FilePath out\fanyi.exe -PassThru
           if (-not $first.WaitForExit(120000)) { throw "the launcher did not return" }
-          "first start: launcher returned $($first.ExitCode) after $([int]((Get-Date) - $t).TotalSeconds) s" | Tee-Object -FilePath selftest-windows.txt -Append
+          "first start: launcher returned $($first.ExitCode) after $([int]((Get-Date) - $t).TotalSeconds) s" | Tee-Object -FilePath $log -Append
           $ok = $false
           try { $r = Invoke-WebRequest -Uri http://127.0.0.1:8765/ -UseBasicParsing -TimeoutSec 10; $ok = $r.Content -match '<title>fanyi' } catch { $_ | Out-String | Write-Host }
-          "page served by the background process: $ok" | Tee-Object -FilePath selftest-windows.txt -Append
-          $t = Get-Date
-          $second = Start-Process -FilePath dist\fanyi.exe -PassThru
+          "page served by the background process: $ok" | Tee-Object -FilePath $log -Append
+          $second = Start-Process -FilePath out\fanyi.exe -PassThru
           if (-not $second.WaitForExit(120000)) { throw "the second launcher did not return" }
-          "second start: found the running copy, returned $($second.ExitCode) after $([int]((Get-Date) - $t).TotalSeconds) s" | Tee-Object -FilePath selftest-windows.txt -Append
-          "background processes: $((Get-Process fanyi -ErrorAction SilentlyContinue | Measure-Object).Count)" | Tee-Object -FilePath selftest-windows.txt -Append
-          Get-Content (Join-Path $env:APPDATA "fanyi\fanyi.log") -ErrorAction SilentlyContinue | Select-Object -Last 8
+          "second start found the running copy: exit code $($second.ExitCode)" | Tee-Object -FilePath $log -Append
           Get-Process fanyi -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
           if (-not $ok -or $first.ExitCode -ne 0 -or $second.ExitCode -ne 0) { throw "the app did not start properly" }
+      - name: Check the installer
+        shell: pwsh
+        run: |
+          $log = Join-Path $PWD "selftest-windows.txt"
+          "== fanyi-setup.exe (installer)" | Tee-Object -FilePath $log -Append
+          $env:FANYI_NO_BROWSER = "1"
+          $i = Start-Process -FilePath out\fanyi-setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=desktopicon' -PassThru
+          if (-not $i.WaitForExit(300000)) { throw "the installer did not finish" }
+          $app = Join-Path $env:LOCALAPPDATA "Programs\fanyi\fanyi.exe"
+          $menu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\fanyi.lnk"
+          $desk = Join-Path ([Environment]::GetFolderPath('Desktop')) "fanyi.lnk"
+          "installer exit code $($i.ExitCode); program installed: $(Test-Path $app); Start menu entry: $(Test-Path $menu); desktop icon: $(Test-Path $desk)" | Tee-Object -FilePath $log -Append
+          if (-not (Test-Path $app)) { throw "the program was not installed" }
+          $res = Join-Path $PWD "st2.txt"
+          $p = Start-Process -FilePath $app -ArgumentList '--selftest', $res -PassThru
+          if (-not $p.WaitForExit(180000)) { throw "self-test did not finish" }
+          Get-Content $res | Tee-Object -FilePath $log -Append
+          if ($p.ExitCode -ne 0) { throw "self-test of the installed program failed" }
+          $t = Get-Date
+          $first = Start-Process -FilePath $app -PassThru
+          if (-not $first.WaitForExit(120000)) { throw "the installed launcher did not return" }
+          $ok = $false
+          try { $r = Invoke-WebRequest -Uri http://127.0.0.1:8765/ -UseBasicParsing -TimeoutSec 10; $ok = $r.Content -match '<title>fanyi' } catch { $_ | Out-String | Write-Host }
+          "installed program: started in $([int]((Get-Date) - $t).TotalSeconds) s, page served: $ok" | Tee-Object -FilePath $log -Append
+          # Installing again over a running copy is what an update does.
+          $again = Start-Process -FilePath out\fanyi-setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
+          if (-not $again.WaitForExit(300000)) { throw "installing over a running copy did not finish" }
+          "installing over a running copy: exit code $($again.ExitCode), program still there: $(Test-Path $app)" | Tee-Object -FilePath $log -Append
+          $un = Get-ChildItem (Join-Path $env:LOCALAPPDATA "Programs\fanyi") -Filter "unins*.exe" | Select-Object -First 1
+          $u = Start-Process -FilePath $un.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
+          if (-not $u.WaitForExit(120000)) { throw "the uninstaller did not finish" }
+          Start-Sleep -Seconds 3
+          "uninstall: exit code $($u.ExitCode), program removed: $(-not (Test-Path $app)), Start menu entry removed: $(-not (Test-Path $menu))" | Tee-Object -FilePath $log -Append
+          if (-not $ok -or $i.ExitCode -ne 0 -or $again.ExitCode -ne 0 -or (Test-Path $app)) { throw "install, update or uninstall did not work" }
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: windows
           path: |
-            dist/fanyi.exe
+            out/fanyi.exe
+            out/fanyi-setup.exe
             selftest-windows.txt
 
   mac:
@@ -70,41 +132,51 @@ jobs:
       - name: Build fanyi.app
         run: |
           python -m pip install --upgrade pip
-          python -m pip install . pyinstaller
-          python -m PyInstaller --noconfirm --windowed --name fanyi --osx-bundle-identifier app.fanyi.desktop --collect-data fanyi --collect-submodules fanyi desktop/fanyi_app.py
+          python -m pip install . pyinstaller pillow
+          python -m pip uninstall -y fanyi
+          python desktop/make_icons.py
+          version=$(python desktop/version.py mac)
+          python -m PyInstaller --noconfirm --windowed --name fanyi --icon desktop/fanyi.icns --paths . --osx-bundle-identifier app.fanyi.desktop --collect-data fanyi --collect-submodules fanyi desktop/fanyi_app.py
+          plist=dist/fanyi.app/Contents/Info.plist
           # No Dock icon: the app only starts a background process and opens the page.
-          /usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" dist/fanyi.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" "$plist" || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string $version" "$plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BUILD_NUMBER" "$plist" || /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist"
           codesign --force --deep -s - dist/fanyi.app
           ls -la dist
-      - name: Check that everything was packed in
+      - name: Make the disk image (fanyi-mac.dmg)
         run: |
-          echo "machine: $(uname -m), macOS $(sw_vers -productVersion)" | tee selftest-mac.txt
-          code=0; dist/fanyi.app/Contents/MacOS/fanyi --selftest "$PWD/selftest-mac-run.txt" || code=$?
-          cat selftest-mac-run.txt | tee -a selftest-mac.txt
-          exit $code
-      - name: Start it the way a double-click does
+          mkdir stage && cp -R dist/fanyi.app stage/ && ln -s /Applications stage/Applications
+          hdiutil create -volname fanyi -srcfolder stage -ov -format UDZO fanyi-mac.dmg
+          ls -la fanyi-mac.dmg
+      - name: Check the app inside the disk image
         run: |
+          echo "== fanyi-mac.dmg, built on $(uname -m), macOS $(sw_vers -productVersion)" | tee selftest-mac.txt
+          hdiutil attach fanyi-mac.dmg -nobrowse -mountpoint /Volumes/fanyi-check
+          ls /Volumes/fanyi-check | tr '\n' ' ' | tee -a selftest-mac.txt; echo | tee -a selftest-mac.txt
+          # What a user does: copy the app out of the image, then open it.
+          mkdir installed && cp -R /Volumes/fanyi-check/fanyi.app installed/
+          hdiutil detach /Volumes/fanyi-check
+          app=installed/fanyi.app/Contents/MacOS/fanyi
+          codesign --verify --deep installed/fanyi.app && echo "signature (ad hoc) verifies" | tee -a selftest-mac.txt
+          code=0; "$app" --selftest "$PWD/st.txt" || code=$?
+          cat st.txt | tee -a selftest-mac.txt
+          [ "$code" = 0 ]
           export FANYI_NO_BROWSER=1
-          a=0; s=$SECONDS; dist/fanyi.app/Contents/MacOS/fanyi || a=$?
+          a=0; s=$SECONDS; "$app" || a=$?
           echo "first start: launcher returned $a after $((SECONDS - s)) s" | tee -a selftest-mac.txt
           ok=no; curl -s --max-time 10 http://127.0.0.1:8765/ | grep -q '<title>fanyi' && ok=yes
           echo "page served by the background process: $ok" | tee -a selftest-mac.txt
-          b=0; s=$SECONDS; dist/fanyi.app/Contents/MacOS/fanyi || b=$?
-          echo "second start: found the running copy, returned $b after $((SECONDS - s)) s" | tee -a selftest-mac.txt
-          echo "background processes: $(pgrep -f 'fanyi.app/Contents/MacOS/fanyi' | wc -l | tr -d ' ')" | tee -a selftest-mac.txt
-          tail -5 ~/.config/fanyi/fanyi.log || true
+          b=0; "$app" || b=$?
+          echo "second start found the running copy: exit code $b" | tee -a selftest-mac.txt
           pkill -f 'fanyi.app/Contents/MacOS/fanyi' || true
           [ "$ok" = yes ] && [ "$a" = 0 ] && [ "$b" = 0 ]
-      - name: Pack
-        run: |
-          codesign --verify --deep dist/fanyi.app 2>&1 | tee -a selftest-mac.txt || true
-          ditto -c -k --keepParent dist/fanyi.app fanyi-mac.zip
-          ls -la fanyi-mac.zip
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: mac
           path: |
-            fanyi-mac.zip
+            fanyi-mac.dmg
             selftest-mac.txt
 
   publish:
@@ -113,7 +185,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -122,17 +193,30 @@ jobs:
       - name: Publish
         run: |
           find out -type f | sort
+          version=$(python3 desktop/version.py)
           {
-            echo "Windows：下载 fanyi.exe，双击运行。第一次会出现“Windows 已保护你的电脑”，点“更多信息”再点“仍要运行”。"
+            echo "## Windows 台式机和笔记本（Windows 10、11）"
             echo
-            echo "苹果电脑（M1 及以后的芯片）：下载 fanyi-mac.zip，双击解压得到 fanyi，拖到“应用程序”里。第一次打开要在“系统设置 → 隐私与安全性”里点“仍要打开”。"
+            echo "下载 **fanyi-setup.exe**，双击，一路点“下一步”。装好后桌面和开始菜单里都有 fanyi 图标。"
+            echo "第一次运行安装程序会出现“Windows 已保护你的电脑”，点“更多信息”，再点“仍要运行”。"
+            echo "不想安装的话，也可以下载 fanyi.exe，放在哪里都能直接双击运行（每次启动慢几秒）。"
             echo
-            echo "两个安装包都没有签名，所以系统会多问一次。"
+            echo "## 苹果电脑（MacBook、iMac、Mac mini 等，M1 及以后的芯片）"
             echo
-            echo "--- Windows: ${{ needs.windows.result }}"; cat out/windows/selftest-windows.txt 2>/dev/null || echo "no result"
-            echo "--- Mac: ${{ needs.mac.result }}"; cat out/mac/selftest-mac.txt 2>/dev/null || echo "no result"
+            echo "下载 **fanyi-mac.dmg**，双击打开，把 fanyi 拖到旁边的“应用程序”文件夹里。"
+            echo "第一次打开会被系统拦住：到“系统设置 → 隐私与安全性”，在页面下方点“仍要打开”。第一次启动可能要等半分钟。"
+            echo
+            echo "两个安装包都没有签名（签名要付费的开发者账号），所以系统会多问这一次。以后有新版本，软件里“设置 → 检查更新”会提示。"
+            echo
+            echo "fanyi-version: ${version} build ${BUILD_NUMBER}"
+            echo
+            echo '```'
+            echo "Windows: ${{ needs.windows.result }}"; cat out/windows/selftest-windows.txt 2>/dev/null || echo "no result"
+            echo "Mac: ${{ needs.mac.result }}"; cat out/mac/selftest-mac.txt 2>/dev/null || echo "no result"
+            echo '```'
           } > notes.txt
-          files=$(ls out/windows/dist/fanyi.exe out/mac/fanyi-mac.zip 2>/dev/null || true)
+          files=$(ls out/windows/out/fanyi-setup.exe out/windows/out/fanyi.exe out/mac/fanyi-mac.dmg 2>/dev/null || true)
+          if [ "${{ needs.windows.result }}" != success ] || [ "${{ needs.mac.result }}" != success ]; then echo "a build failed: keeping the previous downloads"; cat notes.txt; exit 1; fi
           gh release delete desktop-latest --yes --cleanup-tag || true
           sleep 5
-          gh release create desktop-latest --prerelease --title "fanyi 电脑版（第 ${BUILD_NUMBER} 次构建，未签名）" --notes-file notes.txt $files
+          gh release create desktop-latest --title "fanyi 电脑版 ${version}（第 ${BUILD_NUMBER} 次构建）" --notes-file notes.txt $files

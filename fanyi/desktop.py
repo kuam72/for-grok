@@ -127,7 +127,9 @@ def selftest(out: str) -> int:
     check("content", content)
     check("page", page)
     check("documents", documents)
-    text = ("OK\n" if ok else "FAILED\n") + "\n".join(lines) + f"\npython {sys.version.split()[0]} on {sys.platform}\n"
+    from . import BUILD, CHANNEL, __version__
+
+    text = ("OK\n" if ok else "FAILED\n") + "\n".join(lines) + f"\nfanyi {__version__} build {BUILD} ({CHANNEL or 'source'}), python {sys.version.split()[0]} on {sys.platform}\n"
     if out:
         Path(out).write_text(text, encoding="utf-8")
     else:

@@ -12,3 +12,6 @@ ios/src/fanyi/
 ios/build/
 ios/dd/
 ios/logs/
+fanyi/_build.py
+desktop/fanyi.ico
+desktop/fanyi.icns

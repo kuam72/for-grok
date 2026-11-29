@@ -198,6 +198,7 @@ class Handler(BaseHTTPRequestHandler):
                 pins.setdefault("text", cfg["provider"])
             return self._json({
                 "version": __version__,
+                "version_label": update.label(),
                 "providers": config.PROVIDERS,
                 "order": config.ORDER,
                 "courses": {name: courses.outline(name) for name in courses.COURSES},

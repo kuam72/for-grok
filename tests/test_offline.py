@@ -214,3 +214,55 @@ def test_iphone_file_formats(tmp_path, monkeypatch):
     with pytest.raises(Exception) as e:
         audio.transcribe_local(clip)
     assert "iPhone" in str(e.value) and "pip install" not in str(e.value)
+
+
+def test_update_check_per_download(monkeypatch):
+    """The update check compares the installed package with what is published and points at the right file."""
+    import io
+    import json as js
+    import tomllib
+
+    import fanyi
+    from fanyi import update
+
+    root = Path(__file__).resolve().parent.parent
+    assert tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"] == fanyi.__version__
+    assert tomllib.loads((root / "ios" / "pyproject.toml").read_text())["tool"]["briefcase"]["version"] == fanyi.__version__
+    assert fanyi.RELEASE_REPO and fanyi.CHANNEL == "" and fanyi.BUILD == 0          # the source tree is not a package
+
+    seen = {}
+
+    def published(version, build, files):
+        def opener(req, timeout=0):
+            seen["url"] = req.full_url
+            body = {"body": f"说明\nfanyi-version: {version} build {build}\n", "assets": [{"name": n, "browser_download_url": "https://dl/" + n} for n in files]}
+            return io.BytesIO(js.dumps(body).encode())
+        monkeypatch.setattr(update.urllib.request, "urlopen", opener)
+
+    monkeypatch.setattr(update, "CHANNEL", "windows")
+    monkeypatch.setattr(update, "BUILD", 5)
+    published(fanyi.__version__, 6, ["fanyi-setup.exe", "fanyi.exe", "fanyi-mac.dmg"])
+    got = update.check()
+    assert got["newer"] and got["url"] == "https://dl/fanyi-setup.exe" and "第 6 次构建" in got["latest"] and not got["pip"] and "desktop-latest" in seen["url"]
+    published(fanyi.__version__, 5, ["fanyi-setup.exe"])
+    assert not update.check()["newer"]                                              # the same build is not an update
+    monkeypatch.setattr(update, "CHANNEL", "android")
+    published("99.0.0", 1, ["fanyi.apk"])
+    got = update.check()
+    assert got["newer"] and got["url"] == "https://dl/fanyi.apk" and "android-latest" in seen["url"] and "覆盖" in got["how"]
+    with pytest.raises(TranslationError):                                           # a package is never updated with pip
+        update.run()
+    monkeypatch.setattr(update, "CHANNEL", "")
+    monkeypatch.setattr(update, "BUILD", 0)
+    published(fanyi.__version__, 40, [])
+    assert not update.check()["newer"] and update.check()["pip"]                    # pip only knows versions
+    published("99.0.0", 1, [])
+    assert update.check()["newer"]
+
+    def broken(req, timeout=0):
+        raise OSError("no network")
+    monkeypatch.setattr(update.urllib.request, "urlopen", broken)
+    got = update.check()
+    assert got["error"] and got["page"].endswith("/releases") and not got["newer"]
+    monkeypatch.setattr(update.urllib.request, "urlopen", lambda req, timeout=0: io.BytesIO(b'{"body": "no stamp"}'))
+    assert "版本号" in update.check()["error"]

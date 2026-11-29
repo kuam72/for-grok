@@ -3,7 +3,7 @@ name: Android app
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'fanyi/**', '.github/workflows/android.yml']
+    paths: ['android/**', 'fanyi/**', 'desktop/version.py', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,7 @@ jobs:
           key: debug-keystore-v1
       - name: Copy the Python package into the app
         run: |
+          echo "FANYI_VERSION=$(python3 desktop/version.py android)" >> "$GITHUB_ENV"
           mkdir -p android/app/src/main/python
           rm -rf android/app/src/main/python/fanyi
           cp -r fanyi android/app/src/main/python/fanyi
@@ -50,8 +51,10 @@ jobs:
           gh release delete android-build-log --yes --cleanup-tag || true
           sleep 5
           gh release create android-latest fanyi.apk \
-            --title "fanyi 安卓版（第 ${BUILD_NUMBER} 次构建）" \
-            --notes "在安卓手机上下载 fanyi.apk 并安装。首次安装需要允许“安装未知来源的应用”。"
+            --title "fanyi 安卓版 ${FANYI_VERSION}（第 ${BUILD_NUMBER} 次构建）" \
+            --notes "在安卓手机上下载 fanyi.apk，点开安装。首次安装需要允许“安装未知来源的应用”。以后有新版本，软件里“设置 → 检查更新”会提示，新版会直接覆盖旧版，设置和密钥都保留。
+
+          fanyi-version: ${FANYI_VERSION} build ${BUILD_NUMBER}"
       # Start the app on an emulator and publish screenshots, so a broken build is caught here.
       - name: Make a spoken test recording
         continue-on-error: true

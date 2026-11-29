@@ -2,22 +2,44 @@
 
 人与人之间翻译，人与计算机之间也翻译。有图形界面，也能在命令行里用。
 
-## 安卓手机
+## 下载
 
-到 [Releases](https://github.com/kuam72/for-grok/releases/tag/android-latest) 下载 `fanyi.apk` 安装，首次需要允许“安装未知来源的应用”。整套程序在手机里独立运行，打开后在“设置”里贴入密钥。每次代码更新后 GitHub 会自动重新编译并替换这个安装包。
+| 设备 | 下载 | 怎么装 |
+|---|---|---|
+| Windows 台式机、笔记本（Windows 10、11） | [fanyi-setup.exe](https://github.com/kuam72/for-grok/releases/download/desktop-latest/fanyi-setup.exe) | 双击，一路“下一步”。桌面和开始菜单里会有 fanyi 图标 |
+| 苹果电脑（MacBook、iMac、Mac mini，M1 及以后的芯片） | [fanyi-mac.dmg](https://github.com/kuam72/for-grok/releases/download/desktop-latest/fanyi-mac.dmg) | 双击打开，把 fanyi 拖进旁边的“应用程序” |
+| 安卓手机、平板、折叠屏 | [fanyi.apk](https://github.com/kuam72/for-grok/releases/download/android-latest/fanyi.apk) | 在手机上点开安装 |
+| iPhone、iPad | [fanyi-unsigned.ipa](https://github.com/kuam72/for-grok/releases/download/ios-latest/fanyi-unsigned.ipa) | 没有签名，不能直接安装，见下面“iPhone” |
 
-## 电脑版（Windows 和苹果电脑）
+都不用装 Python，整套程序在自己的设备里运行。打开后先到“设置”里粘贴一家大模型的密钥；定律库、虚拟实验室、学习计划和例题不用密钥就能用。
 
-不用装 Python，下载就能用。在仓库的 Releases 页面找到“fanyi 电脑版”：
+**第一次打开，系统会多问一次**，因为这些安装包没有签名（签名要付费的开发者账号）：
 
-- **Windows 台式机和笔记本**（Windows 10、11）：下载 `fanyi.exe`，双击。第一次会出现“Windows 已保护你的电脑”，点“更多信息”，再点“仍要运行”。
-- **苹果电脑**（MacBook Air、MacBook Pro、iMac、Mac mini 等，M1 及以后的芯片）：下载 `fanyi-mac.zip`，双击解压出 fanyi，拖进“应用程序”。第一次打开会被系统拦住，到“系统设置 → 隐私与安全性”里点“仍要打开”。
+- Windows：出现“Windows 已保护你的电脑”，点“更多信息”，再点“仍要运行”。
+- 苹果电脑：提示无法验证开发者时，到“系统设置 → 隐私与安全性”，在页面下方点“仍要打开”。第一次启动可能要等半分钟。
+- 安卓：提示“未知来源的应用”时选择允许。
 
-两个安装包都没有签名（签名要付费的开发者账号），所以系统会多问这一次。
+**以后更新**：软件里“设置 → 检查更新”会告诉你有没有新版本，并给出对应你这台设备的下载按钮。Windows 再装一遍安装程序、安卓直接装新的 apk、苹果电脑把新的 fanyi 拖进“应用程序”并选“替换”，设置和密钥都会保留。检查更新要能连上 GitHub。
 
-双击后它在后台启动，并打开界面：电脑上有 Chrome 或 Edge 时是一个独立的窗口，否则在默认浏览器（如 Safari）里打开。关掉窗口后程序还在后台待命，再双击图标会立刻打开；想彻底关掉，到“设置”最下面点“退出 fanyi”。
+**电脑版的几点说明**
 
-安装包里没有本机语音识别（那个组件有几百兆），语音转文字要靠云端的语音模型；其余功能和下面用 pip 安装的一样。2020 年以前的 Intel 芯片苹果电脑没有安装包，请用下面的办法。
+- 双击后它在后台启动，并打开界面：电脑上有 Chrome 或 Edge 时是一个独立的窗口，否则在默认浏览器（如 Safari）里打开。
+- 关掉窗口后程序还在后台待命，再点图标会立刻打开；想彻底关掉，到“设置”最下面点“退出 fanyi”。
+- Windows 也可以不安装：下载 [fanyi.exe](https://github.com/kuam72/for-grok/releases/download/desktop-latest/fanyi.exe)，放在哪里都能直接双击运行，只是每次启动慢几秒。
+- 卸载：Windows 在“设置 → 应用”里卸载 fanyi；苹果电脑把“应用程序”里的 fanyi 拖进废纸篓。
+- 安装包里没有本机语音识别（那个组件有几百兆），语音转文字要靠云端的语音模型。
+- 2020 年以前的 Intel 芯片苹果电脑没有安装包，请用下面的 pip 办法。
+
+**iPhone**
+
+苹果不允许直接安装没有签名的软件，所以 ipa 不能像安卓那样点开就装。两条路：
+
+1. 不装软件，用浏览器：电脑上打开 fanyi，按“手机上使用”一节让手机和电脑连同一个 Wi-Fi，用 iPhone 的浏览器扫码打开。功能和软件一样，只是要电脑开着。
+2. 自己签名安装：需要一台电脑和你自己的 Apple ID，用 Sideloadly 或 AltStore 这类工具把 `fanyi-unsigned.ipa` 签名后装进手机。免费的 Apple ID 签的软件一般 7 天后要重签一次；付费开发者账号可以用一年。这条路我们没有实际走过，步骤以工具自己的说明为准。
+
+**安卓版的说明**
+
+整套程序在手机里独立运行。每次代码更新后 GitHub 会自动重新编译并替换下载页上的 apk。
 
 ### 用 pip 安装（会用命令行的人）
 
@@ -231,11 +253,12 @@ fanyi ui --lan
 
 ## 更新
 
+- 下载安装的版本：软件里“设置 → 检查更新”。它会读取 GitHub 上对应你这台设备的最新安装包，有新的就给出下载按钮。
+- 用 pip 安装的：
+
 ```bash
 fanyi update
 ```
-
-需要先在 `fanyi/__init__.py` 里把 `RELEASE_REPO` 设为发布用的 GitHub 仓库（`owner/name`），之后会按仓库的 Release 版本号检查并升级。
 
 ## 人类语言互译
 

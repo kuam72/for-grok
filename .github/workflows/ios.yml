@@ -3,7 +3,7 @@ name: iPhone app
 on:
   push:
     branches: [main]
-    paths: ['ios/**', 'fanyi/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'fanyi/**', 'desktop/version.py', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 permissions:
@@ -30,6 +30,7 @@ jobs:
           { xcodebuild -version | tr '\n' ' '; echo; ls /Applications | grep -i xcode | tr '\n' ' '; echo; } | tee ios-smoke-log.txt
       - name: Copy the Python package into the app
         run: |
+          echo "FANYI_VERSION=$(python3 desktop/version.py ios)" >> "$GITHUB_ENV"
           rm -rf ios/src/fanyi
           cp -r fanyi ios/src/fanyi
       - name: Build for the simulator
@@ -107,5 +108,6 @@ jobs:
           { echo; echo "--- end of build log"; tail -n 40 ios-build-log.txt 2>/dev/null | cut -c1-300; echo "--- end of package log"; tail -n 25 ios-ipa-log.txt 2>/dev/null | cut -c1-300; } >> ios-smoke-log.txt
           gh release delete ios-latest --yes --cleanup-tag || true
           sleep 5
-          gh release create ios-latest --prerelease --title "fanyi iPhone 版（第 ${BUILD_NUMBER} 次构建，未签名）" \
+          { echo; echo "fanyi-version: ${FANYI_VERSION} build ${BUILD_NUMBER}"; } >> ios-smoke-log.txt
+          gh release create ios-latest --prerelease --title "fanyi iPhone 版 ${FANYI_VERSION}（第 ${BUILD_NUMBER} 次构建，未签名）" \
             --notes-file ios-smoke-log.txt $(ls fanyi-unsigned.ipa ios-*.png 2>/dev/null)
