@@ -128,7 +128,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: mac, os: macos-latest, file: fanyi-mac.dmg}
+          - {name: mac, os: macos-15, file: fanyi-mac.dmg}      # Apple silicon; the newest image's machines were never free
           - {name: mac-intel, os: macos-15-intel, file: fanyi-mac-intel.dmg}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -274,7 +274,7 @@ jobs:
             echo
             echo "fanyi-version: ${now}"
             printf '%s' "$stamps"
-            if [ -n "$missing" ]; then echo; echo "这次没有重新打包的：$missing（沿用上一次的安装包）"; fi
+            if [ -n "$missing" ]; then echo; echo "这次没有重新打包的：$missing（沿用上一次的安装包）。M1 及以后的苹果电脑想用最新功能，也可以装 fanyi-mac-intel.dmg，第一次打开时系统会提示安装 Rosetta，装上即可。"; fi
             echo
             echo '```'
             echo "Windows: ${{ needs.windows.result }}"; cat out/windows/selftest-windows.txt 2>/dev/null || echo "no result"
