@@ -328,6 +328,17 @@ class Handler(BaseHTTPRequestHandler):
                     float(p.get("weight") or 0), float(p.get("target") or 0), str(p.get("activity", "")), p.get("limits") or [])})
             except (ValueError, TypeError) as e:
                 return self._json({"error": str(e) if "请" in str(e) else "请把各项都填上数字。"})
+        if route == "/api/savefile":   # text made in the page (a subtitle file) becomes a download like any other
+            text = str(p.get("text", ""))
+            if not text.strip() or len(text) > 4_000_000:
+                return self._json({"error": "没有可保存的内容。"})
+            job = secrets.token_urlsafe(8)
+            folder = WORK / job
+            folder.mkdir()
+            dst = folder / safe_name(str(p.get("name") or "fanyi.txt"))
+            dst.write_text(text, encoding="utf-8")
+            DOWNLOADS[job] = dst
+            return self._json({"download": f"/api/download/{job}?k={TOKEN}", "name": dst.name})
         if route == "/api/share":
             # iPhone: a web view cannot download, so hand the file to the system share sheet.
             from . import mobile
@@ -486,7 +497,11 @@ class Handler(BaseHTTPRequestHandler):
                 out = "\n".join(main) + "\n"
             dst = folder / f"{src.stem}.{tag}.{'srt' if srt else 'txt'}"
             dst.write_text(out, encoding="utf-8")
-            send({"preview": out[:20000], "lang": lang})
+            # The timed lines themselves, so the page can play the recording with subtitles.
+            translated = [] if no_tr else (second if bilingual else main)
+            send({"preview": out[:20000], "lang": lang, "cues": [
+                {"s": round(g.start, 2), "e": round(max(g.end, g.start + 0.4), 2), "src": original[i], "dst": translated[i] if translated else ""}
+                for i, g in enumerate(segs)][:4000]})
         DOWNLOADS[job] = dst
         return {"download": f"/api/download/{job}?k={TOKEN}", "name": dst.name}
 

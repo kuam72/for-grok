@@ -523,3 +523,37 @@ def test_every_lesson_has_a_worked_example():
             days += study.plan(track, 4, start, 31)["days"]
             start += 31
         assert all(t["example"] and t["example"]["q"] for d in days for t in d["lessons"]), track
+
+
+def test_recording_comes_back_with_timed_lines(llm, monkeypatch):
+    """A recording is returned as timed lines for the subtitle player, and text made in the page can be downloaded."""
+    import json, threading, urllib.request
+    from urllib.parse import quote
+
+    from fanyi import server
+
+    monkeypatch.setenv("FANYI_SPEECH_MODEL", "whisper-test")
+    httpd = server.LocalServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    head = {"X-Fanyi-Token": server.TOKEN}
+    try:
+        req = urllib.request.Request(f"{base}/api/audio?name={quote('talk.wav')}&target=&bilingual=1", data=b"RIFF" + b"\0" * 2000, headers=head, method="POST")
+        lines = [json.loads(l) for l in urllib.request.urlopen(req).read().decode().splitlines() if l.strip()]
+        cues = next(m["cues"] for m in lines if "cues" in m)
+        assert cues == [{"s": 0.0, "e": 1.5, "src": "hello", "dst": "译:hello"}, {"s": 1.5, "e": 3.0, "src": "bye", "dst": "译:bye"}]
+        req = urllib.request.Request(f"{base}/api/audio?name={quote('talk.wav')}&no_translate=1", data=b"RIFF" + b"\0" * 2000, headers=head, method="POST")
+        lines = [json.loads(l) for l in urllib.request.urlopen(req).read().decode().splitlines() if l.strip()]
+        assert [c["dst"] for c in next(m["cues"] for m in lines if "cues" in m)] == ["", ""]      # nothing was translated
+
+        def save(body):
+            r = urllib.request.Request(f"{base}/api/savefile", data=json.dumps(body).encode(), headers=head, method="POST")
+            return json.load(urllib.request.urlopen(r))
+
+        got = save({"name": "../../talk.srt", "text": "1\n00:00:00,000 --> 00:00:01,500\n你好\n"})
+        assert got["name"] == "talk.srt"                                                       # no path may be smuggled in
+        text = urllib.request.urlopen(base + got["download"]).read().decode()
+        assert "你好" in text
+        assert "error" in save({"name": "x.srt", "text": "  "})
+    finally:
+        httpd.shutdown()

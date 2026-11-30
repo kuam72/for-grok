@@ -84,6 +84,18 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .meter{width:120px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:none}
 .meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .08s}
 .primary.rec{background:var(--danger);color:#fff}
+.subs{max-width:none;margin-top:16px}.subs h3{margin:0 0 10px}.subs-stage{position:relative;background:#000;border-radius:12px;overflow:hidden;display:flex;justify-content:center}
+.subs-stage video{display:block;width:100%;max-height:62vh;background:#000}.subs-stage audio{display:block;width:100%;margin:14px 12px 64px}
+.subs-cap{position:absolute;left:4%;right:4%;bottom:56px;text-align:center;color:#fff;font-size:clamp(16px,2.6vw,26px);line-height:1.4;text-shadow:0 0 4px #000,0 1px 3px #000;pointer-events:none;white-space:pre-line}
+.subs-stage.audio .subs-cap{bottom:10px}.subs-cap small{display:block;font-size:.72em;opacity:.85}
+.subs-list{max-height:260px;overflow:auto;border-top:1px solid var(--line);margin-top:6px}.subs-list div{display:grid;grid-template-columns:64px 1fr;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px;line-height:1.55}
+.subs-list div.now{background:var(--soft)}.subs-list time{color:var(--muted);font-variant-numeric:tabular-nums}.subs-list small{display:block;color:var(--muted)}
+/* the subtitle screen: white text on black, for glasses that show the phone screen, a second screen or across a table */
+.hud2{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(18px + var(--sat)) calc(22px + var(--sar)) calc(22px + var(--sab)) calc(22px + var(--sal));font-size:var(--hud-size,40px);line-height:1.35;overflow:hidden}
+.hud2[hidden]{display:none}.hud2.top{justify-content:flex-start}.hud2.mid{justify-content:center}.hud2.mirror .hud2-lines{transform:scaleX(-1)}
+.hud2-lines div{margin:.35em 0;overflow-wrap:anywhere}.hud2-lines div.old{opacity:.45}.hud2-lines small{display:block;font-size:.55em;color:#9ad;opacity:.9}
+.hud2-bar{position:absolute;top:calc(8px + var(--sat));right:calc(8px + var(--sar));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;font-size:14px;transition:opacity .4s}.hud2.quiet .hud2-bar{opacity:0;pointer-events:none}
+.hud2-bar button{background:#222;color:#ddd;border:1px solid #444;border-radius:10px;min-width:44px;min-height:40px;padding:4px 10px;font:inherit;cursor:pointer}.hud2-empty{color:#667;font-size:.6em}
 .turn{padding:10px 0;border-top:1px solid var(--line)}
 .turn:first-child{border-top:0;padding-top:0}
 .turn .src{color:var(--muted);font-size:15px}
@@ -448,6 +460,18 @@ nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
   <div class="drop" id="a-drop" tabindex="0" role="button"><b>把音频或视频拖到这里，或点击选择</b><span class="hint">mp3、wav、m4a、mp4、mov 等常见格式；iPhone 的语音备忘录和录的视频可以直接用</span></div>
   <input type="file" id="a-input" accept="audio/*,video/*" hidden>
   <div class="result" id="a-result"></div>
+  <div class="card subs" id="a-player" hidden>
+    <h3>带字幕播放</h3>
+    <div class="subs-stage" id="sub-stage"><div class="subs-cap" id="sub-cap" aria-live="off"></div></div>
+    <div class="actions" style="margin:10px 0 4px"><div class="chips" id="sub-mode" role="radiogroup" aria-label="字幕内容">
+        <label><input type="radio" name="sub-mode" value="dst" checked><span>译文</span></label>
+        <label><input type="radio" name="sub-mode" value="both"><span>双语</span></label>
+        <label><input type="radio" name="sub-mode" value="src"><span>原文</span></label></div>
+      <button class="ghost" id="sub-srt" type="button">下载字幕（SRT）</button><button class="ghost" id="sub-vtt" type="button">下载字幕（VTT）</button>
+      <button class="ghost" id="sub-hud" type="button">字幕屏</button></div>
+    <p class="hint">点下面任何一句，会跳到那一句开始播放。字幕文件可以配着原视频在别的播放器里用。</p>
+    <div class="subs-list" id="sub-list"></div>
+  </div>
   <div class="pane" id="a-pane" style="margin-top:16px;display:none"><div class="out" id="a-out"></div>
     <div class="foot"><span class="grow"></span><button class="ghost" data-copy="a-out">复制</button></div></div>
 </section>
@@ -458,6 +482,12 @@ nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
     <label><input type="radio" name="l-mode" value="call" checked><span>通话模式（像打电话）</span></label>
     <label><input type="radio" name="l-mode" value="turn"><span>逐句模式</span></label>
   </div>
+  <div class="bar" id="l-dev">
+    <label class="field">麦克风<select id="l-mic"><option value="">系统默认</option></select></label>
+    <label class="field" id="l-spk-f" hidden>声音从哪里出<select id="l-spk"><option value="">系统默认</option></select></label>
+    <label class="check" id="l-bt-f" hidden style="align-self:flex-end;min-height:42px"><input type="checkbox" id="l-bt">用蓝牙耳机 / 眼镜收音和出声</label>
+    <button class="ghost" id="l-hud" type="button" style="align-self:flex-end;min-height:42px">字幕屏（眼镜、投屏）</button></div>
+  <p class="hint" id="l-dev-hint" style="margin-top:-6px"></p>
   <div id="l-call">
     <div class="chips bar" id="k-role" role="radiogroup" aria-label="通话对象">
       <label><input type="radio" name="k-role" value="interpreter" checked><span>同声翻译员</span></label>
@@ -627,6 +657,9 @@ nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 </main>
 
 <datalist id="langs"></datalist><datalist id="plangs"></datalist>
+<div class="hud2" id="hud2" hidden><div class="hud2-bar"><button type="button" id="hud2-less" aria-label="字小一点">A−</button><button type="button" id="hud2-more" aria-label="字大一点">A＋</button>
+  <button type="button" id="hud2-src">原文</button><button type="button" id="hud2-pos">位置</button><button type="button" id="hud2-mirror">镜像</button><button type="button" id="hud2-exit">退出</button></div>
+  <div class="hud2-lines" id="hud2-lines"></div></div>
 <script>
 const TOKEN="__TOKEN__",WSPORT="__WSPORT__", $=id=>document.getElementById(id);
 const PERF={mainStart:Math.round(performance.now())},mark=n=>{PERF[n]=Math.round(performance.now())};   /* how long the page took to come up; reported once to the app, which logs it during automated tests */
@@ -731,6 +764,11 @@ $("t-src").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=="Enter")$("t-go").cli
 
 mark("text");
 /* uploads */
+function dlLink(m,res){const a=document.createElement("a");a.href=m.download;a.textContent="下载 "+m.name;a.download=m.name;res.append(a);
+  if(ST.platform=="ios"){a.textContent="保存或分享 "+m.name;a.removeAttribute("download");   /* no downloads in an iPhone web view: use the share sheet */
+    a.onclick=async e=>{e.preventDefault();const job=m.download.split("/").pop().split("?")[0];
+      const r=await(await api("/api/share",{method:"POST",body:JSON.stringify({job})})).json();if(r.error){res.className="result err";res.textContent=r.error}}}
+  return a}
 function uploader(drop,input,result,build,after){
   const d=$(drop),inp=$(input),res=$(result);let running=false;
   d.onclick=()=>inp.click();d.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();inp.click()}};
@@ -739,16 +777,14 @@ function uploader(drop,input,result,build,after){
   inp.onchange=()=>{if(inp.files[0])run(inp.files[0]);inp.value=""};
   async function run(f){if(running)return;running=true;res.style.display="block";res.className="result";res.textContent=f.name+"：上传中…";
     try{const m=await stream(build(f),f,m=>{if(m.p)res.textContent=f.name+"："+m.p;after&&after(m)},true);
-      res.textContent="完成：";const a=document.createElement("a");a.href=m.download;a.textContent="下载 "+m.name;a.download=m.name;res.append(a);
-      if(ST.platform=="ios"){a.textContent="保存或分享 "+m.name;a.removeAttribute("download");   /* no downloads in an iPhone web view: use the share sheet */
-        a.onclick=async e=>{e.preventDefault();const job=m.download.split("/").pop().split("?")[0];
-          const r=await(await api("/api/share",{method:"POST",body:JSON.stringify({job})})).json();if(r.error){res.className="result err";res.textContent=r.error}}}}
+      res.textContent="完成：";dlLink(m,res)}
     catch(e){res.className="result err";res.textContent=f.name+"："+e.message}finally{running=false}}}
 const qs=o=>new URLSearchParams(o).toString();
 uploader("f-drop","f-input","f-result",f=>"/api/file?"+qs({name:f.name,target:$("f-to").value,style:picked("f-style"),review:$("f-review").checked?1:0}));
-uploader("a-drop","a-input","a-result",f=>{$("a-pane").style.display="none";return "/api/audio?"+qs({name:f.name,target:$("a-to").value,whisper:$("a-whisper").value,speech_lang:$("a-slang").value,
+let subFileNow=null;
+uploader("a-drop","a-input","a-result",f=>{$("a-pane").style.display="none";subFileNow=f;subHide();return "/api/audio?"+qs({name:f.name,target:$("a-to").value,whisper:$("a-whisper").value,speech_lang:$("a-slang").value,
   no_translate:$("a-notr").checked?1:0,srt:$("a-srt").checked?1:0,bilingual:$("a-bi").checked?1:0})},
-  m=>{if(m.preview){$("a-pane").style.display="flex";$("a-out").textContent=m.preview}});
+  m=>{if(m.preview){$("a-pane").style.display="flex";$("a-out").textContent=m.preview}if(m.cues&&m.cues.length&&subFileNow)subShow(subFileNow,m.cues)});
 
 /* image */
 let imgBlob=null;
@@ -824,7 +860,7 @@ async function liveSend(blob,ext){
     if(skipped)row.remove();else say(b.textContent)}
   catch(e){a.textContent="";b.className="dst err";b.textContent=e.message}}
 async function liveStart(){
-  const stream_=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  const stream_=await getMic({echoCancellation:true,noiseSuppression:true});
   const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(stream_).connect(an);
   const buf=new Float32Array(an.fftSize);let rec,chunks,keep,startAt,voiced,lastVoice=0,chain=Promise.resolve();
   const begin=()=>{chunks=[];voiced=0;startAt=performance.now();const r=new MediaRecorder(stream_);rec=r;const mine=chunks;
@@ -839,7 +875,7 @@ async function liveStart(){
     if(talking){lastVoice=now;voiced+=50}
     if(voiced>=250&&(now-lastVoice>800||now-startAt>15000))cut(true);
     else if(voiced<250&&now-startAt>4000&&now-lastVoice>1000)cut(false)},50);
-  live={stop(){clearInterval(timer);rec.keep=voiced>=250;rec.stop();stream_.getTracks().forEach(t=>t.stop());ac.close()}}}
+  live={stop(){clearInterval(timer);rec.keep=voiced>=250;rec.stop();stream_.getTracks().forEach(t=>t.stop());ac.close();btRoute(false)}}}
 $("l-go").onclick=async()=>{const b=$("l-go"),st=$("l-status"),mt=document.querySelector(".meter");
   if(live){live.stop();live=null;b.textContent="开始收听";b.classList.remove("rec");mt.style.display="none";st.textContent="";return}
   try{await liveStart();b.textContent="停止";b.classList.add("rec");mt.style.display="block";st.className="hint";st.textContent="正在收听…"}
@@ -865,7 +901,7 @@ const callErr=m=>{const s=$("k-status");s.className="err";s.textContent=m};
 async function openaiStart(mic,cam){
   const j=await(await api("/api/call/token",{method:"POST",body:JSON.stringify({a:$("k-a").value,b:$("k-b").value,role:picked("k-role")})})).json();
   if(j.error)throw new Error(j.error);
-  const pc=new RTCPeerConnection(),audio=new Audio(),rows=callRows();audio.autoplay=true;pc.ontrack=e=>{audio.srcObject=e.streams[0]};
+  const pc=new RTCPeerConnection(),audio=new Audio(),rows=callRows();audio.autoplay=true;sinkTo(audio);pc.ontrack=e=>{audio.srcObject=e.streams[0]};
   pc.addTrack(mic.getTracks()[0],mic);
   const dc=pc.createDataChannel("oai-events");
   dc.onopen=()=>dc.send(JSON.stringify({type:"session.update",session:{type:"realtime",audio:{input:{transcription:{model:"gpt-4o-mini-transcribe"}}}}}));
@@ -886,7 +922,7 @@ async function openaiStart(mic,cam){
 async function qwenStart(mic,cam){
   const ws=new WebSocket((location.protocol=="https:"?"wss":"ws")+"://"+location.hostname+":"+WSPORT+"/?"+qs({k:TOKEN,a:$("k-a").value,b:$("k-b").value,role:picked("k-role")}));
   await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=()=>no(new Error("连不上本机的通话服务。"))});
-  const rows=callRows(),inCtx=new AudioContext({sampleRate:16000}),outCtx=new AudioContext();
+  const rows=callRows(),inCtx=new AudioContext({sampleRate:16000}),outCtx=new AudioContext();sinkTo(outCtx);
   const src=inCtx.createMediaStreamSource(mic),proc=inCtx.createScriptProcessor(2048,1,1),mute=inCtx.createGain();
   mute.gain.value=0;src.connect(proc);proc.connect(mute);mute.connect(inCtx.destination);
   const b64=buf=>{const u=new Uint8Array(buf);let t="";for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)};
@@ -911,9 +947,9 @@ async function qwenStart(mic,cam){
   ws.onclose=()=>{if(call)callStop($("k-status").className=="err"?undefined:"通话已结束")};
   return()=>{clearInterval(camTimer);proc.disconnect();src.disconnect();inCtx.close();hush();outCtx.close();ws.onclose=null;ws.close()}}
 async function callStart(){
-  const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
+  const mic=await getMic({echoCancellation:true,noiseSuppression:true,channelCount:1});
   let cam;try{cam=await openCam()}catch(e){mic.getTracks().forEach(t=>t.stop());throw new Error("无法打开摄像头："+e.message)}
-  const off=()=>{mic.getTracks().forEach(t=>t.stop());cam.close()};
+  const off=()=>{mic.getTracks().forEach(t=>t.stop());cam.close();btRoute(false)};
   try{const end=await(ST.settings.realtime_provider=="qwen"?qwenStart:openaiStart)(mic,cam);call={stop(){end();off()}}}
   catch(e){off();throw e}}
 function callStop(msg){if(call){const c=call;call=null;c.stop()}const b=$("k-go");b.textContent="开始通话";b.classList.remove("rec");b.disabled=false;
@@ -928,6 +964,82 @@ $("k-go").onclick=async()=>{const b=$("k-go"),st=$("k-status");if(call)return ca
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function ulist(items){const u=el("ul");for(const t of items)u.append(el("li","",t));return u}
 
+
+/* ---- subtitle screen: the newest lines, large, white on black ---- */
+const HUD2={feed:null,timer:0,lock:null,quiet:0,hint:""};
+function hud2Render(){const box=$("hud2-lines"),rows=(HUD2.feed?HUD2.feed():[]).filter(r=>r&&(r.dst||r.src)).slice(-3),showSrc=load("hud.src")==="1",sig=JSON.stringify([rows,showSrc]);
+  if(sig===HUD2.sig)return;HUD2.sig=sig;box.textContent="";
+  if(!rows.length){box.append(el("div","hud2-empty",HUD2.hint||"等待字幕…"));return}
+  rows.forEach((r,i)=>{const d=el("div",i<rows.length-1?"old":"",r.dst||r.src);if(showSrc&&r.dst&&r.src)d.append(el("small","",r.src));box.append(d)})}
+function hud2Style(){const h=$("hud2");h.style.setProperty("--hud-size",Math.max(18,Math.min(140,+load("hud.size")||40))+"px");
+  h.classList.toggle("top",load("hud.pos")==="top");h.classList.toggle("mid",load("hud.pos")==="mid");h.classList.toggle("mirror",load("hud.mirror")==="1");HUD2.sig=""}
+function hud2Touch(){const h=$("hud2");h.classList.remove("quiet");clearTimeout(HUD2.quiet);HUD2.quiet=setTimeout(()=>h.classList.add("quiet"),4500)}
+function hud2Open(feed,hint){const h=$("hud2");HUD2.feed=feed;HUD2.hint=hint||"";HUD2.sig="";h.hidden=false;hud2Style();hud2Render();hud2Touch();clearInterval(HUD2.timer);HUD2.timer=setInterval(hud2Render,250);
+  try{if(h.requestFullscreen)h.requestFullscreen().catch(()=>{})}catch{}
+  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{HUD2.lock=w}).catch(()=>{})}catch{}}
+function hud2Close(){const h=$("hud2");if(h.hidden)return;h.hidden=true;clearInterval(HUD2.timer);clearTimeout(HUD2.quiet);HUD2.feed=null;
+  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}
+  try{if(HUD2.lock){HUD2.lock.release();HUD2.lock=null}}catch{}}
+$("hud2").addEventListener("pointerdown",hud2Touch);$("hud2-exit").onclick=hud2Close;
+$("hud2-less").onclick=()=>{save("hud.size",String(Math.max(18,(+load("hud.size")||40)-6)));hud2Style();hud2Render()};
+$("hud2-more").onclick=()=>{save("hud.size",String(Math.min(140,(+load("hud.size")||40)+6)));hud2Style();hud2Render()};
+$("hud2-src").onclick=()=>{save("hud.src",load("hud.src")==="1"?"0":"1");HUD2.sig="";hud2Render()};
+$("hud2-pos").onclick=()=>{save("hud.pos",{"":"mid",mid:"top",top:""}[load("hud.pos")]||"");hud2Style();hud2Render()};
+$("hud2-mirror").onclick=()=>{save("hud.mirror",load("hud.mirror")==="1"?"0":"1");hud2Style()};
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("hud2").hidden)hud2Close()});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&HUD2.full)hud2Close();HUD2.full=!!document.fullscreenElement});
+$("l-hud").onclick=()=>hud2Open(()=>[...$("l-out").querySelectorAll(".turn")].slice(-3).map(t=>({src:(t.querySelector(".src")||{}).textContent||"",dst:(t.querySelector(".dst:not(.err)")||{}).textContent||""})),
+  "还没有字幕。先退出，点“开始通话”或“开始收听”，再打开字幕屏。");
+
+/* ---- play a recording with its subtitles ---- */
+let SUBS=null;
+const subTime=(t,sep)=>{const ms=Math.max(0,Math.round(t*1000)),p=(n,w)=>String(n).padStart(w||2,"0");return p(Math.floor(ms/3600000))+":"+p(Math.floor(ms%3600000/60000))+":"+p(Math.floor(ms%60000/1000))+sep+p(ms%1000,3)};
+const subText=(c,mode)=>mode=="src"||!c.dst?c.src:mode=="both"?c.src+"\n"+c.dst:c.dst;
+function subMake(kind){const mode=picked("sub-mode");return(kind=="vtt"?"WEBVTT\n\n":"")+SUBS.cues.map((c,i)=>(kind=="vtt"?"":(i+1)+"\n")+subTime(c.s,kind=="vtt"?".":",")+" --> "+subTime(c.e,kind=="vtt"?".":",")+"\n"+subText(c,mode)+"\n").join("\n")}
+function subHide(){if(SUBS){try{SUBS.media.pause()}catch{}URL.revokeObjectURL(SUBS.url);SUBS.media.remove();SUBS=null}$("a-player").hidden=true}
+function subTrack(){if(!SUBS||SUBS.media.tagName!="VIDEO")return;for(const t of SUBS.media.querySelectorAll("track"))t.remove();if(SUBS.vtt)URL.revokeObjectURL(SUBS.vtt);
+  SUBS.vtt=URL.createObjectURL(new Blob([subMake("vtt")],{type:"text/vtt"}));const t=document.createElement("track");t.kind="subtitles";t.label="fanyi";t.src=SUBS.vtt;SUBS.media.append(t);
+  t.track.mode="hidden"}   /* our own caption line is shown in the page; the track is for full screen */
+function subNow(){if(!SUBS)return;const t=SUBS.media.currentTime,i=SUBS.cues.findIndex(c=>t>=c.s&&t<c.e),mode=picked("sub-mode"),cap=$("sub-cap");
+  if(i===SUBS.at&&mode===SUBS.mode)return;SUBS.at=i;SUBS.mode=mode;cap.textContent="";
+  if(i>=0){const c=SUBS.cues[i];if(mode=="both"&&c.dst){cap.append(c.dst,el("small","",c.src))}else cap.textContent=subText(c,mode)}
+  [...$("sub-list").children].forEach((d,k)=>d.classList.toggle("now",k===i));const cur=$("sub-list").children[i];if(cur)cur.scrollIntoView({block:"nearest"})}
+function subList(){const box=$("sub-list"),mode=picked("sub-mode");box.textContent="";SUBS.cues.forEach((c,i)=>{const d=el("div"),tx=el("span");d.append(el("time","",subTime(c.s,".").slice(3,8)));
+    if(mode=="both"&&c.dst){tx.append(c.dst,el("small","",c.src))}else tx.textContent=subText(c,mode);d.append(tx);d.tabIndex=0;d.setAttribute("role","button");
+    d.onclick=()=>{SUBS.media.currentTime=c.s+.01;SUBS.media.play().catch(()=>{})};d.onkeydown=e=>{if(e.key=="Enter")d.click()};box.append(d)});SUBS.at=-2;subNow()}
+function subShow(file,cues){subHide();const video=/^video\//.test(file.type)||/\.(mp4|mov|m4v|webm|mkv)$/i.test(file.name),media=document.createElement(video?"video":"audio"),url=URL.createObjectURL(file);
+  media.controls=true;media.playsInline=true;media.preload="metadata";media.src=url;$("sub-stage").classList.toggle("audio",!video);$("sub-stage").prepend(media);
+  SUBS={media,url,cues,name:file.name.replace(/\.[^.]+$/,""),at:-2,mode:"",vtt:""};
+  const hasDst=cues.some(c=>c.dst);for(const r of $("sub-mode").querySelectorAll("input"))r.closest("label").hidden=!hasDst&&r.value!="src";
+  (document.querySelector('#sub-mode input[value="'+(hasDst?"dst":"src")+'"]')).checked=true;
+  media.ontimeupdate=subNow;media.onseeked=subNow;media.addEventListener("webkitbeginfullscreen",()=>{for(const t of media.textTracks)t.mode="showing"});
+  media.addEventListener("webkitendfullscreen",()=>{for(const t of media.textTracks)t.mode="hidden"});
+  media.addEventListener("fullscreenchange",()=>{for(const t of media.textTracks)t.mode=document.fullscreenElement===media?"showing":"hidden"});
+  subTrack();subList();$("a-player").hidden=false}
+$("sub-mode").onchange=()=>{if(!SUBS)return;subTrack();subList()};
+for(const kind of["srt","vtt"])$("sub-"+kind).onclick=async()=>{if(!SUBS)return;const res=$("a-result");
+  const m=await(await api("/api/savefile",{method:"POST",body:JSON.stringify({name:SUBS.name+"."+kind,text:subMake(kind)})})).json();
+  res.style.display="block";if(m.error){res.className="result err";res.textContent=m.error;return}res.className="result";res.textContent="字幕文件：";dlLink(m,res).click()};
+$("sub-hud").onclick=()=>{if(!SUBS)return;SUBS.media.play().catch(()=>{});hud2Open(()=>{const t=SUBS?SUBS.media.currentTime:0,i=SUBS?SUBS.cues.findIndex(c=>t>=c.s&&t<c.e):-1;return i<0?[]:SUBS.cues.slice(Math.max(0,i-1),i+1)},"播放后字幕会出现在这里。")};
+
+/* ---- which microphone and which speaker: Bluetooth earphones and glasses with earphones show up here ---- */
+async function devList(){if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;let all=[];try{all=await navigator.mediaDevices.enumerateDevices()}catch{return}
+  const fill=(sel,kind,key)=>{const want=load(key);sel.textContent="";sel.append(new Option("系统默认",""));
+    all.filter(d=>d.kind==kind&&d.deviceId&&d.deviceId!="default"&&d.deviceId!="communications").forEach((d,i)=>sel.append(new Option(d.label||((kind=="audioinput"?"麦克风 ":"扬声器 ")+(i+1)),d.deviceId)));
+    sel.value=[...sel.options].some(o=>o.value==want)?want:""};
+  fill($("l-mic"),"audioinput","dev.mic");const canOut="setSinkId" in HTMLMediaElement.prototype;$("l-spk-f").hidden=!canOut;if(canOut)fill($("l-spk"),"audiooutput","dev.spk");
+  const native=!!(window.FanyiNative&&FanyiNative.bluetooth);$("l-bt-f").hidden=!native;if(native)$("l-bt").checked=load("dev.bt")==="1";
+  if(!$("l-dev-hint").dataset.keep)$("l-dev-hint").textContent=native?"蓝牙耳机或带耳机的眼镜连上手机后，勾选右边这一项，通话和收听就改用它。":all.some(d=>d.label)?"蓝牙耳机、带耳机的眼镜连上以后会出现在列表里；选中它，通话和收听就用它。":"第一次要先点一次“开始通话”或“开始收听”并允许使用麦克风，这里才列得出各个设备的名字。"}
+$("l-mic").onchange=()=>save("dev.mic",$("l-mic").value);$("l-spk").onchange=()=>save("dev.spk",$("l-spk").value);$("l-bt").onchange=()=>save("dev.bt",$("l-bt").checked?"1":"0");
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener("devicechange",devList);
+async function getMic(opts){const id=load("dev.mic");btRoute(true);
+  try{return await navigator.mediaDevices.getUserMedia({audio:{...opts,...(id?{deviceId:{exact:id}}:{})}})}
+  catch(e){if(id&&(e.name=="OverconstrainedError"||e.name=="NotFoundError")){save("dev.mic","");return navigator.mediaDevices.getUserMedia({audio:opts})}btRoute(false);throw e}
+  finally{setTimeout(devList,400)}}
+function sinkTo(node){const id=load("dev.spk");try{if(id&&node&&node.setSinkId)node.setSinkId(id).catch(()=>{})}catch{}}
+function btRoute(on){if(!(window.FanyiNative&&FanyiNative.bluetooth))return;if(on&&load("dev.bt")!=="1")return;
+  try{const r=String(FanyiNative.bluetooth(!!on)||"");if(on&&r){const h=$("l-dev-hint");h.dataset.keep="1";h.textContent=r}}catch{}}
+devList();
 mark("call");
 /* product maps */
 (async()=>{const j=await(await api("/api/products")).json(),box=$("m-list");
