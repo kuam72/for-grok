@@ -1,0 +1,33 @@
+# The Apple-silicon Mac package is sometimes missing from a desktop build because none of GitHub's
+# Apple-silicon machines was free ("The job was not acquired by Runner of type hosted"). This asks for
+# the missing part of the latest desktop build again, once an hour, until the download page has it.
+name: mac-retry
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Ask again for the Apple-silicon package if the download page still has an older one
+        run: |
+          notes=$(gh release view desktop-latest --json body -q .body 2>/dev/null || true)
+          all=$(printf '%s\n' "$notes" | grep -o '^fanyi-version: .*' | head -1 | sed 's/^fanyi-version: //')
+          mac=$(printf '%s\n' "$notes" | grep -o '^fanyi-version-mac: .*' | head -1 | sed 's/^fanyi-version-mac: //')
+          echo "download page: $all; Apple-silicon package: ${mac:-none}"
+          if [ -z "$all" ] || [ "$all" = "$mac" ]; then echo "nothing to do"; exit 0; fi
+          run=$(gh run list --workflow desktop.yml --branch main --limit 1 --json databaseId,status,conclusion -q '.[0] | "\(.databaseId) \(.status) \(.conclusion)"')
+          echo "latest desktop build: $run"
+          set -- $run
+          if [ "$2" != completed ]; then echo "it is still running"; exit 0; fi
+          if [ "$3" = success ]; then echo "it succeeded; the page will follow"; exit 0; fi
+          gh run rerun "$1" --failed
+          echo "asked for the missing part of build $1 again"
