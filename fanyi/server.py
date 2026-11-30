@@ -213,6 +213,7 @@ class Handler(BaseHTTPRequestHandler):
                 "android": bool(os.environ.get("FANYI_ANDROID")),
                 "platform": os.environ.get("FANYI_PLATFORM", ""),
                 "desktop": bool(os.environ.get("FANYI_DESKTOP")),
+                "wake": __import__("fanyi.wake", fromlist=["available"]).available(),
             })
         if url.path == "/api/products":
             return self._json({"products": products.as_dicts()})
@@ -256,6 +257,26 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": str(e)}, 413)
         route = url.path
 
+        if route == "/api/wake":       # a piece of microphone sound: was a spoken command in it?
+            from . import wake
+
+            if q.get("close"):
+                wake.close(q.get("sid", ""))
+                return self._json({"ok": True})
+            if q.get("prepare"):            # first use downloads the offline model; report progress
+                def work(send):
+                    try:
+                        wake.prepare(q.get("lang", "zh"), lambda m: send({"p": m}))
+                    except RuntimeError as e:
+                        raise TranslationError(str(e)) from e
+                    return {"ok": True}
+                return self._stream(work)
+            try:
+                return self._json(wake.feed(q.get("sid", "page"), raw, q.get("lang", "zh"), q.get("start", ""), q.get("stop", "")))
+            except TranslationError as e:
+                return self._json({"error": str(e)})
+            except Exception as e:
+                return self._json({"error": f"口令识别出错：{e}"})
         if route == "/api/quit":   # the packaged computer app has no window of its own to close
             if not os.environ.get("FANYI_DESKTOP"):
                 return self._json({"error": "只有电脑安装包可以从这里退出。"}, 400)

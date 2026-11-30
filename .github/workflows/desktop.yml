@@ -26,7 +26,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           # Only what fanyi needs is installed; the package itself is taken from this checkout.
-          python -m pip install . pyinstaller pillow
+          python -m pip install . pyinstaller pillow vosk
           python -m pip uninstall -y fanyi
           python desktop/make_icons.py
           $v = python desktop/version.py
@@ -36,7 +36,7 @@ jobs:
         shell: pwsh
         run: |
           python desktop/version.py windows-portable
-          python -m PyInstaller --noconfirm --onefile --windowed --name fanyi --icon desktop/fanyi.ico --paths . --collect-data fanyi --collect-submodules fanyi desktop/fanyi_app.py
+          python -m PyInstaller --noconfirm --onefile --windowed --name fanyi --icon desktop/fanyi.ico --paths . --collect-data fanyi --collect-submodules fanyi --collect-all vosk desktop/fanyi_app.py
           New-Item -ItemType Directory -Force out | Out-Null
           Move-Item dist\fanyi.exe out\fanyi.exe
           Get-Item out\fanyi.exe | Select-Object Name, Length
@@ -44,7 +44,7 @@ jobs:
         shell: pwsh
         run: |
           python desktop/version.py windows
-          python -m PyInstaller --noconfirm --windowed --name fanyi --icon desktop/fanyi.ico --paths . --collect-data fanyi --collect-submodules fanyi desktop/fanyi_app.py
+          python -m PyInstaller --noconfirm --windowed --name fanyi --icon desktop/fanyi.ico --paths . --collect-data fanyi --collect-submodules fanyi --collect-all vosk desktop/fanyi_app.py
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y | Select-Object -Last 3 }
           $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
@@ -132,11 +132,11 @@ jobs:
       - name: Build fanyi.app
         run: |
           python -m pip install --upgrade pip
-          python -m pip install . pyinstaller pillow
+          python -m pip install . pyinstaller pillow vosk
           python -m pip uninstall -y fanyi
           python desktop/make_icons.py
           version=$(python desktop/version.py mac)
-          python -m PyInstaller --noconfirm --windowed --name fanyi --icon desktop/fanyi.icns --paths . --osx-bundle-identifier app.fanyi.desktop --collect-data fanyi --collect-submodules fanyi desktop/fanyi_app.py
+          python -m PyInstaller --noconfirm --windowed --name fanyi --icon desktop/fanyi.icns --paths . --osx-bundle-identifier app.fanyi.desktop --collect-data fanyi --collect-submodules fanyi --collect-all vosk desktop/fanyi_app.py
           plist=dist/fanyi.app/Contents/Info.plist
           # No Dock icon: the app only starts a background process and opens the page.
           /usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$plist"
@@ -184,6 +184,29 @@ jobs:
           path: |
             fanyi-mac.dmg
             selftest-mac.txt
+
+  # Spoken commands with the real offline recogniser and a real model: synthetic speech in, commands out.
+  commands:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Hear "start translating" and "stop translating" in speech
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          python -m pip install -q . vosk
+          say() { printf '%s' "$1" > say.txt; ffmpeg -hide_banner -loglevel error -y -f lavfi -i "flite=textfile=say.txt:voice=slt" -ar 16000 -ac 1 -f s16le "$2"; }
+          say "Good morning. Please start translating now. Thank you." start.raw
+          say "The weather is nice today. We should go for a walk after lunch." other.raw
+          say "That is all for today. Stop translating please." stop.raw
+          export FANYI_DATA="$PWD/data"
+          for f in start other stop; do python -m fanyi.wake $f.raw en "start translating" "stop translating" | tee $f.txt; done
+          grep -q "hits=\['start'\]" start.txt
+          grep -q "hits=\[\]" other.txt
+          grep -q "hits=\['stop'\]" stop.txt
 
   publish:
     needs: [windows, mac]

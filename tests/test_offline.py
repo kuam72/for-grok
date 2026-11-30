@@ -266,3 +266,51 @@ def test_update_check_per_download(monkeypatch):
     assert got["error"] and got["page"].endswith("/releases") and not got["newer"]
     monkeypatch.setattr(update.urllib.request, "urlopen", lambda req, timeout=0: io.BytesIO(b'{"body": "no stamp"}'))
     assert "版本号" in update.check()["error"]
+
+
+def test_spoken_commands(monkeypatch, tmp_path):
+    """Sound goes to an offline recogniser piece by piece; a chosen phrase in what it hears is reported once."""
+    import json as js
+    import sys
+    import types
+
+    from fanyi import audio, wake
+
+    assert wake.match("请 开始 翻译 吧", ["开始翻译"]) == "开始翻译" and wake.match("我们开始吧", ["开始翻译"]) == ""
+    assert wake.match("Please start translating, now!", ["start translating"]) == "start translating"
+    assert wake.match("start translate in", ["start translating"]) == "start translating"      # one slip in a long phrase
+    assert wake.match("it is good", ["go"]) == "" and wake.match("结束", ["结束翻译"]) == ""        # too short, or only half said
+    assert wake.split_phrases("开始翻译，开始 翻译; go ahead") == ["开始翻译", "开始 翻译", "go ahead"]
+
+    # Stand-in for the vosk package: each recogniser "hears" a scripted line once enough sound has arrived.
+    script = [["", "开始", "开始 翻译"], ["", "今天 天气", "结束 翻译"]]
+    made = []
+
+    class Recognizer:
+        def __init__(self, model, rate):
+            assert rate == 16000 and model.path.endswith("vosk-model-small-cn-0.22")
+            self.lines, self.n = script[min(len(made), len(script) - 1)], 0
+            made.append(self)
+
+        def AcceptWaveform(self, pcm):
+            self.n += len(pcm)
+            return False
+
+        def PartialResult(self):
+            return js.dumps({"partial": self.lines[min(len(self.lines) - 1, self.n // 8000)]})
+
+    fake = types.SimpleNamespace(Model=lambda path: types.SimpleNamespace(path=path), KaldiRecognizer=Recognizer, SetLogLevel=lambda n: None)
+    monkeypatch.setitem(sys.modules, "vosk", fake)
+    monkeypatch.delenv("FANYI_ANDROID", raising=False)
+    monkeypatch.setenv("FANYI_DATA", str(tmp_path))
+    (tmp_path / "speech" / "vosk-model-small-cn-0.22" / "am").mkdir(parents=True)     # the model is "already downloaded"
+    assert wake.available() == "vosk" and wake.prepare("zh") == "ok"
+    assert audio.vosk_model("zh").parent == tmp_path / "speech"
+
+    piece = b"\0" * 8000
+    seen = [wake.feed("s1", piece, "zh", "开始翻译", "结束翻译") for _ in range(6)]
+    assert [(g["heard"], g["hit"]) for g in seen] == [("开始", ""), ("开始翻译", "start"), ("今天天气", ""), ("结束翻译", "stop"), ("今天天气", ""), ("结束翻译", "stop")]
+    assert len(made) == 3                                   # a fresh recogniser after each command, so it is not reported twice
+    wake.close("s1")
+    monkeypatch.setitem(sys.modules, "vosk", None)          # the package is not installed
+    assert wake.available() == "" and "error" in wake.feed("s2", piece, "zh", "a", "b")

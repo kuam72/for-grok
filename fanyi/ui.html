@@ -307,6 +307,7 @@ input[type=text]:focus,input[type=password]:focus,select:focus,.field>textarea:f
 /* iPhone and other phones with cut-outs: keep clear of the status bar, the Dynamic Island, the home indicator and, sideways, the notch */
 :root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+[hidden]{display:none!important}   /* an element marked hidden stays hidden whatever its class says about display */
 body{box-sizing:border-box;padding-top:var(--sat)}
 nav{padding-left:calc(12px + var(--sal));padding-bottom:max(20px,var(--sab))}
 main{padding-right:max(32px,var(--sar));padding-bottom:max(48px,calc(20px + var(--sab)))}
@@ -477,10 +478,11 @@ nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 </section>
 
 <section id="live">
-  <h1>实时语音翻译</h1><p class="sub">两种方式：像打电话一样连续对话，或者说一句翻一句。</p>
+  <h1>实时语音翻译</h1><p class="sub">像打电话一样连续对话，或者说一句翻一句；安卓版还能把收到的聊天消息翻译并念出来。</p>
   <div class="chips bar" id="l-mode" role="radiogroup" aria-label="方式">
     <label><input type="radio" name="l-mode" value="call" checked><span>通话模式（像打电话）</span></label>
     <label><input type="radio" name="l-mode" value="turn"><span>逐句模式</span></label>
+    <label><input type="radio" name="l-mode" value="msg"><span>读消息（WhatsApp 等）</span></label>
   </div>
   <div class="bar" id="l-dev">
     <label class="field">麦克风<select id="l-mic"><option value="">系统默认</option></select></label>
@@ -488,6 +490,15 @@ nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
     <label class="check" id="l-bt-f" hidden style="align-self:flex-end;min-height:42px"><input type="checkbox" id="l-bt">用蓝牙耳机 / 眼镜收音和出声</label>
     <button class="ghost" id="l-hud" type="button" style="align-self:flex-end;min-height:42px">字幕屏（眼镜、投屏）</button></div>
   <p class="hint" id="l-dev-hint" style="margin-top:-6px"></p>
+  <details class="howkey" id="wake-box"><summary>免手操作：说一句口令来开始和结束</summary>
+    <p>打开以后，fanyi 在这台设备上一直听这两句口令：说“开始口令”等于点上面的开始按钮，说“结束口令”等于点停止。识别在本机完成，不联网，声音不保存。第一次用要下载一个约 40 MB 的离线识别模型。</p>
+    <div class="bar"><label class="field" style="flex:1;min-width:150px">开始口令<input type="text" id="wk-on" placeholder="开始翻译"></label>
+      <label class="field" style="flex:1;min-width:150px">结束口令<input type="text" id="wk-off" placeholder="结束翻译"></label>
+      <label class="field">口令是哪种语言<select id="wk-lang"><option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option><option value="ru">Русский</option></select></label></div>
+    <div class="actions" style="margin:0 0 6px"><button class="ghost" id="wk-go" type="button">打开口令监听</button><span id="wk-status" class="hint"></span></div>
+    <p class="hint" id="wk-heard" hidden></p>
+    <p class="hint">口令可以写几种说法，用逗号隔开。打开监听后对着它说一遍，下面会显示它听成了什么；如果总是听成别的字，就把它听成的那句也加进口令里。请选不容易在平常说话里出现的词。</p>
+  </details>
   <div id="l-call">
     <div class="chips bar" id="k-role" role="radiogroup" aria-label="通话对象">
       <label><input type="radio" name="k-role" value="interpreter" checked><span>同声翻译员</span></label>
@@ -507,6 +518,15 @@ nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
       <label class="check" style="align-self:flex-end;height:42px"><input type="checkbox" id="l-speak">朗读译文</label></div>
     <div class="actions" style="margin:0 0 16px"><button class="primary" id="l-go">开始收听</button>
       <span class="meter" aria-hidden="true"><i id="l-level"></i></span><span id="l-status" class="hint"></span></div>
+  </div>
+  <div id="l-msg" style="display:none">
+    <p class="hint">手机收到聊天消息时，把它翻译出来显示在下面，也可以念给你听（连着蓝牙耳机或眼镜时就从那里出声）。只读取你下面勾选的应用的新消息通知；消息内容会发给你在“设置”里接入的大模型来翻译。fanyi 要一直开着才会读。</p>
+    <div id="m-need" class="card" style="max-width:none;margin-bottom:12px" hidden></div>
+    <div class="chips bar" id="m-apps" aria-label="读哪些应用的消息"></div>
+    <div class="bar"><label class="field">译成<input class="lang" id="m-to" type="text" list="langs" placeholder="自动（中↔英）"></label>
+      <label class="check" style="align-self:flex-end;min-height:42px"><input type="checkbox" id="m-speak" checked>念出译文</label>
+      <label class="check" style="align-self:flex-end;min-height:42px"><input type="checkbox" id="m-who" checked>先说是谁发的</label></div>
+    <div class="actions" style="margin:0 0 16px"><button class="primary" id="m-go">开始读消息</button><span id="m-status" class="hint"></span></div>
   </div>
   <div class="pane" style="min-height:300px"><div class="out" id="l-out" data-ph="开始后，原话和译文会显示在这里" aria-live="polite"></div>
     <div class="foot"><span class="grow"></span><button class="ghost" id="l-clear">清空</button><button class="ghost" data-copy="l-out">复制</button></div></div>
@@ -882,7 +902,8 @@ $("l-go").onclick=async()=>{const b=$("l-go"),st=$("l-status"),mt=document.query
   catch(e){st.className="err";st.textContent=devErr(e,"麦克风")}};
 $("l-clear").onclick=()=>$("l-out").textContent="";
 $("k-role").onchange=()=>$("k-langs").style.display=picked("k-role")=="assistant"?"none":"flex";
-$("l-mode").onchange=()=>{const c=picked("l-mode")=="call";$("l-call").style.display=c?"block":"none";$("l-turn").style.display=c?"none":"block"};
+$("l-mode").onchange=()=>{const m=picked("l-mode");$("l-call").style.display=m=="call"?"block":"none";$("l-turn").style.display=m=="turn"?"block":"none";$("l-msg").style.display=m=="msg"?"block":"none";
+  $("l-dev").style.display=m=="msg"?"none":"";$("l-dev-hint").style.display=m=="msg"?"none":"";if(m=="msg")msgSetup()};
 
 /* call: speech-to-speech over WebRTC */
 let call=null;
@@ -1041,6 +1062,62 @@ function sinkTo(node){const id=load("dev.spk");try{if(id&&node&&node.setSinkId)n
 function btRoute(on){if(!(window.FanyiNative&&FanyiNative.bluetooth))return;if(on&&load("dev.bt")!=="1")return;
   try{const r=String(FanyiNative.bluetooth(!!on)||"");if(on&&r){const h=$("l-dev-hint");h.dataset.keep="1";h.textContent=r}}catch{}}
 devList();
+
+/* ---- read chat messages that arrive as notifications (the Android app only) ---- */
+const MSG_APPS=[["com.whatsapp","WhatsApp"],["com.whatsapp.w4b","WhatsApp Business"],["com.tencent.mm","微信"],["org.telegram.messenger","Telegram"],["jp.naver.line.android","LINE"],
+  ["com.facebook.orca","Messenger"],["com.instagram.android","Instagram"],["com.kakao.talk","KakaoTalk"],["com.viber.voip","Viber"],["com.google.android.apps.messaging","短信"]];
+let msgTimer=0;
+const msgNative=()=>window.FanyiNative&&FanyiNative.messages?FanyiNative:null;
+function msgSetup(){const box=$("m-apps"),need=$("m-need"),nat=msgNative();
+  if(!box.children.length){const on=(load("msg.apps")||"com.whatsapp,com.whatsapp.w4b").split(",");
+    for(const[pkg,name]of MSG_APPS){const l=el("label"),i=document.createElement("input");i.type="checkbox";i.value=pkg;i.checked=on.includes(pkg);l.append(i,el("span","",name));box.append(l)}
+    box.onchange=()=>{save("msg.apps",[...box.querySelectorAll("input:checked")].map(i=>i.value).join(","));if(msgTimer&&nat)nat.watchApps(load("msg.apps"))};
+    $("m-to").value=load("msg.to");$("m-to").onchange=()=>save("msg.to",$("m-to").value)}
+  need.textContent="";need.hidden=true;$("m-go").disabled=false;
+  if(!nat){need.hidden=false;need.append(el("p","","读消息只有安卓版的 fanyi 能做：它靠读取手机的消息通知。电脑上和 iPhone 上没有这个通道。"));$("m-go").disabled=true;return}
+  if(!nat.notifyAccess()){need.hidden=false;need.append(el("p","","还差一步：要在手机的系统设置里允许 fanyi 读取通知。点下面的按钮，在列表里找到 fanyi 并打开开关，再回到这里。"));
+    const b=el("button","ghost","去打开“通知使用权”");b.type="button";b.onclick=()=>nat.openNotifyAccess();need.append(b)}}
+async function msgShow(m){const name=(MSG_APPS.find(a=>a[0]==m.app)||[0,m.app])[1],row=document.createElement("div");row.className="turn";
+  const a=el("div","src",name+(m.from?" · "+m.from:"")+"："+m.text),b=el("div","dst");row.append(a,b);$("l-out").append(row);row.scrollIntoView({block:"nearest"});
+  try{await stream("/api/translate",{text:m.text,target:$("m-to").value,style:"chat"},x=>{if(x.t)b.append(x.t)});
+    if($("m-speak").checked)speak(($("m-who").checked&&m.from?m.from+"： ":"")+b.textContent,TTS[$("m-to").value.trim().toLowerCase()]||"")}
+  catch(e){b.className="dst err";b.textContent=plain(e)}}
+function msgStop(){clearInterval(msgTimer);msgTimer=0;const nat=msgNative();if(nat)nat.watchApps("");$("m-go").textContent="开始读消息";$("m-go").classList.remove("rec");$("m-status").textContent=""}
+$("m-go").onclick=()=>{const nat=msgNative(),st=$("m-status");if(msgTimer)return msgStop();if(!nat)return;
+  if(!nat.notifyAccess()){msgSetup();st.className="err";st.textContent="还没有允许 fanyi 读取通知，见上面的说明。";return}
+  const apps=load("msg.apps")||"com.whatsapp,com.whatsapp.w4b";if(!apps){st.className="err";st.textContent="请至少勾选一个应用。";return}
+  nat.watchApps(apps);nat.messages();   /* start clean: only messages from now on */
+  let chain=Promise.resolve();msgTimer=setInterval(()=>{let list=[];try{list=JSON.parse(nat.messages()||"[]")}catch{}for(const m of list)chain=chain.then(()=>msgShow(m))},1500);
+  $("m-go").textContent="停止";$("m-go").classList.add("rec");st.className="hint";st.textContent="正在等新消息…";msgSetup()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&picked("l-mode")=="msg")msgSetup()});
+
+/* ---- spoken commands: "start translating" / "stop translating", recognised on this device ---- */
+let wakeOn=null;
+const wakeBusy=()=>!!(call||live||msgTimer);
+function wakeAct(kind){const b=$({call:"k-go",turn:"l-go",msg:"m-go"}[picked("l-mode")]||"k-go");if(!b||b.disabled)return false;if((kind=="start"&&!wakeBusy())||(kind=="stop"&&wakeBusy())){b.click();return true}return false}
+function wakeStop(msg){if(wakeOn){const w=wakeOn;wakeOn=null;w.stop()}const b=$("wk-go");b.textContent="打开口令监听";b.classList.remove("rec");b.disabled=false;$("wk-heard").hidden=true;
+  if(msg!==undefined){$("wk-status").className=/出错|不能|没有|失败/.test(msg)?"err":"hint";$("wk-status").textContent=msg}}
+async function wakeStart(){const st=$("wk-status"),lang=$("wk-lang").value,sid="w"+Math.random().toString(36).slice(2,10);
+  const start=$("wk-on").value.trim()||$("wk-on").placeholder,stop=$("wk-off").value.trim()||$("wk-off").placeholder;
+  st.className="hint";st.textContent="正在准备离线识别…";
+  await stream("/api/wake?"+qs({prepare:1,lang}),"",m=>{if(m.p)st.textContent=m.p},true);
+  const id=load("dev.mic"),mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1,...(id?{deviceId:{ideal:id}}:{})}});
+  const ctx=new AudioContext({sampleRate:16000}),src=ctx.createMediaStreamSource(mic),proc=ctx.createScriptProcessor(4096,1,1),mute=ctx.createGain();mute.gain.value=0;
+  src.connect(proc);proc.connect(mute);mute.connect(ctx.destination);let waiting=0,dead=false,quietTill=0;
+  proc.onaudioprocess=async e=>{if(dead||waiting>3)return;const f=e.inputBuffer.getChannelData(0),pcm=new Int16Array(f.length);for(let i=0;i<f.length;i++)pcm[i]=Math.max(-1,Math.min(1,f[i]))*32767;
+    waiting++;try{const r=await(await api("/api/wake?"+qs({sid,lang,start,stop}),{method:"POST",body:pcm.buffer})).json();
+      if(dead)return;if(r.error){wakeStop("口令监听出错："+r.error);return}
+      if(r.heard){const h=$("wk-heard");h.hidden=false;h.textContent="听到："+r.heard}
+      if(r.hit&&performance.now()>quietTill&&wakeAct(r.hit)){quietTill=performance.now()+1200;   /* the tail of the same words must not undo it */
+        st.textContent=r.hit=="start"?"听到开始口令":"听到结束口令";setTimeout(()=>{if(wakeOn)st.textContent="正在听口令…"},2500)}}
+    catch(err){if(!dead)wakeStop("口令监听出错："+plain(err))}finally{waiting--}};
+  wakeOn={stop(){dead=true;try{proc.disconnect();src.disconnect();ctx.close()}catch{}mic.getTracks().forEach(t=>t.stop());api("/api/wake?"+qs({sid,close:1}),{method:"POST",body:""}).catch(()=>{})}};
+  st.textContent="正在听口令…"}
+$("wk-go").onclick=async()=>{const b=$("wk-go");if(wakeOn)return wakeStop("");b.disabled=true;
+  try{await wakeStart();b.textContent="关闭口令监听";b.classList.add("rec")}catch(e){wakeStop((e.name&&e.name!="Error")?devErr(e,"麦克风"):"口令监听没有打开："+e.message)}finally{b.disabled=false}};
+for(const[id,key]of[["wk-on","wake.on"],["wk-off","wake.off"],["wk-lang","wake.lang"]]){const e=$(id);if(load(key))e.value=load(key);e.onchange=()=>{save(key,e.value);
+  if(id=="wk-lang"){const en=e.value!="zh";$("wk-on").placeholder=en?"start translating":"开始翻译";$("wk-off").placeholder=en?"stop translating":"结束翻译"}if(wakeOn){wakeStop("");$("wk-go").click()}}}
+if($("wk-lang").value!="zh"){$("wk-on").placeholder="start translating";$("wk-off").placeholder="stop translating"}
 mark("call");
 /* product maps */
 (async()=>{const j=await(await api("/api/products")).json(),box=$("m-list");
@@ -1262,7 +1339,7 @@ mark("code");
 /* settings and updates */
 const ROLES={text:["大脑","翻译、写代码、回答你"],vision:["眼睛","看图片和摄像头画面"],speech:["耳朵","把语音转成文字"],realtime:["实时通话","像打电话一样对话"]};
 async function refresh(){const s=await(await api("/api/state")).json();PROV=s.providers;ST=s;
-  $("ver").textContent=s.version;$("s-ver").textContent=s.version_label||s.version;$("quit-row").hidden=!s.desktop;$("banner").style.display=s.configured?"none":"block";
+  $("ver").textContent=s.version;$("s-ver").textContent=s.version_label||s.version;$("quit-row").hidden=!s.desktop;$("wake-box").hidden=!s.wake;$("banner").style.display=s.configured?"none":"block";
   $("a-whisper").closest("label").style.display=(s.settings.speech_model||s.android)?"none":"flex";roadShow();
   document.querySelectorAll(".sp-local").forEach(e=>e.style.display=s.settings.speech_model?"none":"flex");   /* the language only matters for on-device recognition */
   if(s.android)document.querySelectorAll(".sp-local option[value='']").forEach(o=>o.textContent="自动（按中文）");

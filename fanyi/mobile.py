@@ -55,3 +55,10 @@ def selftest_speech(audio_path: str, language: str = "en") -> str:
         return f"ok [{lang}] " + " | ".join(f"{s.start:.1f}-{s.end:.1f} {s.text}" for s in segments)
     except Exception as e:
         return f"FAILED {type(e).__name__}: {e}"
+
+
+def selftest_wake(pcm_path: str, start: str, stop: str = "", language: str = "en") -> str:
+    """Listen for a spoken command in a recording; used by the automated emulator test."""
+    from . import wake
+
+    return wake.selftest(pcm_path, language, start, stop)

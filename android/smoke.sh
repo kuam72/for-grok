@@ -33,6 +33,24 @@ if [ -f speech-test.webm ]; then
     adb shell pidof app.fanyi >/dev/null || { echo "app died during speech test" >> smoke-events.txt; break; }
   done
 fi
+# Chat messages and spoken commands: give fanyi notification access, restart it in test mode, post a notification
+# the way a chat app would, and let it listen to a recording that contains the start command.
+adb shell cmd notification allow_listener app.fanyi/app.fanyi.NotifyListener
+extras="--ez selftest_notify true"
+if [ -f wake-test.raw ]; then
+  adb push wake-test.raw /data/local/tmp/wake-test.raw
+  adb shell run-as app.fanyi cp /data/local/tmp/wake-test.raw files/wake-test.raw
+  extras="$extras --es selftest_wake /data/user/0/app.fanyi/files/wake-test.raw --es selftest_wake_start 'start translating' --es selftest_wake_stop 'stop translating'"
+fi
+adb shell am force-stop app.fanyi
+adb shell "am start -W -n app.fanyi/.MainActivity $extras"
+for i in $(seq 1 12); do sleep 5; adb logcat -d -s fanyi:I | grep -q "selftest notify:" && break; done
+adb shell "cmd notification post -t 'Maria' fanyitest 'Hola como estas'" || echo "could not post the test notification" >> smoke-events.txt
+for i in $(seq 1 24); do
+  sleep 5
+  log=$(adb logcat -d -s fanyi:I)
+  echo "$log" | grep -q "message kept from" && { [ ! -f wake-test.raw ] || echo "$log" | grep -q "selftest wake:"; } && break
+done
 adb logcat -d -v brief > logcat-full.txt
 {
   echo "screen: $size, alive checks passed: $alive"
@@ -43,6 +61,10 @@ adb logcat -d -v brief > logcat-full.txt
   grep -E "^./fanyi" logcat-full.txt | tail -20
   echo "--- offline speech (spoken: good morning everyone, the meeting will start at ten o clock)"
   grep -E "selftest speech:|fanyi selftest:" logcat-full.txt | cut -c1-400 | tail -6
+  echo "--- chat message read from a notification (posted: Maria / Hola como estas)"
+  grep -E "notification access is on|selftest notify:|message kept from" logcat-full.txt | cut -c1-240 | tail -4
+  echo "--- spoken command (spoken: good morning, please start translating now, thank you)"
+  grep -E "selftest wake:" logcat-full.txt | cut -c1-300 | tail -2
   echo "--- crashes"
   grep -E "FATAL EXCEPTION|AndroidRuntime" -A 14 logcat-full.txt | head -70
   echo "--- kills"

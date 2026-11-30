@@ -2,13 +2,18 @@ package app.fanyi
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ComponentName
 import android.content.ContentValues
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.util.Log
 import android.view.Gravity
@@ -65,6 +70,73 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun speaking(): Boolean = tts?.isSpeaking ?: false
+
+        /**
+         * Send the microphone and the sound through a connected Bluetooth headset (earphones, glasses with earphones),
+         * or back to the phone. Returns a sentence for the user saying what happened.
+         */
+        @Suppress("DEPRECATION")
+        @JavascriptInterface
+        fun bluetooth(on: Boolean): String {
+            val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+            return try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    if (!on) {
+                        audio.clearCommunicationDevice()
+                        audio.mode = AudioManager.MODE_NORMAL
+                        return ""
+                    }
+                    val headset = audio.availableCommunicationDevices.firstOrNull {
+                        it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+                    } ?: return "没有找到已连接的蓝牙耳机或眼镜，声音仍然走手机。请先在手机的蓝牙设置里连上它。"
+                    audio.mode = AudioManager.MODE_IN_COMMUNICATION
+                    if (audio.setCommunicationDevice(headset)) "已改用蓝牙设备收音和出声：${headset.productName}"
+                    else "没能切到蓝牙设备，声音仍然走手机。"
+                } else {
+                    if (!on) {
+                        audio.stopBluetoothSco()
+                        audio.isBluetoothScoOn = false
+                        audio.mode = AudioManager.MODE_NORMAL
+                        return ""
+                    }
+                    if (!audio.isBluetoothScoAvailableOffCall) return "这台手机不支持在通话以外使用蓝牙麦克风。"
+                    audio.mode = AudioManager.MODE_IN_COMMUNICATION
+                    audio.startBluetoothSco()
+                    audio.isBluetoothScoOn = true
+                    "已请求改用蓝牙耳机；如果没有连着蓝牙设备，声音仍然走手机。"
+                }
+            } catch (e: Exception) {
+                "切换到蓝牙没有成功：${e.message}"
+            }
+        }
+
+        /** Whether the user has let fanyi read notifications (system settings, "notification access"). */
+        @JavascriptInterface
+        fun notifyAccess(): Boolean {
+            val on = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
+            return on.split(":").any { ComponentName.unflattenFromString(it)?.packageName == packageName }
+        }
+
+        @JavascriptInterface
+        fun openNotifyAccess() {
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "请在系统设置里搜索“通知使用权”，把 fanyi 打开。", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        /** The apps whose messages are kept, as package names separated by commas; an empty string stops keeping any. */
+        @JavascriptInterface
+        fun watchApps(packages: String) {
+            Inbox.watch(packages.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet())
+        }
+
+        /** New messages since the last call, as a JSON list of {app, from, text, time}. */
+        @JavascriptInterface
+        fun messages(): String = Inbox.take()
     }
 
     override fun onDestroy() {
@@ -185,6 +257,20 @@ class MainActivity : ComponentActivity() {
                 val address = Python.getInstance().getModule("fanyi.mobile")
                     .callAttr("start", filesDir.absolutePath).toString()
                 Log.i("fanyi", "server started at $address")
+                // Used only by the automated test: keep the notifications the test posts, and say so in the log.
+                if (intent.getBooleanExtra("selftest_notify", false)) {
+                    Inbox.logEach = true
+                    Inbox.watch(setOf("com.android.shell"))
+                    Log.i("fanyi", "selftest notify: access=${Speaker().notifyAccess()}")
+                }
+                // Used only by the automated test: listen for a spoken command in a recording.
+                intent.getStringExtra("selftest_wake")?.let { path ->
+                    thread {
+                        val result = Python.getInstance().getModule("fanyi.mobile")
+                            .callAttr("selftest_wake", path, intent.getStringExtra("selftest_wake_start") ?: "", intent.getStringExtra("selftest_wake_stop") ?: "").toString()
+                        Log.i("fanyi", "selftest wake: $result")
+                    }
+                }
                 // Used only by the automated test: recognise one audio file offline and log the text.
                 intent.getStringExtra("selftest_speech")?.let { path ->
                     thread {

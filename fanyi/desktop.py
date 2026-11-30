@@ -122,6 +122,12 @@ def selftest(out: str) -> int:
 
         return "Word, PDF, live calls and phone access are packed in"
 
+    def commands() -> str:
+        from . import wake
+
+        return "offline recogniser packed in" if wake.available() else "no offline recogniser in this package (spoken commands are hidden)"
+
+    check("commands", commands)
     check("content", content)
     check("page", page)
     check("documents", documents)

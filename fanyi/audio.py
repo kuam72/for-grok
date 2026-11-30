@@ -67,8 +67,11 @@ def vosk_model(language: str, notify: Optional[Callable[[str], None]] = None) ->
 
     name = VOSK_MODELS.get(language)
     if not name:
-        raise TranslationError(f"手机上的离线识别暂不支持这种语言（{language}）。可在设置里填一个云端语音密钥。")
-    root = Path(os.environ.get("FANYI_DATA") or ".") / "speech"
+        raise TranslationError(f"离线识别暂不支持这种语言（{language}）。可在设置里填一个云端语音密钥。")
+    from . import config
+
+    # On a phone the app's own folder; on a computer next to the settings file.
+    root = Path(os.environ.get("FANYI_DATA") or config.config_path().parent) / "speech"
     target = root / name
     if (target / "am").is_dir() or (target / "conf").is_dir():
         return target

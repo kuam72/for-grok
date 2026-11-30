@@ -11,6 +11,7 @@ dependencies = ["python-docx>=1.1", "pypdf>=4.0", "websockets>=13", "cryptograph
 
 [project.optional-dependencies]
 audio = ["faster-whisper>=1.0"]
+commands = ["vosk>=0.3.45"]      # spoken "start" / "stop" commands, recognised offline
 
 [project.scripts]
 fanyi = "fanyi.cli:main"

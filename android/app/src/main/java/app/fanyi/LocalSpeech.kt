@@ -51,6 +51,42 @@ object LocalSpeech {
         return JSONObject().put("segments", segments).toString()
     }
 
+    private var wakeModel: Model? = null
+    private var wakeModelDir = ""
+    private var wakeRecognizer: Recognizer? = null
+
+    /**
+     * Streaming recognition for spoken commands: takes the next piece of 16 kHz, 16-bit, one-channel sound
+     * and returns {"text", "final"} with what has been heard so far in the current utterance.
+     */
+    @JvmStatic
+    @Synchronized
+    fun wakeFeed(modelDir: String, pcm: ByteArray, reset: Boolean): String {
+        if (wakeModel == null || wakeModelDir != modelDir) {
+            wakeClose()
+            wakeModel = Model(modelDir)
+            wakeModelDir = modelDir
+        }
+        if (reset) {
+            wakeRecognizer?.close()
+            wakeRecognizer = null
+        }
+        val recognizer = wakeRecognizer ?: Recognizer(wakeModel, 16000f).also { wakeRecognizer = it }
+        val done = recognizer.acceptWaveForm(pcm, pcm.size)
+        val heard = JSONObject(if (done) recognizer.result else recognizer.partialResult)
+        return JSONObject().put("text", heard.optString(if (done) "text" else "partial")).put("final", done).toString()
+    }
+
+    @JvmStatic
+    @Synchronized
+    fun wakeClose() {
+        wakeRecognizer?.close()
+        wakeRecognizer = null
+        wakeModel?.close()
+        wakeModel = null
+        wakeModelDir = ""
+    }
+
     private fun decodeTo16kMono(path: String, sink: (ShortArray, Int) -> Unit) {
         val extractor = MediaExtractor()
         extractor.setDataSource(path)
