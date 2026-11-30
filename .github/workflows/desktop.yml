@@ -121,19 +121,22 @@ jobs:
             out/fanyi-setup.exe
             selftest-windows.txt
 
-  # Two packages: Apple-silicon Macs and Intel Macs. The Apple-silicon build machines are sometimes
-  # unavailable; when that build is missing, the publish step keeps the previous package of that kind.
+  # Two packages: Apple-silicon Macs and Intel Macs. The Apple-silicon build machines are often
+  # unavailable (the job waits a quarter of an hour and is cancelled), so that package is built on two
+  # kinds of machine at once and the publish step takes whichever came through; when neither did, it
+  # keeps the previous package of that kind.
   mac:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {name: mac, os: macos-15, file: fanyi-mac.dmg}      # Apple silicon; the newest image's machines were never free
-          - {name: mac-intel, os: macos-15-intel, file: fanyi-mac-intel.dmg}
+          - {name: mac, channel: mac, os: macos-15, file: fanyi-mac.dmg}
+          - {name: mac-second, channel: mac, os: macos-26, file: fanyi-mac.dmg}
+          - {name: mac-intel, channel: mac-intel, os: macos-15-intel, file: fanyi-mac-intel.dmg}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
-      CHANNEL: ${{ matrix.name }}
+      CHANNEL: ${{ matrix.channel }}
       DMG: ${{ matrix.file }}
     steps:
       - uses: actions/checkout@v4
@@ -244,8 +247,13 @@ jobs:
           stamps=""; missing=""
           for kind in mac mac-intel; do
             if [ "$kind" = mac ]; then dmg=fanyi-mac.dmg; else dmg=fanyi-mac-intel.dmg; fi
-            if [ -f "out/$kind/$dmg" ] && grep -q "^OK" "out/$kind/selftest-mac.txt" 2>/dev/null && grep -q "page served by the background process: yes" "out/$kind/selftest-mac.txt"; then
-              files="$files out/$kind/$dmg"; stamps="${stamps}fanyi-version-${kind}: ${now}"$'\n'
+            good=""
+            for dir in "$kind" "$kind-second"; do      # the same package built on a second kind of machine
+              if [ -z "$good" ] && [ -f "out/$dir/$dmg" ] && grep -q "^OK" "out/$dir/selftest-mac.txt" 2>/dev/null && grep -q "page served by the background process: yes" "out/$dir/selftest-mac.txt"; then good=$dir; fi
+            done
+            if [ -n "$good" ]; then
+              files="$files out/$good/$dmg"; stamps="${stamps}fanyi-version-${kind}: ${now}"$'\n'
+              cp "out/$good/selftest-mac.txt" "result-$kind.txt"
             else
               missing="$missing $kind"
               was=$(printf '%s\n' "$old_notes" | grep -o "^fanyi-version-${kind}: .*" | head -1 || true)
@@ -278,7 +286,7 @@ jobs:
             echo
             echo '```'
             echo "Windows: ${{ needs.windows.result }}"; cat out/windows/selftest-windows.txt 2>/dev/null || echo "no result"
-            for kind in mac mac-intel; do echo "$kind:"; cat "out/$kind/selftest-mac.txt" 2>/dev/null || echo "not built this time"; done
+            for kind in mac mac-intel; do echo "$kind:"; cat "result-$kind.txt" 2>/dev/null || echo "not built this time"; done
             echo '```'
           } > notes.txt
           cat notes.txt
