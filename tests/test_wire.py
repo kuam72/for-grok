@@ -557,3 +557,132 @@ def test_recording_comes_back_with_timed_lines(llm, monkeypatch):
         assert "error" in save({"name": "x.srt", "text": "  "})
     finally:
         httpd.shutdown()
+
+
+def test_doubao_voice_call_through_the_bridge(monkeypatch, tmp_path):
+    """The page's call events reach a stand-in for the Doubao voice service as its binary frames, and come back as page events."""
+    import asyncio, base64, gzip, json, threading
+
+    from websockets.asyncio.client import connect
+    from websockets.asyncio.server import serve
+
+    from fanyi import bridge, config, doubao
+
+    # The two byte examples printed in the interface description.
+    assert list(doubao.frame(doubao.START_CONNECTION, {})) == [17, 20, 16, 0, 0, 0, 0, 1, 0, 0, 0, 2, 123, 125]
+    sid = "75a6126e-427f-49a1-a2c1-621143cb9db3"
+    want = [17, 20, 16, 0, 0, 0, 0, 100, 0, 0, 0, 36] + list(sid.encode()) + [0, 0, 0, 60]
+    got = doubao.frame(doubao.START_SESSION, {"dialog": {"bot_name": "豆包", "dialog_id": "", "extra": None}}, sid)
+    assert list(got[:len(want)]) == want and len(got) == len(want) + 60
+    assert doubao.split_key(" 1234567890 ,tok-EN_x ") == ("1234567890", "tok-EN_x") and doubao.split_key("123：abc") == ("123", "abc")
+    with pytest.raises(ValueError):
+        doubao.split_key("only-one-thing")
+    audio = doubao.frame(doubao.AUDIO, b"\x01\x02", sid, audio=True)
+    assert audio[1] == 0x24 and audio[2] == 0 and audio.endswith(b"\x00\x00\x00\x02\x01\x02")
+
+    def reply(event, body, kind=doubao.FULL_SERVER, packed=False, session=sid):
+        raw = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
+        if packed:
+            raw = gzip.compress(raw)
+        ser = doubao.RAW if isinstance(body, bytes) else doubao.JSON_
+        s = session.encode()
+        return bytes([0x11, (kind << 4) | 4, (ser << 4) | (1 if packed else 0), 0]) + event.to_bytes(4, "big") + len(s).to_bytes(4, "big") + s + len(raw).to_bytes(4, "big") + raw
+
+    assert doubao.parse(reply(550, {"content": "你好"}, packed=True)) == {"event": 550, "payload": {"content": "你好"}}
+    assert doubao.parse(reply(352, b"\x00\x01", kind=doubao.AUDIO_SERVER)) == {"event": 352, "payload": b"\x00\x01"}
+    err = bytes([0x11, 0xF0, 0x10, 0]) + (45000003).to_bytes(4, "big") + (17).to_bytes(4, "big") + b'{"error": "idle"}'
+    assert doubao.parse(err) == {"error": "idle", "code": 45000003}
+
+    seen = {"headers": None, "events": [], "session": None, "audio": b"", "start": None}
+    ready, port = threading.Event(), {}
+
+    async def service(ws):
+        seen["headers"] = dict(ws.request.headers)
+        if ws.request.headers.get("X-Api-Access-Key") != "good-token":
+            return await ws.close(4401, "bad token")
+        async for raw in ws:
+            event = int.from_bytes(raw[4:8], "big")
+            seen["events"].append(event)
+            if event == 1:
+                await ws.send(reply(50, {}, session="conn-1"))
+            elif event == 100:
+                n = int.from_bytes(raw[8:12], "big")
+                seen["session"] = raw[12:12 + n].decode()
+                size = int.from_bytes(raw[12 + n:16 + n], "big")
+                seen["start"] = json.loads(raw[16 + n:16 + n + size])
+                await ws.send(reply(150, {"dialog_id": "d1"}, session=seen["session"]))
+            elif event == 200:
+                n = int.from_bytes(raw[8:12], "big")
+                first = not seen["audio"]
+                seen["audio"] += raw[16 + n:]
+                if first:     # one spoken turn: heard, recognised, answered in text and sound, finished
+                    s = seen["session"]
+                    await ws.send(reply(450, {"question_id": "q"}, session=s))
+                    await ws.send(reply(451, {"results": [{"text": "你", "is_interim": True}]}, session=s))
+                    await ws.send(reply(451, {"results": [{"text": "你好吗", "is_interim": False}]}, packed=True, session=s))
+                    await ws.send(reply(550, {"content": "How are "}, session=s))
+                    await ws.send(reply(550, {"content": "you?"}, session=s))
+                    await ws.send(reply(352, b"\x10\x00\x20\x00", kind=doubao.AUDIO_SERVER, session=s))
+                    await ws.send(reply(359, {"status_code": "20000000"}, session=s))
+
+    def run():
+        async def main():
+            server = await serve(service, "127.0.0.1", 0, max_size=None)
+            port["n"] = server.sockets[0].getsockname()[1]
+            ready.set()
+            await server.serve_forever()
+        asyncio.run(main())
+
+    threading.Thread(target=run, daemon=True).start()
+    assert ready.wait(5)
+    fake = f"ws://127.0.0.1:{port['n']}/api/v3/realtime/dialogue"
+    for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setenv("FANYI_CONFIG", str(tmp_path / "cfg.json"))
+    monkeypatch.setenv("FANYI_DOUBAO_WS_URL", fake)
+
+    assert doubao.check("app-1 good-token", fake) == "OK"
+    with pytest.raises(RuntimeError):
+        doubao.check("app-1 wrong", fake)
+
+    assert seen["events"] == [1, 2]                      # the check opened and closed a connection, nothing more
+    seen["events"].clear()
+    config.save({"keys": {"doubao_voice": "app-1 good-token"}})
+    s = config.resolve()
+    assert s["realtime_provider"] == "doubao_voice" and s["realtime_model"] == "1.2.1.1"       # the only realtime key saved
+    bridge_port = bridge.start("127.0.0.1", 0, "tok", lambda q: "Interpret between 中文 and English.")
+
+    async def page():
+        got = []
+        async with connect(f"ws://127.0.0.1:{bridge_port}/?k=tok&a=中文&b=English") as ws:
+            await ws.send(json.dumps({"type": "input_image_buffer.append", "image": "xx"}))
+            await ws.send(json.dumps({"type": "input_audio_buffer.append", "audio": base64.b64encode(b"\x01\x00\x02\x00").decode()}))
+            while not any(m["type"] == "response.done" for m in got):
+                got.append(json.loads(await asyncio.wait_for(ws.recv(), 5)))
+        return got
+
+    events = asyncio.run(page())
+    kinds = [m["type"] for m in events]
+    assert kinds == ["notice", "input_audio_buffer.speech_started", "conversation.item.input_audio_transcription.completed",
+                     "response.audio_transcript.delta", "response.audio_transcript.delta", "response.audio.delta", "response.done"], kinds
+    assert events[2]["transcript"] == "你好吗" and "".join(m["delta"] for m in events[3:5]) == "How are you?"
+    assert base64.b64decode(events[5]["delta"]) == b"\x10\x00\x20\x00" and "摄像头" in events[0]["message"]
+    h = {k.lower(): v for k, v in seen["headers"].items()}
+    assert h["x-api-app-id"] == "app-1" and h["x-api-resource-id"] == "volc.speech.dialog" and h["x-api-app-key"] == "PlgvMymc7f3tQnJ6"
+    assert seen["audio"] == b"\x01\x00\x02\x00" and seen["events"][:3] == [1, 100, 200]
+    start = seen["start"]
+    assert start["tts"]["audio_config"] == {"channel": 1, "format": "pcm_s16le", "sample_rate": 24000}
+    assert start["dialog"]["system_role"].startswith("Interpret") and start["dialog"]["extra"]["model"] == "1.2.1.1"
+    import time
+    for _ in range(30):               # hanging up ends the session properly
+        if 102 in seen["events"]:
+            break
+        time.sleep(0.1)
+    assert 102 in seen["events"]
+
+    async def bad_page():
+        config.save({"keys": {"doubao_voice": "just-one"}})
+        async with connect(f"ws://127.0.0.1:{bridge_port}/?k=tok") as ws:
+            return json.loads(await asyncio.wait_for(ws.recv(), 5))
+
+    assert "空格" in asyncio.run(bad_page())["error"]["message"]

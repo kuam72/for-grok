@@ -493,7 +493,7 @@ nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
       <label><input type="radio" name="k-role" value="interpreter" checked><span>同声翻译员</span></label>
       <label><input type="radio" name="k-role" value="assistant"><span>和 AI 聊天</span></label>
     </div>
-    <p class="hint">直接说话，对方实时用语音回应，可以随时插话。在“设置 → 实时通话”里选通义千问或 OpenAI。请戴耳机以免回声。</p>
+    <p class="hint">直接说话，对方实时用语音回应，可以随时插话。在“设置 → 实时通话”里选通义千问、OpenAI 或豆包实时语音。请戴耳机以免回声。</p>
     <div class="bar" id="k-langs"><label class="field">我说<input class="lang" id="k-a" type="text" list="langs" placeholder="中文"></label>
       <label class="field">对方说<input class="lang" id="k-b" type="text" list="langs" placeholder="English"></label></div>
     <div class="actions" style="margin:0 0 16px"><button class="primary" id="k-go">开始通话</button>
@@ -943,6 +943,7 @@ async function qwenStart(mic,cam){
     else if(m.type=="conversation.item.input_audio_transcription.completed")rows.heard(m.transcript);
     else if(m.type=="input_audio_buffer.speech_started")hush();   /* the caller interrupted */
     else if(m.type=="response.done")rows.done();
+    else if(m.type=="notice"){const s=$("k-status");s.className="hint";s.textContent=m.message||""}
     else if(m.type=="error")callErr((m.error&&m.error.message)||"通话出错")};
   ws.onclose=()=>{if(call)callStop($("k-status").className=="err"?undefined:"通话已结束")};
   return()=>{clearInterval(camTimer);proc.disconnect();src.disconnect();inCtx.close();hush();outCtx.close();ws.onclose=null;ws.close()}}
@@ -950,7 +951,7 @@ async function callStart(){
   const mic=await getMic({echoCancellation:true,noiseSuppression:true,channelCount:1});
   let cam;try{cam=await openCam()}catch(e){mic.getTracks().forEach(t=>t.stop());throw new Error("无法打开摄像头："+e.message)}
   const off=()=>{mic.getTracks().forEach(t=>t.stop());cam.close();btRoute(false)};
-  try{const end=await(ST.settings.realtime_provider=="qwen"?qwenStart:openaiStart)(mic,cam);call={stop(){end();off()}}}
+  try{const end=await(["qwen","doubao_voice"].includes(ST.settings.realtime_provider)?qwenStart:openaiStart)(mic,cam);call={stop(){end();off()}}}
   catch(e){off();throw e}}
 function callStop(msg){if(call){const c=call;call=null;c.stop()}const b=$("k-go");b.textContent="开始通话";b.classList.remove("rec");b.disabled=false;
   if(msg!==undefined){$("k-status").className="hint";$("k-status").textContent=msg}}
@@ -1269,7 +1270,7 @@ async function refresh(){const s=await(await api("/api/state")).json();PROV=s.pr
   for(const[k,p]of Object.entries(PROV)){if(k=="custom"||p.no_key)continue;const row=document.createElement("div");row.className="krow";
     const name=document.createElement("span");name.textContent=p.name;
     const inp=document.createElement("input");inp.type="password";inp.autocomplete="off";inp.dataset.key=k;inp.setAttribute("aria-label",p.name+" 密钥");
-    inp.placeholder=s.keys[k]?"已保存，留空则不修改":"粘贴密钥";
+    inp.placeholder=s.keys[k]?"已保存，留空则不修改":p.pair?"App ID　空格　Access Token":"粘贴密钥";
     const st=document.createElement("span"),msg=document.createElement("span");st.className="st"+(s.keys[k]?" ok":"");st.id="s-box-"+k;msg.id="s-st-"+k;msg.textContent=s.keys[k]?"✓ 已保存":"";st.append(msg);
     if(s.keys[k]){const del=document.createElement("button");del.className="ghost";del.textContent="删除";del.style.marginLeft="8px";
       del.onclick=async()=>{await api("/api/settings",{method:"POST",body:JSON.stringify({remove:[k]})});refresh()};st.append(del)}

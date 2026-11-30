@@ -76,7 +76,7 @@ def realtime_token(p: dict) -> dict:
 
     s = config.resolve()
     if not s["realtime_api_key"]:
-        raise TranslationError("通话模式需要通义千问（阿里云百炼）或 OpenAI 的密钥。请在“设置”里粘贴其中一家的密钥并保存。")
+        raise TranslationError("通话模式需要通义千问（阿里云百炼）、OpenAI 或豆包实时语音的密钥。请在“设置”里粘贴其中一家的密钥并保存。")
     a = (p.get("a") or "中文").strip()
     b = (p.get("b") or "English").strip()
     body = {"session": {
@@ -362,6 +362,13 @@ class Handler(BaseHTTPRequestHandler):
                     cfg = config.load()
                     info = config.PROVIDERS.get(prov) or {}
                     model = info.get("text") or (cfg.get("models") or {}).get("text", "")
+                    if prov == "doubao_voice":   # not a chat service: try the two credentials on the voice service itself
+                        from . import doubao
+
+                        try:
+                            return {"reply": doubao.check(config.saved_keys(cfg).get(prov, ""), config.resolve().get("doubao_ws_url", ""))}
+                        except (ValueError, RuntimeError) as e:
+                            raise TranslationError(str(e)) from e
                     if prov == "custom" and not config.base_url_of(prov, cfg):
                         raise TranslationError("还没有填接口地址。")
                     if not model:

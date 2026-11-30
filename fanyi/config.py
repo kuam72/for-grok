@@ -37,6 +37,9 @@ PROVIDERS = {
                "text": "gpt-4o", "vision": "gpt-4o", "speech": "whisper-1", "realtime": "gpt-realtime"},
     "doubao": {"name": "豆包（火山方舟，模型名需填接入点 ID）", "base_url": "https://ark.cn-beijing.volces.com/api/v3",
                "text": ""},
+    # Voice calls only. Its own credentials (speech console), not the Ark key above; the "model" is the model version.
+    "doubao_voice": {"name": "豆包实时语音（填 App ID 和 Access Token，中间用空格隔开）", "base_url": "",
+                     "realtime": "1.2.1.1", "pair": True},
     "ollama": {"name": "Ollama（本机运行，免费，无需密钥）", "base_url": "http://localhost:11434/v1",
                "text": "qwen2.5", "vision": "llava", "no_key": True},
     "custom": {"name": "自定义（任何 OpenAI 兼容接口）", "base_url": "", "text": "", "vision": "", "speech": ""},
@@ -49,9 +52,9 @@ ORDER = {
     "text": ["qwen", "deepseek", "openai", "zhipu", "moonshot", "siliconflow", "doubao"],
     "vision": ["qwen", "openai", "zhipu", "moonshot", "siliconflow"],
     "speech": ["openai", "siliconflow"],
-    "realtime": ["qwen", "openai"],
+    "realtime": ["qwen", "openai", "doubao_voice"],
 }
-REALTIME_DEFAULT_MODEL = {"openai": "gpt-realtime", "qwen": "qwen3-omni-flash-realtime"}
+REALTIME_DEFAULT_MODEL = {"openai": "gpt-realtime", "qwen": "qwen3-omni-flash-realtime", "doubao_voice": "1.2.1.1"}
 
 
 def config_path() -> Path:
@@ -171,4 +174,5 @@ def resolve(model: str = "") -> dict:
         "realtime_ws_url": env("FANYI_REALTIME_WS_URL") or cfg.get("realtime_ws_url")
         or "wss://dashscope.aliyuncs.com/api-ws/v1/realtime",
         "realtime_voice": cfg.get("realtime_voice") or "marin",
+        "doubao_ws_url": env("FANYI_DOUBAO_WS_URL") or "",     # only the tests point this elsewhere
     }

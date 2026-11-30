@@ -1,8 +1,10 @@
-"""WebSocket bridge for Qwen-Omni-Realtime.
+"""WebSocket bridge for voice calls that a browser cannot open by itself.
 
-A browser cannot attach the API key to a WebSocket, so the page talks to this
-bridge on the local machine and the bridge talks to Alibaba Cloud with the key.
-Messages are passed through unchanged in both directions.
+A browser cannot attach an API key to a WebSocket, so the page talks to this
+bridge on the local machine and the bridge talks to the service with the key.
+For Qwen-Omni-Realtime messages pass through unchanged in both directions; for
+Doubao the bridge also translates between the page's events and the service's
+binary frames (see doubao.py).
 """
 
 from __future__ import annotations
@@ -31,6 +33,12 @@ def start(host: str, port: int, token: str, instructions_for, ssl_ctx=None) -> i
             await ws.close()
 
         s = config.resolve()
+        if s["realtime_provider"] == "doubao_voice":
+            from . import doubao
+
+            if not s["realtime_api_key"]:
+                return await fail("通话需要豆包实时语音的 App ID 和 Access Token。请在“设置”里填写。")
+            return await doubao.relay(ws, s["realtime_api_key"], instructions_for(q), s["realtime_model"], s.get("doubao_ws_url", ""))
         if not s["realtime_api_key"]:
             return await fail("通话需要阿里云百炼的密钥。请在“设置 → 实时通话”里填写。")
         url = f"{s['realtime_ws_url']}?model={quote(s['realtime_model'])}"
