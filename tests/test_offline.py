@@ -250,6 +250,18 @@ def test_update_check_per_download(monkeypatch):
     published("99.0.0", 1, ["fanyi.apk"])
     got = update.check()
     assert got["newer"] and got["url"] == "https://dl/fanyi.apk" and "android-latest" in seen["url"] and "覆盖" in got["how"]
+    monkeypatch.setattr(update, "CHANNEL", "mac")                                   # a Mac package carried over from build 3
+    monkeypatch.setattr(update, "BUILD", 3)
+
+    def carried(req, timeout=0):
+        return io.BytesIO(js.dumps({"body": f"fanyi-version: {fanyi.__version__} build 9\nfanyi-version-mac: {fanyi.__version__} build 3\nfanyi-version-mac-intel: {fanyi.__version__} build 9\n",
+                                    "assets": [{"name": "fanyi-mac.dmg", "browser_download_url": "https://dl/fanyi-mac.dmg"}]}).encode())
+    monkeypatch.setattr(update.urllib.request, "urlopen", carried)
+    assert not update.check()["newer"]                                              # nothing newer for this kind of Mac
+    monkeypatch.setattr(update, "CHANNEL", "mac-intel")
+    assert update.check()["newer"] and "第 9 次构建" in update.check()["latest"]
+    monkeypatch.setattr(update, "CHANNEL", "android")
+    published("99.0.0", 1, ["fanyi.apk"])
     with pytest.raises(TranslationError):                                           # a package is never updated with pip
         update.run()
     monkeypatch.setattr(update, "CHANNEL", "")
@@ -281,6 +293,12 @@ def test_spoken_commands(monkeypatch, tmp_path):
     assert wake.match("start translate in", ["start translating"]) == "start translating"      # one slip in a long phrase
     assert wake.match("it is good", ["go"]) == "" and wake.match("结束", ["结束翻译"]) == ""        # too short, or only half said
     assert wake.split_phrases("开始翻译，开始 翻译; go ahead") == ["开始翻译", "开始 翻译", "go ahead"]
+    # The two commands are nearly the same words: the one that was really said must win.
+    assert wake.decide("that is all for today stop translating please", ["start translating"], ["stop translating"]) == "stop"
+    assert wake.decide("please start translating now", ["start translating"], ["stop translating"]) == "start"
+    assert wake.decide("the weather is nice today", ["start translating"], ["stop translating"]) == ""
+    assert wake.decide("现在 开始 翻译", ["开始翻译"], ["结束翻译"]) == "start" and wake.decide("好 结束 翻译", ["开始翻译"], ["结束翻译"]) == "stop"
+    assert wake.decide("go go go", ["go go"], ["go go"]) == ""                                   # the same phrase for both: neither
 
     # Stand-in for the vosk package: each recogniser "hears" a scripted line once enough sound has arrived.
     script = [["", "开始", "开始 翻译"], ["", "今天 天气", "结束 翻译"]]

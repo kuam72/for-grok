@@ -121,9 +121,20 @@ jobs:
             out/fanyi-setup.exe
             selftest-windows.txt
 
+  # Two packages: Apple-silicon Macs and Intel Macs. The Apple-silicon build machines are sometimes
+  # unavailable; when that build is missing, the publish step keeps the previous package of that kind.
   mac:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: mac, os: macos-latest, file: fanyi-mac.dmg}
+          - {name: mac-intel, os: macos-15-intel, file: fanyi-mac-intel.dmg}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    env:
+      CHANNEL: ${{ matrix.name }}
+      DMG: ${{ matrix.file }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -135,7 +146,7 @@ jobs:
           python -m pip install . pyinstaller pillow vosk
           python -m pip uninstall -y fanyi
           python desktop/make_icons.py
-          version=$(python desktop/version.py mac)
+          version=$(python desktop/version.py "$CHANNEL")
           python -m PyInstaller --noconfirm --windowed --name fanyi --icon desktop/fanyi.icns --paths . --osx-bundle-identifier app.fanyi.desktop --collect-data fanyi --collect-submodules fanyi --collect-all vosk desktop/fanyi_app.py
           plist=dist/fanyi.app/Contents/Info.plist
           # No Dock icon: the app only starts a background process and opens the page.
@@ -144,15 +155,16 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BUILD_NUMBER" "$plist" || /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist"
           codesign --force --deep -s - dist/fanyi.app
           ls -la dist
-      - name: Make the disk image (fanyi-mac.dmg)
+      - name: Make the disk image
         run: |
           mkdir stage && cp -R dist/fanyi.app stage/ && ln -s /Applications stage/Applications
-          hdiutil create -volname fanyi -srcfolder stage -ov -format UDZO fanyi-mac.dmg
-          ls -la fanyi-mac.dmg
+          hdiutil create -volname fanyi -srcfolder stage -ov -format UDZO "$DMG"
+          ls -la "$DMG"
       - name: Check the app inside the disk image
         run: |
-          echo "== fanyi-mac.dmg, built on $(uname -m), macOS $(sw_vers -productVersion)" | tee selftest-mac.txt
-          hdiutil attach fanyi-mac.dmg -nobrowse -mountpoint /Volumes/fanyi-check
+          echo "== $DMG, built on $(uname -m), macOS $(sw_vers -productVersion)" | tee selftest-mac.txt
+          file dist/fanyi.app/Contents/MacOS/fanyi | sed 's/.*: //' | tee -a selftest-mac.txt
+          hdiutil attach "$DMG" -nobrowse -mountpoint /Volumes/fanyi-check
           ls /Volumes/fanyi-check | tr '\n' ' ' | tee -a selftest-mac.txt; echo | tee -a selftest-mac.txt
           # What a user does: copy the app out of the image, then open it.
           mkdir installed && cp -R /Volumes/fanyi-check/fanyi.app installed/
@@ -180,9 +192,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mac
+          name: ${{ matrix.name }}
           path: |
-            fanyi-mac.dmg
+            ${{ matrix.file }}
             selftest-mac.txt
 
   # Spoken commands with the real offline recogniser and a real model: synthetic speech in, commands out.
@@ -223,6 +235,25 @@ jobs:
         run: |
           find out -type f | sort
           version=$(python3 desktop/version.py)
+          now="${version} build ${BUILD_NUMBER}"
+          if [ "${{ needs.windows.result }}" != success ]; then echo "the Windows build failed: keeping the previous downloads"; exit 1; fi
+          files="out/windows/out/fanyi-setup.exe out/windows/out/fanyi.exe"
+          # A Mac package that was not built this time (no build machine was free) is carried over from the
+          # previous release together with its own version line, so its users are not told of an update that is not there.
+          old_notes=$(gh release view desktop-latest --json body -q .body 2>/dev/null || true)
+          stamps=""; missing=""
+          for kind in mac mac-intel; do
+            if [ "$kind" = mac ]; then dmg=fanyi-mac.dmg; else dmg=fanyi-mac-intel.dmg; fi
+            if [ -f "out/$kind/$dmg" ] && grep -q "^OK" "out/$kind/selftest-mac.txt" 2>/dev/null && grep -q "page served by the background process: yes" "out/$kind/selftest-mac.txt"; then
+              files="$files out/$kind/$dmg"; stamps="${stamps}fanyi-version-${kind}: ${now}"$'\n'
+            else
+              missing="$missing $kind"
+              was=$(printf '%s\n' "$old_notes" | grep -o "^fanyi-version-${kind}: .*" | head -1 || true)
+              if [ -z "$was" ] && [ "$kind" = mac ]; then was=$(printf '%s\n' "$old_notes" | grep -o "^fanyi-version: .*" | head -1 | sed "s/^fanyi-version:/fanyi-version-mac:/" || true); fi
+              mkdir -p keep && gh release download desktop-latest -p "$dmg" -D keep 2>/dev/null || true
+              if [ -f "keep/$dmg" ] && [ -n "$was" ]; then files="$files keep/$dmg"; stamps="${stamps}${was}"$'\n'; echo "kept the previous $dmg ($was)"; fi
+            fi
+          done
           {
             echo "## Windows 台式机和笔记本（Windows 10、11）"
             echo
@@ -230,22 +261,27 @@ jobs:
             echo "第一次运行安装程序会出现“Windows 已保护你的电脑”，点“更多信息”，再点“仍要运行”。"
             echo "不想安装的话，也可以下载 fanyi.exe，放在哪里都能直接双击运行（每次启动慢几秒）。"
             echo
-            echo "## 苹果电脑（MacBook、iMac、Mac mini 等，M1 及以后的芯片）"
+            echo "## 苹果电脑（MacBook、iMac、Mac mini 等）"
             echo
-            echo "下载 **fanyi-mac.dmg**，双击打开，把 fanyi 拖到旁边的“应用程序”文件夹里。"
-            echo "第一次打开会被系统拦住：到“系统设置 → 隐私与安全性”，在页面下方点“仍要打开”。第一次启动可能要等半分钟。"
+            echo "- M1 及以后的芯片（2020 年底以后的机器）：下载 **fanyi-mac.dmg**"
+            echo "- Intel 芯片（更早的机器）：下载 **fanyi-mac-intel.dmg**"
+            echo "- 不知道是哪种：点屏幕左上角的苹果标志 →“关于本机”，看“芯片”或“处理器”那一行。"
             echo
-            echo "两个安装包都没有签名（签名要付费的开发者账号），所以系统会多问这一次。以后有新版本，软件里“设置 → 检查更新”会提示。"
+            echo "双击打开下载的文件，把 fanyi 拖到旁边的“应用程序”文件夹里。"
+            echo "第一次打开会被系统拦住：到“系统设置 → 隐私与安全性”，在页面下方点“仍要打开”。"
             echo
-            echo "fanyi-version: ${version} build ${BUILD_NUMBER}"
+            echo "这些安装包都没有签名（签名要付费的开发者账号），所以系统会多问这一次。以后有新版本，软件里会提示。"
+            echo
+            echo "fanyi-version: ${now}"
+            printf '%s' "$stamps"
+            if [ -n "$missing" ]; then echo; echo "这次没有重新打包的：$missing（沿用上一次的安装包）"; fi
             echo
             echo '```'
             echo "Windows: ${{ needs.windows.result }}"; cat out/windows/selftest-windows.txt 2>/dev/null || echo "no result"
-            echo "Mac: ${{ needs.mac.result }}"; cat out/mac/selftest-mac.txt 2>/dev/null || echo "no result"
+            for kind in mac mac-intel; do echo "$kind:"; cat "out/$kind/selftest-mac.txt" 2>/dev/null || echo "not built this time"; done
             echo '```'
           } > notes.txt
-          files=$(ls out/windows/out/fanyi-setup.exe out/windows/out/fanyi.exe out/mac/fanyi-mac.dmg 2>/dev/null || true)
-          if [ "${{ needs.windows.result }}" != success ] || [ "${{ needs.mac.result }}" != success ]; then echo "a build failed: keeping the previous downloads"; cat notes.txt; exit 1; fi
+          cat notes.txt
           gh release delete desktop-latest --yes --cleanup-tag || true
           sleep 5
           gh release create desktop-latest --title "fanyi 电脑版 ${version}（第 ${BUILD_NUMBER} 次构建）" --notes-file notes.txt $files

@@ -37,22 +37,32 @@ def normal(text: str) -> str:
     return re.sub(r"[\W_]+", "", (text or "").lower())
 
 
-def match(heard: str, phrases: list[str]) -> str:
-    """The phrase that was said, or "" if none. Tolerates a slip of the recogniser in a longer phrase."""
+def score(heard: str, phrases: list[str]) -> float:
+    """How surely one of the phrases was said: 1 for the exact words, less for a near miss, 0 for nothing like it."""
     h = normal(heard)
-    if not h:
-        return ""
+    best = 0.0
     for phrase in phrases:
         p = normal(phrase)
-        if len(p) < 2 or (p.isascii() and len(p) < 4):      # too short to tell from ordinary speech
+        if not h or len(p) < 2 or (p.isascii() and len(p) < 4):      # too short to tell from ordinary speech
             continue
         if p in h:
-            return phrase
-        if len(p) >= 4:                       # short phrases must match exactly, or everyday speech would set them off
+            return 1.0
+        if len(p) >= 4:                       # a longer phrase may come through with one slip of the recogniser
             for i in range(0, max(1, len(h) - len(p) + 1)):
-                if SequenceMatcher(None, p, h[i:i + len(p)]).ratio() >= 0.8:
-                    return phrase
-    return ""
+                best = max(best, SequenceMatcher(None, p, h[i:i + len(p)]).ratio())
+    return best if best >= 0.8 else 0.0
+
+
+def match(heard: str, phrases: list[str]) -> str:
+    """The first of the phrases that was said, or "" if none."""
+    return next((p for p in phrases if score(heard, [p])), "")
+
+
+def decide(heard: str, start: list[str], stop: list[str]) -> str:
+    """"start", "stop" or "". The two commands often share most of their words ("start translating" and
+    "stop translating"), so the one that fits better wins, and a tie means neither."""
+    a, b = score(heard, start), score(heard, stop)
+    return "" if a == b else "start" if a > b else "stop"
 
 
 def split_phrases(text: str) -> list[str]:
@@ -121,7 +131,7 @@ def feed(sid: str, pcm: bytes, lang: str, start: str, stop: str) -> dict:
         if listener is None or listener.lang != (lang if lang in VOSK_MODELS else "zh"):
             listener = _sessions[sid] = Listener(lang)
     text, final = listener.feed(pcm)
-    hit = "start" if match(text, split_phrases(start)) else "stop" if match(text, split_phrases(stop)) else ""
+    hit = decide(text, split_phrases(start), split_phrases(stop))
     if hit:
         listener.reset_next = True             # do not report the same words twice
     return {"heard": text, "final": final, "hit": hit}
@@ -143,16 +153,22 @@ def selftest(pcm_path: str, lang: str, start: str, stop: str = "") -> str:
     """Run a recording through the listener the way the page would; used by the automated builds."""
     try:
         prepare(lang, lambda m: print("fanyi selftest:", m))
-        data = open(pcm_path, "rb").read()
-        heard, hits = [], []
+        with open(pcm_path, "rb") as f:
+            data = f.read()
+        heard, hits, last = [], [], ""
         for i in range(0, len(data), 8192):
             got = feed("selftest", data[i:i + 8192], lang, start, stop)
             if got.get("error"):
                 return "FAILED " + got["error"]
-            if got["final"] and got["heard"]:
-                heard.append(got["heard"])
             if got["hit"]:
                 hits.append(got["hit"])
+            if got["heard"]:
+                last = got["heard"]
+            if (got["final"] or got["hit"]) and last:      # the end of an utterance, or the words that set off a command
+                heard.append(last)
+                last = ""
+        if last:
+            heard.append(last)
         close("selftest")
         return f"ok hits={hits} heard={' | '.join(heard)}"
     except Exception as e:

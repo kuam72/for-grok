@@ -8,6 +8,7 @@
 |---|---|---|
 | Windows 台式机、笔记本（Windows 10、11） | [fanyi-setup.exe](https://github.com/kuam72/for-grok/releases/download/desktop-latest/fanyi-setup.exe) | 双击，一路“下一步”。桌面和开始菜单里会有 fanyi 图标 |
 | 苹果电脑（MacBook、iMac、Mac mini，M1 及以后的芯片） | [fanyi-mac.dmg](https://github.com/kuam72/for-grok/releases/download/desktop-latest/fanyi-mac.dmg) | 双击打开，把 fanyi 拖进旁边的“应用程序” |
+| 苹果电脑，Intel 芯片（2020 年以前的机器） | [fanyi-mac-intel.dmg](https://github.com/kuam72/for-grok/releases/download/desktop-latest/fanyi-mac-intel.dmg) | 同上。不知道是哪种芯片：点左上角苹果标志 →“关于本机” |
 | 安卓手机、平板、折叠屏 | [fanyi.apk](https://github.com/kuam72/for-grok/releases/download/android-latest/fanyi.apk) | 在手机上点开安装 |
 | iPhone、iPad | [fanyi-unsigned.ipa](https://github.com/kuam72/for-grok/releases/download/ios-latest/fanyi-unsigned.ipa) | 没有签名，不能直接安装，见下面“iPhone” |
 
@@ -28,7 +29,6 @@
 - Windows 也可以不安装：下载 [fanyi.exe](https://github.com/kuam72/for-grok/releases/download/desktop-latest/fanyi.exe)，放在哪里都能直接双击运行，只是每次启动慢几秒。
 - 卸载：Windows 在“设置 → 应用”里卸载 fanyi；苹果电脑把“应用程序”里的 fanyi 拖进废纸篓。
 - 安装包里没有本机语音识别（那个组件有几百兆），语音转文字要靠云端的语音模型。
-- 2020 年以前的 Intel 芯片苹果电脑没有安装包，请用下面的 pip 办法。
 
 **iPhone**
 

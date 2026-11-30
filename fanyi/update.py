@@ -16,6 +16,7 @@ CHANNELS = {
     "windows": ("desktop-latest", "fanyi-setup.exe", "下载后双击 fanyi-setup.exe，照提示装一遍就更新了，设置和密钥都会保留。"),
     "windows-portable": ("desktop-latest", "fanyi.exe", "下载新的 fanyi.exe，替换掉原来那个；设置和密钥都会保留。替换前先在这里点“退出 fanyi”。"),
     "mac": ("desktop-latest", "fanyi-mac.dmg", "下载后打开 fanyi-mac.dmg，把 fanyi 拖进“应用程序”并选择“替换”；设置和密钥都会保留。替换前先在这里点“退出 fanyi”。"),
+    "mac-intel": ("desktop-latest", "fanyi-mac-intel.dmg", "下载后打开 fanyi-mac-intel.dmg，把 fanyi 拖进“应用程序”并选择“替换”；设置和密钥都会保留。替换前先在这里点“退出 fanyi”。"),
     "android": ("android-latest", "fanyi.apk", "下载后点开 fanyi.apk 安装，会直接覆盖旧版，设置和密钥都会保留。"),
     "ios": ("ios-latest", "fanyi-unsigned.ipa", "iPhone 版要用电脑重新签名安装，见说明文档。"),
     "": ("desktop-latest", "", ""),
@@ -52,7 +53,10 @@ def check() -> dict:
     except Exception as e:
         out["error"] = f"连不上发布页面，没能检查更新（{type(e).__name__}）。可以过一会儿再试，或者直接打开下载页面看看。"
         return out
-    m = STAMP.search(release.get("body") or "")
+    body = release.get("body") or ""
+    # A package can have a version line of its own (a Mac package carried over from an earlier build).
+    m = re.search(rf"fanyi-version-{re.escape(CHANNEL)}:\s*([\d.]+)\s+build\s+(\d+)", body) if CHANNEL else None
+    m = m or STAMP.search(body)
     if not m:
         out["error"] = "发布页面上没有找到版本号，没能判断有没有新版本。可以直接打开下载页面看看。"
         return out
