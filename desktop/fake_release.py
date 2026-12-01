@@ -5,6 +5,8 @@
 It publishes the given files as a release that is newer than any installed fanyi, with the size
 and checksum of each, and serves them. With --drop N the first N downloads of every file are cut
 off halfway, to prove that a broken download is picked up where it stopped.
+It also plays a backup route: /mirror/<the file's address> serves the same file (a wrong one of the
+same size with BAD_MIRROR set), and with DEAD set the release's own downloads fail.
 Point fanyi at it with FANYI_RELEASE_API=http://127.0.0.1:PORT.
 """
 
@@ -21,6 +23,8 @@ DROPS: dict[str, int] = {}
 SIGNER = ""
 VERSION = "99.0.0 build 1"
 LOG: list[str] = []
+DEAD = False            # the publisher's own downloads fail
+BAD_MIRROR = False      # the backup route sends something else
 
 
 def digest(path: Path) -> str:
@@ -51,11 +55,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.wfile.write(data)
         name = self.path.rsplit("/", 1)[-1]
         path = FILES.get(name)
-        if not self.path.startswith("/dl/") or path is None:
-            self.send_response(404)
+        mirror = self.path.startswith("/mirror/")
+        if not (self.path.startswith("/dl/") or mirror) or path is None or (DEAD and not mirror):
+            self.send_response(503 if path is not None and DEAD else 404)
             self.send_header("Content-Length", "0")
             return self.end_headers()
         size = path.stat().st_size
+        if mirror and BAD_MIRROR:                        # a file of the right size that is not the published one
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(size))
+            self.end_headers()
+            return self.wfile.write(b"x" * size)
         start = 0
         rng = self.headers.get("Range") or ""
         if rng.startswith("bytes="):

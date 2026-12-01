@@ -208,7 +208,7 @@ class Handler(BaseHTTPRequestHandler):
                 "models": cfg.get("models") or {},
                 "urls": {"custom": config.base_url_of("custom", cfg)},
                 "settings": {"realtime_provider": s["realtime_provider"], "speech_model": s["speech_model"],
-                             "realtime_ws_url": s["realtime_ws_url"]},
+                             "realtime_ws_url": s["realtime_ws_url"], "mirrors": str(cfg.get("mirrors") or "")},
                 "configured": bool(s["base_url"] and s["model"]),
                 "android": bool(os.environ.get("FANYI_ANDROID")),
                 "platform": os.environ.get("FANYI_PLATFORM", ""),
@@ -361,6 +361,10 @@ class Handler(BaseHTTPRequestHandler):
                         box.pop(k, None)
             if "realtime_ws_url" in p:
                 cfg["realtime_ws_url"] = str(p["realtime_ws_url"]).strip()
+            if "mirrors" in p:                          # backup download routes for updates
+                cfg["mirrors"] = " ".join(str(p["mirrors"]).split())
+                if not cfg["mirrors"]:
+                    cfg.pop("mirrors")
             config.save(cfg)
             return self._json({"ok": True})
         if route == "/api/fitness":

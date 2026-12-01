@@ -385,6 +385,67 @@ def test_update_downloads_checks_and_hands_over(monkeypatch, tmp_path):
         httpd.shutdown()
 
 
+
+def test_update_uses_a_backup_route_only_for_a_checked_file(monkeypatch, tmp_path):
+    """When the publisher's own download does not work, "update now" fetches the package over a backup route the
+    user has set. What comes over it must match the checksum the publisher gave; without one the route is not used."""
+    import importlib.util
+    import threading
+
+    from fanyi import update
+
+    spec = importlib.util.spec_from_file_location("fake_release", Path(__file__).resolve().parent.parent / "desktop" / "fake_release.py")
+    fake = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fake)
+    package = tmp_path / "published" / "fanyi.apk"
+    package.parent.mkdir()
+    package.write_bytes(bytes(range(256)) * 3000)
+    httpd = fake.serve(0, [str(package)], signer="ab" * 32)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    try:
+        monkeypatch.setenv("FANYI_RELEASE_API", base)
+        monkeypatch.setenv("FANYI_DATA", str(tmp_path / "data"))
+        monkeypatch.setenv("FANYI_CONFIG", str(tmp_path / "config.json"))
+        monkeypatch.setattr(update, "CHANNEL", "android")
+        monkeypatch.setattr(update, "BUILD", 7)
+        monkeypatch.setattr(update.time, "sleep", lambda s: None)
+        # which addresses count: https ones, and this machine for a rehearsal; nothing else
+        monkeypatch.setenv("FANYI_MIRRORS", f"ftp://x/ http://evil.example/ https://a.example/ https://b.example/{{url}}?x=1 {base}/mirror/")
+        assert update.mirrors() == ["https://a.example/", "https://b.example/{url}?x=1", f"{base}/mirror/"]
+        assert update.routes("https://h/f.apk", "ab") == ["https://h/f.apk", "https://a.example/https://h/f.apk", "https://b.example/https://h/f.apk?x=1", f"{base}/mirror/https://h/f.apk"]
+        assert update.routes("https://h/f.apk", "") == ["https://h/f.apk"]              # no published checksum: the publisher only
+        monkeypatch.setenv("FANYI_MIRRORS", f"{base}/mirror/")
+        # 1. the publisher's download works: the backup route is not touched
+        got = update.install()
+        assert Path(got["apk"]).read_bytes() == package.read_bytes() and not any("/mirror/" in line for line in fake.LOG)
+        # 2. it does not: the package comes over the backup route, and is the published one
+        Path(got["apk"]).unlink()                       # (a package that is already there is checked again, not fetched again)
+        fake.DEAD, notes = True, []
+        got = update.install(notes.append)
+        assert Path(got["apk"]).read_bytes() == package.read_bytes() and any("/mirror/" in line for line in fake.LOG)
+        assert any("换一条线路" in n.get("note", "") for n in notes)
+        # 3. the backup route sends something else: thrown away, nothing handed over
+        Path(got["apk"]).unlink()
+        fake.BAD_MIRROR = True
+        with pytest.raises(TranslationError, match="没能下载"):
+            update.install()
+        assert not list((tmp_path / "data" / "update").glob("fanyi.apk*"))
+        # 4. the publisher gave no checksum: the backup route is not asked at all
+        fake.BAD_MIRROR, before = False, sum("/mirror/" in line for line in fake.LOG)
+        monkeypatch.setattr(fake, "digest", lambda path: "")
+        with pytest.raises(TranslationError, match="没能下载"):
+            update.install()
+        assert sum("/mirror/" in line for line in fake.LOG) == before
+        # 5. no backup route set: the message says where one can be set
+        monkeypatch.setenv("FANYI_MIRRORS", "")
+        with pytest.raises(TranslationError, match="备用下载线路"):
+            update.install()
+    finally:
+        fake.DEAD = fake.BAD_MIRROR = False
+        httpd.shutdown()
+
+
 def test_daily_plan_of_meals_and_training():
     """The health page: a week of meals that meets the plan's energy and protein, and a week of training made of
     standard exercises that respects where the person trains and what hurts."""

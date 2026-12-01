@@ -16,8 +16,9 @@ android {
         // The same version as every other fanyi package, read from the Python source.
         versionName((file("../../fanyi/__init__.py").text =~ /__version__ = "([^"]+)"/)[0][1] + "." + (System.getenv("BUILD_NUMBER") ?: "0"))
         ndk {
-            // Phones (arm64) and emulators (x86_64).
-            abiFilters "arm64-v8a", "x86_64"
+            // Phones (arm64), older 32-bit phones (armeabi-v7a) and emulators (x86_64).
+            // The 32-bit part is built but has not been run on a device: the test emulator is 64-bit.
+            abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
         }
     }
     // One signing key for every build, so that a new app installs over the old one. The build fetches or makes the

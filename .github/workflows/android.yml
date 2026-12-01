@@ -84,6 +84,13 @@ jobs:
           aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           if "$aapt2" dump badging fanyi.apk | grep -q "application-debuggable"; then echo "the package is debuggable"; exit 1; fi
           echo "KIND=release (not debuggable)" >> "$GITHUB_ENV"
+          # one package for every kind of processor: each must have brought its own native libraries
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            n=$(unzip -l fanyi.apk | grep -c " lib/$abi/" || true)
+            echo "native libraries for $abi: $n ($(unzip -l fanyi.apk | grep " lib/$abi/" | awk '{print $NF}' | sed 's#.*/##' | grep -E 'python|vosk|jnidispatch' | tr '\n' ' '))"
+            if [ "$n" -lt 3 ]; then echo "the package is missing its native libraries for $abi"; exit 1; fi
+          done
+          ls -la fanyi.apk
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           who() { "$apksigner" verify --print-certs "$1" | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}'; }
           signer=$(who fanyi.apk)

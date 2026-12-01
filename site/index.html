@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="fanyi：翻译、学习、健康。按你的设备给出对应的安装包。">
+<title>下载 fanyi</title>
+<style>
+:root{--bg:#f6f8f7;--panel:#fff;--ink:#17201c;--muted:#5f6b65;--line:#e1e7e3;--accent:#0f8f6c;--soft:#e8f5f0;--on:#fff;--warn:#8a5a00;--warnbg:#fff6dd}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1412;--panel:#171d1a;--ink:#e9efec;--muted:#a3afa9;--line:#2a332f;--accent:#3fc7a2;--soft:#1b2b26;--on:#06231a;--warn:#f1cf7a;--warnbg:#2c2613}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+main{max-width:760px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 16px 48px}
+h1{font-size:30px;line-height:1.25;margin:0 0 4px;letter-spacing:.01em}
+h2{font-size:17px;margin:0 0 10px}
+p{margin:0 0 10px}
+.sub{color:var(--muted);margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+.hero{border-color:var(--accent)}
+.for{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:var(--soft);border-radius:999px;padding:1px 11px;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:10px 24px;border-radius:14px;background:var(--accent);color:var(--on);font-weight:700;font-size:18px;text-decoration:none;border:0}
+.btn svg{width:22px;height:22px;flex:none}
+.btn:hover{filter:brightness(1.06)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn.second{background:transparent;color:var(--accent);border:1.5px solid var(--accent);font-size:16px;min-height:46px;padding:8px 18px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
+.meta{color:var(--muted);font-size:14px;margin:0 0 4px;min-height:1.7em}
+.steps{margin:12px 0 0;padding-left:22px}
+.steps li{margin:3px 0}
+.note{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;margin:12px 0 0;font-size:15px}
+.list{display:grid;gap:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0;padding-top:0}
+.row b{display:block}
+.row small{color:var(--muted);display:block;line-height:1.5}
+.row a{flex:none;color:var(--accent);font-weight:600;text-decoration:none;border:1.5px solid var(--accent);border-radius:12px;padding:7px 14px;min-height:44px;display:inline-flex;align-items:center}
+.row.me{display:none}
+ul.changes{margin:0;padding-left:20px}
+ul.changes li{margin:3px 0}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+code{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;color:var(--muted)}
+footer{color:var(--muted);font-size:14px;text-align:center;margin-top:22px}
+footer a{color:var(--accent)}
+@media (max-width:520px){h1{font-size:25px}.card{padding:18px}.btn{width:100%;justify-content:center}.row{flex-direction:column;align-items:flex-start}.row a{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<main>
+  <h1>下载 fanyi</h1>
+  <p class="sub">翻译、学习、健康，都在自己的设备里运行。不用注册，不用装别的东西。</p>
+
+  <section class="card hero" id="mine" aria-live="polite">
+    <span class="for" id="for">正在识别你的设备…</span>
+    <h2 id="mine-name">fanyi</h2>
+    <div class="btns" id="mine-btns"></div>
+    <p class="meta" id="mine-meta"></p>
+    <ol class="steps" id="mine-steps"></ol>
+    <div id="mine-notes"></div>
+  </section>
+
+  <section class="card">
+    <h2>其他设备</h2>
+    <div class="list" id="others"></div>
+  </section>
+
+  <section class="card" id="news" hidden>
+    <h2>这一版的变化</h2>
+    <ul class="changes" id="changes"></ul>
+  </section>
+
+  <section class="card">
+    <h2>装好以后</h2>
+    <p>打开后先到“设置”里粘贴一家大模型的密钥，翻译和讲解就能用了；定律库、虚拟实验室、学习计划、例题和健康安排不用密钥。</p>
+    <p>以后不用再来这里：软件每天自己检查一次新版本，到“设置 → 更新”点“立即更新”，它会自己下载、核对、安装。</p>
+    <details>
+      <summary>怎么确认下载的文件没被改过</summary>
+      <p style="margin-top:8px">下面是发布方公布的校验值（SHA-256）。Windows 在命令行里运行 <code>certutil -hashfile 文件名 SHA256</code>，苹果电脑在终端里运行 <code>shasum -a 256 文件名</code>，结果应当一字不差。</p>
+      <div id="sums"><p class="meta">正在读取…</p></div>
+    </details>
+  </section>
+
+  <footer><a id="doc" href="#">说明文档</a>　·　<a id="all" href="#">全部版本</a></footer>
+</main>
+<script>
+"use strict";
+/* On GitHub Pages the address says whose repository this is; anywhere else, the original one. */
+const REPO=(()=>{const h=location.hostname,p=location.pathname.split("/").filter(Boolean);return h.endsWith(".github.io")&&p[0]?h.split(".")[0]+"/"+p[0]:"kuam72/for-grok"})();
+const BASE="https://github.com/"+REPO;
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>';
+const PK={
+  win:{tag:"desktop-latest",file:"fanyi-setup.exe",name:"Windows 电脑",who:"Windows 10、11 的台式机和笔记本",
+    steps:["下载后双击 fanyi-setup.exe，一路“下一步”。","出现“Windows 已保护你的电脑”时，点“更多信息”，再点“仍要运行”（安装包没有付费签名，所以会多问这一次）。","装好后桌面和开始菜单里有 fanyi 图标。"]},
+  mac:{tag:"desktop-latest",file:"fanyi-mac.dmg",stamp:"mac",name:"苹果电脑（Apple 芯片）",who:"M1、M2、M3、M4 等芯片的 MacBook、iMac、Mac mini",
+    steps:["下载后双击打开，把 fanyi 拖进旁边的“应用程序”。","第一次打开如果提示无法验证开发者：到“系统设置 → 隐私与安全性”，在页面下方点“仍要打开”。","第一次启动可能要等半分钟。"]},
+  maci:{tag:"desktop-latest",file:"fanyi-mac-intel.dmg",stamp:"mac-intel",name:"苹果电脑（Intel 处理器）",who:"2020 年以前的 Mac",
+    steps:["下载后双击打开，把 fanyi 拖进旁边的“应用程序”。","第一次打开如果提示无法验证开发者：到“系统设置 → 隐私与安全性”，在页面下方点“仍要打开”。","第一次启动可能要等半分钟。"]},
+  android:{tag:"android-latest",file:"fanyi.apk",name:"安卓手机和平板",who:"安卓 7 及以上的手机、平板、折叠屏",
+    steps:["下载完点开 fanyi.apk 安装。","提示“未知来源的应用”时选择允许（只对这一次安装）。","以后的新版会直接覆盖旧版，设置和密钥都保留。"]},
+  ios:{tag:"ios-latest",file:"fanyi-unsigned.ipa",name:"iPhone 和 iPad",who:"需要用电脑签名后才能安装",
+    steps:["苹果不允许直接安装没有签名的软件，所以这个文件不能点开就装。","最省事的办法：在电脑上装 fanyi，让手机和电脑连同一个 Wi-Fi，用 iPhone 的浏览器扫电脑上“手机上使用”里的二维码，功能一样。","想装进手机：用一台电脑和你自己的 Apple ID，通过 Sideloadly 或 AltStore 这类工具给 fanyi-unsigned.ipa 签名后安装。免费账号签的一般 7 天后要重签。"]},
+  winp:{tag:"desktop-latest",file:"fanyi.exe",name:"Windows 免安装版",who:"放在哪里都能直接双击运行，每次启动慢几秒",steps:[]},
+};
+const link=k=>BASE+"/releases/download/"+PK[k].tag+"/"+PK[k].file;
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+
+function device(){const ua=navigator.userAgent,p=navigator.platform||"";
+  if(/OpenHarmony/i.test(ua))return"harmony";
+  if(/Android/i.test(ua))return"android";
+  if(/iPhone|iPod|iPad/.test(ua)||(p==="MacIntel"&&navigator.maxTouchPoints>1))return"ios";
+  if(/Windows/i.test(ua))return"win";
+  if(/Mac/i.test(p)||/Macintosh/.test(ua))return"anymac";
+  return""}
+/* Which chip a Mac has: the browser may say so; a graphics chip named "Apple M…" or "Intel…" also tells. Otherwise: unknown. */
+async function macChip(){
+  try{const d=await navigator.userAgentData.getHighEntropyValues(["architecture"]);if(d&&d.architecture)return d.architecture==="arm"?"mac":"maci"}catch(e){}
+  try{const gl=document.createElement("canvas").getContext("webgl"),x=gl.getExtension("WEBGL_debug_renderer_info"),r=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||"");
+    if(/Apple M\d/.test(r))return"mac";if(/Intel|AMD|Radeon|NVIDIA/i.test(r))return"maci"}catch(e){}
+  return""}
+
+function button(k,second){const a=el("a","btn"+(second?" second":""));a.href=link(k);a.setAttribute("download","");a.dataset.pk=k;a.innerHTML=ICON;a.append(el("span","","下载 "+PK[k].file));return a}
+function note(text){$("mine-notes").append(el("p","note",text))}
+function show(kinds,label,title){
+  $("for").textContent=label;$("mine-name").textContent=title;
+  const btns=$("mine-btns");btns.textContent="";kinds.forEach((k,i)=>btns.append(button(k,i>0)));
+  const steps=$("mine-steps");steps.textContent="";for(const s of PK[kinds[0]].steps)steps.append(el("li","",s));
+  $("mine").dataset.pk=kinds.join(" ");
+  const others=$("others");others.textContent="";
+  for(const k of Object.keys(PK)){if(kinds.includes(k))continue;const row=el("div","row"),t=el("div");t.append(el("b","",PK[k].name),el("small","",PK[k].who));const sm=el("small");sm.dataset.meta=k;t.append(sm);
+    const a=el("a","","下载");a.href=link(k);a.setAttribute("download","");a.setAttribute("aria-label","下载 "+PK[k].name+"："+PK[k].file);row.append(t,a);others.append(row)}}
+
+/* What is published: version, size, date and checksum of every file, read from the release pages. */
+const INFO={};
+function mb(n){return n?(n/1048576).toFixed(0)+" MB":""}
+async function release(tag){
+  const r=await fetch("https://api.github.com/repos/"+REPO+"/releases/tags/"+tag,{headers:{Accept:"application/vnd.github+json"}});
+  if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),body=j.body||"";
+  for(const k of Object.keys(PK)){if(PK[k].tag!==tag)continue;const a=(j.assets||[]).find(x=>x.name===PK[k].file);if(!a)continue;
+    const own=PK[k].stamp&&body.match(new RegExp("fanyi-version-"+PK[k].stamp+":\\s*([\\d.]+)\\s+build\\s+(\\d+)")),m=own||body.match(/fanyi-version:\s*([\d.]+)\s+build\s+(\d+)/);
+    INFO[k]={version:m?m[1]+"（第 "+m[2]+" 次构建）":"",size:a.size,date:(a.updated_at||"").slice(0,10),sha:String(a.digest||"").replace(/^sha256:/,"")}}
+  const c=body.match(/<!-- changes -->([\s\S]*?)<!-- \/changes -->/);return c?c[1]:""}
+function fill(){
+  const mine=($("mine").dataset.pk||"").split(" ").filter(Boolean);
+  if(mine.length){const parts=mine.map(k=>{const i=INFO[k];return i?[mine.length>1?PK[k].file:"",i.version&&"版本 "+i.version,mb(i.size),i.date&&"发布于 "+i.date].filter(Boolean).join(" · "):""}).filter(Boolean);
+    $("mine-meta").textContent=parts.join("　｜　")}
+  document.querySelectorAll("[data-meta]").forEach(s=>{const i=INFO[s.dataset.meta];if(i)s.textContent=[i.version&&"版本 "+i.version,mb(i.size)].filter(Boolean).join(" · ")});
+  const sums=$("sums");sums.textContent="";
+  for(const k of Object.keys(PK)){const i=INFO[k];if(!i||!i.sha)continue;const p=el("p");p.append(el("b","",PK[k].file),document.createElement("br"),el("code","",i.sha));sums.append(p)}
+  if(!sums.childNodes.length)sums.append(el("p","meta","校验值暂时读不到，可以到“全部版本”页面查看。"))}
+
+(async()=>{
+  $("doc").href=BASE+"#readme";$("all").href=BASE+"/releases";
+  const d=device(),ua=navigator.userAgent;
+  if(d==="win")show(["win"],"你用的是 Windows 电脑","fanyi 电脑版");
+  else if(d==="android")show(["android"],"你用的是安卓设备","fanyi 安卓版");
+  else if(d==="ios")show(["ios"],"你用的是 iPhone 或 iPad","fanyi iPhone 版");
+  else if(d==="harmony"){show(["android"],"你用的是鸿蒙设备","fanyi 安卓版");note("纯鸿蒙系统（HarmonyOS 5 及以后）不能安装安卓应用，这个安装包装不上。可以在电脑上装 fanyi，再用手机浏览器扫“手机上使用”里的二维码来用。")}
+  else if(d==="anymac"){const chip=await macChip();
+    if(chip==="mac")show(["mac","maci"],"你用的是苹果电脑，Apple 芯片","fanyi 苹果电脑版");
+    else if(chip==="maci")show(["maci","mac"],"你用的是苹果电脑，Intel 处理器","fanyi 苹果电脑版");
+    else{show(["mac","maci"],"你用的是苹果电脑","fanyi 苹果电脑版");note("两个安装包对应两种芯片，这里看不出你的是哪一种。点屏幕左上角的苹果标志 →“关于本机”：写着“芯片 Apple M…”的下载第一个，写着“处理器 Intel…”的下载第二个。")}}
+  else{show(["win","mac","android"],"没能认出你的设备，请自己选","fanyi");$("mine-steps").textContent=""}
+  if(/MicroMessenger|QQ\/|DingTalk|Weibo/i.test(ua))note("你是在聊天软件里打开的这个页面，这里通常下载不了安装包。请点右上角的“…”，选择“在浏览器中打开”，再下载。");
+  if(d==="android"&&/HarmonyOS/i.test(ua))note("鸿蒙 4 及更早的系统可以安装；纯鸿蒙系统（HarmonyOS 5 及以后）不能安装安卓应用。");
+  let notes="";
+  const got=await Promise.allSettled(["desktop-latest","android-latest","ios-latest"].map(release));
+  const mineTag=PK[(($("mine").dataset.pk||"win").split(" ")[0])].tag;
+  got.forEach((g,i)=>{if(g.status==="fulfilled"&&["desktop-latest","android-latest","ios-latest"][i]===mineTag)notes=g.value});
+  fill();
+  if(got.every(g=>g.status==="rejected"))$("mine-meta").textContent="版本信息暂时读不到，下载按钮照常可用。";
+  const lines=notes.split("\n").map(x=>x.replace(/^\s*[-*]\s*/,"").trim()).filter(Boolean).slice(0,10);
+  if(lines.length){const ul=$("changes");for(const x of lines)ul.append(el("li","",x));$("news").hidden=false}
+  document.documentElement.dataset.ready="1";
+})();
+</script>
+</body>
+</html>

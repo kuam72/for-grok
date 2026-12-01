@@ -878,6 +878,8 @@ section.on{animation:rise .34s var(--ease)}
   <h2 class="subhead">下载与更新</h2>
   <table><tr><td>当前版本</td><td id="s-ver"></td></tr>
     <tr><td>更新</td><td><button class="ghost" id="upd2" type="button">检查更新</button> <label class="hint" style="margin-left:6px"><input type="checkbox" id="upd-auto" checked> 每天自动检查一次</label> <span id="s-upd"></span></td></tr>
+    <tr><td><label for="s-mirrors">备用下载线路</label></td><td><input id="s-mirrors" type="url" inputmode="url" autocomplete="off" spellcheck="false" style="width:100%;min-width:0;max-width:100%;box-sizing:border-box" placeholder="一般不用填，例如 https://加速站的地址/">
+      <p class="hint" style="margin:4px 0 0">只在“立即更新”时用：官方地址连不上或太慢，就改从这里下载。下载到的文件会和官方公布的校验值逐字节核对，对不上就丢掉，所以线路本身不需要可信。多个地址用空格隔开。填好后点下面的“保存”。</p></td></tr>
     <tr id="quit-row" hidden><td>退出</td><td><button class="ghost" id="quit" type="button">退出 fanyi</button> <span class="hint">关掉窗口后程序还在后台待命，下次双击图标会立刻打开。想彻底关掉就点这里。</span></td></tr>
     <tr><td>装到其他设备</td><td><a id="dl-page" target="_blank" rel="noopener">打开下载页</a> <span class="hint">Windows、苹果电脑、安卓、iPhone 的安装包都在那里。换设备前先在上面导出一份备份。</span></td></tr></table>
 </section>
@@ -1685,7 +1687,7 @@ async function refresh(){const s=await(await api("/api/state")).json();PROV=s.pr
     if(s.keys[k]){const del=document.createElement("button");del.className="ghost";del.textContent="删除";del.style.marginLeft="8px";
       del.onclick=async()=>{await api("/api/settings",{method:"POST",body:JSON.stringify({remove:[k]})});refresh()};st.append(del)}
     row.append(name,inp,st);kb.append(row)}
-  $("s-curl").value=s.urls.custom||"";$("s-ckey").placeholder=s.keys.custom?"已保存，留空则不修改":"";$("s-rwurl").value=s.settings.realtime_ws_url;
+  $("s-curl").value=s.urls.custom||"";$("s-ckey").placeholder=s.keys.custom?"已保存，留空则不修改":"";$("s-rwurl").value=s.settings.realtime_ws_url;$("s-mirrors").value=s.settings.mirrors||"";
   const rb=$("s-roles");rb.textContent="";
   for(const[role,[title,desc]]of Object.entries(ROLES)){const row=document.createElement("div");row.className="rrow";
     const eff=s.routes[role],lab=document.createElement("div");lab.append(title);const sm=document.createElement("small");
@@ -1703,7 +1705,7 @@ $("s-save").onclick=()=>busy($("s-save"),$("s-status"),async()=>{
   if($("s-ckey").value.trim())keys.custom=$("s-ckey").value.trim();
   document.querySelectorAll("#s-roles select").forEach(x=>route[x.dataset.role]=x.value);
   document.querySelectorAll("#s-roles input").forEach(x=>models[x.dataset.model]=x.value);
-  await api("/api/settings",{method:"POST",body:JSON.stringify({keys,route,models,urls:{custom:$("s-curl").value},realtime_ws_url:$("s-rwurl").value})});
+  await api("/api/settings",{method:"POST",body:JSON.stringify({keys,route,models,urls:{custom:$("s-curl").value},realtime_ws_url:$("s-rwurl").value,mirrors:$("s-mirrors").value})});
   await refresh();let bad=0;
   const todo=Object.keys(keys);if($("s-curl").value.trim()&&!todo.includes("custom"))todo.push("custom");let good=0,note="";
   for(const k of todo){const st=$("s-st-"+k),box=$("s-box-"+k)||st;box.className="st";st.textContent="测试中…";

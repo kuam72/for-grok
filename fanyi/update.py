@@ -64,7 +64,7 @@ def check() -> dict:
     """What is installed, what is published, and where to get it."""
     tag, asset, how = CHANNELS.get(CHANNEL, CHANNELS[""])
     out = {"current": label(), "latest": "", "newer": False, "error": "", "url": "", "page": page(), "how": how, "pip": not CHANNEL,
-           "file": asset, "size": 0, "sha256": "", "install": False, "notes": "", "signer": ""}
+           "file": asset, "size": 0, "sha256": "", "install": False, "notes": "", "signer": "", "mirrors": mirrors()}
     if not RELEASE_REPO:
         out["error"] = "还没有设置发布地址，暂时无法在线检查更新。"
         return out
@@ -104,13 +104,51 @@ def check() -> dict:
     return out
 
 
-def fetch(url: str, dst: Path, size: int = 0, sha256: str = "", progress=None, tries: int = 4) -> Path:
-    """Download `url` to `dst`. A broken connection is picked up where it stopped, and the finished
-    file must have the published size and checksum, or it is thrown away."""
+SLOW = (20, 16 * 1024)     # a route that has run this many seconds below this many bytes a second gives way to the next one
+
+
+def mirrors() -> list[str]:
+    """The backup download routes the user has set: addresses that a file's own address is appended to
+    (or that hold {url} where it goes). They belong to somebody else, so see routes()."""
+    from . import config
+
+    raw = os.environ.get("FANYI_MIRRORS")
+    if raw is None:
+        raw = config.load().get("mirrors") or ""
+    if isinstance(raw, list):
+        raw = " ".join(str(x) for x in raw)
+    out = []
+    for m in re.split(r"[\s,，；;]+", str(raw)):
+        local = re.match(r"http://(127\.0\.0\.1|localhost)[:/]", m)          # a rehearsal on this machine
+        if (m.startswith("https://") or local) and m not in out:
+            out.append(m)
+    return out[:5]
+
+
+def routes(url: str, sha256: str) -> list[str]:
+    """Where a package may be fetched from: the publisher first, then the backup routes.
+    A backup route is only used for a file whose checksum the publisher itself gave, so that whatever
+    it sends is compared with what was published and thrown away if it differs."""
+    out = [url]
+    if sha256 and url.startswith(("https://", "http://")):
+        out += [m.replace("{url}", url) if "{url}" in m else m + url for m in mirrors()]
+    return out
+
+
+def fetch(url, dst: Path, size: int = 0, sha256: str = "", progress=None, tries: int = 4, note=None) -> Path:
+    """Download to `dst` from `url`, or from the first of several addresses that delivers. A broken
+    connection is picked up where it stopped, and the finished file must have the published size and
+    checksum, or it is thrown away."""
+    urls = [url] if isinstance(url, str) else list(url)
+    # every address once, giving up early on one that crawls; then every address again, patiently
+    order = urls * max(2, -(-tries // len(urls)))
     part = dst.with_name(dst.name + ".part")
     dst.parent.mkdir(parents=True, exist_ok=True)
-    last = ""
-    for attempt in range(tries):
+    last, tries = "", len(order)
+    for attempt, url in enumerate(order):
+        hurry = len(urls) > 1 and attempt < len(urls)
+        if note and len(urls) > 1 and attempt:
+            note("正在换一条线路下载…" if url != order[attempt - 1] else "再试一次…")
         have = part.stat().st_size if part.exists() else 0
         if size and have > size:
             part.unlink()
@@ -122,15 +160,19 @@ def fetch(url: str, dst: Path, size: int = 0, sha256: str = "", progress=None, t
                     if have and r.status != 206:              # the server sent the whole file again
                         have = 0
                     total = size or have + int(r.headers.get("Content-Length") or 0)
+                    began, first = time.time(), have
                     with open(part, "ab" if have else "wb") as f:
                         while True:
-                            block = r.read(256 * 1024)
+                            block = r.read(64 * 1024)
                             if not block:
                                 break
                             f.write(block)
                             have += len(block)
                             if progress:
                                 progress(have, total)
+                            spent = time.time() - began
+                            if hurry and spent > SLOW[0] and (have - first) / spent < SLOW[1]:
+                                raise OSError("this route is too slow")
             if size and have != size:
                 raise OSError(f"got {have} of {size} bytes")
             if sha256:
@@ -149,9 +191,10 @@ def fetch(url: str, dst: Path, size: int = 0, sha256: str = "", progress=None, t
             last = f"HTTP {e.code}"
         except Exception as e:
             last = f"{type(e).__name__}: {e}"
-        if attempt + 1 < tries:
-            time.sleep(1 + attempt * 2)
-    raise TranslationError(f"新版本没能下载下来（{last}）。可以过一会儿再试；已经下载的部分会保留，下次接着下。")
+        if attempt + 1 < tries:                           # another route is tried at once, the same one after a pause
+            time.sleep(1 if order[attempt + 1] != url else min(1 + attempt * 2, 7))
+    raise TranslationError(f"新版本没能下载下来（{last}）。可以过一会儿再试；已经下载的部分会保留，下次接着下。"
+                           + ("" if len(urls) > 1 else "如果总是下载不动，可以在“设置 → 更新”里填一条备用下载线路。"))
 
 
 def app_bundle() -> Path | None:
@@ -267,7 +310,7 @@ def install(send=None) -> dict:
             send({"got": done, "total": total})
 
     say("正在下载新版本…")
-    fetch(info["url"], package, info["size"], info["sha256"], progress)
+    fetch(routes(info["url"], info["sha256"]), package, info["size"], info["sha256"], progress, note=say)
     if CHANNEL == "android":
         return {"apk": str(package), "signer": info["signer"], "latest": info["latest"]}
     if CHANNEL == "windows":

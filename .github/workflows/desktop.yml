@@ -40,11 +40,20 @@ jobs:
           New-Item -ItemType Directory -Force out | Out-Null
           Move-Item dist\fanyi.exe out\fanyi.exe
           Get-Item out\fanyi.exe | Select-Object Name, Length
-      - name: Build the installer (fanyi-setup.exe)
+      - name: Build the program the installer carries
         shell: pwsh
         run: |
           python desktop/version.py windows
           python -m PyInstaller --noconfirm --windowed --name fanyi --icon desktop/fanyi.ico --version-file desktop/version_info.txt --paths . --collect-data fanyi --collect-submodules fanyi --collect-all vosk desktop/fanyi_app.py
+      - name: Sign the programs (when a certificate has been given to the build)
+        shell: pwsh
+        env:
+          WINDOWS_CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: ./desktop/sign_windows.ps1 out\fanyi.exe dist\fanyi\fanyi.exe
+      - name: Build the installer (fanyi-setup.exe)
+        shell: pwsh
+        run: |
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y | Select-Object -Last 3 }
           $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
@@ -56,6 +65,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the installer was not built" }
           Move-Item dist\fanyi-setup.exe out\fanyi-setup.exe
           Get-Item out\fanyi-setup.exe | Select-Object Name, Length
+      - name: Sign the installer (when a certificate has been given to the build)
+        shell: pwsh
+        env:
+          WINDOWS_CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: ./desktop/sign_windows.ps1 out\fanyi-setup.exe
       - name: Check the single file
         shell: pwsh
         run: |
@@ -186,13 +201,27 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$plist"
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" "$plist" || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string $version" "$plist"
           /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BUILD_NUMBER" "$plist" || /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist"
-          codesign --force --deep -s - dist/fanyi.app
           ls -la dist
+      - name: Sign the app (ad hoc, or with a Developer ID when one has been given to the build)
+        env:
+          MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          MAC_SIGN_IDENTITY: ${{ secrets.MAC_SIGN_IDENTITY }}
+        run: bash desktop/sign_mac.sh app dist/fanyi.app
       - name: Make the disk image
         run: |
           mkdir stage && cp -R dist/fanyi.app stage/ && ln -s /Applications stage/Applications
           hdiutil create -volname fanyi -srcfolder stage -ov -format UDZO "$DMG"
           ls -la "$DMG"
+      - name: Sign and notarize the disk image (when a Developer ID has been given to the build)
+        env:
+          MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          MAC_SIGN_IDENTITY: ${{ secrets.MAC_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: bash desktop/sign_mac.sh dmg "$DMG"
       - name: Check the app inside the disk image
         run: |
           echo "== $DMG, built on $(uname -m), macOS $(sw_vers -productVersion)" | tee selftest-mac.txt

@@ -2,7 +2,7 @@
 # The interface checks: the app is started here with a stand-in model, and a real browser goes through it.
 #
 #   tests/ui/run.sh sizes        every section on 36 phone, fold, tablet and computer sizes; icons; accessibility;
-#                                dark mode; the health, teaching, backup and update pages
+#                                dark mode; the health, teaching, backup and update pages; the download page
 #   tests/ui/run.sh click-desk   every button, link, switch and choice clicked once, computer size
 #   tests/ui/run.sh click-phone  the same, phone size
 #   tests/ui/run.sh all          everything
@@ -59,6 +59,7 @@ if [ "$what" = sizes ] || [ "$what" = all ]; then
   check "pictures and videos"         "phone no key"           -- node "$here/media.js"
   check "backup and restore"          "phone no-key backup"    -- node "$here/bk.js"
   check "update from inside the app"  "phone 8 success"        -- node "$here/upd2.js"
+  check "the download page"           "download page ok"       -- node "$here/site.js"
 fi
 if [ "$what" = click-desk ] || [ "$what" = all ]; then
   check "every control clicked, computer" "0 个有情况" -- node "$here/clickall.js" desk
