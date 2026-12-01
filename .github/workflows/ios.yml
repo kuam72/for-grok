@@ -71,11 +71,12 @@ jobs:
           xcrun simctl terminate booted "$bundle" || true
           sleep 2
           SIMCTL_CHILD_FANYI_SELFTEST=tour xcrun simctl launch --console-pty booted "$bundle" > ios-console2.txt 2>&1 &
-          n=3
+          # The app shows home 30 seconds after it starts and a new page every 20 seconds after that. The pictures go by
+          # the clock, 10 seconds into each page: what the app prints reaches this script too late to time them by.
+          started=$SECONDS; n=3; at=40
           for page in home learn lab settings; do
-            for i in $(seq 1 30); do seen "fanyi: tour $page" && break; sleep 3; done
-            sleep 5
-            xcrun simctl io booted screenshot "ios-$n-$page.png"; n=$((n + 1))
+            while [ $((SECONDS - started)) -lt $at ]; do sleep 1; done
+            xcrun simctl io booted screenshot "ios-$n-$page.png"; n=$((n + 1)); at=$((at + 20))
           done
           {
             echo "--- running"
