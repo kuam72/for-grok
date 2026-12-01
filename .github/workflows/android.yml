@@ -28,11 +28,44 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      # Reusing one signing key lets a new build install over the previous one.
-      - uses: actions/cache@v4
+      # One signing key for every build lets a new app install over the previous one. The key is kept in two places:
+      # in the build cache, and (when the owner has set a SIGNING_PASSPHRASE secret) in the repository, locked with
+      # that passphrase, which is the copy that cannot get lost.
+      - uses: actions/cache/restore@v4
         with:
-          path: ~/.android/debug.keystore
-          key: debug-keystore-v1
+          path: android/signing/fanyi.keystore
+          key: fanyi-signing-key-v1
+      - name: Get the signing key
+        env:
+          SIGNING_PASSPHRASE: ${{ secrets.SIGNING_PASSPHRASE }}
+        run: |
+          mkdir -p android/signing
+          key=android/signing/fanyi.keystore; kept=android/signing-key.enc; from=""
+          if [ -n "$SIGNING_PASSPHRASE" ] && [ -f "$kept" ]; then
+            if openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:SIGNING_PASSPHRASE -in "$kept" -out "$key.tmp"; then mv "$key.tmp" "$key"; from="the copy in the repository, unlocked with the passphrase"; else rm -f "$key.tmp"; echo "::warning::the passphrase does not open the key kept in the repository"; fi
+          fi
+          if [ -z "$from" ] && [ -s "$key" ]; then from="the build cache"; fi
+          if [ -z "$from" ]; then
+            keytool -genkeypair -keystore "$key" -storetype PKCS12 -storepass android -keypass android -alias fanyi -keyalg RSA -keysize 2048 -validity 10950 -dname "CN=fanyi" 2>&1 | tail -2
+            from="made new in this build"
+          fi
+          echo "signing key: $from"
+          echo "KEY_FROM=$from" >> "$GITHUB_ENV"
+          if [ -n "$SIGNING_PASSPHRASE" ] && [ ! -f "$kept" ]; then
+            # First build after the passphrase was set: lock the key with it and keep it in the repository.
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:SIGNING_PASSPHRASE -in "$key" -out "$RUNNER_TEMP/signing-key.enc"
+            git clone --quiet --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" "$RUNNER_TEMP/keep"
+            cp "$RUNNER_TEMP/signing-key.enc" "$RUNNER_TEMP/keep/android/signing-key.enc"
+            cd "$RUNNER_TEMP/keep"
+            git config user.name "fanyi build" && git config user.email "noreply@github.com"
+            git add android/signing-key.enc && git commit --quiet -m "Keep the Android signing key, locked with the owner's passphrase" && git push --quiet && echo "the locked key is now kept in the repository"
+          fi
+      # A new key goes into the cache at once, whatever happens to the rest of this build.
+      - uses: actions/cache/save@v4
+        if: env.KEY_FROM == 'made new in this build'
+        with:
+          path: android/signing/fanyi.keystore
+          key: fanyi-signing-key-v1
       - name: Copy the Python package into the app
         run: |
           echo "FANYI_VERSION=$(python3 desktop/version.py android)" >> "$GITHUB_ENV"
@@ -114,6 +147,7 @@ jobs:
             echo
             echo "fanyi-version: ${FANYI_VERSION} build ${BUILD_NUMBER}"
             echo "fanyi-signer: ${SIGNER}"
+            echo "signing key: ${KEY_FROM}"
             echo
             echo '```'
             grep -E "^upgrade over|^verdict|^screen" smoke-log.txt || true

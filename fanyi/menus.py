@@ -1,0 +1,172 @@
+"""A week of ordinary Chinese home meals sized to a daily energy and protein target. No model is involved.
+
+Each day is written as dishes with a base amount of every food. Eggs, milk, vegetables, fruit and oil stay
+as written; the meat, fish and tofu are scaled until the day reaches the protein target, then the staple
+foods are scaled until it reaches the energy target.
+
+Energy and protein per 100 g are rounded figures for the edible part, in line with the China Food
+Composition Tables; real foods vary by ten percent or more, so every number shown is approximate.
+"""
+
+from __future__ import annotations
+
+# food: (kcal per 100 g, protein g per 100 g, how to picture an amount: (grams, words))
+FOODS = {
+    "米饭（熟）": (116, 2.6, (150, "一小碗")), "杂粮饭（熟）": (120, 3.2, (150, "一小碗")), "馒头": (223, 7.0, (100, "一个中等大小的")),
+    "全麦面包": (250, 9.0, (35, "一片")), "燕麦片（干）": (370, 13.0, (40, "四汤匙")), "玉米（玉米粒）": (112, 4.0, (150, "一根中等玉米的粒")),
+    "红薯": (90, 1.5, (200, "一个中等大小的")), "土豆": (80, 2.2, (150, "一个中等大小的")), "面条（煮熟）": (120, 4.0, (200, "一碗")),
+    "小米粥": (46, 1.4, (300, "一碗")),
+    "鸡蛋": (144, 13.3, (50, "一个")), "低脂牛奶": (43, 3.4, (250, "一杯")), "无糖豆浆": (31, 3.0, (300, "一大杯")), "无糖酸奶": (70, 3.0, (150, "一小杯")),
+    "鸡胸肉（生重）": (120, 23.0, (100, "一个手掌心大小、一指厚")), "瘦牛肉（生重）": (110, 21.0, (100, "一个手掌心大小、一指厚")),
+    "瘦猪肉（生重）": (143, 20.3, (100, "一个手掌心大小、一指厚")), "鱼肉（净肉）": (108, 18.0, (120, "一个手掌大小的一块")),
+    "虾仁": (90, 18.0, (100, "十来只中等大小的虾")), "北豆腐": (116, 9.2, (200, "半盒")),
+    "绿叶蔬菜": (25, 2.0, (200, "煮熟后一满碗")), "西兰花": (33, 3.5, (200, "煮熟后一满碗")), "番茄": (15, 0.9, (150, "一个")), "黄瓜": (16, 0.8, (150, "一根")),
+    "菌菇": (25, 2.5, (100, "一把")), "胡萝卜": (39, 1.0, (100, "一根")),
+    "苹果": (53, 0.3, (200, "一个")), "香蕉": (93, 1.4, (120, "一根")), "橙子": (48, 0.8, (200, "一个")),
+    "坚果": (600, 18.0, (15, "一小把")), "烹调油": (899, 0.0, (10, "一瓷勺")),
+}
+STAPLE, PROTEIN, FIXED = "主食", "蛋白", "固定"
+
+
+def _d(dish, *items):
+    return {"dish": dish, "items": list(items)}
+
+
+S, P, F = STAPLE, PROTEIN, FIXED
+# Seven days; each day: breakfast, lunch, dinner, snack. An item is (food, base grams, role).
+WEEK = [
+    {"早餐": _d("牛奶燕麦粥、水煮蛋", ("燕麦片（干）", 40, S), ("低脂牛奶", 250, F), ("鸡蛋", 50, F)),
+     "午餐": _d("西兰花炒鸡胸肉、米饭", ("米饭（熟）", 150, S), ("鸡胸肉（生重）", 110, P), ("西兰花", 200, F), ("烹调油", 8, F)),
+     "晚餐": _d("清蒸鱼、蒜蓉青菜、蒸红薯", ("红薯", 150, S), ("鱼肉（净肉）", 140, P), ("绿叶蔬菜", 250, F), ("烹调油", 7, F)),
+     "加餐": _d("苹果、无糖酸奶", ("苹果", 200, F), ("无糖酸奶", 150, F))},
+    {"早餐": _d("全麦面包、煎蛋、牛奶、番茄", ("全麦面包", 70, S), ("鸡蛋", 100, F), ("低脂牛奶", 250, F), ("番茄", 150, F), ("烹调油", 3, F)),
+     "午餐": _d("番茄炖牛肉、青菜、杂粮饭", ("杂粮饭（熟）", 150, S), ("瘦牛肉（生重）", 110, P), ("番茄", 150, F), ("绿叶蔬菜", 200, F), ("烹调油", 8, F)),
+     "晚餐": _d("黄瓜炒虾仁、煮玉米", ("玉米（玉米粒）", 150, S), ("虾仁", 140, P), ("黄瓜", 200, F), ("烹调油", 7, F)),
+     "加餐": _d("橙子", ("橙子", 200, F))},
+    {"早餐": _d("馒头、豆浆、水煮蛋、拍黄瓜", ("馒头", 60, S), ("无糖豆浆", 300, F), ("鸡蛋", 50, F), ("黄瓜", 100, F)),
+     "午餐": _d("青菜鸡丝汤面", ("面条（煮熟）", 200, S), ("鸡胸肉（生重）", 110, P), ("绿叶蔬菜", 200, F), ("烹调油", 7, F)),
+     "晚餐": _d("豆腐炖鱼、清炒西兰花、米饭", ("米饭（熟）", 100, S), ("鱼肉（净肉）", 110, P), ("北豆腐", 100, F), ("西兰花", 200, F), ("烹调油", 8, F)),
+     "加餐": _d("香蕉、无糖酸奶", ("香蕉", 120, F), ("无糖酸奶", 150, F))},
+    {"早餐": _d("小米粥、鸡蛋、全麦面包", ("小米粥", 300, F), ("全麦面包", 35, S), ("鸡蛋", 100, F)),
+     "午餐": _d("胡萝卜炒肉片、青菜、米饭", ("米饭（熟）", 150, S), ("瘦猪肉（生重）", 100, P), ("胡萝卜", 100, F), ("绿叶蔬菜", 200, F), ("烹调油", 8, F)),
+     "晚餐": _d("白灼虾、凉拌豆腐、蒸土豆", ("土豆", 200, S), ("虾仁", 120, P), ("北豆腐", 100, F), ("黄瓜", 150, F), ("烹调油", 5, F)),
+     "加餐": _d("苹果、一小把坚果", ("苹果", 200, F), ("坚果", 10, F))},
+    {"早餐": _d("牛奶燕麦粥、水煮蛋、香蕉", ("燕麦片（干）", 40, S), ("低脂牛奶", 250, F), ("鸡蛋", 50, F), ("香蕉", 100, F)),
+     "午餐": _d("香菇蒸鸡胸、清炒青菜、杂粮饭", ("杂粮饭（熟）", 150, S), ("鸡胸肉（生重）", 120, P), ("菌菇", 100, F), ("绿叶蔬菜", 200, F), ("烹调油", 8, F)),
+     "晚餐": _d("番茄牛肉汤、蒸红薯", ("红薯", 150, S), ("瘦牛肉（生重）", 110, P), ("番茄", 200, F), ("绿叶蔬菜", 150, F), ("烹调油", 6, F)),
+     "加餐": _d("无糖酸奶", ("无糖酸奶", 150, F))},
+    {"早餐": _d("蔬菜鸡蛋饼（全麦面包代替也可以）、豆浆", ("全麦面包", 70, S), ("鸡蛋", 100, F), ("绿叶蔬菜", 100, F), ("无糖豆浆", 300, F), ("烹调油", 4, F)),
+     "午餐": _d("清蒸鱼、蒜蓉西兰花、米饭", ("米饭（熟）", 150, S), ("鱼肉（净肉）", 150, P), ("西兰花", 200, F), ("烹调油", 8, F)),
+     "晚餐": _d("菌菇豆腐鸡肉汤、煮玉米", ("玉米（玉米粒）", 150, S), ("鸡胸肉（生重）", 80, P), ("北豆腐", 150, F), ("菌菇", 100, F), ("绿叶蔬菜", 100, F), ("烹调油", 5, F)),
+     "加餐": _d("橙子、一小把坚果", ("橙子", 200, F), ("坚果", 10, F))},
+    {"早餐": _d("馒头、牛奶、水煮蛋、番茄", ("馒头", 60, S), ("低脂牛奶", 250, F), ("鸡蛋", 50, F), ("番茄", 150, F)),
+     "午餐": _d("黄瓜炒牛肉、青菜、米饭", ("米饭（熟）", 150, S), ("瘦牛肉（生重）", 120, P), ("黄瓜", 150, F), ("绿叶蔬菜", 200, F), ("烹调油", 8, F)),
+     "晚餐": _d("虾仁蔬菜汤面", ("面条（煮熟）", 150, S), ("虾仁", 130, P), ("绿叶蔬菜", 200, F), ("菌菇", 50, F), ("烹调油", 6, F)),
+     "加餐": _d("苹果、无糖酸奶", ("苹果", 200, F), ("无糖酸奶", 150, F))},
+]
+# Building muscle needs more food: a second snack every day.
+SECOND_SNACK = [_d("香蕉、牛奶、坚果", ("香蕉", 120, F), ("低脂牛奶", 250, F), ("坚果", 20, F)), _d("全麦面包夹鸡蛋、牛奶", ("全麦面包", 70, S), ("鸡蛋", 50, F), ("低脂牛奶", 250, F)),
+                _d("酸奶燕麦杯、坚果", ("无糖酸奶", 200, F), ("燕麦片（干）", 30, S), ("坚果", 15, F))]
+
+MORE = [("加餐", "坚果", 15), ("午餐", "烹调油", 5), ("晚餐", "烹调油", 5), ("加餐二", "坚果", 15), ("早餐", "坚果", 10), ("加餐", "香蕉", 120),
+        ("晚餐", "低脂牛奶", 250), ("加餐二", "香蕉", 120), ("午餐", "烹调油", 5), ("早餐", "低脂牛奶", 250), ("加餐", "无糖酸奶", 150)]
+
+SWAPS = [
+    "蛋白质食物可以互换，下面每一份的蛋白质大致相同（约 23 克）：鸡胸肉 100 克、瘦牛肉 110 克、瘦猪肉 115 克、鱼肉 130 克、虾仁 130 克、北豆腐 250 克、鸡蛋 3 个半",
+    "主食可以互换，下面每一份的热量大致相同（约 175 千卡）：米饭 150 克、杂粮饭 145 克、馒头 80 克、全麦面包 70 克（两片）、煮熟的面条 145 克、红薯 195 克、土豆 220 克、玉米粒 155 克",
+    "蔬菜之间随意互换，只多不少；水果之间互换，每天 200 到 350 克",
+    "肉、鱼、虾写的是生的净重，米饭、面条写的是煮熟后的重量。没有秤的时候看括号里的参照",
+    "做法以蒸、煮、炖、快炒、凉拌为主，不油炸、不勾厚芡；酱油、醋、葱姜蒜、辣椒随意，盐每天不超过 5 克",
+]
+
+
+def picture(food: str, grams: float) -> str:
+    """An amount in words for someone without kitchen scales."""
+    base, words = FOODS[food][2]
+    n = grams / base
+    if food == "鸡蛋":
+        return f"{round(n)} 个"
+    if food == "全麦面包":
+        return f"{max(1, round(n))} 片"
+    k = round(n * 2) / 2
+    if k < 0.5:
+        return "少量"
+    if k == 1:
+        return "约" + words
+    return f"约{'半' if k == 0.5 else ' %g ' % k}份，一份是{words}"
+
+
+def _round(food: str, grams: float) -> int:
+    if food == "鸡蛋":
+        return int(round(grams / 50) * 50)
+    step = 1 if food in ("烹调油", "坚果") else 5 if grams < 60 else 10
+    return int(round(grams / step) * step)
+
+
+def week(kcal: float, protein: float, mode: str = "减重") -> dict:
+    """Seven days of meals near `kcal` and `protein` a day, with a shopping list for the week."""
+    days, buy = [], {}
+    for n, base in enumerate(WEEK):
+        meals = {k: v for k, v in base.items()}
+        if mode == "增重":
+            meals["加餐二"] = SECOND_SNACK[n % len(SECOND_SNACK)]
+        items = [(meal, food, grams, role) for meal, d in meals.items() for food, grams, role in d["items"]]
+
+        def total(scale_p: float, scale_s: float) -> tuple[float, float]:
+            e = pr = 0.0
+            for _, food, grams, role in items:
+                g = grams * (scale_p if role == PROTEIN else scale_s if role == STAPLE else 1)
+                e += FOODS[food][0] * g / 100
+                pr += FOODS[food][1] * g / 100
+            return e, pr
+
+        def fit() -> tuple[float, float]:
+            # protein first (the staples carry a little protein too, hence the rounds), then energy
+            sp = ss = 1.0
+            for _ in range(4):
+                e, pr = total(sp, ss)
+                p_var = sum(FOODS[f][1] * g / 100 for _, f, g, r in items if r == PROTEIN)
+                sp = max(0.8 if mode == "增重" else 0.5, min(2.4, sp + (protein - pr) / p_var))
+                e, pr = total(sp, ss)
+                e_var = sum(FOODS[f][0] * g / 100 for _, f, g, r in items if r == STAPLE)
+                ss = max(0.3, min(3.2, ss + (kcal - e) / e_var))
+            return sp, ss
+
+        sp, ss = fit()
+        # A lot of energy is not eaten as mountains of rice: add nuts, oil, milk and fruit before the staples double.
+        for meal, food, grams in MORE:
+            if ss <= 1.7:
+                break
+            if meal in meals:
+                items.append((meal, food, grams, FIXED))
+                short = food.split("（")[0].replace("低脂", "").replace("无糖", "")
+                dish = meals[meal]["dish"] if short in meals[meal]["dish"] or food == "烹调油" else meals[meal]["dish"] + "，加" + short
+                meals[meal] = {"dish": dish, "items": meals[meal]["items"] + [(food, grams, FIXED)]}
+                sp, ss = fit()
+        out, day_e, day_p = [], 0.0, 0.0
+        for meal, d in meals.items():
+            rows, me, mp = [], 0.0, 0.0
+            for food, grams, role in d["items"]:
+                g = _round(food, grams * (sp if role == PROTEIN else ss if role == STAPLE else 1))
+                if g <= 0:
+                    continue
+                me += FOODS[food][0] * g / 100
+                mp += FOODS[food][1] * g / 100
+                buy[food] = buy.get(food, 0) + g
+                same = next((r for r in rows if r["food"] == food), None)
+                if same:
+                    same["grams"] += g
+                    same["about"] = picture(food, same["grams"])
+                else:
+                    rows.append({"food": food, "grams": g, "about": picture(food, g)})
+            day_e += me
+            day_p += mp
+            out.append({"meal": meal.replace("加餐二", "加餐（下午或训练后）"), "dish": d["dish"], "items": rows, "kcal": int(round(me / 10) * 10), "protein_g": round(mp)})
+        days.append({"day": "一二三四五六日"[n], "meals": out, "kcal": int(round(day_e / 10) * 10), "protein_g": round(day_p)})
+    order = list(FOODS)
+    shopping = [{"food": f, "grams": int(round(g / 50) * 50) or 50, "about": "约 %d 个" % round(g / 50) if f == "鸡蛋" else ""}
+                for f, g in sorted(buy.items(), key=lambda kv: order.index(kv[0])) if f != "小米粥"]
+    if "小米粥" in buy:
+        shopping.append({"food": "小米（煮粥用）", "grams": int(round(buy["小米粥"] / 10 / 10) * 10) or 30, "about": ""})
+    return {"days": days, "shopping": shopping, "swaps": SWAPS,
+            "note": "食物的热量和蛋白质因品种和做法不同会有一成左右的出入，这里的数字都是约数；按一周的平均来看就行，不必每一餐都精确。"}

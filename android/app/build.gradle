@@ -20,6 +20,21 @@ android {
             abiFilters "arm64-v8a", "x86_64"
         }
     }
+    // One signing key for every build, so that a new app installs over the old one. The build fetches or makes the
+    // key (see the workflow); without the file the usual debug key of this machine is used.
+    signingConfigs {
+        fanyi {
+            storeFile file("../signing/fanyi.keystore")
+            storePassword "android"
+            keyAlias "fanyi"
+            keyPassword "android"
+        }
+    }
+    buildTypes {
+        debug {
+            if (file("../signing/fanyi.keystore").exists()) signingConfig signingConfigs.fanyi
+        }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

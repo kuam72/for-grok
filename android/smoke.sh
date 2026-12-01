@@ -9,7 +9,7 @@ if [ -f previous/fanyi.apk ] && adb install previous/fanyi.apk; then
   for i in $(seq 1 12); do sleep 5; adb logcat -d -s fanyi:I | grep -q "page loaded" && break; done
   adb shell run-as app.fanyi sh -c 'echo kept > files/upgrade-marker.txt'
   adb shell am force-stop app.fanyi
-  out=$(adb install -r fanyi.apk 2>&1 | tail -1 | tr -d '\r')
+  out=$(adb install -r fanyi.apk 2>&1 | tr -d '\r' | tr '\n' ' ' | sed 's/Performing Streamed Install *//' | cut -c1-160)
   kept=$(adb shell run-as app.fanyi cat files/upgrade-marker.txt 2>/dev/null | tr -d '\r')
   echo "upgrade over the published app: ${out}; data kept: ${kept:-no}" >> smoke-events.txt
   case "$out" in Success*) ;; *) adb uninstall app.fanyi; adb install fanyi.apk ;; esac

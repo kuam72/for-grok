@@ -51,9 +51,31 @@ def bmi_class(bmi: float) -> str:
     return "肥胖"
 
 
+LEVELS = ["自动判断", "刚开始练", "练过一段时间"]
+
+
 def plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: float,
-         activity: str = "久坐（基本不运动）", limits: list | None = None) -> dict:
-    """A weight-loss plan computed from the person's numbers and limitations."""
+         activity: str = "久坐（基本不运动）", limits: list | None = None,
+         focus: list | None = None, place: str = "", level: str = "") -> dict:
+    """A plan computed from the person's numbers and limitations: energy, a week of meals, a week of training."""
+    out = _plan(sex, age, height_cm, weight_kg, target_kg, activity, limits)
+    from . import menus, training
+
+    limits = [x for x in (limits or []) if x in LIMITS]
+    bmi = out["now"]["bmi"]
+    # Someone who already moves a lot and has no reason for caution starts from the fuller programme.
+    base = 1 if level == LEVELS[2] else 0 if level == LEVELS[1] else int(
+        activity.startswith(("中度", "高度")) and bmi < 30 and age < 60 and "心肺或血压问题" not in limits)
+    where = training.PLACES.index(place) if place in training.PLACES else 0
+    pairs = [(c["name"], c["note"]) for c in out["exercise"]["cardio"]]
+    out["programme"] = training.programme(out["mode"], base, where, focus or [], limits, pairs, out["exercise"]["minutes_per_week"], age)
+    out["menu"] = menus.week(out["energy"]["intake"], out["food"]["protein_g"], out["mode"])
+    out["today"] = __import__("datetime").date.today().weekday()        # 0 is Monday
+    return out
+
+
+def _plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: float,
+          activity: str = "久坐（基本不运动）", limits: list | None = None) -> dict:
     limits = [x for x in (limits or []) if x in LIMITS]
     if sex not in FLOOR:
         raise ValueError("请选择性别。")

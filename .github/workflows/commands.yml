@@ -1,0 +1,23 @@
+# Spoken commands ("start translating", "stop translating") in all eight languages, heard by the real offline
+# recogniser with its real models. Speech comes from a synthesiser.
+name: Spoken commands
+on:
+  push:
+    branches: [main]
+    paths: ['fanyi/wake.py', 'fanyi/audio.py', 'tests/speak_commands.py', '.github/workflows/commands.yml']
+  workflow_dispatch:
+jobs:
+  commands:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Hear the commands in every language
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          python -m pip install -q . vosk gTTS
+          export FANYI_DATA="$PWD/data"
+          python tests/speak_commands.py

@@ -91,6 +91,15 @@ class Handler(BaseHTTPRequestHandler):
                 sent += len(block)
 
 
+class Server(ThreadingHTTPServer):
+    def server_bind(self):
+        # The standard class also looks up this machine's network name here, which takes half a minute on a Mac.
+        import socketserver
+
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def serve(port: int, files: list[str], signer: str = "", drop: int = 0, version: str = "") -> ThreadingHTTPServer:
     global SIGNER, VERSION
     FILES.clear()
@@ -99,7 +108,7 @@ def serve(port: int, files: list[str], signer: str = "", drop: int = 0, version:
         FILES[Path(f).name] = Path(f)
         DROPS[Path(f).name] = drop
     SIGNER, VERSION = signer, version or "99.0.0 build 1"
-    return ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    return Server(("0.0.0.0", port), Handler)
 
 
 if __name__ == "__main__":

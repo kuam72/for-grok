@@ -16,3 +16,5 @@ fanyi/_build.py
 desktop/fanyi.ico
 desktop/fanyi.icns
 desktop/version_info.txt
+
+android/signing/

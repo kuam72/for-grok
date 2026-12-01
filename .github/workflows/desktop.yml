@@ -223,7 +223,8 @@ jobs:
           # "Update now" as the page does it: the running app fetches the disk image from a stand-in release page (cut off
           # twice on purpose), checks it, tests the new copy, swaps it in and starts again.
           python desktop/fake_release.py 9911 "$DMG" --drop 2 > release-log.txt 2>&1 &
-          rel=$!; sleep 2
+          rel=$!
+          for k in $(seq 1 30); do curl -s --max-time 2 -o /dev/null http://127.0.0.1:9911/repos/x/releases/tags/desktop-latest && break; sleep 1; done
           export FANYI_RELEASE_API=http://127.0.0.1:9911
           "$app"
           token() { curl -s --max-time 5 http://127.0.0.1:8765/ | grep -o 'const TOKEN="[^"]*"' | cut -d'"' -f2; }
@@ -234,7 +235,7 @@ jobs:
           after=$(stat -f %i installed/fanyi.app); swapped=no; [ "$before" != "$after" ] && swapped=yes
           again=no; [ -n "$new" ] && again=yes
           echo "update now: downloaded (resumed $(grep -c ' 206 ' release-log.txt) times after cut-offs), checked and tested: $handed; app replaced: $swapped; running again by itself: $again after $((SECONDS - s)) s" | tee -a selftest-mac.txt
-          [ "$handed" = yes ] || echo "$said"
+          [ "$handed" = yes ] || { echo "$said"; cat release-log.txt; }
           cat ~/.config/fanyi/update/install.log || true
           kill $rel || true
           pkill -f 'fanyi.app/Contents/MacOS/fanyi' || true
@@ -247,29 +248,6 @@ jobs:
           path: |
             ${{ matrix.file }}
             selftest-mac.txt
-
-  # Spoken commands with the real offline recogniser and a real model: synthetic speech in, commands out.
-  commands:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Hear "start translating" and "stop translating" in speech
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          python -m pip install -q . vosk
-          say() { printf '%s' "$1" > say.txt; ffmpeg -hide_banner -loglevel error -y -f lavfi -i "flite=textfile=say.txt:voice=slt" -ar 16000 -ac 1 -f s16le "$2"; }
-          say "Good morning. Please start translating now. Thank you." start.raw
-          say "The weather is nice today. We should go for a walk after lunch." other.raw
-          say "That is all for today. Stop translating please." stop.raw
-          export FANYI_DATA="$PWD/data"
-          for f in start other stop; do python -m fanyi.wake $f.raw en "start translating" "stop translating" | tee $f.txt; done
-          grep -q "hits=\['start'\]" start.txt
-          grep -q "hits=\[\]" other.txt
-          grep -q "hits=\['stop'\]" stop.txt
 
   publish:
     needs: [windows, mac]

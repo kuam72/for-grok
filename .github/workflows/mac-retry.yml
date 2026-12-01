@@ -24,8 +24,8 @@ jobs:
       - uses: actions/cache/restore@v4
         continue-on-error: true
         with:
-          path: ~/.android/debug.keystore
-          key: debug-keystore-v1
+          path: android/signing/fanyi.keystore
+          key: fanyi-signing-key-v1
       - name: Ask again for the Apple-silicon package if the download page still has an older one
         run: |
           notes=$(gh release view desktop-latest --json body -q .body 2>/dev/null || true)

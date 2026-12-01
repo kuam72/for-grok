@@ -1128,8 +1128,9 @@ async function wakeStart(){const st=$("wk-status"),lang=$("wk-lang").value,sid="
 $("wk-go").onclick=async()=>{const b=$("wk-go");if(wakeOn)return wakeStop("");b.disabled=true;
   try{await wakeStart();b.textContent="关闭口令监听";b.classList.add("rec")}catch(e){wakeStop((e.name&&e.name!="Error")?devErr(e,"麦克风"):"口令监听没有打开："+e.message)}finally{b.disabled=false}};
 for(const[id,key]of[["wk-on","wake.on"],["wk-off","wake.off"],["wk-lang","wake.lang"]]){const e=$(id);if(load(key))e.value=load(key);e.onchange=()=>{save(key,e.value);
-  if(id=="wk-lang"){const en=e.value!="zh";$("wk-on").placeholder=en?"start translating":"开始翻译";$("wk-off").placeholder=en?"stop translating":"结束翻译"}if(wakeOn){wakeStop("");$("wk-go").click()}}}
-if($("wk-lang").value!="zh"){$("wk-on").placeholder="start translating";$("wk-off").placeholder="stop translating"}
+  if(id=="wk-lang")wakeHints();if(wakeOn){wakeStop("");$("wk-go").click()}}}
+/* the commands offered when the boxes are left empty are in the language the recogniser listens for */
+function wakeHints(){const p=(ST.wake_phrases||{})[$("wk-lang").value]||["开始翻译","结束翻译"];$("wk-on").placeholder=p[0];$("wk-off").placeholder=p[1]}
 mark("call");
 /* product maps */
 (async()=>{const j=await(await api("/api/products")).json(),box=$("m-list");
@@ -1351,7 +1352,7 @@ mark("code");
 /* settings and updates */
 const ROLES={text:["大脑","翻译、写代码、回答你"],vision:["眼睛","看图片和摄像头画面"],speech:["耳朵","把语音转成文字"],realtime:["实时通话","像打电话一样对话"]};
 async function refresh(){const s=await(await api("/api/state")).json();PROV=s.providers;ST=s;
-  $("ver").textContent=s.version;$("s-ver").textContent=s.version_label||s.version;$("quit-row").hidden=!s.desktop;$("wake-box").hidden=!s.wake;$("banner").style.display=s.configured?"none":"block";
+  $("ver").textContent=s.version;$("s-ver").textContent=s.version_label||s.version;$("quit-row").hidden=!s.desktop;$("wake-box").hidden=!s.wake;wakeHints();$("banner").style.display=s.configured?"none":"block";
   $("a-whisper").closest("label").style.display=(s.settings.speech_model||s.android)?"none":"flex";roadShow();
   document.querySelectorAll(".sp-local").forEach(e=>e.style.display=s.settings.speech_model?"none":"flex");   /* the language only matters for on-device recognition */
   if(s.android)document.querySelectorAll(".sp-local option[value='']").forEach(o=>o.textContent="自动（按中文）");
