@@ -384,3 +384,65 @@ def test_update_downloads_checks_and_hands_over(monkeypatch, tmp_path):
     finally:
         httpd.shutdown()
 
+
+def test_daily_plan_of_meals_and_training():
+    """The health page: a week of meals that meets the plan's energy and protein, and a week of training made of
+    standard exercises that respects where the person trains and what hurts."""
+    from fanyi import fitness, menus, training
+
+    # the library: every exercise can be looked up, explained and found as a video
+    names = [m["name"] for m in training.MOVES]
+    assert len(names) == len(set(names)) >= 60
+    for m in training.library():
+        assert len(m["how"]) == 3 and m["wrong"] and m["dose"]["起步"] and m["dose"]["进阶"], m["name"]
+        assert [x["site"] for x in m["links"]] == ["哔哩哔哩", "抖音", "YouTube"] and all(x["url"].startswith("https://") for x in m["links"])
+    for part in training.knowledge():                       # what is said about a body part points at real exercises
+        assert part["part"] in training.FOCUS and part["look"] and len(part["train"]) >= 3 and part["mistakes"]
+        assert all(mv in training.BY_NAME for r in part["regions"] for mv in r["moves"]), part["part"]
+    assert {p["part"] for p in training.knowledge()} == set(training.FOCUS)
+
+    def moves(prog):
+        return [(d["day"], i["move"]) for d in prog["days"] for b in d["blocks"] if b["name"] == "力量" for i in b["items"]]
+
+    for place in range(3):
+        for level in (0, 1):
+            for mode in ("减重", "增重"):
+                prog = training.programme(mode, level, place, ["腹肌", "胸"], [], [("快走", ""), ("游泳", "")], 150, 30)
+                assert len(prog["days"]) == 7 and prog["strength_days"] >= 3 and not prog["missing"]
+                assert all(d["minutes"] <= 90 for d in prog["days"]), [d["minutes"] for d in prog["days"]]
+                used = moves(prog)
+                assert all(training.BY_NAME[m]["place"] <= place for _, m in used)             # nothing that needs equipment the person lacks
+                assert level or all(training.BY_NAME[m]["level"] == 1 for _, m in used)        # a beginner gets beginner exercises
+                per_day = {}
+                for day, m in used:
+                    per_day.setdefault(day, []).append(m)
+                assert all(len(v) == len(set(v)) for v in per_day.values())                    # no exercise twice in a session
+                assert sum(training.BY_NAME[m]["part"] in ("腹肌", "胸") for _, m in used) >= 6    # the chosen parts get the extra work
+    sore = ["膝盖", "腰背", "肩或手臂"]
+    prog = training.programme("减重", 1, 2, ["腿"], sore, [("水中行走", "")], 150, 55)
+    assert all(not (training.BY_NAME[m]["loads"] & set(sore)) for _, m in moves(prog)) and moves(prog)
+    assert all(i["move"] not in ("手臂画圈", "浅蹲", "腹部拉伸") for d in prog["days"] for b in d["blocks"] for i in b["items"])
+    hr = training.heart_rate(40)
+    assert hr["max"] == 180 and hr["moderate"] == [115, 137]
+
+    # menus: within a few percent of the energy asked for, protein reached, amounts a person can picture
+    for mode, kcal, protein in (("减重", 1200, 70), ("减重", 1600, 95), ("减重", 2200, 115), ("增重", 2400, 110), ("增重", 3200, 150)):
+        w = menus.week(kcal, protein, mode)
+        assert len(w["days"]) == 7 and w["shopping"] and w["swaps"]
+        for d in w["days"]:
+            assert abs(d["kcal"] - kcal) <= 0.05 * kcal, (mode, kcal, d["kcal"])
+            assert d["protein_g"] >= 0.95 * protein, (mode, protein, d["protein_g"])
+            assert [m["meal"] for m in d["meals"]][:3] == ["早餐", "午餐", "晚餐"]
+            for m in d["meals"]:
+                assert all(i["grams"] > 0 and i["about"] for i in m["items"]) and m["dish"]
+                assert all(i["grams"] <= 450 for i in m["items"] if "饭" in i["food"] or "面" in i["food"]), (kcal, m)
+    assert menus.picture("鸡蛋", 100) == "2 个" and menus.picture("米饭（熟）", 150) == "约 1 小碗" and menus.picture("北豆腐", 200) == "约半盒"
+
+    # the plan carries both, sized to the person
+    p = fitness.plan("男", 30, 175, 85, 72, "轻度（每周运动 1 到 3 天）", ["膝盖"], ["腹肌"], "在家，有哑铃或弹力带", "")
+    assert p["mode"] == "减重" and p["programme"]["level"] == "起步" and p["programme"]["focus"] == ["腹肌"]
+    assert all(abs(d["kcal"] - p["energy"]["intake"]) <= 0.05 * p["energy"]["intake"] for d in p["menu"]["days"])
+    assert not any("蹲" in i["move"] for d in p["programme"]["days"] for b in d["blocks"] for i in b["items"])
+    assert fitness.plan("女", 26, 162, 48, 54, "中度（每周运动 3 到 5 天）", [], ["臀"], "健身房", "")["programme"]["level"] == "进阶"
+    assert fitness.plan("女", 26, 162, 48, 54, "中度（每周运动 3 到 5 天）", [], ["臀"], "健身房", "刚开始练")["programme"]["level"] == "起步"
+

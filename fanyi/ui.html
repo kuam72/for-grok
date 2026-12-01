@@ -171,6 +171,26 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .pcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
 .pcard h3{margin:0 0 6px;font-size:17px}.pcard p{margin:0 0 8px}.pcard ul{margin:4px 0 8px;padding-left:20px}.pcard li{margin-bottom:3px}
 .pcard .ghost{margin:0 6px 6px 0;font-size:13px}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 16px;font:inherit;font-size:14px;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.h-three .field{flex:1 1 180px}
+.mv{margin:0;border-top:1px solid var(--line)}.mv:first-of-type{border-top:0}.mv>summary{display:flex;align-items:center;gap:10px;padding:9px 0;color:var(--ink);font-size:15px;list-style:none}
+.mv>summary::-webkit-details-marker{display:none}.mv>summary::after{content:"›";margin-left:auto;color:var(--muted);transition:transform .15s}.mv[open]>summary::after{transform:rotate(90deg)}
+.mv>summary b{font-weight:600}.mv>summary .dose{color:var(--accent);font-weight:600;white-space:nowrap}.mv>summary small{color:var(--muted)}
+.mv .body{padding:0 0 12px 2px;font-size:14px;line-height:1.75}.mv ol{margin:4px 0 6px;padding-left:22px}.mv p{margin:4px 0}
+.mv .tag,.pcard .tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:var(--soft);color:var(--accent);margin-right:6px;font-weight:600}
+.tick{width:22px;height:22px;flex:none;accent-color:var(--accent);margin:0}.done-row>summary b,.done-row>.mealhead b{text-decoration:line-through;color:var(--muted)}
+.vids a{display:inline-block;margin:4px 8px 0 0;padding:5px 12px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-weight:600;font-size:13px;text-decoration:none;background:var(--panel)}
+.blk{margin:10px 0 2px;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.04em}.blk span{font-weight:400}
+.meal{border-top:1px solid var(--line);padding:10px 0}.meal:first-of-type{border-top:0}.mealhead{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.mealhead b{flex:1 1 60%;min-width:0}.mealhead small{margin-left:auto;color:var(--muted);white-space:nowrap}
+@media (max-width:560px){.mealhead small{flex-basis:100%;margin-left:32px}}
+.meal ul{margin:6px 0 0;padding-left:32px;font-size:14px}.meal li{margin:2px 0}.meal li span{color:var(--muted)}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2,var(--accent)));border-radius:4px;transition:width .3s}
+.daybar{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px;scrollbar-width:none}.daybar::-webkit-scrollbar{display:none}.daybar button{flex:none;min-width:52px;margin:0}
+#fit .pcard,#h-head,#fit .seg,#fit .daybar{max-width:920px}
+.wlog{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.wchart{width:100%;height:160px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.mv>summary::after,.prog i{transition:none}}
 .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
 .stat div{background:var(--soft);border-radius:14px;padding:12px 14px}.stat b{display:block;font-size:22px;color:var(--accent)}.stat span{font-size:13px;color:var(--muted)}
 .warn{background:var(--warn);border:1px solid rgba(201,154,30,.35)}
@@ -615,7 +635,7 @@ nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 </section>
 
 <section id="fit">
-  <h1>体重计划</h1><p class="sub">减重或增重都可以：填上现在和目标体重，按公认的计算方法算出每日热量、饮食份量、适合你的运动和预计时间。全部由软件计算，不联网也能用。</p>
+  <h1>健康</h1><p class="sub">填上现在的体重和想达到的体重，得到每天的安排：吃什么、吃多少，练哪些动作、每个动作几组几次、怎么做才标准。全部由软件计算，不联网也能用。</p>
   <div class="card" style="max-width:760px">
     <div class="chips bar" id="h-sex" role="radiogroup" aria-label="性别">
       <label><input type="radio" name="h-sex" value="男" checked><span>男</span></label><label><input type="radio" name="h-sex" value="女"><span>女</span></label>
@@ -624,12 +644,18 @@ nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
       <label class="field">身高（厘米）<input type="text" inputmode="decimal" id="h-height" style="width:110px"></label>
       <label class="field">现在体重<input type="text" inputmode="decimal" id="h-weight" style="width:110px"></label>
       <label class="field">目标体重<input type="text" inputmode="decimal" id="h-target" style="width:110px"></label></div>
-    <label class="field" style="margin-bottom:12px">平时的活动量<select id="h-activity"></select></label>
-    <p class="hint" style="margin:0 0 6px">哪里不方便？（可多选，会避开相应的运动）</p>
+    <div class="bar h-three"><label class="field">平时的活动量<select id="h-activity"></select></label>
+      <label class="field">训练基础<select id="h-level"></select></label>
+      <label class="field">在哪里练<select id="h-place"></select></label></div>
+    <p class="hint" style="margin:0 0 6px">想重点练哪里？（可多选，会在每周安排里给这些部位加练）</p>
+    <div class="chips bar" id="h-focus"></div>
+    <p class="hint" style="margin:0 0 6px">哪里不方便？（可多选，会避开相应的动作）</p>
     <div class="chips bar" id="h-limits"></div>
-    <div class="actions" style="margin-top:6px"><button class="primary" id="h-go">生成计划</button><span id="h-status" class="hint"></span></div>
+    <div class="actions" style="margin-top:6px"><button class="primary" id="h-go">生成每天的安排</button><span id="h-status" class="hint"></span></div>
   </div>
-  <div id="h-out" style="margin-top:16px"></div>
+  <div id="h-head" style="margin-top:16px"></div>
+  <div class="seg" id="h-tabs" role="tablist" aria-label="健康的各个部分"></div>
+  <div id="h-out"></div>
 </section>
 
 <section id="code">
@@ -1153,33 +1179,113 @@ mark("call");
 /* the lab script loads after this one; once it is there, redraw what links to it */
 window.onLabReady=()=>{if(window.makeShow)window.makeShow();if(LAWS.length)lawsShow()};
 
-/* weight-loss plan: computed by the app itself */
-(async()=>{const j=await(await api("/api/fitness")).json();for(const a of j.activity)$("h-activity").append(new Option(a,a));
-  for(const l of j.limits){const lab=el("label"),inp=el("input"),sp=el("span","",l);inp.type="checkbox";inp.value=l;lab.append(inp,sp);$("h-limits").append(lab)}
-  ["h-age","h-height","h-weight","h-target","h-unit","h-activity"].forEach(id=>{const v=load(id);if(v)$(id).value=v;$(id).addEventListener("change",()=>save(id,$(id).value))})})();
+/* health: a daily plan of meals and training, computed by the app itself */
+const FIT={lib:[],know:[],rules:[],plan:null,tab:"",q:"",part:"",day:(new Date().getDay()+6)%7};
+const FIT_TABS=[["today","今天"],["food","一周饮食"],["train","一周训练"],["moves","动作库"],["parts","部位要点"],["weight","体重记录"],["basis","计算依据"]];
 const numIn=id=>{const t=$(id).value.trim().replace(/[，,]/g,".").replace(/[^\d.\-]/g,"");return t===""?NaN:parseFloat(t)};   /* "180,5" and "65公斤" are read as numbers */
-$("h-go").onclick=async()=>{const st=$("h-status"),out=$("h-out"),k=$("h-unit").value=="斤"?0.5:1,u=$("h-unit").value,w=x=>(x/k).toFixed(k==1?1:0)+" "+u;
-  const limits=[...document.querySelectorAll("#h-limits input:checked")].map(i=>i.value);
-  const j=await(await api("/api/fitness",{method:"POST",body:JSON.stringify({sex:picked("h-sex"),age:numIn("h-age"),height:numIn("h-height"),
-    weight:numIn("h-weight")*k,target:numIn("h-target")*k,activity:$("h-activity").value,limits})})).json();
-  out.textContent="";if(j.error){st.className="err";st.textContent=j.error;return}st.textContent="";const p=j.plan;setTimeout(()=>{const m=document.querySelector("main");m.scrollTop+=out.getBoundingClientRect().top-m.getBoundingClientRect().top-12},0);
+const fitUnit=()=>{const u=$("h-unit").value,k=u=="斤"?0.5:1;return{u,k,w:x=>(x/k).toFixed(k==1?1:0)+" "+u}};
+const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const vidLinks=name=>{const w=encodeURIComponent(name+" 标准动作 教学");return[["哔哩哔哩","https://search.bilibili.com/all?keyword="+w],["抖音","https://www.douyin.com/search/"+w],["YouTube","https://www.youtube.com/results?search_query="+w]]};
+function vidBox(name){const d=el("p","vids");d.append(el("span","hint","看视频学这个动作："));for(const[site,url]of vidLinks(name)){const a=el("a","",site);a.href=url;a.target="_blank";a.rel="noopener";d.append(a)}return d}
+/* one exercise as a row that opens to show how it is done */
+function moveRow(name,dose,note,tickId,done){const m=FIT.lib.find(x=>x.name==name),d=el("details","mv"),sum=el("summary"),body=el("div","body");
+  if(tickId){const c=el("input","tick");c.type="checkbox";c.checked=done.has(tickId);c.setAttribute("aria-label","完成："+name);if(c.checked)d.classList.add("done-row");
+    c.onclick=e=>{e.stopPropagation();c.checked?done.add(tickId):done.delete(tickId);d.classList.toggle("done-row",c.checked);save("fit.done."+dayKey(),JSON.stringify([...done]));fitProgress(done)};sum.append(c)}
+  sum.append(el("b","",name));if(dose)sum.append(el("span","dose",dose));d.append(sum,body);
+  d.addEventListener("toggle",()=>{if(!d.open||body.childNodes.length)return;
+    if(note)body.append(el("p","",note));
+    if(m){const tags=el("p");for(const t of[m.part,m.needs,m.level])tags.append(el("span","tag",t));body.append(tags);
+      if(!dose)body.append(el("p","","刚开始练："+m.dose["起步"]+"；有基础后："+m.dose["进阶"]));
+      body.append(el("b","","怎么做"));const ol=el("ol");for(const h of m.how)ol.append(el("li","",h));body.append(ol,el("p","","常见错误："+m.wrong+"。"));
+      if(m.easier)body.append(el("p","","做不了就："+m.easier+"。"));if(m.harder)body.append(el("p","","太轻松就："+m.harder+"。"))}
+    body.append(vidBox(name))});
+  return d}
+function fitProgress(done){const p=$("h-prog");if(!p)return;const all=+p.dataset.all||0,n=[...done].filter(x=>x.startsWith(p.dataset.day)).length;p.querySelector("i").style.width=(all?Math.round(n/all*100):0)+"%";$("h-prog-text").textContent="今天完成 "+n+" / "+all+(all&&n>=all?"，全部做完了。":"")}
+function fitNeedPlan(out){const c=el("div","pcard");c.append(el("p","","先在上面填好现在的体重和目标体重，点“生成每天的安排”。动作库和部位要点现在就可以看。"));out.append(c)}
+function fitMeals(day,box,done,prefix){for(const m of day.meals){const row=el("div","meal"),head=el("div","mealhead"),id=prefix?prefix+"m"+m.meal:"";
+    if(id){const c=el("input","tick");c.type="checkbox";c.checked=done.has(id);c.setAttribute("aria-label","吃完："+m.meal);row.classList.toggle("done-row",c.checked);
+      c.onchange=()=>{c.checked?done.add(id):done.delete(id);row.classList.toggle("done-row",c.checked);save("fit.done."+dayKey(),JSON.stringify([...done]));fitProgress(done)};head.append(c)}
+    head.append(el("b","",m.meal+"："+m.dish),el("small","","约 "+m.kcal+" 千卡 · 蛋白质 "+m.protein_g+" 克"));const ul=el("ul");
+    for(const i of m.items){const li=el("li","",i.food+" "+i.grams+" 克");li.append(el("span","","　"+i.about));ul.append(li)}row.append(head,ul);box.append(row)}}
+function fitBlocks(day,box,done,prefix){let n=0;for(const b of day.blocks){const h=el("div","blk",b.name+" ");h.append(el("span","","约 "+b.minutes+" 分钟"));box.append(h);if(b.note)box.append(el("p","hint",b.note));
+    for(const i of b.items){const id=prefix?prefix+"x"+b.name+i.move:"";box.append(moveRow(i.move,i.dose,[i.note,i.tip].filter(Boolean).join("。"),id,done));n++}}return n}
+function fitDayBar(onpick){const bar=el("div","daybar");"一二三四五六日".split("").forEach((d,i)=>{const b=el("button","ghost",i==(new Date().getDay()+6)%7?"今天":"周"+d);b.type="button";if(i==FIT.day)b.classList.add("tell");b.onclick=()=>{FIT.day=i;onpick()};bar.append(b)});return bar}
+function fitTab(name){FIT.tab=name;save("fit.tab",name);for(const b of $("h-tabs").children)b.setAttribute("aria-selected",b.dataset.tab==name);
+  const out=$("h-out"),p=FIT.plan,{u,k,w}=fitUnit();out.textContent="";let done=new Set;try{done=new Set(JSON.parse(load("fit.done."+dayKey())||"[]"))}catch{}
+  if(name=="today"){if(!p)return fitNeedPlan(out);const t=(new Date().getDay()+6)%7,key="d"+t,menu=p.menu.days[t],tr=p.programme.days[t];
+    const top=el("div","pcard");top.append(el("h3","","今天 · 周"+"一二三四五六日"[t]+" · "+tr.title),el("p","hint","做完一项就在前面打勾；点动作的名字可以看做法和教学视频。"));
+    const pr=el("div","prog");pr.id="h-prog";pr.dataset.day=key;pr.append(el("i"));const pt=el("p","hint");pt.id="h-prog-text";top.append(pr,pt);out.append(top);
+    const f=el("div","pcard");f.append(el("h3","","今天吃什么"),el("p","hint","全天约 "+menu.kcal+" 千卡，蛋白质约 "+menu.protein_g+" 克；喝水约 "+p.food.water_ml+" 毫升。"));fitMeals(menu,f,done,key);out.append(f);
+    const x=el("div","pcard");x.append(el("h3","",tr.rest?"今天休息":"今天练什么（约 "+tr.minutes+" 分钟）"));const n=fitBlocks(tr,x,done,key);out.append(x);
+    pr.dataset.all=menu.meals.length+n;fitProgress(done);return}
+  if(name=="food"){if(!p)return fitNeedPlan(out);out.append(fitDayBar(()=>fitTab("food")));const d=p.menu.days[FIT.day],c=el("div","pcard");
+    c.append(el("h3","","周"+d.day+"的三餐"),el("p","hint","全天约 "+d.kcal+" 千卡，蛋白质约 "+d.protein_g+" 克。"));fitMeals(d,c,done,"");out.append(c);
+    const sh=el("div","pcard");sh.append(el("h3","","这一周的采购清单"),ulist(p.menu.shopping.map(i=>i.food+"　"+(i.grams>=1000?(i.grams/1000).toFixed(1)+" 公斤":i.grams+" 克")+(i.about?"（"+i.about+"）":""))),el("p","hint","米饭、面条按煮熟后的重量写；生米大约是熟饭重量的四成。"));out.append(sh);
+    const sw=el("div","pcard");sw.append(el("h3","","不想吃这个？同类互换"),ulist(p.menu.swaps),el("p","hint",p.menu.note));
+    const ai=el("button","ghost tell","让 AI 换一套口味的食谱");ai.type="button";ai.onclick=()=>ask("请按下面的"+p.mode+"方案，给我排出一周七天的具体食谱（家常中餐，写明每样食物的大致分量），并在最后列出采购清单。每天热量约 "+p.energy.intake+" 千卡，蛋白质约 "+p.food.protein_g+" 克。少油少盐，不喝含糖饮料。");sw.append(ai);out.append(sw);return}
+  if(name=="train"){if(!p)return fitNeedPlan(out);const g=p.programme,head=el("div","pcard");head.append(el("h3","","这一周怎么练"),
+      el("p","","按“"+g.level+"”的强度、"+g.place+"来安排：每周 "+g.strength_days+" 次力量训练"+(g.focus.length?"，重点加练 "+g.focus.join("、"):"")+"。中等强度时心率约 "+g.heart_rate.moderate.join(" 到 ")+" 次/分（最高心率按 "+g.heart_rate.max+" 估算）。"));
+    if(g.missing.length)head.append(el("p","hint","按现在的器械和不方便的部位，暂时没有合适的动作来加练："+g.missing.join("、")+"。"));
+    if(p.exercise.avoid.length)head.append(el("p","hint","已避开会用到不方便部位的动作。"));out.append(head,fitDayBar(()=>fitTab("train")));
+    const d=g.days[FIT.day],c=el("div","pcard");c.append(el("h3","","周"+d.day+" · "+d.title+(d.rest?"":"（约 "+d.minutes+" 分钟）")));fitBlocks(d,c,done,"");out.append(c);
+    const r=el("div","pcard");r.append(el("h3","","训练的六条规矩"),ulist(g.rules));out.append(r);return}
+  if(name=="moves"){const bar=el("div","bar"),q=el("input");q.type="search";q.placeholder="搜动作：如 俯卧撑、深蹲、腹、哑铃";q.value=FIT.q;q.style.cssText="flex:1 1 220px;min-width:0";q.setAttribute("aria-label","搜索动作");bar.append(q);out.append(bar);
+    const chips=el("div","chips bar");chips.setAttribute("role","radiogroup");for(const part of["","胸","背","肩","手臂","腹肌","臀","腿","有氧"]){const lab=el("label"),inp=el("input");inp.type="radio";inp.name="h-part";inp.value=part;inp.checked=part==FIT.part;inp.onchange=()=>{FIT.part=part;list()};lab.append(inp,el("span","",part||"全部"));chips.append(lab)}out.append(chips);
+    const box=el("div","pcard"),count=el("p","hint");out.append(count,box);
+    const list=()=>{const t=FIT.q.trim().toLowerCase(),hit=FIT.lib.filter(m=>(!FIT.part||m.part==FIT.part)&&(!t||(m.name+m.part+m.needs+m.how.join("")).toLowerCase().includes(t)));box.textContent="";count.textContent="共 "+hit.length+" 个动作，点名字看做法和教学视频";
+      for(const m of hit){const row=moveRow(m.name,"","","",done);row.querySelector("summary").append(el("small","",m.part+" · "+m.needs));box.append(row)}
+      if(!hit.length){box.append(el("p","","库里没有“"+FIT.q+"”。可以直接去搜视频："),vidBox(FIT.q))}};
+    q.oninput=()=>{FIT.q=q.value;list()};list();return}
+  if(name=="parts"){const mine=p?p.programme.focus:[];for(const kn of[...FIT.know].sort((a,b)=>mine.includes(b.part)-mine.includes(a.part))){const c=el("div","pcard");c.append(el("h3","",kn.part+(mine.includes(kn.part)?"（你的重点）":"")),el("p","",kn.look),el("b","","怎么练"),ulist(kn.train),el("b","","标准动作"));
+      for(const r of kn.regions){const line=el("p");line.append(el("span","tag",r.name));for(const mv of r.moves){const b=el("button","ghost",mv);b.type="button";b.onclick=()=>{FIT.q=mv;FIT.part="";fitTab("moves");const first=$("h-out").querySelector(".mv");if(first)first.open=true};line.append(b)}c.append(line)}
+      c.append(el("b","","常见误区"),ulist(kn.mistakes));out.append(c)}return}
+  if(name=="weight"){let log=[];try{log=JSON.parse(load("fit.log")||"[]")}catch{}const c=el("div","pcard"),row=el("div","wlog"),lab=el("label","field","今天的体重（"+u+"）"),inp=el("input"),btn=el("button","primary","记下来");
+    inp.type="text";inp.inputMode="decimal";inp.id="h-log-in";inp.style.width="120px";lab.append(inp);btn.type="button";row.append(lab,btn);c.append(el("h3","","体重记录"),el("p","hint","每周固定一天早晨空腹称重；体重每天会有一两斤的波动，看几周的趋势就好。记录只保存在这台设备上，备份里会带上。"),row);
+    btn.onclick=()=>{const v=parseFloat(inp.value.replace(/[，,]/g,"."));if(!(v>0))return;const kg=Math.round(v*k*10)/10,day=dayKey();try{log=JSON.parse(load("fit.log")||"[]")}catch{log=[]}log=log.filter(e=>e.d!=day);log.push({d:day,kg});log.sort((a,b)=>a.d<b.d?-1:1);save("fit.log",JSON.stringify(log.slice(-400)));fitTab("weight")};
+    if(log.length){const first=log[0],last=log[log.length-1],target=p?p.target.weight_kg:null,diff=last.kg-first.kg;
+      c.append(el("p","","最近一次："+w(last.kg)+"（"+last.d+"）。从 "+first.d+" 的 "+w(first.kg)+" 算起，"+(Math.abs(diff)<0.05?"没有变化":(diff<0?"减了 ":"增了 ")+w(Math.abs(diff)))+(target!=null?"；离目标 "+w(target)+" 还差 "+w(Math.abs(last.kg-target)):"")+"。"));
+      if(target!=null&&Math.abs(first.kg-target)>0.1){const pct=Math.max(0,Math.min(100,(first.kg-last.kg)/(first.kg-target)*100));const pr=el("div","prog");pr.append(el("i"));pr.firstChild.style.width=pct.toFixed(0)+"%";c.append(pr,el("p","hint","已完成 "+pct.toFixed(0)+"%"))}
+      if(log.length>1){const W=600,H=160,P=28,xs=log.map(e=>new Date(e.d).getTime()),ys=log.map(e=>e.kg/k).concat(target!=null?[target/k]:[]),x0=Math.min(...xs),x1=Math.max(...xs)||x0+1,y0=Math.min(...ys)-1,y1=Math.max(...ys)+1;
+        const X=t=>P+(W-2*P)*(t-x0)/Math.max(1,x1-x0),Y=v=>H-P-(H-2*P)*(v-y0)/(y1-y0),ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("class","wchart");svg.setAttribute("role","img");svg.setAttribute("aria-label","体重变化图");
+        const add=(tag,at)=>{const n=document.createElementNS(ns,tag);for(const key in at)n.setAttribute(key,at[key]);svg.append(n);return n};
+        if(target!=null){add("line",{x1:P,x2:W-P,y1:Y(target/k),y2:Y(target/k),stroke:"var(--muted)","stroke-dasharray":"5 5"});add("text",{x:W-P,y:Y(target/k)-5,"text-anchor":"end","font-size":12,fill:"var(--muted)"}).textContent="目标 "+w(target)}
+        add("polyline",{points:log.map((e,i)=>X(xs[i])+","+Y(e.kg/k)).join(" "),fill:"none",stroke:"var(--accent)","stroke-width":2.5,"stroke-linejoin":"round"});
+        log.forEach((e,i)=>add("circle",{cx:X(xs[i]),cy:Y(e.kg/k),r:3.5,fill:"var(--accent)"}));
+        add("text",{x:P,y:H-6,"font-size":12,fill:"var(--muted)"}).textContent=first.d;add("text",{x:W-P,y:H-6,"text-anchor":"end","font-size":12,fill:"var(--muted)"}).textContent=last.d;c.append(svg)}
+      const hist=el("details");hist.append(el("summary","","全部记录（"+log.length+" 条）"));const ul=el("ul");for(const e of[...log].reverse()){const li=el("li","",e.d+"　"+w(e.kg)+"　"),del=el("button","ghost","删除");del.type="button";del.onclick=()=>{save("fit.log",JSON.stringify(log.filter(z=>z!==e)));fitTab("weight")};li.append(del);ul.append(li)}hist.append(ul);c.append(hist)}
+    else c.append(el("p","","还没有记录。记下第一次的体重，之后每周记一次，这里会画出变化的曲线。"));
+    out.append(c);return}
+  if(name=="basis"){if(!p)return fitNeedPlan(out);
+    const e=el("div","pcard");e.append(el("h3","","热量是怎么算出来的"),ulist(["基础代谢约 "+p.energy.bmr+" 千卡/天（躺着不动也要消耗的）","按你的活动量，每天总消耗约 "+p.energy.tdee+" 千卡",
+      ...(p.mode=="增重"?["每天多吃约 "+(-p.energy.deficit)+" 千卡，配合力量训练，多出的部分主要长成肌肉","共需增 "+w(p.target.to_gain_kg)]:
+        ["每天少吃约 "+p.energy.deficit+" 千卡，再加上运动的消耗，就是减重的来源","每减 1 公斤脂肪约需累计 7700 千卡的缺口，共需减 "+w(p.target.to_lose_kg)])]));out.append(e);
+    const f=el("div","pcard");f.append(el("h3","","每天吃的总原则"),el("p","","蛋白质约 "+p.food.protein_g+" 克，脂肪约 "+p.food.fat_g+" 克，碳水约 "+p.food.carb_g+" 克；喝水约 "+p.food.water_ml+" 毫升。"),ulist(p.food.daily));out.append(f);
+    const x=el("div","pcard");x.append(el("h3","","适合你的有氧运动（每 30 分钟的大致消耗）"),ulist(p.exercise.cardio.map(c=>c.name+"：约 "+c.kcal_30min+" 千卡。"+c.note)));
+    if(p.exercise.avoid.length)x.append(el("p","","按你选的不方便部位，暂时避开："+p.exercise.avoid.join("、")));x.append(el("p","",p.exercise.steps));out.append(x);
+    const n=el("div","pcard");n.append(el("h3","","坚持下去的几点"),ulist(p.notes),el("p","hint","依据：Mifflin-St Jeor 公式、世界卫生组织身体活动指南、美国运动医学会的抗阻训练建议、《中国居民膳食指南》、中国成人体重判定标准。这是面向健康成年人的一般性建议，不能代替医生的诊疗。"));out.append(n)}}
+function fitHead(){const p=FIT.plan,head=$("h-head"),{u,k,w}=fitUnit();head.textContent="";if(!p)return;
   const s1=el("div","stat");for(const[v,t]of[[p.energy.intake+" 千卡","每天吃进的热量"],...(p.mode=="保持"?[["保持现在的体重","目标"]]:[[p.pace.kg_per_week/k*1+" "+u+"/周",p.mode=="增重"?"预计增重速度":"预计减重速度"],[p.pace.weeks+" 周","预计用时（约 "+p.pace.months+" 个月）"]]),
     [p.now.bmi+"（"+p.now.class+"）","现在的 BMI"],[p.target.bmi+"（"+p.target.class+"）","目标的 BMI"],[w(p.healthy_range_kg[0])+" 到 "+w(p.healthy_range_kg[1]),"你的健康体重范围"]]){
-    const d=el("div");d.append(el("b","",String(v).replace(/(\.\d\d)\d+/,"$1")),el("span","",t));s1.append(d)}out.append(s1);
-  if(p.warnings.length){const c=el("div","pcard warn");c.append(el("h3","","请先看这里"),ulist(p.warnings));out.append(c)}
-  const e=el("div","pcard");e.append(el("h3","","热量是怎么算出来的"),ulist(["基础代谢约 "+p.energy.bmr+" 千卡/天（躺着不动也要消耗的）","按你的活动量，每天总消耗约 "+p.energy.tdee+" 千卡",
-    ...(p.mode=="增重"?["每天多吃约 "+(-p.energy.deficit)+" 千卡，配合力量训练，多出的部分主要长成肌肉","共需增 "+w(p.target.to_gain_kg)]:
-      ["每天少吃约 "+p.energy.deficit+" 千卡，再加上运动的消耗，就是减重的来源","每减 1 公斤脂肪约需累计 7700 千卡的缺口，共需减 "+w(p.target.to_lose_kg)])]));out.append(e);
-  const f=el("div","pcard");f.append(el("h3","","每天怎么吃"),el("p","","蛋白质约 "+p.food.protein_g+" 克，脂肪约 "+p.food.fat_g+" 克，碳水约 "+p.food.carb_g+" 克；喝水约 "+p.food.water_ml+" 毫升。"),
-    ulist(p.food.meals.map(m=>m.name+"：约 "+m.kcal+" 千卡，含蛋白质约 "+m.protein_g+" 克")),ulist(p.food.daily));out.append(f);
-  const x=el("div","pcard");x.append(el("h3","","每周怎么动"),el("p","",p.mode=="增重"?"以力量训练为主，每周三次；有氧运动少量即可。":"每周有氧运动合计约 "+p.exercise.minutes_per_week+" 分钟，外加两次力量训练。"),
-    el("p","","适合你的有氧运动（每 30 分钟的大致消耗）："),ulist(p.exercise.cardio.map(c=>c.name+"：约 "+c.kcal_30min+" 千卡。"+c.note)),
-    el("p","","力量训练："),ulist(p.exercise.strength.map(c=>c.name+"。"+c.note)));
-  if(p.exercise.avoid.length)x.append(el("p","","按你选的不方便部位，暂时避开："+p.exercise.avoid.join("、")));
-  x.append(el("p","","一周安排："),ulist(p.exercise.week.map(d=>"周"+d.day+"："+d.plan)),el("p","",p.exercise.steps));out.append(x);
-  const n=el("div","pcard");n.append(el("h3","","坚持下去的几点"),ulist(p.notes));
-  const ai=el("button","primary","让 AI 按这个方案排出一周食谱");ai.onclick=()=>{ask("请按下面的"+p.mode+"方案，给我排出一周七天的具体食谱（家常中餐，写明每样食物的大致分量），并在最后列出采购清单。每天热量约 "+p.energy.intake+" 千卡，蛋白质约 "+p.food.protein_g+" 克，各餐分配为"+p.food.meals.map(m=>m.name+" "+m.kcal).join("、")+" 千卡。少油少盐，不喝含糖饮料。")};
-  n.append(ai,el("p","hint","依据：Mifflin-St Jeor 公式、世界卫生组织身体活动指南、《中国居民膳食指南》、中国成人体重判定标准。这是面向健康成年人的一般性建议，不能代替医生的诊疗。"));out.append(n)};
+    const d=el("div");d.append(el("b","",String(v).replace(/(\.\d\d)\d+/,"$1")),el("span","",t));s1.append(d)}head.append(s1);
+  if(p.warnings.length){const c=el("div","pcard warn");c.append(el("h3","","请先看这里"),ulist(p.warnings));head.append(c)}}
+async function fitGo(quiet){const st=$("h-status"),k=fitUnit().k;
+  const req={sex:picked("h-sex"),age:numIn("h-age"),height:numIn("h-height"),weight:numIn("h-weight")*k,target:numIn("h-target")*k,activity:$("h-activity").value,level:$("h-level").value,place:$("h-place").value,
+    limits:[...document.querySelectorAll("#h-limits input:checked")].map(i=>i.value),focus:[...document.querySelectorAll("#h-focus input:checked")].map(i=>i.value)};
+  if(quiet&&!(req.age&&req.height&&req.weight&&req.target))return;
+  let j;try{j=await(await api("/api/fitness",{method:"POST",body:JSON.stringify(req)})).json()}catch(e){if(!quiet){st.className="err";st.textContent=plain(e)}return}
+  if(j.error){if(!quiet){st.className="err";st.textContent=j.error}return}st.textContent="";FIT.plan=j.plan;save("fit.made","1");fitHead();fitTab("today");
+  if(!quiet)setTimeout(()=>{const m=document.querySelector("main");m.scrollTop+=$("h-head").getBoundingClientRect().top-m.getBoundingClientRect().top-12},0)}
+(async()=>{const j=await(await api("/api/fitness")).json();FIT.lib=j.library;FIT.know=j.knowledge;FIT.rules=j.rules;
+  for(const a of j.activity)$("h-activity").append(new Option(a,a));for(const a of j.levels)$("h-level").append(new Option(a,a));for(const a of j.places)$("h-place").append(new Option(a,a));
+  let saved={};try{saved=JSON.parse(load("fit.picks")||"{}")}catch{}
+  const keep=()=>save("fit.picks",JSON.stringify({sex:picked("h-sex"),limits:[...document.querySelectorAll("#h-limits input:checked")].map(i=>i.value),focus:[...document.querySelectorAll("#h-focus input:checked")].map(i=>i.value)}));
+  for(const[box,items,had]of[["h-limits",j.limits,saved.limits],["h-focus",j.focus,saved.focus]])for(const l of items){const lab=el("label"),inp=el("input"),sp=el("span","",l);inp.type="checkbox";inp.value=l;inp.checked=(had||[]).includes(l);inp.onchange=keep;lab.append(inp,sp);$(box).append(lab)}
+  for(const r of document.querySelectorAll('input[name="h-sex"]')){r.checked=r.value==(saved.sex||"男");r.addEventListener("change",keep)}
+  ["h-age","h-height","h-weight","h-target","h-unit","h-activity","h-level","h-place"].forEach(id=>{const v=load(id);if(v)$(id).value=v;$(id).addEventListener("change",()=>save(id,$(id).value))});
+  for(const[id,text]of FIT_TABS){const b=el("button","",text);b.type="button";b.dataset.tab=id;b.setAttribute("role","tab");b.onclick=()=>fitTab(id);$("h-tabs").append(b)}
+  $("h-unit").addEventListener("change",()=>{fitHead();if(FIT.tab)fitTab(FIT.tab)});
+  fitTab(load("fit.made")?"today":"moves");if(load("fit.made"))fitGo(true)})();
+$("h-go").onclick=()=>fitGo(false);
 
 /* lab: jump from an experiment to the laws it uses, or ask for an explanation */
 $("lab-laws").onclick=e=>{const b=e.target.closest("[data-law]");if(!b)return;go("laws");document.querySelector('#w-fields input[value=""]').checked=true;document.querySelector('#w-level input[value=""]').checked=true;$("w-q").value=b.dataset.law;lawsShow()};

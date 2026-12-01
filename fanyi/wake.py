@@ -17,9 +17,11 @@ from difflib import SequenceMatcher
 from .audio import VOSK_MODELS, on_android, vosk_model
 
 # The commands offered when the user has not typed their own: (start, stop) in each language the recogniser knows.
+# Several ways of saying one command are separated by commas. All of these were heard correctly by the real
+# recogniser in the automated test (tests/speak_commands.py).
 PHRASES = {
     "zh": ("开始翻译", "结束翻译"), "en": ("start translating", "stop translating"), "ja": ("翻訳開始", "翻訳終了"),
-    "ko": ("번역 시작", "번역 종료"), "fr": ("commence la traduction", "arrête la traduction"),
+    "ko": ("번역을 시작합니다, 번역 시작", "번역 종료"), "fr": ("commence la traduction", "arrête la traduction"),
     "de": ("Übersetzung starten", "Übersetzung beenden"), "es": ("empieza a traducir", "deja de traducir"),
     "ru": ("начни перевод", "останови перевод"),
 }

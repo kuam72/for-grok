@@ -55,7 +55,7 @@ def main(langs: list[str]) -> int:
         for name, sentence, want in zip(("start", "other", "stop"), sentences, (["start"], [], ["stop"])):
             raw = work / f"{lang}-{name}.raw"
             try:
-                speak(sentence.format(start=start, stop=stop), voice, raw)
+                speak(sentence.format(start=wake.split_phrases(start)[0], stop=wake.split_phrases(stop)[0]), voice, raw)
                 got = wake.selftest(str(raw), lang, start, stop)
             except Exception as e:
                 got = f"FAILED {type(e).__name__}: {e}"
