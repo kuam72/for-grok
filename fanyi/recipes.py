@@ -41,6 +41,23 @@ for _part in PARTS:
 CUISINES = list(dict.fromkeys(c for part in PARTS for c in part.CUISINES))
 
 
+# The world in the order the page shows it. A cuisine's region is looked up here; a part may add its own in REGIONS.
+REGIONS = ["中国", "东亚", "东南亚", "南亚", "中亚与西亚", "欧洲", "北美", "拉丁美洲与加勒比", "非洲", "大洋洲"]
+_REGION = {"日本": "东亚", "韩国": "东亚", "蒙古与中亚": "中亚与西亚", "泰国": "东南亚", "越南": "东南亚", "缅甸老挝柬埔寨": "东南亚", "马来西亚与新加坡": "东南亚",
+           "印度尼西亚与菲律宾": "东南亚", "印度与南亚": "南亚", "意大利": "欧洲", "法国": "欧洲", "西班牙与葡萄牙": "欧洲", "希腊与地中海": "欧洲", "德国与中欧": "欧洲",
+           "英国与北欧": "欧洲", "俄罗斯与东欧": "欧洲", "美国与加拿大": "北美", "墨西哥与中美洲": "拉丁美洲与加勒比", "南美": "拉丁美洲与加勒比", "中东": "中亚与西亚",
+           "北非与非洲": "非洲"}
+for _part in PARTS:
+    _REGION.update(getattr(_part, "REGIONS", {}))
+
+
+def region(cuisine: str) -> str:
+    """Which part of the world a cuisine belongs to (the dishes for losing weight are a set, not a place)."""
+    if cuisine.startswith("减脂"):
+        return ""
+    return "中国" if cuisine.startswith("中国") else _REGION.get(cuisine, "其他")
+
+
 def group(r: dict) -> str:
     return "减脂" if r["cuisine"].startswith("减脂") else "日常"
 
@@ -101,7 +118,7 @@ def summaries() -> list[dict]:
     out = []
     for k, r in RECIPES.items():
         n = nutrition(r)
-        out.append({"id": k, "name": r["name"], "cuisine": r["cuisine"], "kind": r["kind"], "set": group(r), "serves": r["serves"], "minutes": r["minutes"],
+        out.append({"id": k, "name": r["name"], "cuisine": r["cuisine"], "region": region(r["cuisine"]), "kind": r["kind"], "set": group(r), "serves": r["serves"], "minutes": r["minutes"],
                     "kcal": n["kcal"], "protein": n["protein"], "main": [it[0] for it in r["items"] if it[2] == "主料"],
                     "has": "".join(it[0] for it in r["items"])})
     return out

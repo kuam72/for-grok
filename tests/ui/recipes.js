@@ -12,7 +12,10 @@ const { chromium } = require('playwright');
     const count = async () => +(await p.$eval('#rc-count', e => e.textContent)).match(/(\d+) 道/)[1];
     const diet = await count(); await p.click('#rc-set label:nth-of-type(2)'); await p.waitForFunction(() => picked('rc-set') === '日常'); const daily = await count();
     say(name + ' two sets', diet >= 80 && daily >= 280, { diet, daily });
-    say(name + ' cuisines of the world', (await p.$$eval('#rc-cuisine label', e => e.map(x => x.textContent.trim()))).filter(x => /川菜|日本|意大利|泰国|墨西哥|中东|印度/.test(x)).length >= 6);
+    say(name + ' the world by region', (await p.$$eval('#rc-region label', e => e.map(x => x.textContent.trim()))).filter(x => /全世界|中国|东亚|东南亚|南亚|欧洲|北美|拉丁美洲|非洲/.test(x)).length >= 8);
+    await p.click('#rc-region label:has-text("欧洲")'); await p.waitForSelector('#rc-cuisine label');
+    say(name + ' a region opens its cuisines', (await p.$$eval('#rc-cuisine label', e => e.map(x => x.textContent.trim()))).filter(x => /意大利|法国|西班牙|希腊|德国|英国|俄罗斯/.test(x)).length >= 6 && (await count()) >= 40);
+    await p.click('#rc-region label:first-child'); await p.waitForFunction(() => picked('rc-region') === '');
     say(name + ' what to know before the first dish', (await p.$$eval('#h-out .rbasics b', e => e.length)) >= 6);
     await p.fill('#rc-q', '鸡胸肉'); await p.waitForFunction(() => /找到/.test(document.getElementById('rc-count').textContent)); say(name + ' search by ingredient', (await count()) >= 10 && !(await wide()));
     await p.fill('#rc-q', '宫保鸡丁'); await p.waitForFunction(() => document.querySelectorAll('#rc-list .rcard').length === 1); await p.click('#rc-list .rcard'); await p.waitForSelector('#rc-detail .rsteps li');
@@ -47,5 +50,5 @@ const { chromium } = require('playwright');
     const label = await p.$eval('#h-out .mealhow button', e => e.textContent.trim()); await p.click('#h-out .mealhow button'); await p.waitForSelector('#rc-detail .rsteps li');
     say(name + ' the menu leads to the recipe', label.includes(await p.$eval('#rc-detail h3', e => e.textContent)) && (await p.$eval('#h-tabs [aria-selected=true]', e => e.dataset.tab)) === 'recipes', label);
     await cx.close(); }
-  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 32) console.log('recipes ok');
+  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 34) console.log('recipes ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });

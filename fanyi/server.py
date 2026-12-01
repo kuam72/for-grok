@@ -257,7 +257,7 @@ class Handler(BaseHTTPRequestHandler):
 
             from . import kitchen
 
-            return self._json({"recipes": recipes.summaries(), "cuisines": recipes.CUISINES, "kinds": recipes.KINDS,
+            return self._json({"recipes": recipes.summaries(), "cuisines": recipes.CUISINES, "kinds": recipes.KINDS, "regions": recipes.REGIONS + ["其他"],
                                "terms": kitchen.TERMS, "basics": [{"title": t, "text": x} for t, x in kitchen.BASICS]})
         if url.path == "/api/recipe":
             from . import recipes

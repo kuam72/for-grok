@@ -1500,8 +1500,8 @@ function fitDayBar(onpick){const bar=el("div","daybar");"一二三四五六日".
 /* recipes: two sets (for the time of losing weight, and the world's everyday dishes). Amounts live in the list of
    ingredients; the steps refer to them, so changing the number of people or the weight of a main ingredient changes
    every number in every step. Oil in the pan and whole spices grow more slowly than the food; blanching water not at all. */
-const RC={list:null,by:{},set:load("rec.set")||"减脂",cuisine:"",kind:"",q:"",all:false,open:null,tick:null};
-async function recLoad(){if(RC.list)return;const j=await(await api("/api/recipes")).json();RC.cuisines=j.cuisines;RC.kinds=j.kinds;RC.terms=j.terms||{};RC.basics=j.basics||[];
+const RC={list:null,by:{},set:load("rec.set")||"减脂",region:"",cuisine:"",kind:"",q:"",all:false,open:null,tick:null};
+async function recLoad(){if(RC.list)return;const j=await(await api("/api/recipes")).json();RC.cuisines=j.cuisines;RC.kinds=j.kinds;RC.regions=j.regions||[];RC.terms=j.terms||{};RC.basics=j.basics||[];
   RC.words=Object.keys(RC.terms).sort((a,b)=>b.length-a.length);
   for(const r of j.recipes)if(!RC.by[r.name]||r.set=="减脂")RC.by[r.name]=r.id;RC.list=j.recipes}
 const recShow=g=>{const v=g<10?Math.floor(g*2+.5)/2:g<100?Math.floor(g+.5):g<1000?Math.floor(g/5+.5)*5:Math.floor(g/10+.5)*10;return String(g>0&&v==0?.5:v)};
@@ -1521,15 +1521,17 @@ function recView(out){
   if(RC.open)return recDetail(out);
   const n=s=>RC.list.filter(r=>r.set==s).length,head=el("div","pcard");
   head.append(el("h3","","食谱"),el("p","hint","每道菜精确到每一步：每样食材和调料多少克、先放什么后放什么、多大火、多久。点开以后可以改人数，或者直接改某样主料的克数，调料用量和步骤里的数字会跟着变。"));
-  head.append(recChips("rc-set","哪一套",[["减脂","减脂期吃的（"+n("减脂")+" 道）"],["日常","恢复正常饮食后 · 全球菜谱（"+n("日常")+" 道）"]],RC.set,v=>{RC.set=v;RC.cuisine=RC.kind="";RC.all=false;save("rec.set",v);fitTab("recipes")}));
+  head.append(recChips("rc-set","哪一套",[["减脂","减脂期吃的（"+n("减脂")+" 道）"],["日常","恢复正常饮食后 · 全球菜谱（"+n("日常")+" 道）"]],RC.set,v=>{RC.set=v;RC.region=RC.cuisine=RC.kind="";RC.all=false;save("rec.set",v);fitTab("recipes")}));
   const q=el("input");q.type="search";q.id="rc-q";q.placeholder="搜菜名或食材：如 鸡胸肉、番茄、咖喱、面";q.value=RC.q;q.setAttribute("aria-label","搜索食谱");q.style.cssText="width:100%;min-width:0;box-sizing:border-box;margin:4px 0 10px";head.append(q);
-  const inSet=RC.list.filter(r=>r.set==RC.set),cs=RC.cuisines.filter(c=>inSet.some(r=>r.cuisine==c)),ks=RC.kinds.filter(k=>inSet.some(r=>r.kind==k));
-  if(cs.length>1)head.append(recChips("rc-cuisine","菜系",[["","全部菜系"],...cs.map(c=>[c,c.replace("中国·","")])],RC.cuisine,v=>{RC.cuisine=v;RC.all=false;recList(list)}));
+  const inSet=RC.list.filter(r=>r.set==RC.set),rs=RC.regions.filter(g=>inSet.some(r=>r.region==g)),count=f=>inSet.filter(f).length;
+  if(rs.length>1)head.append(recChips("rc-region","哪里的菜",[["","全世界（"+inSet.length+"）"],...rs.map(g=>[g,g+"（"+count(r=>r.region==g)+"）"])],RC.region,v=>{RC.region=v;RC.cuisine="";RC.all=false;fitTab("recipes")}));
+  const inRegion=inSet.filter(r=>!RC.region||r.region==RC.region),cs=RC.cuisines.filter(c=>inRegion.some(r=>r.cuisine==c)),ks=RC.kinds.filter(k=>inRegion.some(r=>r.kind==k));
+  if(cs.length>1&&(RC.region||rs.length<2))head.append(recChips("rc-cuisine","菜系",[["","全部（"+inRegion.length+"）"],...cs.map(c=>[c,c.replace("中国·","")+"（"+count(r=>r.cuisine==c)+"）"])],RC.cuisine,v=>{RC.cuisine=v;RC.all=false;recList(list)}));
   head.append(recChips("rc-kind","类别",[["","全部类别"],...ks.map(k=>[k,k])],RC.kind,v=>{RC.kind=v;RC.all=false;recList(list)}));out.append(head);
   if(RC.basics.length){const d=el("details","rbasics"),sm=el("summary","","第一次做饭？先看这几条");d.append(sm);for(const b of RC.basics){d.append(el("b","",b.title),el("p","",b.text))}head.append(d)}
   const list=el("div","rlist");list.id="rc-list";out.append(list);q.oninput=()=>{RC.q=q.value;RC.all=false;recList(list)};recList(list)}
 function recList(box){box.textContent="";const words=RC.q.trim().split(/\s+/).filter(Boolean);
-  const hit=RC.list.filter(r=>(words.length||r.set==RC.set)&&(!RC.cuisine||words.length||r.cuisine==RC.cuisine)&&(!RC.kind||r.kind==RC.kind)&&words.every(w=>r.name.includes(w)||r.has.includes(w)||r.cuisine.includes(w)));
+  const hit=RC.list.filter(r=>(words.length||r.set==RC.set)&&(!RC.region||words.length||r.region==RC.region)&&(!RC.cuisine||words.length||r.cuisine==RC.cuisine)&&(!RC.kind||r.kind==RC.kind)&&words.every(w=>r.name.includes(w)||r.has.includes(w)||r.cuisine.includes(w)));
   const note=el("p","hint",(words.length?"两套里一共找到 ":"共 ")+hit.length+" 道"+(hit.length?"":"。换个词试试，或者清空搜索框。"));note.id="rc-count";box.append(note);
   for(const r of hit.slice(0,RC.all?hit.length:48)){const b=el("button","rcard");b.type="button";b.dataset.id=r.id;
     b.append(el("b","",r.name),el("small","",(words.length&&r.set=="减脂"?"减脂期 · ":"")+r.cuisine.replace("中国·","").replace("减脂·","")+" · "+r.kind+" · "+r.minutes+" 分钟"),el("span","",r.serves+" 人份　每人约 "+r.kcal+" 千卡　蛋白质 "+Math.round(r.protein)+" 克"));
@@ -2049,7 +2051,7 @@ const BI_CHIP=[[/^全部|^不限/,"grid"],[/汽车|车辆|电动车/,"car"],[/�
   [/物理|力学|相对论|量子|科学|原子|核/,"atom"],[/外语|语言/,"translate"],[/地理|环境|地球|气象|地质/,"globe"],[/历史|文明/,"columns"],[/哲学|逻辑|思维/,"bulb"],[/艺术|审美|音乐/,"palette"],
   [/写作|文学/,"pen"],[/演讲|谈判|表达/,"mic"],[/经济|理财|金融|决策|博弈/,"coin"],[/法律/,"scales"],[/领导|管理|心理|人际|社会/,"users"],[/生物|生命|生态/,"leaf"],[/身体|健康|医学|医疗|有氧/,"heart"],
   [/专业文档/,"file"],[/营销/,"horn"],[/^男$|^女$/,"person"],[/方形/,"square"],[/横幅/,"wide"],[/竖幅/,"tall"],[/基础|进阶/,"layers"],[/腹肌|^胸$|^背$|^肩$|手臂|^臀$|^腿$/,"target"]];
-const BI_CHIPBOX=[["#rc-set","food"],["#rc-cuisine","globe"],["#rc-kind","grid"],["#h-avoid","x"],["#lab-list","flask"],["#m-list","cube"],["#h-limits","alert"],["#h-focus","target"],["#w-fields","book"],["#lab-fields","flask"],["#e-subject","cap"]];
+const BI_CHIPBOX=[["#rc-set","food"],["#rc-region","globe"],["#rc-cuisine","map"],["#rc-kind","grid"],["#h-avoid","x"],["#lab-list","flask"],["#m-list","cube"],["#h-limits","alert"],["#h-focus","target"],["#w-fields","book"],["#lab-fields","flask"],["#e-subject","cap"]];
 function chipPick(sp){const t=sp.textContent.trim();for(const[re,name]of BI_CHIP)if(re.test(t))return name;for(const[box,name]of BI_CHIPBOX)if(sp.closest(box))return name;return"dot"}
 const BI_ID={"t-go":"translate","f-go":"translate","i-go":"eye","g-go":"spark","x-go":"scan","x-full":"expand","a-go":"mic","l-go":"mic","k-go":"phone","l-hud":"screen","c-go":"code","s-save":"save",
   "sc-go":"shield","sc-copy":"copy","bk-out":"download","bk-in":"upload","upd2":"refresh","quit":"power","p-go":"calendar","e-go":"send","e-map":"map","e-review":"history","e-clear":"refresh",
