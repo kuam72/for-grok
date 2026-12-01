@@ -3,8 +3,10 @@
 Most providers take the same request as OpenAI's /images/generations and answer with an address or with
 the picture itself. Alibaba's (Tongyi Wanxiang) starts a task and is asked for the result until it is ready.
 
-Written from the providers' published interfaces. It is tested against stand-ins only: it has not been run
-against the live services, and model names go out of date, so the settings page lets the user change them.
+Written from the providers' published interfaces and compared, on 2026-12-01, with what search results quote
+from their documentation (the pages themselves could not be opened). It is tested against stand-ins only: it
+has not been run against the live services. Model names go out of date, so the settings page lets the user
+change them, and a shape a model refuses is tried again as a square.
 """
 
 from __future__ import annotations
@@ -21,6 +23,8 @@ from .engine import TranslationError
 
 NEED = "还没有能画图的密钥。通义千问、智谱、硅基流动、OpenAI、豆包里任意一家的密钥都可以，到“设置”里粘贴。"
 SIZES = {"方": (1024, 1024), "横": (1280, 720), "竖": (720, 1280)}
+# Sizes each provider lists for a wide and a tall picture, where they differ from the ones above.
+OWN_SIZES = {"zhipu": {"横": (1344, 768), "竖": (768, 1344)}, "openai": {"横": (1536, 1024), "竖": (1024, 1536)}}
 
 
 def available() -> dict:
@@ -95,18 +99,28 @@ def generate(prompt: str, shape: str = "方", notify=None) -> tuple[bytes, str]:
     if not r["model"]:
         raise TranslationError("这家的画图模型名还没有填：请到“设置 → 分工 → 画图”里填上（豆包要填图片模型的名字或接入点 ID）。")
     base = (os.environ.get("FANYI_IMAGE_BASE_URL") or r["base_url"]).rstrip("/")
-    w, h = SIZES.get(shape, SIZES["方"])
+    shape = shape if shape in SIZES else "方"
+    w, h = OWN_SIZES.get(r["provider"], {}).get(shape) or SIZES[shape]
     if notify:
         notify("正在画，通常要十几秒到一分钟…")
     if r["provider"] == "qwen":
         data = _wanx(base, r["api_key"], r["model"], prompt[:780], w, h, notify)
     else:
-        body = {"model": r["model"], "prompt": prompt[:3000], "n": 1, "size": f"{w}x{h}"}
-        if r["provider"] == "siliconflow":
-            body = {"model": r["model"], "prompt": prompt[:3000], "image_size": f"{w}x{h}", "batch_size": 1}
-        if r["provider"] == "openai" and (w, h) != (1024, 1024):
-            body["size"] = "1536x1024" if w > h else "1024x1536"         # the sizes OpenAI's model offers
-        got = _call(base + "/images/generations", r["api_key"], body, timeout=180)
+        def ask(width: int, height: int) -> dict:
+            body = {"model": r["model"], "prompt": prompt[:3000]}
+            body["image_size" if r["provider"] == "siliconflow" else "size"] = f"{width}x{height}"
+            if r["provider"] == "openai":
+                body["n"] = 1                     # the others do not list this field
+            return _call(base + "/images/generations", r["api_key"], body, timeout=180)
+
+        try:
+            got = ask(w, h)
+        except TranslationError as e:
+            if shape == "方" or "拒绝了请求" not in str(e):
+                raise
+            if notify:                            # this model does not offer that shape
+                notify("这个模型不支持这种形状，改画方形…")
+            got = ask(*SIZES["方"])
         first = ((got.get("data") or got.get("images") or [{}]) or [{}])[0]
         if first.get("b64_json"):
             data = base64.b64decode(first["b64_json"])

@@ -32,6 +32,8 @@ class H(BaseHTTPRequestHandler):
             H.seen.append((self.headers.get("Authorization"), req))
             if self.headers.get("Authorization") == "Bearer bad":
                 return self._err(401, "bad key")
+            if getattr(H, "refuse_size", "") and H.refuse_size in (req.get("size"), req.get("image_size")):
+                return self._err(400, "size is not supported by this model")
             item = {"url": f"http://{self.headers.get('Host')}/picture.png"} if "image_size" in req or req["model"].startswith("cog") else {"b64_json": PNG_B64}
             return self._json({"images" if "image_size" in req else "data": [item]})
         if self.path.endswith("/services/aigc/text2image/image-synthesis"):      # Alibaba: a task is started

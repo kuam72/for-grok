@@ -51,7 +51,7 @@ class Fanyi(toga.App):
         """Show one page of the app so the automated test can take a picture of it."""
         try:
             self._web.evaluateJavaScript("go(%r)" % page, completionHandler=None)
-            print("fanyi: tour", page)
+            print("fanyi: tour", page, flush=True)
         except Exception as e:
             print("fanyi: tour failed:", page, repr(e))
 

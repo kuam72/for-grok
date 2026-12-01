@@ -422,6 +422,21 @@ def test_daily_plan_of_meals_and_training():
     prog = training.programme("减重", 1, 2, ["腿"], sore, [("水中行走", "")], 150, 55)
     assert all(not (training.BY_NAME[m]["loads"] & set(sore)) for _, m in moves(prog)) and moves(prog)
     assert all(i["move"] not in ("手臂画圈", "浅蹲", "腹部拉伸") for d in prog["days"] for b in d["blocks"] for i in b["items"])
+    # a heart or blood-pressure problem: nothing heavy, head-down or held for long, no intervals, no heart-rate numbers to chase
+    prog = training.programme("减重", 1, 2, ["腹肌"], ["心肺或血压问题"], [("快走", ""), ("游泳", "")], 150, 40)
+    names = {m for _, m in moves(prog)}
+    assert names and not names & {"杠铃卧推", "杠铃深蹲", "腿举", "杠铃臀推", "引体向上", "平板支撑", "侧平板支撑", "靠墙静蹲", "悬垂举腿", "下斜俯卧撑"}
+    assert prog["careful"] and not any("间歇" in d["title"] for d in prog["days"])
+    assert not any("次/分" in (i.get("note") or "") for d in prog["days"] for b in d["blocks"] for i in b["items"])
+    # a sore back: no exercise that curls or loads the spine
+    prog = training.programme("减重", 0, 0, ["腹肌"], ["腰背"], [("快走", "")], 150, 40)
+    assert not {m for _, m in moves(prog)} & {"卷腹", "反向卷腹", "空中蹬车", "仰卧举腿", "俄罗斯转体", "超人式", "徒手早安式"}
+    # the abdominal muscles always get a day between two sessions
+    for mode in ("减重", "增重"):
+        for level in (0, 1):
+            prog = training.programme(mode, level, 2, ["腹肌", "胸"], [], [("快走", ""), ("游泳", "")], 210, 30)
+            on = [n for n, d in enumerate(prog["days"]) if any(training.BY_NAME[i["move"]]["part"] == "腹肌" for b in d["blocks"] if b["name"] == "力量" for i in b["items"])]
+            assert len(on) >= 3 and all(b - a >= 2 for a, b in zip(on, on[1:])), (mode, level, on)
     hr = training.heart_rate(40)
     assert hr["max"] == 180 and hr["moderate"] == [115, 137]
 
@@ -475,11 +490,16 @@ def test_pictures_from_words(monkeypatch, tmp_path):
         keys(deepseek="k", zhipu="zk")                               # answers with an address
         data, mime = picture.generate("一个红苹果的剖面图", "方", seen.append)
         assert data[:4] == b"\x89PNG" and mime == "image/png" and seen and picture.available() == {"provider": "zhipu", "model": "cogview-3-flash"}
-        assert mock_llm.H.seen[-1] == ("Bearer zk", {"model": "cogview-3-flash", "prompt": "一个红苹果的剖面图", "n": 1, "size": "1024x1024"})
+        assert mock_llm.H.seen[-1] == ("Bearer zk", {"model": "cogview-3-flash", "prompt": "一个红苹果的剖面图", "size": "1024x1024"})
+        assert picture.generate("苹果", "横")[0][:4] == b"\x89PNG" and mock_llm.H.seen[-1][1]["size"] == "1344x768"      # the provider's own wide size
         keys(siliconflow="sk")                                       # its own name for the size
-        assert picture.generate("苹果", "横")[0][:4] == b"\x89PNG" and mock_llm.H.seen[-1][1]["image_size"] == "1280x720"
+        assert picture.generate("苹果", "横")[0][:4] == b"\x89PNG" and mock_llm.H.seen[-1][1] == {"model": "Kwai-Kolors/Kolors", "prompt": "苹果", "image_size": "1280x720"}
+        mock_llm.H.refuse_size = "720x1280"                          # a shape the model refuses is drawn as a square instead
+        notes = []
+        assert picture.generate("苹果", "竖", notes.append)[0][:4] == b"\x89PNG" and mock_llm.H.seen[-1][1]["image_size"] == "1024x1024" and any("方形" in n for n in notes)
+        mock_llm.H.refuse_size = ""
         keys(openai="ok")                                            # answers with the picture itself
-        assert picture.generate("苹果", "竖")[0][:4] == b"\x89PNG" and mock_llm.H.seen[-1][1]["size"] == "1024x1536"
+        assert picture.generate("苹果", "竖")[0][:4] == b"\x89PNG" and mock_llm.H.seen[-1][1] == {"model": "gpt-image-2", "prompt": "苹果", "size": "1024x1536", "n": 1}
         keys(qwen="qk", openai="ok")                                 # starts a task and asks until it is ready
         assert picture.available()["provider"] == "qwen"
         assert picture.generate("苹果")[0][:4] == b"\x89PNG"
@@ -487,9 +507,10 @@ def test_pictures_from_words(monkeypatch, tmp_path):
         keys(openai="bad")
         with pytest.raises(TranslationError, match="不接受这个密钥"):
             picture.generate("苹果")
-        keys(doubao="dk")                                            # no default model: the user has to name one
-        with pytest.raises(TranslationError, match="模型名"):
-            picture.generate("苹果")
+        keys(doubao="dk")
+        assert picture.generate("苹果")[0][:4] == b"\x89PNG" and mock_llm.H.seen[-1][1]["model"].startswith("doubao-seedream")
+        cfg.write_text(js.dumps({"keys": {"custom": "ck"}, "route": {"image": "custom"}}), encoding="utf-8")
+        assert picture.available()["provider"] == ""                 # a provider that lists no picture model does not draw
         with pytest.raises(TranslationError, match="请先写下"):
             picture.generate("  ")
         assert config.ROLES[-1] == "image" and set(config.ORDER) == set(config.ROLES)

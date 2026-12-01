@@ -34,9 +34,9 @@ PROVIDERS = {
                     "text": "deepseek-ai/DeepSeek-V3", "vision": "Qwen/Qwen2.5-VL-72B-Instruct",
                     "speech": "FunAudioLLM/SenseVoiceSmall", "image": "Kwai-Kolors/Kolors"},
     "openai": {"name": "OpenAI", "base_url": "https://api.openai.com/v1",
-               "text": "gpt-4o", "vision": "gpt-4o", "speech": "whisper-1", "realtime": "gpt-realtime", "image": "gpt-image-1"},
+               "text": "gpt-4o", "vision": "gpt-4o", "speech": "whisper-1", "realtime": "gpt-realtime", "image": "gpt-image-2"},
     "doubao": {"name": "豆包（火山方舟，模型名需填接入点 ID）", "base_url": "https://ark.cn-beijing.volces.com/api/v3",
-               "text": "", "image": ""},
+               "text": "", "image": "doubao-seedream-5-0-flash-260915"},
     # Voice calls only. Its own credentials (speech console), not the Ark key above; the "model" is the model version.
     "doubao_voice": {"name": "豆包实时语音（填 App ID 和 Access Token，中间用空格隔开）", "base_url": "",
                      "realtime": "1.2.1.1", "pair": True},

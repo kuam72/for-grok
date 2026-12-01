@@ -377,6 +377,124 @@ nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 @media (min-width:821px) and (max-height:660px){nav button{padding:4px 12px;font-size:14px}nav svg{width:18px;height:18px}.brand{font-size:19px;padding:0 12px 4px}}
 /* iOS enlarges the whole page when a field with small text is focused; 16px text avoids that */
 @supports (-webkit-touch-callout:none){input[type=text],input[type=password],input[type=number],input:not([type]),select,textarea{font-size:16px!important}}
+/* ---------------------------------------------------------------- finish */
+:root{
+  --bg:#f4f3ef; --panel:#ffffff; --panel2:#fbfaf7; --ink:#111816; --muted:#5d6762; --line:#e7e5de; --hair:rgba(17,24,22,.08);
+  --accent:#0f6b56; --accent2:#19a37f; --accent-ink:#ffffff; --soft:#e8f3ee; --gold:#b9953f; --danger:#b3261e;
+  --radius:20px; --ease:cubic-bezier(.2,.8,.2,1);
+  --shadow:0 0 0 1px rgba(17,24,22,.035),0 1px 1px rgba(17,24,22,.03),0 14px 34px -14px rgba(17,24,22,.16);
+  --lift:0 0 0 1px rgba(17,24,22,.05),0 2px 4px rgba(17,24,22,.04),0 22px 44px -16px rgba(17,24,22,.22);
+  --glow:0 1px 0 rgba(255,255,255,.28) inset,0 8px 20px -6px rgba(15,107,86,.45); --glass:rgba(255,255,255,.68);
+  --ring:0 0 0 4px rgba(25,163,127,.16);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0a0e0c; --panel:#131917; --panel2:#101513; --ink:#eaf0ed; --muted:#93a09a; --line:#232c28; --hair:rgba(255,255,255,.07);
+  --accent:#62d8b6; --accent2:#3fb794; --accent-ink:#04211a; --soft:#17251f; --gold:#d6b662; --danger:#ff8a80;
+  --shadow:0 0 0 1px rgba(255,255,255,.045),0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -16px rgba(0,0,0,.6);
+  --lift:0 0 0 1px rgba(255,255,255,.07),0 1px 0 rgba(255,255,255,.05) inset,0 26px 50px -16px rgba(0,0,0,.7);
+  --glow:0 1px 0 rgba(255,255,255,.3) inset,0 8px 22px -6px rgba(63,183,148,.4); --glass:rgba(16,21,19,.72);
+  --ring:0 0 0 4px rgba(98,216,182,.18);
+}}
+html{scrollbar-color:var(--line) transparent;scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--muted);border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+::selection{background:rgba(25,163,127,.24)}
+body{color:var(--ink);line-height:1.6;text-rendering:optimizeLegibility;background:
+  radial-gradient(1100px 620px at 88% -12%,rgba(25,163,127,.13),transparent 62%),
+  radial-gradient(820px 560px at -12% 26%,rgba(72,116,214,.08),transparent 62%),
+  radial-gradient(900px 600px at 58% 112%,rgba(185,149,63,.10),transparent 62%),var(--bg);background-attachment:fixed}
+h1{font-size:30px;font-weight:780;letter-spacing:-.028em;line-height:1.15}
+.sub{font-size:15px;color:var(--muted);line-height:1.65;max-width:78ch}
+h3{letter-spacing:-.01em}
+/* the menu */
+nav{background:var(--glass);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);border-right:1px solid var(--hair)}
+.brand{color:var(--accent);font-weight:820;letter-spacing:-.02em}
+.brand small{color:var(--muted);font-weight:400;letter-spacing:0}
+nav button{border-radius:12px;transition:background .18s var(--ease),color .18s var(--ease),transform .18s var(--ease)}
+nav button:hover{background:rgba(17,24,22,.045)}
+nav button[aria-current=page]{background:linear-gradient(90deg,var(--soft),transparent 140%);color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+nav .cap{color:var(--gold);font-weight:600;opacity:.95}
+/* surfaces */
+.card,.pcard,.law,.pane,.result,.stage,.drop,.banner,.tile{border:1px solid var(--hair);box-shadow:var(--shadow);background:var(--panel)}
+.card,.pcard,.law{border-radius:var(--radius)}
+.pane:focus-within{box-shadow:var(--shadow),var(--ring);border-color:rgba(25,163,127,.5)}
+.pcard h3,.law h3{font-weight:700}
+.pcard.warn{border-color:rgba(185,149,63,.45);background:linear-gradient(180deg,rgba(185,149,63,.09),transparent 70%),var(--panel)}
+/* fields */
+input[type=text],input[type=password],input[type=search],select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--ink);
+  transition:border-color .16s var(--ease),box-shadow .16s var(--ease),background .16s var(--ease)}
+input[type=text]:hover,input[type=password]:hover,input[type=search]:hover,select:hover,.field>textarea:hover{border-color:rgba(17,24,22,.22)}
+input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,select:focus,.field>textarea:focus{outline:none;background:var(--panel);border-color:var(--accent2);box-shadow:var(--ring)}
+input[type=search]{min-height:40px;padding:8px 14px;font:inherit}
+.field{font-size:12.500px;letter-spacing:.02em;color:var(--muted)}
+/* buttons */
+.primary{background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);color:var(--accent-ink);border:0;box-shadow:var(--glow);font-weight:650;letter-spacing:.02em;
+  transition:transform .16s var(--ease),box-shadow .16s var(--ease),filter .16s var(--ease)}
+.primary{display:inline-flex;align-items:center;justify-content:center;max-width:100%}
+#lab-ask{height:auto;min-height:46px;padding-top:9px;padding-bottom:9px;text-align:left;line-height:1.35}
+.hero .primary svg.bi{display:inline-block;position:static;width:1.08em;height:1.08em;max-width:none;margin:0 .4em 0 0;flex:none;justify-self:auto}
+h1+.sub{margin-top:6px}
+.primary:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 12px 26px -8px rgba(15,107,86,.55)}
+.primary:active:not(:disabled){transform:translateY(0) scale(.985);filter:brightness(.97)}
+.primary:disabled{filter:grayscale(.5) opacity(.55);box-shadow:none}
+.ghost{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;box-shadow:0 1px 0 rgba(17,24,22,.03);
+  transition:background .16s var(--ease),border-color .16s var(--ease),transform .16s var(--ease),box-shadow .16s var(--ease)}
+.ghost:hover:not(:disabled){background:var(--soft);border-color:rgba(25,163,127,.5)}
+.ghost:active:not(:disabled){transform:scale(.98)}
+.ghost.tell{border-color:rgba(25,163,127,.55);color:var(--accent);background:linear-gradient(180deg,var(--soft),var(--panel))}
+.swap{transition:transform .25s var(--ease),background .16s}.swap:hover{transform:rotate(180deg)}
+/* choices */
+.chips span{background:var(--panel);border:1px solid var(--line);box-shadow:0 1px 0 rgba(17,24,22,.03);transition:background .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease),box-shadow .16s var(--ease),transform .16s var(--ease)}
+.chips label:hover span{border-color:rgba(25,163,127,.5);background:var(--soft)}
+.chips label:active span{transform:scale(.97)}
+.chips input:checked+span{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);border-color:transparent;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 14px -6px rgba(15,107,86,.5);font-weight:600}
+.media a,.media button{box-shadow:0 1px 0 rgba(17,24,22,.03);border-color:var(--line)}
+.media .tellme{box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 14px -6px rgba(15,107,86,.5);background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
+/* the row of tabs is one control with a sliding look */
+.seg{background:rgba(17,24,22,.05);border:1px solid var(--hair);border-radius:16px;padding:4px;gap:2px;margin-bottom:12px}
+.seg button{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:8px 14px;transition:background .18s var(--ease),color .18s var(--ease),box-shadow .18s var(--ease)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-selected=true]{background:var(--panel);color:var(--accent);font-weight:650;box-shadow:0 0 0 1px var(--hair),0 4px 12px -4px rgba(17,24,22,.18)}
+.daybar button.tell{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);border-color:transparent}
+/* numbers and progress */
+.stat div{background:linear-gradient(160deg,var(--soft),var(--panel) 85%);border:1px solid var(--hair);border-radius:18px;box-shadow:var(--shadow)}
+.stat b{font-variant-numeric:tabular-nums;letter-spacing:-.02em;font-weight:760}
+.prog,.updbar{background:rgba(17,24,22,.07);height:8px;border-radius:999px}
+.prog i,.updbar i{background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;box-shadow:0 0 12px rgba(25,163,127,.45)}
+.tick{accent-color:var(--accent2);border-radius:6px}
+.tag{letter-spacing:.02em}
+code{border:1px solid var(--hair);border-radius:7px}
+.law code{display:block;padding:10px 14px;border-radius:12px;background:linear-gradient(180deg,var(--soft),var(--panel2))}
+details>summary{transition:color .16s}details>summary:hover{color:var(--ink)}
+table td{padding:9px 16px 9px 0;border-top:1px solid var(--hair)}table tr:first-child td{border-top:0}
+/* home */
+.hero{border:1px solid var(--hair);box-shadow:var(--lift);background:
+  radial-gradient(520px 300px at 92% 8%,rgba(25,163,127,.20),transparent 62%),radial-gradient(420px 280px at 6% 100%,rgba(72,116,214,.12),transparent 60%),linear-gradient(140deg,var(--panel),var(--panel2))}
+.hero h1{font-size:44px;letter-spacing:-.035em;line-height:1.08}
+.hero h1 em{background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:normal}
+.grp{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:650}
+.grp::before{content:"";width:18px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--gold),transparent)}
+.tile{border-radius:22px;transition:transform .2s var(--ease),box-shadow .2s var(--ease),border-color .2s var(--ease)}
+.tile:hover{transform:translateY(-3px);box-shadow:var(--lift);border-color:color-mix(in srgb,var(--h) 35%,transparent)}
+.tile:active{transform:translateY(-1px) scale(.99)}
+.tile i{background:linear-gradient(145deg,color-mix(in srgb,var(--h) 22%,transparent),color-mix(in srgb,var(--h) 8%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 22%,transparent);transition:transform .2s var(--ease)}
+.tile:hover i{transform:scale(1.06) rotate(-3deg)}
+.tile b{letter-spacing:-.01em}
+.banner{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+section.on{animation:rise .34s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:8px}
+@media (prefers-color-scheme:dark){nav button:hover{background:rgba(255,255,255,.05)}.seg{background:rgba(255,255,255,.05)}.prog,.updbar{background:rgba(255,255,255,.08)}
+  input[type=text]:hover,input[type=password]:hover,input[type=search]:hover,select:hover,.field>textarea:hover{border-color:rgba(255,255,255,.22)}
+  .ghost,.chips span,.media a,.media button{box-shadow:0 1px 0 rgba(255,255,255,.04) inset}}
+/* phones: the bar at the bottom floats on glass, the chosen item sits in a tinted pill */
+@media (max-width:820px),(max-height:540px){
+  nav{border-right:0;border-top:1px solid var(--hair);box-shadow:0 -10px 30px -18px rgba(17,24,22,.35)}
+  nav button[aria-current=page]{background:var(--soft);box-shadow:none}
+  h1{font-size:26px}.hero h1{font-size:30px}
+  .seg{border-radius:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}.tile:hover,.primary:hover:not(:disabled){transform:none}.tile:hover i,.swap:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -1285,7 +1403,7 @@ function fitTab(name){FIT.tab=name;save("fit.tab",name);for(const b of $("h-tabs
     const sw=el("div","pcard");sw.append(el("h3","","不想吃这个？同类互换"),ulist(p.menu.swaps),el("p","hint",p.menu.note));
     const ai=el("button","ghost tell","让 AI 换一套口味的食谱");ai.type="button";ai.onclick=()=>ask("请按下面的"+p.mode+"方案，给我排出一周七天的具体食谱（家常中餐，写明每样食物的大致分量），并在最后列出采购清单。每天热量约 "+p.energy.intake+" 千卡，蛋白质约 "+p.food.protein_g+" 克。少油少盐，不喝含糖饮料。");sw.append(ai);out.append(sw);return}
   if(name=="train"){if(!p)return fitNeedPlan(out);const g=p.programme,head=el("div","pcard");head.append(el("h3","","这一周怎么练"),
-      el("p","","按“"+g.level+"”的强度、"+g.place+"来安排：每周 "+g.strength_days+" 次力量训练"+(g.focus.length?"，重点加练 "+g.focus.join("、"):"")+"。中等强度时心率约 "+g.heart_rate.moderate.join(" 到 ")+" 次/分（最高心率按 "+g.heart_rate.max+" 估算）。"));
+      el("p","","按“"+g.level+"”的强度、"+g.place+"来安排：每周 "+g.strength_days+" 次力量训练"+(g.focus.length?"，重点加练 "+g.focus.join("、"):"")+"。"+(g.careful?"强度以能说完整的句子、不喘为准，上限听医生的，这里不给心率数字。":"中等强度时心率约 "+g.heart_rate.moderate.join(" 到 ")+" 次/分（按最高心率 "+g.heart_rate.max+" 估算，因人而异）。")));
     if(g.missing.length)head.append(el("p","hint","按现在的器械和不方便的部位，暂时没有合适的动作来加练："+g.missing.join("、")+"。"));
     if(p.exercise.avoid.length)head.append(el("p","hint","已避开会用到不方便部位的动作。"));out.append(head,fitDayBar(()=>fitTab("train")));
     const d=g.days[FIT.day],c=el("div","pcard");c.append(el("h3","","周"+d.day+" · "+d.title+(d.rest?"":"（约 "+d.minutes+" 分钟）")));fitBlocks(d,c,done,"");out.append(c);
@@ -1721,7 +1839,7 @@ const BI_TEXT=[[/已复制|已保存|✓/,"check"],[/复制/,"copy"],[/清空|�
   [/检查更新|再试一次|重新|恢复默认|换成|换一套|再打开一次/,"refresh"],[/保存/,"save"],[/确认|记下来|知道了|已经允许/,"check"],[/取消|收起|以后再说|关闭/,"x"],[/退出 fanyi/,"power"],[/退出/,"x"],[/回到/,"history"],[/再显示|更多/,"more"],
   [/全屏/,"expand"],[/字幕屏|投屏/,"screen"],[/通话/,"phone"],[/口令|录音|麦克风|语音|读出/,"mic"],[/扫描/,"scan"],[/画图讲解|画给我看/,"pen"],[/生成图片|生成/,"spark"],
   [/图片/,"img"],[/视频|抖音|YouTube/,"vid"],[/百科|例题|笔记本/,"book"],[/没听懂/,"help"],[/出题/,"quiz"],[/再深一层/,"layers"],[/整理笔记/,"notes"],[/复习/,"history"],
-  [/从头开始教我/,"play"],[/讲给我听|讲这个|让 AI|讲“/,"chat"],[/实验/,"flask"],[/翻译/,"translate"],[/代码/,"code"],[/今天/,"calendar"],[/饮食|食谱/,"food"],[/训练|动作库/,"dumbbell"],
+  [/从头开始教我/,"play"],[/讲给我听|讲这个|让 AI|讲“/,"chat"],[/实验/,"flask"],[/翻译/,"translate"],[/代码/,"code"],[/今天/,"calendar"],[/饮食|食谱/,"food"],[/动作库/,"grid"],[/训练|动作库/,"dumbbell"],
   [/部位/,"target"],[/体重|记录/,"chart"],[/计算依据/,"calc"],[/规划|路线/,"map"],[/计划|安排|^周[一二三四五六日]$/,"calendar"],[/原文/,"eye"],[/位置/,"move"],[/镜像/,"flip"],[/密钥/,"key"],
   [/自检/,"shield"],[/打开下载|下载页|打开/,"link"],[/继续|下一步|去更新|发送/,"arrow"],[/开始/,"play"]];
 function biPick(b){if(BI_ID[b.id])return BI_ID[b.id];const t=b.textContent.trim();for(const[re,name]of BI_TEXT)if(re.test(t))return name;
