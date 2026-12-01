@@ -49,6 +49,18 @@ const { chromium } = require('playwright');
     await p.click('#h-tabs button[data-tab=food]'); await p.waitForSelector('#h-out .mealhow button');
     const label = await p.$eval('#h-out .mealhow button', e => e.textContent.trim()); await p.click('#h-out .mealhow button'); await p.waitForSelector('#rc-detail .rsteps li');
     say(name + ' the menu leads to the recipe', label.includes(await p.$eval('#rc-detail h3', e => e.textContent)) && (await p.$eval('#h-tabs [aria-selected=true]', e => e.dataset.tab)) === 'recipes', label);
+    // a dish the collection does not have: the model writes it, the checks pass it, it is kept under its own heading, and can be removed
+    const dish = '试验蛋酱面' + (name === 'desk' ? '甲' : '乙');
+    await p.evaluate(() => { RC.open = null; fitTab('recipes'); }); await p.waitForSelector('#rc-q'); await p.fill('#rc-q', dish); await p.waitForSelector('#rc-write'); await p.click('#rc-write');
+    say(name + ' nothing found: the dish can be written now', (await p.$eval('#rc-dish', e => e.value)) === dish && (await p.$eval('#rc-make', e => e.open)) && !(await wide()));
+    await p.click('#rc-go'); await p.waitForSelector('#rc-mine-note'); await p.waitForSelector('#rc-detail .rsteps li'); const w = await read();
+    say(name + ' a written dish opens like any other, and says who wrote it', (await p.$eval('#rc-detail h3', e => e.textContent)) === dish && w.steps === 7 && !w.raw && w.items['意大利面'] === 200 && /没有人照着做过/.test(await p.$eval('#rc-mine-note', e => e.textContent)) && /模型写的 · 意大利/.test(await p.$eval('#rc-detail > .hint', e => e.textContent)) && (await p.$$('#rc-detail .rtaste li')).length === 3 && !(await wide()), w);
+    await p.click('#rc-more'); await p.waitForFunction(was => document.getElementById('rc-people').textContent !== was, w.people); const w3 = await read();
+    say(name + ' and follows the cook', w3.items['意大利面'] === 300 && w3.items['清水'] === 2000 && w3.amts.some(t => t === '培根 120 克'), w3);
+    await p.click('#rc-back'); await p.waitForSelector('#rc-list .rcard');
+    say(name + ' kept under its own heading', (await p.evaluate(() => picked('rc-set'))) === '我的' && (await count()) === 1 && /模型写的 · 意大利/.test(await p.$eval('#rc-list .rcard small', e => e.textContent)) && /（1 道）/.test(await p.$eval('#rc-set label:nth-of-type(3)', e => e.textContent)));
+    await p.click('#rc-list .rcard'); await p.waitForSelector('#rc-remove'); await p.click('#rc-remove'); await p.waitForFunction(() => /确认删除/.test(document.getElementById('rc-remove').textContent)); await p.click('#rc-remove'); await p.waitForSelector('#rc-count');
+    say(name + ' removed when the cook says so', (await count()) === 0 && /（0 道）/.test(await p.$eval('#rc-set label:nth-of-type(3)', e => e.textContent)) && !(await wide()));
     await cx.close(); }
-  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 34) console.log('recipes ok');
+  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 44) console.log('recipes ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });

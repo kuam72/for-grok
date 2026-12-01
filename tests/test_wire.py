@@ -736,3 +736,60 @@ def test_on_a_phone_the_page_itself_needs_the_token(monkeypatch):
         httpd.shutdown()
     # a language typed with a slash does not become a folder in the name of the translated file
     assert server.name_part("英语/美式") == "英语美式" and server.name_part("..") == "translated" and server.name_part("a" * 50) == "a" * 20
+
+
+def test_a_dish_the_collection_lacks_is_written_checked_and_kept(llm, monkeypatch, tmp_path):
+    """Any dish can be asked for: the model writes it in the form of the collection, the same checks run on it, what
+    can be put right without guessing is put right, a draft that fails is sent back, and the dish is kept."""
+    from fanyi import recipes
+    from tests import mock_llm
+
+    monkeypatch.setenv("FANYI_DATA", str(tmp_path / "data"))
+    recipes.load_mine()
+    assert recipes.MINE_RECIPES == {}
+    eng = Engine(Options())
+    try:
+        mock_llm.H.recipes = 0
+        assert recipes.compose(eng, "宫保鸡丁") == {"id": "中国·川菜/宫保鸡丁", "have": True} and mock_llm.H.recipes == 0     # in the collection: not written again
+        with pytest.raises(TranslationError, match="菜名"):
+            recipes.compose(eng, "  ")
+        with pytest.raises(TranslationError, match="不是一道菜"):
+            recipes.compose(eng, "石头")
+        k = recipes.compose(eng, "试验蛋酱面")["id"]
+        assert k == "我的菜谱/试验蛋酱面" and recipes.MINE_RECIPES[k]["model"] == "test-model"
+        r = recipes.full(k)
+        assert r["mine"] and r["origin"] == "意大利" and r["set"] == "我的" and r["taste"]["fix"] and r["nutrition"]["kcal"] > 300
+        assert "试验奶酪粉" not in recipes.FOOD or recipes.FOOD["试验奶酪粉"] == (420.0, 36.0, 28.0, 3.0)                # the model's figures, where the table has none
+        assert recipes.problems([recipes.MINE_RECIPES[k]]) == [] and k not in recipes.RECIPES
+        made = recipes.made(recipes.MINE_RECIPES[k], 2)
+        assert next(i for i in made["items"] if i["name"] == "意大利面")["grams"] == 400 and next(i for i in made["items"] if i["name"] == "清水")["grams"] == 2000
+        steps = recipes.plan(recipes.MINE_RECIPES[k])
+        assert [s["heat"] for s in steps if s["stage"] == "cook"] == [["大火"], ["中火"], ["中小火", "关火"]] and all(s["seconds"] for s in steps if s["stage"] == "cook")
+        assert any(s["id"] == k and "意大利" in s["has"] for s in recipes.summaries()) and {p["kind"] for p in r["pairs"]} == {"蔬菜", "汤"}
+        # a draft with an amount left open and an item never used is sent back with what was wrong, and comes back right
+        notes, before = [], mock_llm.H.recipes
+        k2 = recipes.compose(eng, "要改的面", note=notes.append)["id"]
+        assert mock_llm.H.recipes == before + 2 and "did not pass the checks" in mock_llm.H.seen[-1][1]["messages"][-1]["content"]
+        assert "盐 is never used" in mock_llm.H.seen[-1][1]["messages"][-1]["content"] and len(notes) == 1 and "没通过检查" in notes[0]
+        assert "losing weight" not in mock_llm.H.seen[-1][1]["messages"][-1]["content"]
+        recipes.compose(eng, "宫保鸡丁", diet=False)
+        k3 = recipes.compose(eng, "试验蒸鱼", wishes="不要辣", diet=True)["id"]
+        assert "losing weight" in mock_llm.H.seen[-1][1]["messages"][-1]["content"] and "不要辣" in mock_llm.H.seen[-1][1]["messages"][-1]["content"]
+        assert recipes.full(k3)["diet"] and len(recipes.MINE_RECIPES) == 3
+        # kept: read again from the data folder; removed: gone from it
+        recipes.MINE_RECIPES.clear()
+        recipes.load_mine()
+        assert set(recipes.MINE_RECIPES) == {k, k2, k3} and isinstance(recipes.MINE_RECIPES[k]["items"][0], tuple)
+        assert recipes.remove_mine(k2) and not recipes.remove_mine(k2) and not recipes.remove_mine("中国·川菜/宫保鸡丁")
+        recipes.load_mine()
+        assert set(recipes.MINE_RECIPES) == {k, k3} and "中国·川菜/宫保鸡丁" in recipes.RECIPES
+        # a backup carries them; what a backup brings is checked like everything else
+        import json as js
+
+        kept = js.loads(js.dumps(list(recipes.MINE_RECIPES.values()), ensure_ascii=False))
+        recipes.remove_mine(k)
+        broken = {**kept[0], "name": "坏的", "steps": kept[0]["steps"][:2]}
+        assert recipes.restore_mine(kept + [broken, {"cuisine": "中国·川菜", "name": "冒充"}, "x"]) == 2 and recipes.restore_mine(None) == 0
+        assert set(recipes.MINE_RECIPES) == {k, k3} and recipes.full(k)["nutrition"]["kcal"] > 300
+    finally:
+        recipes.MINE_RECIPES.clear()

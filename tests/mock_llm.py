@@ -9,6 +9,42 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGOwml1PEmIY1TCqYfhqAAB8iFQQGx8z2AAAAABJRU5ErkJggg=='
 
 
+# a dish written on request: once as it should be, once with an amount left open and the salt never used
+RECIPE_GOOD = '''{"name": "%s", "origin": "意大利", "kind": "主食", "serves": 2, "minutes": 25,
+ "items": [{"name": "意大利面", "grams": 200, "role": "主料", "scaling": "", "per100": [350, 12, 1.5, 72]},
+           {"name": "培根", "grams": 80, "role": "主料", "scaling": "", "per100": [400, 14, 38, 1]},
+           {"name": "鸡蛋", "grams": 110, "role": "配料", "scaling": "", "per100": [144, 13, 9, 1.5]},
+           {"name": "试验奶酪粉", "grams": 40, "role": "配料", "scaling": "", "per100": [420, 36, 28, 3]},
+           {"name": "黑胡椒", "grams": 2, "role": "调料", "scaling": "", "per100": [250, 10, 3, 60]},
+           {"name": "盐", "grams": 12, "role": "调料", "scaling": "定", "per100": [0, 0, 0, 0]},
+           {"name": "清水", "grams": 2000, "role": "调料", "scaling": "定", "per100": [0, 0, 0, 0]}],
+ "steps": ["把{鸡蛋}打进碗里，加{试验奶酪粉}和{黑胡椒:1}，用筷子搅成均匀的糊，放在一边。",
+           "把{培根}切成 1 厘米宽的条。",
+           "汤锅里倒{清水}，大火烧 8 分钟到水面翻大泡，加{盐}搅化。",
+           "把{意大利面}放进水里，中火煮 9 分钟，咬开一根中间只剩一个小白点就是好了；舀出半碗面汤备用，把面捞出。",
+           "平底锅不放油，放培根，中小火煎 4 分钟，煎到出油、边缘发焦，关火。",
+           "锅离开灶台晾 1 分钟，倒入面和蛋糊，快速拌 30 秒，太干就加两勺面汤，拌到酱汁挂在面上发亮。",
+           "盛盘，撒上{黑胡椒:1}。"],
+ "about": "罗马的家常面，酱汁全靠鸡蛋和奶酪，不放奶油。", "more": "面多了要换大锅，水要没过面三指。", "tips": "蛋糊一定要关火以后再下，锅太热会变成炒蛋。",
+ "taste": {"is": "咸香浓郁，酱汁顺滑，带一点胡椒的辛香。", "fix": ["太咸：多拌一勺面汤。", "太干：加面汤拌开。", "结块：锅太热了，下次多晾一会儿。"]}}'''
+RECIPE_BAD = '''{"name": "%s", "origin": "意大利", "kind": "主食", "serves": 2, "minutes": 25,
+ "items": [{"name": "意大利面", "grams": 200, "role": "主料", "scaling": "", "per100": [350, 12, 1.5, 72]},
+           {"name": "培根", "grams": 80, "role": "主料", "scaling": "", "per100": [400, 14, 38, 1]},
+           {"name": "鸡蛋", "grams": "适量", "role": "配料", "scaling": "", "per100": [144, 13, 9, 1.5]},
+           {"name": "试验奶酪粉", "grams": 40, "role": "配料", "scaling": "", "per100": [420, 36, 28, 3]},
+           {"name": "黑胡椒", "grams": 2, "role": "调料", "scaling": "", "per100": [250, 10, 3, 60]},
+           {"name": "盐", "grams": 12, "role": "调料", "scaling": "定", "per100": [0, 0, 0, 0]},
+           {"name": "清水", "grams": 2000, "role": "调料", "scaling": "定", "per100": [0, 0, 0, 0]}],
+ "steps": ["把{鸡蛋}打进碗里，加{试验奶酪粉}和{黑胡椒:1}，用筷子搅成均匀的糊，放在一边。",
+           "把{培根}切成 1 厘米宽的条。",
+           "汤锅里倒{清水}，大火烧 8 分钟到水面翻大泡，加盐搅化。",
+           "把{意大利面}放进水里，中火煮 9 分钟，咬开一根中间只剩一个小白点就是好了；舀出半碗面汤备用，把面捞出。",
+           "平底锅不放油，放培根，中小火煎 4 分钟，煎到出油、边缘发焦，关火。",
+           "锅离开灶台晾 1 分钟，倒入面和蛋糊，快速拌 30 秒，太干就加两勺面汤，拌到酱汁挂在面上发亮。",
+           "盛盘，撒上{黑胡椒:1}。"],
+ "about": "罗马的家常面，酱汁全靠鸡蛋和奶酪，不放奶油。", "more": "面多了要换大锅，水要没过面三指。", "tips": "蛋糊一定要关火以后再下，锅太热会变成炒蛋。",
+ "taste": {"is": "咸香浓郁，酱汁顺滑，带一点胡椒的辛香。", "fix": ["太咸：多拌一勺面汤。", "太干：加面汤拌开。", "结块：锅太热了，下次多晾一会儿。"]}}'''
+
 class H(BaseHTTPRequestHandler):
     reject_json_mode = False
     seen = []
@@ -62,6 +98,10 @@ class H(BaseHTTPRequestHandler):
             user = "<plan>"
         elif "design curricula" in str(req["messages"][0]["content"]):
             user = "<roadmap>"
+        elif "You write recipes" in str(req["messages"][0]["content"]):
+            dish = re.search(r"Dish: (.*)", user).group(1)
+            H.recipes = getattr(H, "recipes", 0) + 1
+            user = "<recipe none>" if "石头" in dish else "<recipe bad>" if "改" in dish and "did not pass" not in user else "<recipe>" + ("减脂" if "losing weight" in user else "") + dish
         elif "private tutor" in str(req["messages"][0]["content"]):
             user = "<source_text>\n课%d:%s%s\n</source_text>" % (len(req["messages"]), user, "【本节完成】" if "我答对了" in user else ('<svg viewBox="0 0 480 120"><circle cx="60" cy="60" r="40" fill="#3a9b7f"/><text x="120" y="66" fill="#808a85">圆</text></svg>图后文字' if "画出来" in user else ""))
         if isinstance(user, list):  # vision request
@@ -79,6 +119,12 @@ class H(BaseHTTPRequestHandler):
             reply = json.dumps({"stages": [{"title": "目标与可行性", "goal": "适合入门，约两个周末，约 200 元。", "topics": ["车身长约 15 厘米"]},
                                            {"title": "需要先学会的知识", "goal": "", "topics": ["电子：欧姆定律", "编程：循环与判断"]},
                                            {"title": "制作步骤", "goal": "能跑。", "topics": ["让一个电机转起来", "装上两个轮子"]}]}, ensure_ascii=False)
+        elif user == "<recipe none>":
+            reply = '{"name": ""}'
+        elif user == "<recipe bad>":
+            reply = RECIPE_BAD % "要改的面"
+        elif user.startswith("<recipe>"):
+            reply = RECIPE_GOOD % user[8:]
         elif user == "<roadmap>":
             reply = json.dumps({"stages": [{"title": "算术与代数", "goal": "会解方程。", "topics": ["数与运算", "一元一次方程"]},
                                            {"title": "微积分", "goal": "会求导和积分。", "topics": ["极限", "导数", "积分"]},

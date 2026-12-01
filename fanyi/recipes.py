@@ -53,13 +53,13 @@ for _part in PARTS:
 
 def region(cuisine: str) -> str:
     """Which part of the world a cuisine belongs to (the dishes for losing weight are a set, not a place)."""
-    if cuisine.startswith("减脂"):
+    if cuisine.startswith("减脂") or cuisine == "我的菜谱":
         return ""
     return "中国" if cuisine.startswith("中国") else _REGION.get(cuisine, "其他")
 
 
 def group(r: dict) -> str:
-    return "减脂" if r["cuisine"].startswith("减脂") else "日常"
+    return "减脂" if r["cuisine"].startswith("减脂") else "我的" if r["cuisine"] == "我的菜谱" else "日常"
 
 
 def eaten(item: tuple) -> float:
@@ -116,11 +116,13 @@ def made(r: dict, factor: float = 1.0) -> dict:
 
 def summaries() -> list[dict]:
     out = []
-    for k, r in RECIPES.items():
+    for k, r in list(RECIPES.items()) + list(MINE_RECIPES.items()):
         n = nutrition(r)
         out.append({"id": k, "name": r["name"], "cuisine": r["cuisine"], "region": region(r["cuisine"]), "kind": r["kind"], "set": group(r), "serves": r["serves"], "minutes": r["minutes"],
                     "kcal": n["kcal"], "protein": n["protein"], "main": [it[0] for it in r["items"] if it[2] == "主料"],
-                    "has": "".join(it[0] for it in r["items"])})
+                    "has": "".join(it[0] for it in r["items"]) + r.get("asked", "") + r.get("origin", "")})
+        if r.get("origin"):
+            out[-1]["origin"] = r["origin"]
     return out
 
 
@@ -136,9 +138,13 @@ def pairs(r: dict) -> list[dict]:
     from the same set and, where there is one, the same part of the world."""
     want = {"主菜": ["主食", "蔬菜", "汤"], "主食": ["蔬菜", "汤"], "蔬菜": ["主菜", "主食"], "汤": ["主菜", "主食"], "早餐": ["小食"], "小食": [], "甜点": []}[r["kind"]]
     region = r["cuisine"].split("·")[0]
+    mine = group(r) == "我的"                 # a dish of the cook's own keeps company with the collection
+    side = ("减脂" if r.get("diet") else "日常") if mine else group(r)
+    if mine and r.get("origin"):
+        region = r["origin"].split("·")[0]
     out = []
     for kind in want:
-        pool = [(k, x) for k, x in RECIPES.items() if x["kind"] == kind and group(x) == group(r) and x is not r]
+        pool = [(k, x) for k, x in RECIPES.items() if x["kind"] == kind and group(x) == side and x is not r]
         near = [p for p in pool if p[1]["cuisine"] == r["cuisine"]] or [p for p in pool if p[1]["cuisine"].split("·")[0] == region] or pool
         if not near:
             continue
@@ -149,10 +155,11 @@ def pairs(r: dict) -> list[dict]:
 
 
 def full(k: str) -> dict | None:
-    r = RECIPES.get(k)
+    r = lookup(k)
     if not r:
         return None
-    return {"id": k, "name": r["name"], "cuisine": r["cuisine"], "kind": r["kind"], "set": group(r), "serves": r["serves"], "minutes": r["minutes"],
+    mine = {"mine": True, "origin": r.get("origin", ""), "model": r.get("model", ""), "made": r.get("made", ""), "diet": bool(r.get("diet")), "about": r.get("about", "")} if group(r) == "我的" else {}
+    return {**mine, "id": k, "name": r["name"], "cuisine": r["cuisine"], "kind": r["kind"], "set": group(r), "serves": r["serves"], "minutes": r["minutes"],
             "items": [{"name": it[0], "grams": it[1], "role": it[2], "scaling": it[3] if len(it) > 3 else ""} for it in r["items"]],
             "steps": r["steps"], "more": r["more"], "tips": r["tips"], "taste": r.get("taste"), "nutrition": nutrition(r), "pairs": pairs(r), "slow": SLOW}
 
@@ -242,3 +249,248 @@ def problems(recipes: list | None = None) -> list[str]:
         if re.search(r"[A-Za-z]", text) or re.search(r"适量|少许|若干", text):
             no("Latin letters or an amount left open")
     return bad
+
+
+# ------------------------------------------------------------------ a dish the collection does not have
+# The cook names any dish; the model they have set up writes it in the same form as the collection (grams, steps that
+# refer to the list, heat and time in every cooking step, how it should taste), the same checks are run on it, and it
+# is kept in the cook's own data folder. It is the model's writing and nobody has cooked from it: the page says so.
+MINE = "我的菜谱"
+MINE_RECIPES: dict[str, dict] = {}
+
+_SYSTEM = ("You write recipes for a person who has never cooked, precise enough that a machine could follow them. "
+           "You know how each dish is really made where it comes from, and you never leave an amount open.")
+_SHAPE = """{"name": "菜的中文名", "origin": "哪国或哪个菜系，如 意大利、中国·川菜、墨西哥",
+ "kind": "主菜" | "主食" | "蔬菜" | "汤" | "早餐" | "小食" | "甜点", "serves": 2, "minutes": 30,
+ "items": [{"name": "鸡腿肉", "grams": 300, "role": "主料" | "配料" | "调料", "scaling": "" | "缓" | "定", "per100": [181, 16.0, 13.0, 0.0]}],
+ "steps": ["把{鸡腿肉}切成 2 厘米见方的块，加{生抽:10}抓匀，腌 10 分钟。", "…"],
+ "about": "这道菜是什么、哪里的、什么时候吃，一两句。", "more": "做的人多了或少了，锅、时间、火候要注意什么，一两句。", "tips": "最容易失败的地方和怎么避免，一两句。",
+ "taste": {"is": "做好应该是什么味道和口感，一句。", "fix": ["太咸：……", "太淡：……", "太干：……"]}}"""
+_RULES = """Rules, all of them checked by a program:
+1. Everything in Simplified Chinese. No Latin letters anywhere: write 摄氏度, 厘米, 毫米, 克, never the abbreviations.
+2. items: every single thing that goes in, including oil, water (call it 清水) and salt, each with its weight in grams as a
+   number. Never 适量, 少许, 若干. Liquids in grams too. Each name once. role: 主料 for what the dish is made of, 配料 for
+   aromatics and side ingredients, 调料 for seasonings, oil and water. scaling: "缓" for what does not grow in proportion
+   when the dish is made larger (oil in the pan, whole spices, water for braising), "定" for what does not grow at all
+   (oil for deep-frying, water for blanching or boiling noodles), "" for everything else. per100: energy in kilocalories,
+   protein, fat and carbohydrate in grams, per 100 grams of that item as it is weighed.
+3. steps: 5 to 12, in the order they are done, one stage of work per step. A step never contains an amount of its own
+   (no number followed by 克, 毫升, 勺, 汤匙, 茶匙). Instead it names each item in braces exactly as in the list: {鸡腿肉} means
+   all of it; {盐:1} means 1 gram of the salt when the salt goes in at more than one moment. Every item must be used. An
+   item used whole appears in braces once only (after that, write its name without braces). When an item is split, every
+   use carries its part and the parts add up to the listed weight. The order in which things go into the pan must be
+   the order of the words.
+4. Every step where the heat is on says which heat in exactly one of these words: 大火, 中大火, 中火, 中小火, 小火, 最小火
+   (and 关火 when the heat goes off), or the oven temperature in 摄氏度; how long, in 秒 or 分钟; and what it looks, smells
+   or feels like when the step is done. Sizes of cuts in 厘米 or 毫米.
+5. The reader has never cooked: the first time a kitchen word appears (焯水, 勾芡, 煸炒, 收汁, 打发 and the like), say in
+   the same sentence what one actually does.
+6. taste.fix: 3 to 5 lines; each begins with what is wrong in at most eight characters, then the full-width colon ：,
+   then what to do about it now.
+7. serves between 1 and 6, minutes (all of it, waiting included) between 5 and 240."""
+
+
+def mine_path():
+    import os
+    from pathlib import Path
+
+    from . import config
+
+    return Path(os.environ.get("FANYI_DATA") or config.config_path().parent) / "recipes_mine.json"
+
+
+def lookup(k: str) -> dict | None:
+    return RECIPES.get(k) or MINE_RECIPES.get(k)
+
+
+def _register(r: dict) -> None:
+    for name, v in (r.get("foods") or {}).items():
+        FOOD.setdefault(name, tuple(float(x) for x in v))
+    r["items"] = [tuple(it) for it in r["items"]]
+    MINE_RECIPES[key(r)] = r
+
+
+def load_mine() -> None:
+    """Read the cook's own recipes from their data folder. A file that cannot be read is left alone, and a recipe in
+    it that no longer passes the checks is not shown."""
+    import json
+
+    MINE_RECIPES.clear()
+    try:
+        saved = json.loads(mine_path().read_text(encoding="utf-8")).get("recipes", [])
+    except (OSError, ValueError, AttributeError):
+        return
+    for r in saved:
+        try:
+            _register(r)
+            if problems([r]):
+                MINE_RECIPES.pop(key(r), None)
+        except (KeyError, TypeError, ValueError, IndexError):
+            continue
+
+
+def restore_mine(saved) -> int:
+    """Take the cook's own recipes from a backup: those that pass the checks are added to the ones already here
+    (a dish of the same name is replaced). Returns how many were taken."""
+    taken = 0
+    for r in saved if isinstance(saved, list) else []:
+        try:
+            if not isinstance(r, dict) or r.get("cuisine") != MINE or not isinstance(r.get("foods", {}), dict):
+                continue
+            was = MINE_RECIPES.get(key(r))
+            _register(r)
+            if problems([r]):
+                MINE_RECIPES.pop(key(r), None)
+                if was:
+                    MINE_RECIPES[key(was)] = was
+                continue
+            taken += 1
+        except (KeyError, TypeError, ValueError, IndexError, AttributeError):
+            continue
+    if taken:
+        _save_mine()
+    return taken
+
+
+def _save_mine() -> None:
+    import json
+
+    path = mine_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"recipes": list(MINE_RECIPES.values())}, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(path)
+
+
+def remove_mine(k: str) -> bool:
+    if MINE_RECIPES.pop(k, None) is None:
+        return False
+    _save_mine()
+    return True
+
+
+def _shape(got: dict, asked: str) -> dict:
+    """The model's reply as a recipe of the collection. What can be put right without guessing is put right here:
+    an item named whole a second time loses its braces, and a split item weighs what its parts add up to."""
+    def num(x) -> float:
+        try:
+            return float(x)
+        except (TypeError, ValueError):
+            return 0.0                              # an amount in words is no amount: the checks will say so
+
+    name = str(got.get("name") or asked).strip()[:30]
+    items, foods, seen = [], {}, set()
+    for it in got.get("items") or []:
+        n = str(it.get("name", "")).strip()
+        if not n or n in seen:
+            continue
+        seen.add(n)
+        flag = it.get("scaling") if it.get("scaling") in ("缓", "定") else ""
+        items.append([n, num(it.get("grams")), str(it.get("role", "")), flag] if flag else [n, num(it.get("grams")), str(it.get("role", ""))])
+        v = it.get("per100")
+        if n not in FOOD and isinstance(v, list) and len(v) == 4:
+            v = [num(x) for x in v]
+            if 0 <= v[0] <= 900 and all(0 <= x <= 100 for x in v[1:]) and sum(v[1:]) <= 101:
+                foods[n] = v
+    steps = [str(s).replace("℃", " 摄氏度").replace("°C", " 摄氏度") for s in got.get("steps") or []]
+    whole: set[str] = set()
+    parts: dict[str, list] = {}
+    for i, s in enumerate(steps):
+        def once(m):
+            n, part = m.group(1), m.group(2)
+            parts.setdefault(n, []).append(float(part) if part else None)
+            if part:
+                return m.group(0)
+            if n in whole:
+                return n
+            whole.add(n)
+            return m.group(0)
+
+        steps[i] = REF.sub(once, s)
+    for it in items:
+        ps = parts.get(it[0]) or []
+        if ps and all(p is not None for p in ps) and sum(ps) > 0:
+            it[1] = round(sum(ps), 1)
+    taste = got.get("taste") if isinstance(got.get("taste"), dict) else {}
+    r = {"name": name, "cuisine": MINE, "origin": str(got.get("origin", "")).strip()[:20], "kind": str(got.get("kind", "")),
+         "serves": int(num(got.get("serves"))), "minutes": int(num(got.get("minutes"))), "items": [tuple(it) for it in items], "steps": steps,
+         "about": str(got.get("about", "")).strip()[:300], "more": str(got.get("more", "")), "tips": str(got.get("tips", "")),
+         "taste": {"is": str(taste.get("is", "")), "fix": [str(x) for x in taste.get("fix") or []]}, "foods": foods, "asked": asked}
+    return r
+
+
+def _wrong(r: dict) -> tuple[list[str], list[str]]:
+    """The problems of one written recipe, in words the model can act on: those that keep it out of the collection,
+    and those it is asked to put right but that do not."""
+    known = dict(FOOD)
+    lacking = [it[0] for it in r["items"] if it[0] not in FOOD and it[0] not in r["foods"]]
+    try:
+        for n in lacking:
+            FOOD[n] = (0.0, 0.0, 0.0, 0.0)
+        for n, v in r["foods"].items():
+            FOOD.setdefault(n, tuple(v))
+        hard = [b.split(": ", 1)[1] for b in problems([r])]
+        cooking = [p for p in plan(r) if p["stage"] == "cook"] if not hard else []
+    finally:
+        for n in list(r["foods"]) + lacking:
+            if n not in known:
+                FOOD.pop(n, None)
+    hard += [f"per100 of {n} is missing or cannot be right (kilocalories, then protein, fat, carbohydrate in grams per 100 grams)" for n in lacking]
+    soft = []
+    if not hard and r["kind"] not in ("甜点", "小食", "早餐", "蔬菜") and not cooking:
+        hard.append("no step names its heat (大火, 中火, 小火 …) or an oven temperature in 摄氏度")
+    for p in cooking:
+        if not p["seconds"] and not p["carried"] and p["heat"] != ["关火"]:
+            soft.append(f"step {p['step']} has the heat on but does not say for how long (秒 or 分钟)")
+    return hard, soft
+
+
+def compose(eng, dish: str, wishes: str = "", diet: bool = False, note=None) -> dict:
+    """Have the model write `dish` in the form of the collection, check it, and keep it. Returns {"id": …}; a dish the
+    collection already has is not written again."""
+    from .engine import TranslationError
+
+    dish = " ".join(str(dish).split())[:40]
+    if not dish:
+        raise TranslationError("请先填菜名。")
+    have = [k for k, r in RECIPES.items() if r["name"] == dish and (group(r) == "减脂") == bool(diet)]
+    if have:
+        return {"id": have[0], "have": True}
+    user = (f"Dish: {dish}\n" + (f"The cook's wishes: {wishes.strip()[:300]}\n" if wishes.strip() else "")
+            + ("Write the version for someone who is losing weight: lean cuts, at most 8 grams of oil a person, no deep-frying, "
+               "sugar only where the dish cannot do without it, and a serving that is a meal's worth. Say in `about` what was changed.\n" if diet else
+               "Write it the way it is properly made at home where it comes from.\n")
+            + "If this is not something to eat or drink, reply {\"name\": \"\"}.\n\n" + _RULES)
+    bad, hard, r = [], [], None
+    for attempt in range(3):
+        ask = user
+        if bad:
+            if note:
+                note(f"第 {attempt} 稿有 {len(bad)} 处没通过检查，正在让模型改…")
+            ask += "\n\nYour previous answer did not pass the checks. Write the whole recipe again with these put right:\n" + "\n".join("- " + b for b in bad[:12])
+        got = eng.complete_json(_SYSTEM, ask, _SHAPE)
+        if not str(got.get("name", "")).strip() and not got.get("items"):
+            raise TranslationError(f"“{dish}”看起来不是一道菜或饮品。换个菜名试试。")
+        try:
+            r = _shape(got, dish)
+            hard, soft = _wrong(r)
+        except (KeyError, TypeError, ValueError, AttributeError):
+            hard, soft = ["the reply did not have the shape asked for"], []
+        bad = hard + soft
+        if not bad:
+            break
+    if hard or r is None:
+        raise TranslationError(f"模型写了三稿，都有地方没通过检查（最后一稿还有 {len(hard)} 处，比如用量没写成克、步骤没说火候或时间）。"
+                               "可以再点一次；如果总是这样，请在“设置”里给“大脑”换一个更强的模型。")
+    import datetime
+
+    r["diet"] = bool(diet)
+    r["model"] = str(getattr(eng, "model", ""))
+    r["made"] = datetime.date.today().isoformat()
+    MINE_RECIPES.pop(key(r), None)
+    _register(r)
+    _save_mine()
+    return {"id": key(r)}
+
+
+load_mine()

@@ -251,7 +251,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/update":
             return self._json(update.check())
         if url.path == "/api/backup":                     # everything the settings file holds, for the user's own backup
-            return self._json({"config": config.migrate(config.load())})
+            from . import recipes
+
+            return self._json({"config": config.migrate(config.load()), "recipes": list(recipes.MINE_RECIPES.values())})
         if url.path == "/api/recipes":                    # every recipe in a line: name, cuisine, kind, time, energy for one person
             from . import recipes
 
@@ -270,7 +272,7 @@ class Handler(BaseHTTPRequestHandler):
                     people = float((q.get("people") or [str(r["serves"])])[0])
                 except ValueError:
                     people = r["serves"]
-                r["plan"] = recipes.plan(recipes.RECIPES[r["id"]], min(8.0, max(0.25, people / r["serves"])))
+                r["plan"] = recipes.plan(recipes.lookup(r["id"]), min(8.0, max(0.25, people / r["serves"])))
                 r["people"] = people
             return self._json(r)
         if url.path == "/api/figure":                     # the drawing of one exercise: where it starts and where it ends
@@ -436,7 +438,9 @@ class Handler(BaseHTTPRequestHandler):
             if p.get("keep_keys"):         # the backup was made without keys: keep the ones this device has
                 cfg["keys"] = {**config.saved_keys(config.load()), **cfg["keys"]}
             config.save(cfg)
-            return self._json({"ok": True, "keys": len(cfg["keys"])})
+            from . import recipes
+
+            return self._json({"ok": True, "keys": len(cfg["keys"]), "recipes": recipes.restore_mine(p.get("recipes"))})
         if route == "/api/savefile":   # text made in the page (a subtitle file) becomes a download like any other
             text = str(p.get("text", ""))
             if not text.strip() or len(text) > 4_000_000:
@@ -515,6 +519,17 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     eng.translate(text, on_text=lambda t: send({"t": t}))
             return self._stream(work)
+        if route == "/api/recipe/make":                  # a dish the collection does not have, written by the cook's own model
+            def work(send):
+                from . import recipes
+
+                return recipes.compose(Engine(Options()), str(p.get("dish", "")), str(p.get("wishes", "")), bool(p.get("diet")),
+                                       note=lambda t: send({"note": t}))
+            return self._stream(work)
+        if route == "/api/recipe/remove":
+            from . import recipes
+
+            return self._json({"ok": recipes.remove_mine(str(p.get("id", "")))})
         if route == "/api/roadmap":
             try:
                 if not str(p.get("subject", "")).strip():

@@ -19,6 +19,7 @@ unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy
 export NO_PROXY=127.0.0.1,localhost LANG=C.UTF-8
 
 echo '{}' > none.json
+echo '{}' > recipes_mine.json          # dishes written on request are kept next to the settings: start with none
 (cd "$root" && exec python3 tests/mock_llm.py 9911) > mock.log 2>&1 &
 mock=$!
 (cd "$root" && FANYI_CONFIG="$here/out/none.json" FANYI_BASE_URL=http://127.0.0.1:9911/v1 FANYI_MODEL=test-model FANYI_API_KEY=k \
