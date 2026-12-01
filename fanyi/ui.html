@@ -1464,10 +1464,12 @@ function fitMeals(day,box,done,prefix){for(const m of day.meals){const row=el("d
       c.onchange=()=>{c.checked?done.add(id):done.delete(id);row.classList.toggle("done-row",c.checked);save("fit.done."+dayKey(),JSON.stringify([...done]));fitProgress(done)};head.append(c)}
     head.append(el("b","",m.meal+"："+m.dish),el("small","","约 "+m.kcal+" 千卡 · 蛋白质 "+m.protein_g+" 克"));const ul=el("ul");
     for(const i of m.items){const li=el("li","",i.food+" "+i.grams+" 克");li.append(el("span","","　"+i.about));ul.append(li)}row.append(head,ul);
-    const how=m.dish.replace(/（.*?）/g,"").split(/[、，]/).map(x=>x.trim()).filter(x=>RC.by[x]);
-    if(how.length){const line=el("div","bar mealhow"),want={};for(const i of m.items)want[i.food.replace(/（.*?）/g,"")]=i.grams;
-      for(const x of how){const b=el("button","ghost","做法："+x);b.type="button";b.onclick=()=>recOpen(RC.by[x],want);line.append(b)}row.append(line)}
-    box.append(row)}}
+    row._meal=m;mealHow(row);box.append(row)}}
+/* the way from a meal to the recipe of each of its dishes, in the amounts of that meal; added in place once the recipes are known */
+function mealHow(row){const m=row._meal;if(!m||!RC.list||row.querySelector(".mealhow"))return;
+  const how=m.dish.replace(/（.*?）/g,"").split(/[、，]/).map(x=>x.trim()).filter(x=>RC.by[x]);if(!how.length)return;
+  const line=el("div","bar mealhow"),want={};for(const i of m.items)want[i.food.replace(/（.*?）/g,"")]=i.grams;
+  for(const x of how){const b=el("button","ghost","做法："+x);b.type="button";b.onclick=()=>recOpen(RC.by[x],want);line.append(b)}row.append(line)}
 function fitBlocks(day,box,done,prefix){let n=0;for(const b of day.blocks){const h=el("div","blk",b.name+" ");h.append(el("span","","约 "+b.minutes+" 分钟"));box.append(h);if(b.note)box.append(el("p","hint",b.note));
     for(const i of b.items){const id=prefix?prefix+"x"+b.name+i.move:"";box.append(moveRow(i.move,i.dose,[i.note,i.tip].filter(Boolean).join("。"),id,done));n++}}return n}
 function fitDayBar(onpick){const bar=el("div","daybar");"一二三四五六日".split("").forEach((d,i)=>{const b=el("button","ghost",i==(new Date().getDay()+6)%7?"今天":"周"+d);b.type="button";if(i==FIT.day)b.classList.add("tell");b.onclick=()=>{FIT.day=i;onpick()};bar.append(b)});return bar}
@@ -1616,7 +1618,7 @@ async function fitGo(quiet){const st=$("h-status"),k=fitUnit().k;
   let j;try{j=await(await api("/api/fitness",{method:"POST",body:JSON.stringify(req)})).json()}catch(e){if(!quiet){st.className="err";st.textContent=plain(e)}return}
   if(j.error){if(!quiet){st.className="err";st.textContent=j.error}return}st.textContent="";FIT.plan=j.plan;save("fit.made","1");fitHead();fitTab(quiet===2?FIT.tab||"today":"today");
   if(!quiet)setTimeout(()=>{const m=document.querySelector("main");m.scrollTop+=$("h-head").getBoundingClientRect().top-m.getBoundingClientRect().top-12},0)}
-(async()=>{const j=await(await api("/api/fitness")).json();setTimeout(()=>recLoad().then(()=>{if(FIT.plan&&["today","food"].includes(FIT.tab)&&document.querySelector("section.on").id=="fit")fitTab(FIT.tab)}).catch(()=>{}),2500);   /* so that the menu can lead to each dish's recipe */
+(async()=>{const j=await(await api("/api/fitness")).json();setTimeout(()=>recLoad().then(()=>document.querySelectorAll("#h-out .meal").forEach(mealHow)).catch(()=>{}),2500);   /* so that the menu can lead to each dish's recipe; nothing on screen is drawn again */
   FIT.lib=j.library;FIT.figs=new Set(j.figures||[]);FIT.films=new Set(j.moving||[]);FIT.std=j.standards||{};FIT.know=j.knowledge;FIT.rules=j.rules;
   for(const a of j.activity)$("h-activity").append(new Option(a,a));for(const a of j.levels)$("h-level").append(new Option(a,a));for(const a of j.places)$("h-place").append(new Option(a,a));
   let saved={};try{saved=JSON.parse(load("fit.picks")||"{}")}catch{}
