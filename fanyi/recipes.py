@@ -13,12 +13,16 @@ from __future__ import annotations
 
 import re
 
-from . import (recipes_asia_south, recipes_cn_home, recipes_cn_north, recipes_cn_south, recipes_cn_west, recipes_diet_cn, recipes_diet_world,
-               recipes_europe, recipes_jp_kr, recipes_west_south)
+import importlib
+
 from .foodtable import FOOD, OILS, SALT
 
-PARTS = [recipes_diet_cn, recipes_diet_world, recipes_cn_home, recipes_cn_west, recipes_cn_south, recipes_cn_north, recipes_jp_kr, recipes_asia_south,
-         recipes_europe, recipes_west_south]
+# The parts of the collection, in the order the page lists their cuisines.
+NAMES = ["diet_cn", "diet_world", "cn_home", "cn_west", "cn_south", "cn_north", "jp_kr", "asia_south", "europe", "west_south"]
+PARTS = [importlib.import_module(f"{__package__}.recipes_{n}") for n in NAMES]
+for _part in PARTS:                     # a part may bring foods the table does not have yet
+    for _name, _v in getattr(_part, "FOODS", {}).items():
+        FOOD.setdefault(_name, tuple(float(x) for x in _v))
 KINDS = ["主菜", "主食", "蔬菜", "汤", "早餐", "小食", "甜点"]
 ROLES = ["主料", "配料", "调料"]
 REF = re.compile(r"\{([^{}:]+)(?::([\d.]+))?\}")
@@ -33,7 +37,7 @@ RECIPES: dict[str, dict] = {}
 for _part in PARTS:
     for _r in _part.RECIPES:
         RECIPES[key(_r)] = _r
-CUISINES = [c for part in PARTS for c in part.CUISINES]
+CUISINES = list(dict.fromkeys(c for part in PARTS for c in part.CUISINES))
 
 
 def group(r: dict) -> str:
@@ -132,7 +136,47 @@ def full(k: str) -> dict | None:
         return None
     return {"id": k, "name": r["name"], "cuisine": r["cuisine"], "kind": r["kind"], "set": group(r), "serves": r["serves"], "minutes": r["minutes"],
             "items": [{"name": it[0], "grams": it[1], "role": it[2], "scaling": it[3] if len(it) > 3 else ""} for it in r["items"]],
-            "steps": r["steps"], "more": r["more"], "tips": r["tips"], "nutrition": nutrition(r), "pairs": pairs(r), "slow": SLOW}
+            "steps": r["steps"], "more": r["more"], "tips": r["tips"], "taste": r.get("taste"), "nutrition": nutrition(r), "pairs": pairs(r), "slow": SLOW}
+
+
+HEATS = ["最小火", "中小火", "中大火", "大火", "中火", "小火", "关火", "离火"]
+TOOLS = ["不粘锅", "平底锅", "炒锅", "汤锅", "砂锅", "蒸锅", "电饭锅", "高压锅", "烤箱", "空气炸锅", "微波炉", "料理机", "破壁机", "烤盘", "擀面杖", "深锅", "奶锅"]
+_TIME = re.compile(r"(\d+(?:\.\d+)?)\s*(?:(?:到|至|～|-)\s*(\d+(?:\.\d+)?)\s*)?(秒|分半钟|分半|分钟|小时)")
+_UNIT = {"秒": 1, "分钟": 60, "小时": 3600}
+
+
+def plan(r: dict, factor: float = 1.0) -> list[dict]:
+    """The steps as a program: for each step what goes in (name and grams, in order), the heat, the oven temperature,
+    how long, with what, and the words a person reads. Taken from the step's own words, which is why every step
+    states its heat and its time. A machine can execute this list; a person never has to look at it."""
+    flags = {it[0]: (it[3] if len(it) > 3 else "") for it in r["items"]}
+    base = {it[0]: it[1] for it in r["items"]}
+    out = []
+    for n, s in enumerate(made(r, factor)["steps"], 1):
+        raw = r["steps"][n - 1]
+        adds = [{"name": name, "grams": round(scale(float(part) if part else base[name], factor, flags[name]), 1)} for name, part in REF.findall(raw)]
+        words = REF.sub("", raw)
+        times = []
+        for a, b, unit in _TIME.findall(words):
+            half = 30 if unit.startswith("分半") else 0
+            k = 60 if unit.startswith("分") else _UNIT[unit]
+            lo = float(a) * k + half
+            times.append([round(lo), round(float(b) * k + half) if b else round(lo)])
+        heat = []
+        rest = words
+        for h in HEATS:                              # longest names first, so that 中小火 is not read as 小火
+            if h in rest:
+                heat.append((words.index(h), h))
+                rest = rest.replace(h, "…" * len(h))
+        celsius = [int(x) for x in re.findall(r"(\d{2,3})\s*摄氏度", words)]
+        heat = [h for _, h in sorted(heat)]
+        carried = False
+        if not heat and not celsius and times and out and out[-1]["stage"] == "cook" and out[-1]["heat"][-1:] not in (["关火"], ["离火"], []) \
+                and not re.search(r"腌|泡|醒|发酵|静置|放凉|冷藏|浸|晾", words):
+            heat, carried = out[-1]["heat"][-1:], True      # the pan is still on the heat the step before left it on
+        out.append({"step": n, "say": s, "add": adds, "heat": heat, "carried": carried, "celsius": celsius, "seconds": times,
+                    "tools": [t for t in TOOLS if t in words], "stage": "cook" if heat or celsius else "prepare"})
+    return out
 
 
 def problems(recipes: list | None = None) -> list[str]:
@@ -154,8 +198,11 @@ def problems(recipes: list | None = None) -> list[str]:
                 no(f"{it[0]} is not in the food table")
         if not any(it[2] == "主料" for it in r["items"]):
             no("no main ingredient")
-        if not 4 <= len(r["steps"]) <= 10:
+        if not 4 <= len(r["steps"]) <= 12:
             no("number of steps")
+        t = r.get("taste")
+        if t is not None and not (set(t) == {"is", "fix"} and t["is"].strip() and 3 <= len(t["fix"]) <= 5 and all("：" in x[:10] for x in t["fix"])):
+            no("taste")
         used: dict[str, list] = {}
         for i, s in enumerate(r["steps"]):
             for name, part in REF.findall(s):
@@ -173,7 +220,7 @@ def problems(recipes: list | None = None) -> list[str]:
                 no(f"the parts of {name} do not add up to {grams:g}")
             elif all(p is None for p in parts) and len(parts) > 1:
                 no(f"{name} is used whole more than once")
-        text = r["name"] + "".join(r["steps"]) + r["more"] + r["tips"] + "".join(items)
+        text = r["name"] + "".join(r["steps"]) + r["more"] + r["tips"] + "".join(items) + (r["taste"]["is"] + "".join(r["taste"]["fix"]) if r.get("taste") else "")
         if re.search(r"[A-Za-z]", text) or re.search(r"适量|少许|若干", text):
             no("Latin letters or an amount left open")
     return bad

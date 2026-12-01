@@ -13,12 +13,17 @@ const { chromium } = require('playwright');
     const diet = await count(); await p.click('#rc-set label:nth-of-type(2)'); await p.waitForFunction(() => picked('rc-set') === '日常'); const daily = await count();
     say(name + ' two sets', diet >= 80 && daily >= 280, { diet, daily });
     say(name + ' cuisines of the world', (await p.$$eval('#rc-cuisine label', e => e.map(x => x.textContent.trim()))).filter(x => /川菜|日本|意大利|泰国|墨西哥|中东|印度/.test(x)).length >= 6);
+    say(name + ' what to know before the first dish', (await p.$$eval('#h-out .rbasics b', e => e.length)) >= 6);
     await p.fill('#rc-q', '鸡胸肉'); await p.waitForFunction(() => /找到/.test(document.getElementById('rc-count').textContent)); say(name + ' search by ingredient', (await count()) >= 10 && !(await wide()));
     await p.fill('#rc-q', '宫保鸡丁'); await p.waitForFunction(() => document.querySelectorAll('#rc-list .rcard').length === 1); await p.click('#rc-list .rcard'); await p.waitForSelector('#rc-detail .rsteps li');
     const read = () => p.evaluate(() => { const items = {}; for (const li of document.querySelectorAll('#rc-detail .ritems li')) { const inp = li.querySelector('input'); items[li.querySelector('span').textContent] = inp ? +inp.value : parseFloat(li.querySelector('i').textContent); }
       return { people: document.getElementById('rc-people').textContent, items, amts: [...document.querySelectorAll('#rc-detail .rsteps .amt')].map(e => e.textContent), raw: /\{|\}/.test(document.querySelector('#rc-detail .rsteps').textContent), steps: document.querySelectorAll('#rc-detail .rsteps li').length }; });
     const a = await read(), main = Object.keys(a.items)[0];
     say(name + ' a dish: grams for everything, steps refer to them', a.steps >= 4 && !a.raw && Object.values(a.items).every(v => v > 0) && a.amts.some(t => /生抽 \d/.test(t)) && /人的量/.test(a.people), a);
+    say(name + ' a kitchen word can be looked up in place', await p.evaluate(() => { const t = document.querySelector('#rc-detail .rsteps .term'); if (!t) return false; t.click(); const n = t.closest('li').querySelector('.termnote'); return !n.hidden && n.textContent.length > 12 && t.getAttribute('aria-expanded') === 'true'; }));
+    say(name + ' the order things go in, at a glance', (await p.$$eval('#rc-detail .rorder li', e => e.length)) >= 3);
+    await p.$eval('#rc-detail .rplan summary', x => x.click()); await p.waitForSelector('#rc-detail .rplan table tr:nth-child(4)');
+    say(name + ' the steps as data for a machine', await p.evaluate(() => { const rows = [...document.querySelectorAll('#rc-detail .rplan table tr')].slice(1).map(r => [...r.cells].map(c => c.textContent)); return rows.length >= 4 && rows.some(r => /火/.test(r[2]) && /秒|分钟/.test(r[3]) && /\d/.test(r[1])); }));
     await p.click('#rc-more'); await p.waitForFunction(was => document.getElementById('rc-people').textContent !== was, a.people); const m = await read(), k = parseFloat(m.people) / parseFloat(a.people);
     const near = (x, y, tol) => Math.abs(x - y) <= Math.max(tol || 1, y * 0.04);
     say(name + ' one more person: food and sauces in proportion', near(m.items[main], a.items[main] * k, 3) && near(m.items['生抽'], a.items['生抽'] * k), { k, was: a.items, now: m.items });
@@ -42,5 +47,5 @@ const { chromium } = require('playwright');
     const label = await p.$eval('#h-out .mealhow button', e => e.textContent.trim()); await p.click('#h-out .mealhow button'); await p.waitForSelector('#rc-detail .rsteps li');
     say(name + ' the menu leads to the recipe', label.includes(await p.$eval('#rc-detail h3', e => e.textContent)) && (await p.$eval('#h-tabs [aria-selected=true]', e => e.dataset.tab)) === 'recipes', label);
     await cx.close(); }
-  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 24) console.log('recipes ok');
+  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 32) console.log('recipes ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });

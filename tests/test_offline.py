@@ -897,3 +897,32 @@ def test_recipes_are_precise_and_follow_the_cook():
     full = recipes.full("中国·川菜/宫保鸡丁")
     assert {x["kind"] for x in full["pairs"]} >= {"主食", "蔬菜"} and all(x["id"] in recipes.RECIPES for x in full["pairs"]) and recipes.full("nothing") is None
     assert len(recipes.summaries()) == len(recipes.RECIPES)
+
+
+def test_a_recipe_can_be_read_by_a_beginner_and_by_a_machine():
+    """The words of the kitchen can be looked up; and every step can be taken as data: what goes in and how much,
+    the heat, how long. That is what a machine that cooks will be given."""
+    import re
+
+    from fanyi import kitchen, recipes
+
+    assert len(kitchen.TERMS) >= 60 and len(kitchen.BASICS) >= 6
+    assert all(len(v) >= 14 and not re.search(r"[A-Za-z]", k + v) for k, v in kitchen.TERMS.items())
+    found = kitchen.marks("锅烧热，倒入油，中小火爆香花椒，下肉片炒到断生，勾芡后大火收汁")
+    assert [w for _, _, w in found] == ["中小火", "爆香", "断生", "勾芡", "大火", "收汁"]          # 中小火 is one word, not 小火
+    r = recipes.RECIPES["中国·川菜/宫保鸡丁"]
+    steps = recipes.plan(r, 2)
+    assert [s["step"] for s in steps] == list(range(1, len(r["steps"]) + 1)) and all("{" not in s["say"] for s in steps)
+    cooking = [s for s in steps if s["stage"] == "cook"]
+    assert cooking and all(s["seconds"] for s in cooking if set(s["heat"]) - {"关火", "离火"})        # where a flame is on, the step says for how long
+    first = steps[0]["add"][0]
+    assert first["name"] == r["items"][0][0] and first["grams"] == r["items"][0][1] * 2                 # twice the people, twice the food
+    oil = next(a for s in steps for a in s["add"] if a["name"] == "烹调油")
+    assert abs(oil["grams"] - round(next(i[1] for i in r["items"] if i[0] == "烹调油") * 2 ** recipes.SLOW, 1)) < 0.06   # the oil, more slowly
+    # every amount a step refers to is in the data, for every recipe
+    for k, x in recipes.RECIPES.items():
+        p = recipes.plan(x)
+        assert sum(len(s["add"]) for s in p) == sum(len(recipes.REF.findall(t)) for t in x["steps"]), k
+        assert all(lo <= hi and lo > 0 for s in p for lo, hi in s["seconds"]), k
+    assert recipes.plan({**r, "steps": ["中小火煎 1 分半钟，再转大火 30 到 40 秒，200 摄氏度烤 1 小时。"]})[0] | {"say": "", "add": []} == {
+        "step": 1, "say": "", "add": [], "heat": ["中小火", "大火"], "carried": False, "celsius": [200], "seconds": [[90, 90], [30, 40], [3600, 3600]], "tools": [], "stage": "cook"}

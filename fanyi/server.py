@@ -255,12 +255,24 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/recipes":                    # every recipe in a line: name, cuisine, kind, time, energy for one person
             from . import recipes
 
-            return self._json({"recipes": recipes.summaries(), "cuisines": recipes.CUISINES, "kinds": recipes.KINDS})
+            from . import kitchen
+
+            return self._json({"recipes": recipes.summaries(), "cuisines": recipes.CUISINES, "kinds": recipes.KINDS,
+                               "terms": kitchen.TERMS, "basics": [{"title": t, "text": x} for t, x in kitchen.BASICS]})
         if url.path == "/api/recipe":
             from . import recipes
 
             r = recipes.full((q.get("id") or [""])[0])
-            return self._json(r) if r else self.send_error(404)
+            if not r:
+                return self.send_error(404)
+            if (q.get("plan") or [""])[0]:              # the steps as data, for a machine that cooks: ?plan=1&people=3
+                try:
+                    people = float((q.get("people") or [str(r["serves"])])[0])
+                except ValueError:
+                    people = r["serves"]
+                r["plan"] = recipes.plan(recipes.RECIPES[r["id"]], min(8.0, max(0.25, people / r["serves"])))
+                r["people"] = people
+            return self._json(r)
         if url.path == "/api/figure":                     # the drawing of one exercise: where it starts and where it ends
             from . import figures
 
