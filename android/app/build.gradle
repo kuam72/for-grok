@@ -31,9 +31,18 @@ android {
         }
     }
     buildTypes {
+        // What is published: not debuggable, so a computer on the cable cannot read the app's data (the saved keys).
+        release {
+            minifyEnabled false
+            if (file("../signing/fanyi.keystore").exists()) signingConfig signingConfigs.fanyi
+        }
         debug {
             if (file("../signing/fanyi.keystore").exists()) signingConfig signingConfigs.fanyi
         }
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

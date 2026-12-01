@@ -807,6 +807,8 @@ section.on{animation:rise .34s var(--ease)}
     <div class="chips bar" id="h-focus"></div>
     <p class="hint" style="margin:0 0 6px">哪里不方便？（可多选，会避开相应的动作）</p>
     <div class="chips bar" id="h-limits"></div>
+    <p class="hint" style="margin:0 0 6px">有什么不吃的？（可多选，食谱里会换成别的）</p>
+    <div class="chips bar" id="h-avoid"></div>
     <div class="actions" style="margin-top:6px"><button class="primary" id="h-go">生成每天的安排</button><span id="h-status" class="hint"></span></div>
   </div>
   <div id="h-head" style="margin-top:16px"></div>
@@ -1458,7 +1460,8 @@ function fitHead(){const p=FIT.plan,head=$("h-head"),{u,k,w}=fitUnit();head.text
   if(p.warnings.length){const c=el("div","pcard warn");c.append(el("h3","","请先看这里"),ulist(p.warnings));head.append(c)}}
 async function fitGo(quiet){const st=$("h-status"),k=fitUnit().k;
   const req={sex:picked("h-sex"),age:numIn("h-age"),height:numIn("h-height"),weight:numIn("h-weight")*k,target:numIn("h-target")*k,activity:$("h-activity").value,level:$("h-level").value,place:$("h-place").value,
-    limits:[...document.querySelectorAll("#h-limits input:checked")].map(i=>i.value),focus:[...document.querySelectorAll("#h-focus input:checked")].map(i=>i.value)};
+    limits:[...document.querySelectorAll("#h-limits input:checked")].map(i=>i.value),focus:[...document.querySelectorAll("#h-focus input:checked")].map(i=>i.value),
+    avoid:[...document.querySelectorAll("#h-avoid input:checked")].map(i=>i.value)};
   if(quiet&&!(req.age&&req.height&&req.weight&&req.target))return;
   let j;try{j=await(await api("/api/fitness",{method:"POST",body:JSON.stringify(req)})).json()}catch(e){if(!quiet){st.className="err";st.textContent=plain(e)}return}
   if(j.error){if(!quiet){st.className="err";st.textContent=j.error}return}st.textContent="";FIT.plan=j.plan;save("fit.made","1");fitHead();fitTab(quiet===2?FIT.tab||"today":"today");
@@ -1466,8 +1469,8 @@ async function fitGo(quiet){const st=$("h-status"),k=fitUnit().k;
 (async()=>{const j=await(await api("/api/fitness")).json();FIT.lib=j.library;FIT.know=j.knowledge;FIT.rules=j.rules;
   for(const a of j.activity)$("h-activity").append(new Option(a,a));for(const a of j.levels)$("h-level").append(new Option(a,a));for(const a of j.places)$("h-place").append(new Option(a,a));
   let saved={};try{saved=JSON.parse(load("fit.picks")||"{}")}catch{}
-  const keep=()=>save("fit.picks",JSON.stringify({sex:picked("h-sex"),limits:[...document.querySelectorAll("#h-limits input:checked")].map(i=>i.value),focus:[...document.querySelectorAll("#h-focus input:checked")].map(i=>i.value)}));
-  for(const[box,items,had]of[["h-limits",j.limits,saved.limits],["h-focus",j.focus,saved.focus]])for(const l of items){const lab=el("label"),inp=el("input"),sp=el("span","",l);inp.type="checkbox";inp.value=l;inp.checked=(had||[]).includes(l);inp.onchange=keep;lab.append(inp,sp);$(box).append(lab)}
+  const keep=()=>save("fit.picks",JSON.stringify({sex:picked("h-sex"),limits:[...document.querySelectorAll("#h-limits input:checked")].map(i=>i.value),focus:[...document.querySelectorAll("#h-focus input:checked")].map(i=>i.value),avoid:[...document.querySelectorAll("#h-avoid input:checked")].map(i=>i.value)}));
+  for(const[box,items,had]of[["h-limits",j.limits,saved.limits],["h-focus",j.focus,saved.focus],["h-avoid",j.avoid,saved.avoid]])for(const l of items){const lab=el("label"),inp=el("input"),sp=el("span","",l);inp.type="checkbox";inp.value=l;inp.checked=(had||[]).includes(l);inp.onchange=keep;lab.append(inp,sp);$(box).append(lab)}
   for(const r of document.querySelectorAll('input[name="h-sex"]')){r.checked=r.value==(saved.sex||"男");r.addEventListener("change",keep)}
   ["h-age","h-height","h-weight","h-target","h-unit","h-activity","h-level","h-place"].forEach(id=>{const v=load(id);if(v)$(id).value=v;$(id).addEventListener("change",()=>save(id,$(id).value))});
   for(const[id,text]of FIT_TABS){const b=el("button","",text);b.type="button";b.dataset.tab=id;b.setAttribute("role","tab");b.onclick=()=>fitTab(id);$("h-tabs").append(b)}
@@ -1838,7 +1841,7 @@ const BI_CHIP=[[/^全部|^不限/,"grid"],[/汽车|车辆|电动车/,"car"],[/�
   [/物理|力学|相对论|量子|科学|原子|核/,"atom"],[/外语|语言/,"translate"],[/地理|环境|地球|气象|地质/,"globe"],[/历史|文明/,"columns"],[/哲学|逻辑|思维/,"bulb"],[/艺术|审美|音乐/,"palette"],
   [/写作|文学/,"pen"],[/演讲|谈判|表达/,"mic"],[/经济|理财|金融|决策|博弈/,"coin"],[/法律/,"scales"],[/领导|管理|心理|人际|社会/,"users"],[/生物|生命|生态/,"leaf"],[/身体|健康|医学|医疗|有氧/,"heart"],
   [/专业文档/,"file"],[/营销/,"horn"],[/^男$|^女$/,"person"],[/方形/,"square"],[/横幅/,"wide"],[/竖幅/,"tall"],[/基础|进阶/,"layers"],[/腹肌|^胸$|^背$|^肩$|手臂|^臀$|^腿$/,"target"]];
-const BI_CHIPBOX=[["#lab-list","flask"],["#m-list","cube"],["#h-limits","alert"],["#h-focus","target"],["#w-fields","book"],["#lab-fields","flask"],["#e-subject","cap"]];
+const BI_CHIPBOX=[["#h-avoid","x"],["#lab-list","flask"],["#m-list","cube"],["#h-limits","alert"],["#h-focus","target"],["#w-fields","book"],["#lab-fields","flask"],["#e-subject","cap"]];
 function chipPick(sp){const t=sp.textContent.trim();for(const[re,name]of BI_CHIP)if(re.test(t))return name;for(const[box,name]of BI_CHIPBOX)if(sp.closest(box))return name;return"dot"}
 const BI_ID={"t-go":"translate","f-go":"translate","i-go":"eye","g-go":"spark","x-go":"scan","x-full":"expand","a-go":"mic","l-go":"mic","k-go":"phone","l-hud":"screen","c-go":"code","s-save":"save",
   "sc-go":"shield","sc-copy":"copy","bk-out":"download","bk-in":"upload","upd2":"refresh","quit":"power","p-go":"calendar","e-go":"send","e-map":"map","e-review":"history","e-clear":"refresh",

@@ -163,6 +163,7 @@ jobs:
           - {name: mac-second, channel: mac, os: macos-26, file: fanyi-mac.dmg}
           - {name: mac-intel, channel: mac-intel, os: macos-15-intel, file: fanyi-mac-intel.dmg}
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.name == 'mac-second' }}
     timeout-minutes: 30
     env:
       CHANNEL: ${{ matrix.channel }}

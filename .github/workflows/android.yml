@@ -76,11 +76,14 @@ jobs:
         run: |
           set -o pipefail
           cd android
-          gradle --no-daemon --stacktrace assembleDebug 2>&1 | tee ../android-build-log.txt
+          gradle --no-daemon --stacktrace assembleRelease 2>&1 | tee ../android-build-log.txt
       # A new app installs over the old one only when both carry the same signature.
       - name: Compare the signature with the published app
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk fanyi.apk
+          cp android/app/build/outputs/apk/release/app-release.apk fanyi.apk
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          if "$aapt2" dump badging fanyi.apk | grep -q "application-debuggable"; then echo "the package is debuggable"; exit 1; fi
+          echo "KIND=release (not debuggable)" >> "$GITHUB_ENV"
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           who() { "$apksigner" verify --print-certs "$1" | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}'; }
           signer=$(who fanyi.apk)
@@ -148,6 +151,7 @@ jobs:
             echo "fanyi-version: ${FANYI_VERSION} build ${BUILD_NUMBER}"
             echo "fanyi-signer: ${SIGNER}"
             echo "signing key: ${KEY_FROM}"
+            echo "build: ${KIND}"
             echo
             echo '```'
             grep -E "^upgrade over|^verdict|^screen" smoke-log.txt || true

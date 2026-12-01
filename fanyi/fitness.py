@@ -56,7 +56,7 @@ LEVELS = ["自动判断", "刚开始练", "练过一段时间"]
 
 def plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: float,
          activity: str = "久坐（基本不运动）", limits: list | None = None,
-         focus: list | None = None, place: str = "", level: str = "") -> dict:
+         focus: list | None = None, place: str = "", level: str = "", avoid: list | None = None) -> dict:
     """A plan computed from the person's numbers and limitations: energy, a week of meals, a week of training."""
     out = _plan(sex, age, height_cm, weight_kg, target_kg, activity, limits)
     from . import menus, training
@@ -69,7 +69,7 @@ def plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: fl
     where = training.PLACES.index(place) if place in training.PLACES else 0
     pairs = [(c["name"], c["note"]) for c in out["exercise"]["cardio"]]
     out["programme"] = training.programme(out["mode"], base, where, focus or [], limits, pairs, out["exercise"]["minutes_per_week"], age)
-    out["menu"] = menus.week(out["energy"]["intake"], out["food"]["protein_g"], out["mode"])
+    out["menu"] = menus.week(out["energy"]["intake"], out["food"]["protein_g"], out["mode"], avoid)
     out["today"] = __import__("datetime").date.today().weekday()        # 0 is Monday
     return out
 

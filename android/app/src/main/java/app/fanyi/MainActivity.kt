@@ -214,6 +214,7 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        getExternalFilesDir(null)       // creates the app's own folder on shared storage (the automated test puts its recordings there)
 
         val root = FrameLayout(this)
         val loading = TextView(this).apply {

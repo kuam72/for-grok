@@ -54,6 +54,7 @@ if [ "$what" = sizes ] || [ "$what" = all ]; then
   check "accessibility, dark"         "0 类问题"               -- node "$here/a11y.js" dark
   check "contrast in dark mode"       "对比度不足的文字： 0 种" 2 -- node "$here/dark.js"
   check "the health page"             "phone after reload"     -- node "$here/fit.js"
+  check "foods left out of the menu"  "phone avoid kept after reload: 奶制品" -- node "$here/avoid.js"
   check "pictures and videos"         "phone no key"           -- node "$here/media.js"
   check "backup and restore"          "phone no-key backup"    -- node "$here/bk.js"
   check "update from inside the app"  "phone 8 success"        -- node "$here/upd2.js"

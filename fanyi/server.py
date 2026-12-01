@@ -223,7 +223,7 @@ class Handler(BaseHTTPRequestHandler):
             from . import training
 
             return self._json({"activity": list(fitness.ACTIVITY), "limits": fitness.LIMITS, "levels": fitness.LEVELS, "places": training.PLACES,
-                               "focus": training.FOCUS, "library": training.library(), "knowledge": training.knowledge(), "rules": training.RULES})
+                               "focus": training.FOCUS, "avoid": list(__import__("fanyi.menus", fromlist=["AVOID"]).AVOID), "library": training.library(), "knowledge": training.knowledge(), "rules": training.RULES})
         if url.path == "/api/laws":
             return self._json({"fields": laws.FIELDS, "laws": laws.as_dicts(), "info": laws.field_info()})
         if url.path == "/api/study":
@@ -354,7 +354,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"plan": fitness.plan(
                     str(p.get("sex", "")), float(p.get("age") or 0), float(p.get("height") or 0),
                     float(p.get("weight") or 0), float(p.get("target") or 0), str(p.get("activity", "")), p.get("limits") or [],
-                    p.get("focus") or [], str(p.get("place", "")), str(p.get("level", "")))})
+                    p.get("focus") or [], str(p.get("place", "")), str(p.get("level", "")), p.get("avoid") or [])})
             except (ValueError, TypeError) as e:
                 return self._json({"error": str(e) if "请" in str(e) else "请把各项都填上数字。"})
         if route == "/api/selfcheck":  # every job tried once with the saved keys, against the real services

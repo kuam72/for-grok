@@ -79,7 +79,7 @@ jobs:
             sleep 6
             xcrun simctl io booted screenshot shot.png || continue
             size=$(stat -f %z shot.png)
-            same() { d=$(($1 > $2 ? $1 - $2 : $2 - $1)); [ $d -le $(($1 / 150)) ]; }
+            same() { d=$(($1 > $2 ? $1 - $2 : $2 - $1)); [ $d -le $(($1 / 30)) ]; }
             if same $size $before && ! same $size $kept; then cp shot.png "ios-$n-tour.png"; n=$((n + 1)); kept=$size; fi
             before=$size
           done

@@ -451,6 +451,16 @@ def test_daily_plan_of_meals_and_training():
             for m in d["meals"]:
                 assert all(i["grams"] > 0 and i["about"] for i in m["items"]) and m["dish"]
                 assert all(i["grams"] <= 450 for i in m["items"] if "饭" in i["food"] or "面" in i["food"]), (kcal, m)
+    # what the person does not eat is replaced or left out, and the day still meets its targets
+    for avoid in (["奶制品"], ["鸡蛋", "坚果"], ["鱼和虾", "牛肉"], ["所有肉类（吃素）"], ["所有肉类（吃素）", "鸡蛋", "奶制品"]):
+        gone = {f for a in avoid for f in menus.AVOID[a]}
+        for mode, kcal, protein in (("减重", 1600, 95), ("增重", 2800, 130)):
+            w = menus.week(kcal, protein, mode, avoid)
+            assert w["avoid"] == avoid and not {i["food"] for d in w["days"] for m in d["meals"] for i in m["items"]} & gone, (avoid, mode)
+            assert all(abs(d["kcal"] - kcal) <= 0.06 * kcal and d["protein_g"] >= 0.93 * protein for d in w["days"]), (avoid, mode, [(d["kcal"], d["protein_g"]) for d in w["days"]])
+            assert all(i["grams"] <= 300 for d in w["days"] for m in d["meals"] for i in m["items"] if "豆腐" in i["food"]), (avoid, mode)
+            assert any("换成" in m["dish"] or "不放" in m["dish"] for d in w["days"] for m in d["meals"])
+    assert all(f in menus.FOODS for foods in menus.AVOID.values() for f in foods) and all(f in menus.FOODS for v in menus.INSTEAD.values() for f in v)
     assert menus.picture("鸡蛋", 100) == "2 个" and menus.picture("米饭（熟）", 150) == "约 1 小碗" and menus.picture("北豆腐", 200) == "约半盒"
 
     # the plan carries both, sized to the person

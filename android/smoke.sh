@@ -2,16 +2,24 @@
 # Install the app on the emulator, start it, and record what is on screen.
 set -u
 sleep 20   # let the freshly booted system settle
+# Test files go into the app's own folder on shared storage: a published (not debuggable) app has no other door.
+inbox=/storage/emulated/0/Android/data/app.fanyi/files
+give() {
+  adb shell mkdir -p "$inbox" 2>/dev/null
+  adb push "$1" "$inbox/$1" >/dev/null 2>&1 && adb shell ls "$inbox/$1" >/dev/null 2>&1 || echo "could not hand $1 to the app" >> smoke-events.txt
+}
 rm -f smoke-events.txt smoke-verdict.txt
 # What someone who has the published app goes through: the new app is installed over it, and their data must survive.
 if [ -f previous/fanyi.apk ] && adb install previous/fanyi.apk; then
   adb shell am start -W -n app.fanyi/.MainActivity
   for i in $(seq 1 12); do sleep 5; adb logcat -d -s fanyi:I | grep -q "page loaded" && break; done
-  adb shell "run-as app.fanyi sh -c 'echo kept > files/upgrade-marker.txt'"
+  first=$(adb shell dumpsys package app.fanyi | grep -m1 firstInstallTime | tr -d '\r' | sed 's/^ *//')
   adb shell am force-stop app.fanyi
   out=$(adb install -r fanyi.apk 2>&1 | tr -d '\r' | tr '\n' ' ' | sed 's/Performing Streamed Install *//' | cut -c1-160)
-  kept=$(adb shell "run-as app.fanyi cat files/upgrade-marker.txt" 2>/dev/null | tr -d '\r')
-  echo "upgrade over the published app: ${out}; data kept: ${kept:-no}" >> smoke-events.txt
+  # Installed over it, not installed afresh: the first-install time is unchanged, so the app's data was not touched.
+  now=$(adb shell dumpsys package app.fanyi | grep -m1 firstInstallTime | tr -d '\r' | sed 's/^ *//')
+  kept=no; [ -n "$first" ] && [ "$first" = "$now" ] && kept=kept
+  echo "upgrade over the published app: ${out}; data kept: ${kept}" >> smoke-events.txt
   case "$out" in Success*) ;; *) adb uninstall app.fanyi; adb install fanyi.apk ;; esac
 else
   echo "upgrade over the published app: not tried (no published app to start from)" >> smoke-events.txt
@@ -37,10 +45,9 @@ sleep 6
 adb exec-out screencap -p > smoke-2-settings.png
 # Offline speech: restart the app with a test recording and wait for the recognised text.
 if [ -f speech-test.webm ]; then
-  adb push speech-test.webm /data/local/tmp/speech-test.webm
-  adb shell run-as app.fanyi cp /data/local/tmp/speech-test.webm files/speech-test.webm
+  give speech-test.webm
   adb shell am force-stop app.fanyi
-  adb shell am start -W -n app.fanyi/.MainActivity --es selftest_speech /data/user/0/app.fanyi/files/speech-test.webm
+  adb shell am start -W -n app.fanyi/.MainActivity --es selftest_speech "$inbox/speech-test.webm"
   for i in $(seq 1 30); do
     sleep 10
     if adb logcat -d -s fanyi:I | grep -q "selftest speech:"; then break; fi
@@ -52,9 +59,8 @@ fi
 adb shell cmd notification allow_listener app.fanyi/app.fanyi.NotifyListener
 extras="--ez selftest_notify true"
 if [ -f wake-test.raw ]; then
-  adb push wake-test.raw /data/local/tmp/wake-test.raw
-  adb shell run-as app.fanyi cp /data/local/tmp/wake-test.raw files/wake-test.raw
-  extras="$extras --es selftest_wake /data/user/0/app.fanyi/files/wake-test.raw --es selftest_wake_start 'start translating' --es selftest_wake_stop 'stop translating'"
+  give wake-test.raw
+  extras="$extras --es selftest_wake $inbox/wake-test.raw --es selftest_wake_start 'start translating' --es selftest_wake_stop 'stop translating'"
 fi
 adb shell am force-stop app.fanyi
 adb shell "am start -W -n app.fanyi/.MainActivity $extras"

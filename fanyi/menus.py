@@ -19,7 +19,7 @@ FOODS = {
     "鸡蛋": (144, 13.3, (50, "个")), "低脂牛奶": (43, 3.4, (250, "杯")), "无糖豆浆": (31, 3.0, (300, "大杯")), "无糖酸奶": (70, 3.0, (150, "小杯")),
     "鸡胸肉（生重）": (120, 23.0, (100, "块手掌心大小、一指厚的")), "瘦牛肉（生重）": (110, 21.0, (100, "块手掌心大小、一指厚的")),
     "瘦猪肉（生重）": (143, 20.3, (100, "块手掌心大小、一指厚的")), "鱼肉（净肉）": (108, 18.0, (120, "块手掌大小的")),
-    "虾仁": (90, 18.0, (8, "只中等大小的虾")), "北豆腐": (116, 9.2, (400, "盒")),
+    "虾仁": (90, 18.0, (8, "只中等大小的虾")), "北豆腐": (116, 9.2, (400, "盒")), "豆腐干": (140, 16.2, (50, "块（巴掌心大小）")),
     "绿叶蔬菜": (25, 2.0, (200, "碗（煮熟后）")), "西兰花": (33, 3.5, (200, "碗（煮熟后）")), "番茄": (15, 0.9, (150, "个")), "黄瓜": (16, 0.8, (150, "根")),
     "菌菇": (25, 2.5, (100, "把")), "胡萝卜": (39, 1.0, (100, "根")),
     "苹果": (53, 0.3, (200, "个")), "香蕉": (93, 1.4, (120, "根")), "橙子": (48, 0.8, (200, "个")),
@@ -68,6 +68,26 @@ WEEK = [
 SECOND_SNACK = [_d("香蕉、牛奶、坚果", ("香蕉", 120, F), ("低脂牛奶", 250, F), ("坚果", 20, F)), _d("全麦面包夹鸡蛋、牛奶", ("全麦面包", 70, S), ("鸡蛋", 50, F), ("低脂牛奶", 250, F)),
                 _d("酸奶燕麦杯、坚果", ("无糖酸奶", 200, F), ("燕麦片（干）", 30, S), ("坚果", 15, F))]
 
+# What a person may leave out, and the foods each choice covers.
+AVOID = {"奶制品": ["低脂牛奶", "无糖酸奶"], "鸡蛋": ["鸡蛋"], "鱼和虾": ["鱼肉（净肉）", "虾仁"], "牛肉": ["瘦牛肉（生重）"], "猪肉": ["瘦猪肉（生重）"],
+         "鸡肉": ["鸡胸肉（生重）"], "坚果": ["坚果"], "所有肉类（吃素）": ["鱼肉（净肉）", "虾仁", "瘦牛肉（生重）", "瘦猪肉（生重）", "鸡胸肉（生重）"]}
+# What takes the place of a food that is left out: the first of these the person does eat.
+INSTEAD = {"低脂牛奶": ["无糖豆浆"], "无糖酸奶": ["无糖豆浆", "苹果"], "鸡蛋": ["北豆腐", "鸡胸肉（生重）"], "坚果": [],
+           "鱼肉（净肉）": ["鸡胸肉（生重）", "瘦牛肉（生重）", "瘦猪肉（生重）", "豆腐干", "北豆腐"], "虾仁": ["鸡胸肉（生重）", "瘦牛肉（生重）", "瘦猪肉（生重）", "豆腐干", "北豆腐"],
+           "瘦牛肉（生重）": ["鸡胸肉（生重）", "瘦猪肉（生重）", "鱼肉（净肉）", "豆腐干", "北豆腐"], "瘦猪肉（生重）": ["鸡胸肉（生重）", "瘦牛肉（生重）", "鱼肉（净肉）", "豆腐干", "北豆腐"],
+           "鸡胸肉（生重）": ["瘦牛肉（生重）", "瘦猪肉（生重）", "鱼肉（净肉）", "豆腐干", "北豆腐"]}
+
+
+def swap(food: str, grams: float, out: set) -> tuple[str, float] | None:
+    """The food to use in place of one that is left out, in the amount that brings the same protein
+    (the same energy for foods that are not eaten for their protein). None: simply leave it out."""
+    for other in INSTEAD.get(food, []):
+        if other not in out:
+            by = 1 if FOODS[food][1] >= 3 and FOODS[other][1] >= 3 else 0      # 1: by protein, 0: by energy
+            return other, grams * FOODS[food][by] / FOODS[other][by]
+    return None
+
+
 MORE = [("加餐", "坚果", 15), ("午餐", "烹调油", 5), ("晚餐", "烹调油", 5), ("加餐二", "坚果", 15), ("早餐", "坚果", 10), ("加餐", "香蕉", 120),
         ("晚餐", "低脂牛奶", 250), ("加餐二", "香蕉", 120), ("午餐", "烹调油", 5), ("早餐", "低脂牛奶", 250), ("加餐", "无糖酸奶", 150)]
 
@@ -99,13 +119,30 @@ def _round(food: str, grams: float) -> int:
     return int(round(grams / step) * step)
 
 
-def week(kcal: float, protein: float, mode: str = "减重") -> dict:
-    """Seven days of meals near `kcal` and `protein` a day, with a shopping list for the week."""
+def week(kcal: float, protein: float, mode: str = "减重", avoid: list | None = None) -> dict:
+    """Seven days of meals near `kcal` and `protein` a day, with a shopping list for the week.
+    `avoid` names what the person does not eat (keys of AVOID); those foods are replaced or left out."""
+    gone = {food for name in (avoid or []) for food in AVOID.get(name, [])}
     days, buy = [], {}
     for n, base in enumerate(WEEK):
         meals = {k: v for k, v in base.items()}
         if mode == "增重":
             meals["加餐二"] = SECOND_SNACK[n % len(SECOND_SNACK)]
+        if gone:                                  # replace what is not eaten, and say so next to the dish
+            for meal, d in list(meals.items()):
+                items, notes = [], []
+                for food, grams, role in d["items"]:
+                    if food not in gone:
+                        items.append((food, grams, role))
+                        continue
+                    got = swap(food, grams, gone)
+                    short = lambda f: f.split("（")[0].replace("低脂", "").replace("无糖", "")      # noqa: E731
+                    if got is None:
+                        notes.append("不放" + short(food))
+                    else:
+                        items.append((got[0], got[1], role))
+                        notes.append(short(food) + "换成" + short(got[0]))
+                meals[meal] = {"dish": d["dish"] + ("（" + "，".join(dict.fromkeys(notes)) + "）" if notes else ""), "items": items}
         items = [(meal, food, grams, role) for meal, d in meals.items() for food, grams, role in d["items"]]
 
         def total(scale_p: float, scale_s: float) -> tuple[float, float]:
@@ -122,10 +159,10 @@ def week(kcal: float, protein: float, mode: str = "减重") -> dict:
             for _ in range(4):
                 e, pr = total(sp, ss)
                 p_var = sum(FOODS[f][1] * g / 100 for _, f, g, r in items if r == PROTEIN)
-                sp = max(0.8 if mode == "增重" else 0.5, min(2.4, sp + (protein - pr) / p_var))
+                sp = max(0.8 if mode == "增重" else 0.5, min(3.0, sp + (protein - pr) / max(p_var, 1e-6)))
                 e, pr = total(sp, ss)
                 e_var = sum(FOODS[f][0] * g / 100 for _, f, g, r in items if r == STAPLE)
-                ss = max(0.3, min(3.2, ss + (kcal - e) / e_var))
+                ss = max(0.3, min(3.2, ss + (kcal - e) / max(e_var, 1e-6)))
             return sp, ss
 
         sp, ss = fit()
@@ -133,6 +170,11 @@ def week(kcal: float, protein: float, mode: str = "减重") -> dict:
         for meal, food, grams in MORE:
             if ss <= 1.7:
                 break
+            if food in gone:
+                got = swap(food, grams, gone)
+                if got is None:
+                    continue
+                food, grams = got
             if meal in meals:
                 items.append((meal, food, grams, FIXED))
                 short = food.split("（")[0].replace("低脂", "").replace("无糖", "")
@@ -164,5 +206,5 @@ def week(kcal: float, protein: float, mode: str = "减重") -> dict:
                 for f, g in sorted(buy.items(), key=lambda kv: order.index(kv[0])) if f != "小米粥"]
     if "小米粥" in buy:
         shopping.append({"food": "小米（煮粥用）", "grams": int(round(buy["小米粥"] / 8 / 10) * 10) or 40, "about": ""})
-    return {"days": days, "shopping": shopping, "swaps": SWAPS,
+    return {"days": days, "shopping": shopping, "swaps": SWAPS, "avoid": [a for a in (avoid or []) if a in AVOID],
             "note": "食物的热量和蛋白质因品种和做法不同会有一成左右的出入，这里的数字都是约数；按一周的平均来看就行，不必每一餐都精确。"}
