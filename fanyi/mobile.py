@@ -8,6 +8,7 @@ import threading
 
 # Set by the iPhone app: called with a file path to show the system share sheet.
 share_hook = None
+open_hook = None      # iPhone: open an address in the system browser
 
 
 def start(data_dir: str, platform: str = "android") -> str:

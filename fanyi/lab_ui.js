@@ -45,6 +45,7 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
     const deep = typeof LAB_DEEP !== "undefined" && LAB_DEEP[lab.id], dbox = $("lab-deep"); dbox.hidden = !deep; dbox.open = false;
     if (deep) { const body = $("lab-deep-body"); body.textContent = ""; for (const [k, title] of [["why", "公式从哪来"], ["limits", "这个模型的边界"], ["pro", "专业上怎么做"], ["make", "自己创作"]]) { const para = el("p"); para.append(el("b", "", title + "："), deep[k]); body.append(para); } }
     scenes(); const lw = $("lab-laws"); lw.textContent = ""; for (const n of lab.laws) { const b = el("button", "ghost", n); b.type = "button"; b.dataset.law = n; lw.append(b); }
+    const lm = $("lab-media"); if (lm && typeof mediaBar === "function") { lm.textContent = ""; lm.append(mediaBar(lab.name, "实验 原理")); }
     tasks(); render(); arm(); }
   function sync() { document.querySelectorAll("#lab-params [data-k]").forEach(inp => { const v = vals[inp.dataset.k]; if (document.activeElement !== inp && String(inp.value) !== String(v)) inp.value = v; }); document.querySelectorAll("#lab-params [data-n]").forEach(inp => { const v = vals[inp.dataset.n]; if (document.activeElement !== inp) inp.value = typeof v === "number" ? +v.toPrecision(10) : v; }); }
   function changed() { render(); check(); }

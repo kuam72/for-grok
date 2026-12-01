@@ -13,6 +13,7 @@ class Fanyi(toga.App):
         data = self.paths.data
         data.mkdir(parents=True, exist_ok=True)
         mobile.share_hook = self.share_file
+        mobile.open_hook = self.open_link
         url = mobile.start(str(data), platform="ios")
         print("fanyi: server started at", url)
         self.main_window = toga.MainWindow(title="fanyi")
@@ -101,6 +102,20 @@ class Fanyi(toga.App):
         host.addSubview(web)
         self.load(web, url)
         return box
+
+    def open_link(self, link):
+        """Called from the server thread; Safari must be opened from the main thread."""
+        self.loop.call_soon_threadsafe(self.present_link, link)
+
+    def present_link(self, link):
+        from rubicon.objc import ObjCClass
+
+        try:
+            url = ObjCClass("NSURL").URLWithString(link)
+            ObjCClass("UIApplication").sharedApplication.openURL(url, options={}, completionHandler=None)
+            print("fanyi: opened in the browser:", link.split("?")[0])
+        except Exception as e:
+            print("fanyi: could not open the link:", repr(e))
 
     def share_file(self, path):
         """Called from the server thread; the share sheet must be shown on the main thread."""

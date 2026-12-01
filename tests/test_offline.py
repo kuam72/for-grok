@@ -446,3 +446,91 @@ def test_daily_plan_of_meals_and_training():
     assert fitness.plan("女", 26, 162, 48, 54, "中度（每周运动 3 到 5 天）", [], ["臀"], "健身房", "")["programme"]["level"] == "进阶"
     assert fitness.plan("女", 26, 162, 48, 54, "中度（每周运动 3 到 5 天）", [], ["臀"], "健身房", "刚开始练")["programme"]["level"] == "起步"
 
+
+def test_pictures_from_words(monkeypatch, tmp_path):
+    """Picture generation: whichever provider has a key draws, each in its own dialect of the request."""
+    import json as js
+
+    from fanyi import config, picture
+    from tests import mock_llm
+
+    srv, url = mock_llm.start()
+    try:
+        cfg = tmp_path / "config.json"
+        monkeypatch.setenv("FANYI_CONFIG", str(cfg))
+        monkeypatch.setenv("FANYI_IMAGE_BASE_URL", url)
+        monkeypatch.setenv("FANYI_NO_WAIT", "1")
+        monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+        for name in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
+            monkeypatch.delenv(name, raising=False)
+
+        def keys(**k):
+            cfg.write_text(js.dumps({"keys": k}), encoding="utf-8")
+
+        keys(deepseek="k")                                           # a provider that cannot draw
+        assert picture.available()["provider"] == ""
+        with pytest.raises(TranslationError, match="画图的密钥"):
+            picture.generate("一个苹果")
+        seen = []
+        keys(deepseek="k", zhipu="zk")                               # answers with an address
+        data, mime = picture.generate("一个红苹果的剖面图", "方", seen.append)
+        assert data[:4] == b"\x89PNG" and mime == "image/png" and seen and picture.available() == {"provider": "zhipu", "model": "cogview-3-flash"}
+        assert mock_llm.H.seen[-1] == ("Bearer zk", {"model": "cogview-3-flash", "prompt": "一个红苹果的剖面图", "n": 1, "size": "1024x1024"})
+        keys(siliconflow="sk")                                       # its own name for the size
+        assert picture.generate("苹果", "横")[0][:4] == b"\x89PNG" and mock_llm.H.seen[-1][1]["image_size"] == "1280x720"
+        keys(openai="ok")                                            # answers with the picture itself
+        assert picture.generate("苹果", "竖")[0][:4] == b"\x89PNG" and mock_llm.H.seen[-1][1]["size"] == "1024x1536"
+        keys(qwen="qk", openai="ok")                                 # starts a task and asks until it is ready
+        assert picture.available()["provider"] == "qwen"
+        assert picture.generate("苹果")[0][:4] == b"\x89PNG"
+        assert mock_llm.H.seen[-1] == ("enable", {"model": "wanx2.1-t2i-turbo", "input": {"prompt": "苹果"}, "parameters": {"size": "1024*1024", "n": 1}})
+        keys(openai="bad")
+        with pytest.raises(TranslationError, match="不接受这个密钥"):
+            picture.generate("苹果")
+        keys(doubao="dk")                                            # no default model: the user has to name one
+        with pytest.raises(TranslationError, match="模型名"):
+            picture.generate("苹果")
+        with pytest.raises(TranslationError, match="请先写下"):
+            picture.generate("  ")
+        assert config.ROLES[-1] == "image" and set(config.ORDER) == set(config.ROLES)
+    finally:
+        srv.shutdown()
+
+
+def test_one_press_check_of_every_job(monkeypatch, tmp_path):
+    """The self-check tries each job the saved keys can do, judges the answer itself, skips what has no key,
+    survives a failing step, and writes a report without any key in it."""
+    import json as js
+
+    from fanyi import selfcheck
+    from tests import mock_llm
+
+    png = selfcheck.digits_png()
+    assert png[:8] == b"\x89PNG\r\n\x1a\n" and 500 < len(png) < 60000
+    assert (Path(selfcheck.__file__).with_name("check_speech.wav")).stat().st_size > 20000
+    srv, url = mock_llm.start()
+    try:
+        cfg = tmp_path / "config.json"
+        monkeypatch.setenv("FANYI_CONFIG", str(cfg))
+        monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+        for name in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "FANYI_API_KEY", "FANYI_BASE_URL", "FANYI_MODEL"):
+            monkeypatch.delenv(name, raising=False)
+        cfg.write_text("{}", encoding="utf-8")
+        got = selfcheck.run()
+        assert [x["state"] for x in got["steps"]] == ["skip"] * 6 and got["counts"] == {"ok": 0, "fail": 0, "skip": 6}
+        # a brain and a picture maker, both answered by the stand-in
+        cfg.write_text(js.dumps({"keys": {"zhipu": "secret-key-123"}, "urls": {}}), encoding="utf-8")
+        monkeypatch.setenv("FANYI_BASE_URL", url)
+        monkeypatch.setenv("FANYI_VISION_BASE_URL", url)
+        monkeypatch.setenv("FANYI_IMAGE_BASE_URL", url)
+        seen = []
+        got = selfcheck.run(seen.append)
+        by = {x["name"].split("：")[0] + str(n): x for n, x in enumerate(got["steps"])}
+        assert by["画图5"]["state"] == "ok" and "图片" in by["画图5"]["detail"] and by["画图5"]["who"].startswith("智谱")
+        assert by["大脑0"]["state"] == "fail" and "回答不符合预期" in by["大脑0"]["detail"]       # the stand-in does not really translate
+        assert by["眼睛2"]["state"] == "fail" and by["耳朵3"]["state"] == "skip" and by["实时通话4"]["state"] == "skip"
+        assert sum("step" in m for m in seen) == 6 and any("doing" in m for m in seen)
+        assert "secret-key-123" not in got["report"] and "没通过" in got["report"] and "通过 2，没通过 2，没有配置 2" in got["report"]
+    finally:
+        srv.shutdown()
+

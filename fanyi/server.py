@@ -215,6 +215,7 @@ class Handler(BaseHTTPRequestHandler):
                 "desktop": bool(os.environ.get("FANYI_DESKTOP")),
                 "wake": __import__("fanyi.wake", fromlist=["available"]).available(),
                 "wake_phrases": __import__("fanyi.wake", fromlist=["PHRASES"]).PHRASES,
+                "download_page": f"https://github.com/{update.RELEASE_REPO}#下载" if update.RELEASE_REPO else "",
             })
         if url.path == "/api/products":
             return self._json({"products": products.as_dicts()})
@@ -356,6 +357,25 @@ class Handler(BaseHTTPRequestHandler):
                     p.get("focus") or [], str(p.get("place", "")), str(p.get("level", "")))})
             except (ValueError, TypeError) as e:
                 return self._json({"error": str(e) if "请" in str(e) else "请把各项都填上数字。"})
+        if route == "/api/selfcheck":  # every job tried once with the saved keys, against the real services
+            def work(send):
+                from . import selfcheck
+
+                return selfcheck.run(send)
+            return self._stream(work)
+        if route == "/api/picture":    # a picture made from words by the image model
+            def work(send):
+                from . import picture
+
+                data, mime = picture.generate(str(p.get("prompt", "")), str(p.get("shape", "方")), lambda m: send({"note": m}))
+                job = secrets.token_urlsafe(8)
+                folder = WORK / job
+                folder.mkdir()
+                dst = folder / ("fanyi-图片" + {"image/png": ".png", "image/webp": ".webp"}.get(mime, ".jpg"))
+                dst.write_bytes(data)
+                DOWNLOADS[job] = dst
+                return {"image": f"/api/download/{job}?k={TOKEN}", "name": dst.name}
+            return self._stream(work)
         if route == "/api/restore":    # settings from a backup file made on this or another device
             cfg = p.get("config")
             if not isinstance(cfg, dict) or not all(isinstance(cfg.get(k, {}), dict) for k in ("keys", "route", "models", "urls")):
@@ -387,6 +407,17 @@ class Handler(BaseHTTPRequestHandler):
             if mobile.share_hook is None:
                 return self._json({"error": "这台设备不支持分享面板。"})
             mobile.share_hook(str(path))
+            return self._json({"ok": True})
+        if route == "/api/open":
+            # iPhone: links to other sites cannot open inside the app's own page, so the app passes them to Safari.
+            from . import mobile
+
+            link = str(p.get("url", ""))
+            if not link.startswith(("https://", "http://")) or len(link) > 2000:
+                return self._json({"error": "这个地址打不开。"})
+            if mobile.open_hook is None:
+                return self._json({"error": "这台设备不需要这样打开链接。"})
+            mobile.open_hook(link)
             return self._json({"ok": True})
         if route == "/api/call/token":
             try:

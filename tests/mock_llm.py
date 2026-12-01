@@ -5,6 +5,10 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
+# a small real picture: 16 by 16, green
+PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGOwml1PEmIY1TCqYfhqAAB8iFQQGx8z2AAAAABJRU5ErkJggg=='
+
+
 class H(BaseHTTPRequestHandler):
     reject_json_mode = False
     seen = []
@@ -23,6 +27,18 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             return self.wfile.write(body)
+        if self.path.endswith("/images/generations"):               # OpenAI-style picture request
+            req = json.loads(raw)
+            H.seen.append((self.headers.get("Authorization"), req))
+            if self.headers.get("Authorization") == "Bearer bad":
+                return self._err(401, "bad key")
+            item = {"url": f"http://{self.headers.get('Host')}/picture.png"} if "image_size" in req or req["model"].startswith("cog") else {"b64_json": PNG_B64}
+            return self._json({"images" if "image_size" in req else "data": [item]})
+        if self.path.endswith("/services/aigc/text2image/image-synthesis"):      # Alibaba: a task is started
+            req = json.loads(raw)
+            H.seen.append((self.headers.get("X-DashScope-Async"), req))
+            H.polls = 0
+            return self._json({"output": {"task_id": "t1", "task_status": "PENDING"}})
         if self.path.endswith("/realtime/client_secrets"):
             H.seen.append((self.headers.get("Authorization"), json.loads(raw)))
             if self.headers.get("Authorization") != "Bearer rk":
@@ -86,6 +102,31 @@ class H(BaseHTTPRequestHandler):
         end = {"id": "x", "object": "chat.completion.chunk", "created": 0, "model": req["model"],
                "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}
         self.wfile.write(b"data: " + json.dumps(end).encode() + b"\n\ndata: [DONE]\n\n")
+
+    def _json(self, obj):
+        body = json.dumps(obj).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path.endswith("/picture.png"):
+            import base64
+
+            body = base64.b64decode(PNG_B64)
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
+        if "/tasks/" in self.path:                                   # Alibaba: the task is ready on the second ask
+            H.polls = getattr(H, "polls", 0) + 1
+            if H.polls < 2:
+                return self._json({"output": {"task_id": "t1", "task_status": "RUNNING"}})
+            return self._json({"output": {"task_id": "t1", "task_status": "SUCCEEDED", "results": [{"url": f"http://{self.headers.get('Host')}/picture.png"}]}})
+        self._err(404, "not found")
 
     def _err(self, code, msg):
         body = json.dumps({"error": {"message": msg, "type": "invalid_request_error"}}).encode()

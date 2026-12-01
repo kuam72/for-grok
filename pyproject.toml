@@ -20,4 +20,4 @@ fanyi = "fanyi.cli:main"
 packages = ["fanyi"]
 
 [tool.setuptools.package-data]
-fanyi = ["ui.html", "lab*.js"]
+fanyi = ["ui.html", "lab*.js", "check_speech.wav"]

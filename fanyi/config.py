@@ -17,26 +17,26 @@ import json
 import os
 from pathlib import Path
 
-ROLES = ("text", "vision", "speech", "realtime")
+ROLES = ("text", "vision", "speech", "realtime", "image")
 
 # Every provider here speaks the OpenAI-compatible chat API. A provider can do a
 # job only if it lists a model for it. Model names are defaults and can go out
 # of date; the settings page lets the user change them.
 PROVIDERS = {
     "qwen": {"name": "通义千问（阿里云百炼）", "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-             "text": "qwen-plus", "vision": "qwen-vl-max", "realtime": "qwen3-omni-flash-realtime"},
+             "text": "qwen-plus", "vision": "qwen-vl-max", "realtime": "qwen3-omni-flash-realtime", "image": "wanx2.1-t2i-turbo"},
     "deepseek": {"name": "DeepSeek", "base_url": "https://api.deepseek.com", "text": "deepseek-chat"},
     "zhipu": {"name": "智谱 GLM", "base_url": "https://open.bigmodel.cn/api/paas/v4",
-              "text": "glm-4-plus", "vision": "glm-4v-plus"},
+              "text": "glm-4-plus", "vision": "glm-4v-plus", "image": "cogview-3-flash"},
     "moonshot": {"name": "Kimi（月之暗面）", "base_url": "https://api.moonshot.cn/v1",
                  "text": "moonshot-v1-32k", "vision": "moonshot-v1-32k-vision-preview"},
     "siliconflow": {"name": "硅基流动 SiliconFlow", "base_url": "https://api.siliconflow.cn/v1",
                     "text": "deepseek-ai/DeepSeek-V3", "vision": "Qwen/Qwen2.5-VL-72B-Instruct",
-                    "speech": "FunAudioLLM/SenseVoiceSmall"},
+                    "speech": "FunAudioLLM/SenseVoiceSmall", "image": "Kwai-Kolors/Kolors"},
     "openai": {"name": "OpenAI", "base_url": "https://api.openai.com/v1",
-               "text": "gpt-4o", "vision": "gpt-4o", "speech": "whisper-1", "realtime": "gpt-realtime"},
+               "text": "gpt-4o", "vision": "gpt-4o", "speech": "whisper-1", "realtime": "gpt-realtime", "image": "gpt-image-1"},
     "doubao": {"name": "豆包（火山方舟，模型名需填接入点 ID）", "base_url": "https://ark.cn-beijing.volces.com/api/v3",
-               "text": ""},
+               "text": "", "image": ""},
     # Voice calls only. Its own credentials (speech console), not the Ark key above; the "model" is the model version.
     "doubao_voice": {"name": "豆包实时语音（填 App ID 和 Access Token，中间用空格隔开）", "base_url": "",
                      "realtime": "1.2.1.1", "pair": True},
@@ -53,6 +53,7 @@ ORDER = {
     "vision": ["qwen", "openai", "zhipu", "moonshot", "siliconflow"],
     "speech": ["openai", "siliconflow"],
     "realtime": ["qwen", "openai", "doubao_voice"],
+    "image": ["qwen", "zhipu", "siliconflow", "openai", "doubao"],
 }
 REALTIME_DEFAULT_MODEL = {"openai": "gpt-realtime", "qwen": "qwen3-omni-flash-realtime", "doubao_voice": "1.2.1.1"}
 
