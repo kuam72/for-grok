@@ -42,7 +42,8 @@ def start(data_dir: str, platform: str = "android") -> str:
     except Exception:  # live calls via the bridge are optional
         server.WS_PORT = 0
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    return f"http://127.0.0.1:{httpd.server_address[1]}/"
+    server.GATED = True                                 # other apps on the phone share this address: the page needs the token too
+    return f"http://127.0.0.1:{httpd.server_address[1]}/?k={server.TOKEN}"
 
 
 def selftest_speech(audio_path: str, language: str = "en") -> str:

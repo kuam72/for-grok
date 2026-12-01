@@ -58,8 +58,9 @@ def plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: fl
          activity: str = "久坐（基本不运动）", limits: list | None = None,
          focus: list | None = None, place: str = "", level: str = "", avoid: list | None = None) -> dict:
     """A plan computed from the person's numbers and limitations: energy, a week of meals, a week of training."""
-    out = _plan(sex, age, height_cm, weight_kg, target_kg, activity, limits)
     from . import menus, training
+
+    out = _plan(sex, age, height_cm, weight_kg, target_kg, activity, limits, training.PLACES.index(place) if place in training.PLACES else 0)
 
     limits = [x for x in (limits or []) if x in LIMITS]
     bmi = out["now"]["bmi"]
@@ -74,13 +75,28 @@ def plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: fl
     return out
 
 
+# What an activity needs that not everybody has at hand: a pool, a machine, a rope.
+NEEDS = {"游泳": "pool", "水中行走": "pool", "骑固定自行车": "machine", "椭圆机": "machine", "划船机": "machine", "手摇车（上肢功率车）": "machine", "跳绳": "kit"}
+
+
+def within_reach(exercises: list, where: int) -> list:
+    """The activities that can be done where the person trains: 0 at home with nothing, 1 at home with some kit,
+    2 in a gym. At home the machines go; the pool is kept only when little else is left, and then says so."""
+    if where >= 2:
+        return exercises
+    keep = [e for e in exercises if NEEDS.get(e[0]) is None or (NEEDS[e[0]] == "kit" and where >= 1)]
+    if len([e for e in keep if e[2] == "有氧"]) < 2:      # joints that rule out walking and running: the water is the usual answer
+        keep += [(e[0], e[1], e[2], e[3], e[4] + "（需要去泳池）") for e in exercises if NEEDS.get(e[0]) == "pool"]
+    return keep
+
+
 def _plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: float,
-          activity: str = "久坐（基本不运动）", limits: list | None = None) -> dict:
+          activity: str = "久坐（基本不运动）", limits: list | None = None, where: int = 2) -> dict:
     limits = [x for x in (limits or []) if x in LIMITS]
     if sex not in FLOOR:
         raise ValueError("请选择性别。")
     if not 14 <= age <= 100:
-        raise ValueError("这里的算法只适用于 14 到 100 岁。儿童和少年还在长身体，体重管理请听儿科医生的。" if age < 14 else "请检查年龄是否填写正确。")
+        raise ValueError("请填写年龄。" if not age else "这里的算法只适用于 14 到 100 岁。儿童和少年还在长身体，体重管理请听儿科医生的。" if age < 14 else "请检查年龄是否填写正确。")
     if not 120 <= height_cm <= 230:
         raise ValueError("身高请按厘米填写，范围 120 到 230，例如 170。")
     if not (30 <= weight_kg <= 300 and 30 <= target_kg <= 300):
@@ -97,7 +113,7 @@ def _plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: f
         target_bmi = 18.5
     to_lose = weight_kg - target_kg
     if to_lose < 0:
-        return _gain(sex, age, height_cm, weight_kg, target_kg, activity, limits, bmi, target_bmi, bmr, tdee, healthy_low, healthy_high)
+        return _gain(sex, age, height_cm, weight_kg, target_kg, activity, limits, bmi, target_bmi, bmr, tdee, healthy_low, healthy_high, warnings, where)
     if to_lose > 0 and bmi < 24:
         warnings.append("你现在的体重已经在健康范围内。如果只是想让体形更好，增加力量训练、保持体重往往比继续减重更有效。")
     if to_lose <= 0:
@@ -110,8 +126,8 @@ def _plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: f
     if to_lose > 0 and tdee - FLOOR[sex] < 300:
         warnings.append("你的日常消耗不高，单靠少吃能制造的热量缺口有限，需要更多依靠增加活动量；不要把每日摄入降到下限以下。")
 
-    # Exercise: leave out anything that loads a body part the person named.
-    chosen = [e for e in EXERCISES if not (e[3] & set(limits))]
+    # Exercise: leave out anything that loads a body part the person named, and what cannot be done where they train.
+    chosen = within_reach([e for e in EXERCISES if not (e[3] & set(limits))], where)
     cardio = sorted([e for e in chosen if e[2] == "有氧"], key=lambda e: -e[1])
     strength = [e for e in chosen if e[2] == "力量"]
     gentle = "心肺或血压问题" in limits or bmi >= 32 or activity.startswith("久坐")
@@ -174,9 +190,10 @@ def _plan(sex: str, age: float, height_cm: float, weight_kg: float, target_kg: f
     }
 
 
-def _gain(sex, age, height_cm, weight_kg, target_kg, activity, limits, bmi, target_bmi, bmr, tdee, healthy_low, healthy_high) -> dict:
+def _gain(sex, age, height_cm, weight_kg, target_kg, activity, limits, bmi, target_bmi, bmr, tdee, healthy_low, healthy_high,
+          said: list | None = None, where: int = 2) -> dict:
     """A plan for gaining weight, aimed at muscle rather than fat."""
-    warnings = []
+    warnings = list(said or [])                    # what was already said about the target (one below a healthy weight was replaced)
     to_gain = target_kg - weight_kg
     surplus = 300.0 if bmi >= 22 else 450.0        # a small surplus keeps most of the gain lean
     intake = tdee + surplus
@@ -197,7 +214,7 @@ def _gain(sex, age, height_cm, weight_kg, target_kg, activity, limits, bmi, targ
         warnings.append("有心脏、肺或血压方面的问题，开始力量训练前必须先经医生评估，用力时不要憋气。")
     if limits:
         warnings.append("关节或腰背的问题如果伴有持续疼痛、肿胀或夜间痛，请先就医明确原因；训练以不引起疼痛为准。")
-    chosen = [e for e in EXERCISES if not (e[3] & set(limits))]
+    chosen = within_reach([e for e in EXERCISES if not (e[3] & set(limits))], where)
     strength = [e for e in chosen if e[2] == "力量"]
     cardio = [e for e in sorted([e for e in chosen if e[2] == "有氧"], key=lambda e: e[1]) if e[1] <= 5.0][:2]
     s_names = "、".join(x[0].split("（")[0] for x in strength[:3]) or "不引起疼痛的力量练习"

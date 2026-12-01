@@ -708,3 +708,31 @@ def test_exercise_drawing_is_served_to_the_page_only(monkeypatch):
                 urllib.request.urlopen(bad)
     finally:
         httpd.shutdown()
+
+
+def test_on_a_phone_the_page_itself_needs_the_token(monkeypatch):
+    """Every app on a phone can reach 127.0.0.1. The page carries the token that opens the saved keys, so in the
+    phone apps the page is given only to the app's own window, which knows the token; and no site may frame it."""
+    import threading, urllib.error, urllib.request
+    from http.server import ThreadingHTTPServer
+    from fanyi import server
+
+    for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy"):
+        monkeypatch.delenv(v, raising=False)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    try:
+        r = urllib.request.urlopen(base + "/")                      # a computer: the page opens as before
+        assert server.TOKEN in r.read().decode("utf-8")
+        assert r.headers["X-Frame-Options"] == "DENY" and "frame-ancestors 'none'" in r.headers["Content-Security-Policy"]
+        monkeypatch.setattr(server, "GATED", True)                   # a phone
+        for bad in (base + "/", base + "/?k=guess", base + "/api/backup"):
+            with pytest.raises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(bad)
+            assert e.value.code == 403 and server.TOKEN not in (e.value.read() or b"").decode("utf-8", "replace")
+        assert server.TOKEN in urllib.request.urlopen(base + "/?k=" + server.TOKEN).read().decode("utf-8")
+    finally:
+        httpd.shutdown()
+    # a language typed with a slash does not become a folder in the name of the translated file
+    assert server.name_part("英语/美式") == "英语美式" and server.name_part("..") == "translated" and server.name_part("a" * 50) == "a" * 20

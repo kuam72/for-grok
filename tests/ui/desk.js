@@ -8,7 +8,7 @@ const SIZES = [
 const PAGES = ['home', 'text', 'file', 'image', 'scan', 'audio', 'live', 'learn', 'laws', 'lab', 'make', 'fit', 'code', 'settings'];
 const inset = (t, b, s) => `:root{--sat:${t}px!important;--sab:${b}px!important;--sal:${s}px!important;--sar:${s}px!important}`;
 const look = ([top, side]) => { const nav = document.querySelector('nav').getBoundingClientRect(), mainEl = document.querySelector('main'), main = mainEl.getBoundingClientRect(), sec = document.querySelector('section.on');
-  const vis = [...sec.querySelectorAll('button,input,select,textarea,a,summary,canvas,video,.pane,.card')].filter(e => e.offsetParent);
+  const vis = [...sec.querySelectorAll('button,input,select,textarea,a,summary,canvas,video,.pane,.card')].filter(e => e.offsetParent && !e.closest('.chips.strip,.strip .subj-row'));   // rows that scroll sideways by design are not counted
   const wide = vis.filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < side - 1 || r.right > innerWidth - side + 1); }).map(e => (e.id || e.className || e.tagName).toString().slice(0, 16));
   const bad = [];
   if (document.documentElement.scrollWidth > innerWidth || mainEl.scrollWidth > mainEl.clientWidth + 1) bad.push('横向滚动');

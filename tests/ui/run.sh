@@ -61,6 +61,7 @@ if [ "$what" = sizes ] || [ "$what" = all ]; then
   check "update from inside the app"  "phone 8 success"        -- node "$here/upd2.js"
   check "the download page"           "download page ok"       -- node "$here/site.js"
   check "the download page on a mirror" "mirror case: ok"      -- node "$here/site.js"
+  check "replies, rows of choices, banner" "polish ok"          -- node "$here/polish.js"
 fi
 if [ "$what" = click-desk ] || [ "$what" = all ]; then
   check "every control clicked, computer" "0 个有情况" -- node "$here/clickall.js" desk

@@ -20,6 +20,9 @@ PAGE = Path(__file__).with_name("ui.html")
 MAX_UPLOAD = 500 * 1024 * 1024
 TOKEN = secrets.token_urlsafe(24)
 LAN = False  # True when serving phones on the local network over HTTPS
+# True in the phone apps. Every app on a phone can reach 127.0.0.1, and the page carries the token that opens the
+# saved keys, so there the page itself is only given to whoever already has the token: the app's own window.
+GATED = False
 WS_PORT = 0
 WORK = Path(tempfile.mkdtemp(prefix="fanyi-ui-"))
 DOWNLOADS: dict[str, Path] = {}
@@ -107,6 +110,11 @@ def realtime_token(p: dict) -> dict:
     return {"key": key, "url": f"{base}/realtime/calls?model={quote(s['realtime_model'])}"}
 
 
+def name_part(text: str) -> str:
+    """Words typed by the user, made fit to be part of a file name ("英语/美式" must not become a folder)."""
+    return "".join(c for c in str(text)[:20] if c not in '\\/:*?"<>|' and c >= " ").strip(" .") or "translated"
+
+
 def safe_name(name: str) -> str:
     name = Path(unquote(name or "file")).name
     return name if name not in ("", ".", "..") else "file"
@@ -174,7 +182,7 @@ class Handler(BaseHTTPRequestHandler):
         if os.environ.get("FANYI_SELFTEST") and url.path in ("/", "/api/state"):
             print("fanyi: request", url.path, flush=True)   # lets the simulator test tell "page never asked" from "page asked but did not draw"
         if url.path == "/":
-            if LAN and not self._authed(q):
+            if (LAN or GATED) and not self._authed(q):
                 return self.send_error(403, "Open the full link shown in the terminal")
             body = (PAGE.read_text(encoding="utf-8").replace("__TOKEN__", TOKEN).replace("__WSPORT__", str(WS_PORT))
                     .replace("/*__LABJS__*/", "\n".join(f.read_text(encoding="utf-8") for f in sorted(PAGE.parent.glob("lab*.js")))).encode())
@@ -182,6 +190,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Frame-Options", "DENY")               # no other page may put this one in a frame and steer the clicks
+            self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+            self.send_header("Referrer-Policy", "no-referrer")
             self.end_headers()
             return self.wfile.write(body)
         if not self._authed(q):
@@ -561,7 +572,7 @@ class Handler(BaseHTTPRequestHandler):
         src = folder / safe_name(q.get("name", ""))
         src.write_bytes(raw)
         eng = make_engine(q)
-        tag = "translated" if eng.opts.target == AUTO_TARGET else eng.opts.target[:20]
+        tag = "translated" if eng.opts.target == AUTO_TARGET else name_part(eng.opts.target)
         prog = lambda d, n: send({"p": f"翻译中 {d}/{n}"})
 
         if route == "/api/file":
@@ -580,7 +591,7 @@ class Handler(BaseHTTPRequestHandler):
             no_tr = q.get("no_translate") == "1"
             bilingual = q.get("bilingual") == "1" and not no_tr
             if no_tr:
-                main, second, tag = original, None, lang
+                main, second, tag = original, None, name_part(lang)
             else:
                 eng.opts.instructions = (TRANSCRIPT_NOTE + "\n" + eng.opts.instructions).strip()
                 tr = translate_many(eng, original, progress=prog)

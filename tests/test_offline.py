@@ -542,6 +542,35 @@ def test_the_publishers_own_mirror_carries_the_downloads_when_github_cannot_be_r
         static.shutdown()
 
 
+
+def test_the_plan_says_when_it_changed_the_target_and_fits_where_the_person_trains(monkeypatch):
+    from fanyi import fitness, training, update
+
+    act = list(fitness.ACTIVITY)[1]
+    # a target below a healthy weight is replaced by the healthy minimum, and the plan says so, also when that turns it into a gain
+    p = fitness.plan("女", 25, 165, 50, 42, act)
+    assert p["mode"] == "增重" and any("低于健康下限" in w for w in p["warnings"])
+    # at home nobody is sent swimming or onto a machine; in a gym they may be
+    machines = {"游泳", "水中行走", "骑固定自行车", "椭圆机", "划船机", "手摇车（上肢功率车）"}
+    for limits in ([], ["膝盖"], ["膝盖", "脚踝或足部", "髋部"], ["心肺或血压问题"]):
+        for place in training.PLACES[:2]:
+            p = fitness.plan("男", 30, 175, 85, 72.5, act, limits, [], place, "")
+            moves = {i["move"] for d in p["programme"]["days"] for b in d["blocks"] for i in b["items"]}
+            assert not moves & machines and p["exercise"]["cardio"], (limits, place, moves & machines)
+        assert {c["name"] for c in fitness.plan("男", 30, 175, 85, 72.5, act, limits, [], training.PLACES[2], "")["exercise"]["cardio"]} & machines
+    assert "跳绳" not in {e[0] for e in fitness.within_reach(fitness.EXERCISES, 0)} and "跳绳" in {e[0] for e in fitness.within_reach(fitness.EXERCISES, 1)}
+    # when almost nothing else is left, the pool is offered and the note says a pool is needed
+    few = fitness.within_reach([e for e in fitness.EXERCISES if e[0] in ("游泳", "快走")], 0)
+    assert [e[0] for e in few] == ["快走", "游泳"] and "需要去泳池" in few[1][4]
+    with pytest.raises(ValueError, match="请填写年龄"):
+        fitness.plan("男", 0, 175, 85, 72, act)
+    # a computer does not install by itself a package whose checksum the release page did not give
+    monkeypatch.setattr(update, "CHANNEL", "windows")
+    monkeypatch.setattr(update, "check", lambda: {"error": "", "newer": True, "install": True, "url": "https://x/fanyi-setup.exe", "sha256": "", "how": "", "current": "", "file": "fanyi-setup.exe"})
+    with pytest.raises(TranslationError, match="没有公布安装包的校验值"):
+        update.install()
+
+
 def test_daily_plan_of_meals_and_training():
     """The health page: a week of meals that meets the plan's energy and protein, and a week of training made of
     standard exercises that respects where the person trains and what hurts."""

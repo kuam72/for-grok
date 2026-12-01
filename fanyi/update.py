@@ -324,6 +324,9 @@ def install(send=None) -> dict:
         return {"message": f"已经是最新版本（{info['current']}）。"}
     if not info["install"] or not info["url"]:
         raise TranslationError("这个版本不能自动安装：请点“下载新版本”。" + info["how"])
+    if not info["sha256"] and CHANNEL != "android":
+        # Android checks who signed the package before it installs anything; a computer installs what it is given.
+        raise TranslationError("发布页面这次没有公布安装包的校验值，为了安全不自动安装。请点“下载新版本”手动安装。" + info["how"])
     work = folder()
     work.mkdir(parents=True, exist_ok=True)
     package = work / info["file"]

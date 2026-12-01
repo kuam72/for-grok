@@ -128,7 +128,7 @@ def run(send=None, only: str = "") -> dict:
         ("大脑：把一句中文译成英文", brain, _brain, "要用它翻译、讲课、写代码：请在“设置”里粘贴一家大模型的密钥"),
         ("大脑：占位符和链接原样保留", brain, _format, ""),
         ("眼睛：读出图片里的四个数字", routes["vision"], _eyes, "要用识图和扫描：通义千问、OpenAI、智谱、Kimi、硅基流动任一家的密钥"),
-        ("耳朵：把一段三秒的英语录音转成文字", routes["speech"] if speech_cloud else {}, _ears, "没有云端语音模型时，语音会在本机识别（不在这里测）"),
+        ("耳朵：把一段三秒的英语录音转成文字", routes["speech"] if speech_cloud else {}, _ears, "语音转文字要硅基流动或 OpenAI 的密钥；安卓版没有时会在手机上离线识别（不在这里测）"),
         ("实时通话：接通再挂断", realtime, _call, "要用实时通话：通义千问、OpenAI 或豆包实时语音的密钥"),
         ("画图：画一个苹果", routes["image"], _picture, "要用画图：通义千问、智谱、硅基流动、OpenAI、豆包任一家的密钥"),
     ]

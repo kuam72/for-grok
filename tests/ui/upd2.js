@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
     await check();
     await p.route('**/api/update/install', async r => { await r.fulfill({ contentType: 'application/x-ndjson', body: lines([{ note: '正在下载新版本…' }, { got: 31476624, total: 31476624 }, { note: '正在安装，装好后会自动重新打开…' }, { done: true, restart: true, latest: info.latest }]) }); });
     let phase = 0; const t0 = Date.now();
-    await p.route(u => u.pathname === '/' && u.search.startsWith('?t='), r => { const dt = Date.now() - t0; if (dt < 2500) { phase = 1; return r.abort(); } phase = 2; return r.continue(); });
+    await p.route(u => u.pathname === '/' && /[?&]t=\d/.test(u.search), r => { const dt = Date.now() - t0; if (dt < 2500) { phase = 1; return r.abort(); } phase = 2; return r.continue(); });
     await p.click('#upd-now'); await p.waitForFunction(() => /正在安装新版本/.test(document.getElementById('s-upd').textContent));
     console.log(name, '6 install ->', await text(), '| bar busy:', await p.$eval('.updbar', e => e.classList.contains('busy')));
     await p.screenshot({ path: `upd-${name}-installing.png` });
