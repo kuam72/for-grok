@@ -18,3 +18,7 @@ desktop/fanyi.icns
 desktop/version_info.txt
 
 android/signing/
+
+tests/ui/node_modules/
+tests/ui/out/
+tests/ui/package-lock.json

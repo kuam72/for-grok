@@ -1,0 +1,9 @@
+{
+  "name": "fanyi-ui-checks",
+  "private": true,
+  "description": "A real browser goes through the fanyi interface: sizes, icons, accessibility, every control clicked.",
+  "dependencies": {
+    "axe-core": "^4.10.0",
+    "playwright": "^1.48.0"
+  }
+}
