@@ -10,6 +10,9 @@ AppName=fanyi
 AppVersion={#AppVersion}
 AppVerName=fanyi {#AppVersion}
 AppPublisher=fanyi
+VersionInfoVersion={#AppVersion}
+VersionInfoProductName=fanyi
+VersionInfoDescription=fanyi 安装程序
 DefaultDirName={localappdata}\Programs\fanyi
 DefaultGroupName=fanyi
 DisableProgramGroupPage=yes
@@ -27,10 +30,12 @@ WizardStyle=modern
 CloseApplications=no
 
 [Languages]
-#if FileExists(AddBackslash(SourcePath) + "ChineseSimplified.isl")
-Name: "zh"; MessagesFile: "ChineseSimplified.isl"
+; Chinese: the translation that comes with the compiler when it has one (it then matches the compiler exactly),
+; otherwise the copy kept next to this file.
+#if FileExists(AddBackslash(CompilerPath) + "Languages\ChineseSimplified.isl")
+Name: "zh"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 #else
-Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "zh"; MessagesFile: "ChineseSimplified.isl"
 #endif
 
 [Tasks]
@@ -45,11 +50,18 @@ Name: "{autodesktop}\fanyi"; Filename: "{app}\fanyi.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\fanyi.exe"; Description: "现在打开 fanyi"; Flags: nowait postinstall skipifsilent
+; "Update now" inside fanyi runs this installer silently with /relaunch=1: start fanyi again, the open window reconnects.
+Filename: "{app}\fanyi.exe"; Parameters: "--background"; Flags: nowait; Check: Relaunch
 
 [UninstallRun]
 Filename: "{cmd}"; Parameters: "/C taskkill /IM fanyi.exe /F"; Flags: runhidden; RunOnceId: "StopFanyi"
 
 [Code]
+function Relaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:relaunch|0}') = '1';
+end;
+
 // A copy left running in the background would keep its files locked: stop it before installing over it.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var

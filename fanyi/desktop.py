@@ -163,6 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     import time
 
     argv = sys.argv[1:] if argv is None else argv
+    quiet = argv[:1] == ["--background"]            # after an update: start again without opening a second window
     if argv[:1] == ["--selftest"]:
         return selftest(argv[1] if len(argv) > 1 else "")
     if sys.stdout is None or sys.stderr is None or getattr(sys, "frozen", False) or argv[:1] == ["--serve"]:
@@ -189,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
                     break
         if not url:
             raise RuntimeError("the server did not answer within a minute")
-        if not os.environ.get("FANYI_NO_BROWSER"):
+        if not quiet and not os.environ.get("FANYI_NO_BROWSER"):
             show(url)
         return 0
     except Exception:

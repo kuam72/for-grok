@@ -1,3 +1,5 @@
+# Upkeep that has to happen on a schedule.
+#
 # The Apple-silicon Mac package is sometimes missing from a desktop build because none of GitHub's
 # Apple-silicon machines was free ("The job was not acquired by Runner of type hosted"). This asks for
 # the missing part of the latest desktop build again, once an hour, until the download page has it.
@@ -17,6 +19,13 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      # The Android app is signed with a key kept in the build cache, and a cache nobody reads for a week is thrown
+      # away. Without the key a new app could not install over the old one, so it is read here to keep it alive.
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
       - name: Ask again for the Apple-silicon package if the download page still has an older one
         run: |
           notes=$(gh release view desktop-latest --json body -q .body 2>/dev/null || true)

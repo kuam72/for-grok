@@ -1,4 +1,4 @@
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 # GitHub "owner/name" that the downloads are published to; the update check reads from here.
 RELEASE_REPO = "kuam72/for-grok"

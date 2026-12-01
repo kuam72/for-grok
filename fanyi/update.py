@@ -1,12 +1,22 @@
-"""Check whether a newer download has been published, and update a pip installation in place."""
+"""Check whether a newer download has been published, and install it.
+
+The Windows installer, the Mac packages and the Android app fetch the new package themselves,
+compare it with the checksum GitHub publishes for it and install it; settings and keys are kept.
+A pip installation updates itself with pip.
+"""
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
+from pathlib import Path
 
 from . import BUILD, CHANNEL, RELEASE_REPO, __version__
 from .engine import TranslationError
@@ -22,6 +32,20 @@ CHANNELS = {
     "": ("desktop-latest", "", ""),
 }
 STAMP = re.compile(r"fanyi-version:\s*([\d.]+)\s+build\s+(\d+)")
+SELF_INSTALL = ("windows", "mac", "mac-intel", "android")      # packages that can replace themselves
+NOTES = re.compile(r"<!-- changes -->(.*?)<!-- /changes -->", re.S)
+
+
+def api() -> str:
+    """Where releases are read from. The automated builds point this at a stand-in to rehearse an update."""
+    return (os.environ.get("FANYI_RELEASE_API") or "https://api.github.com").rstrip("/")
+
+
+def folder() -> Path:
+    """Where a downloaded package is kept until it is installed."""
+    from . import config
+
+    return Path(os.environ.get("FANYI_DATA") or config.config_path().parent) / "update"
 
 
 def _ver(v: str) -> tuple:
@@ -39,13 +63,14 @@ def page() -> str:
 def check() -> dict:
     """What is installed, what is published, and where to get it."""
     tag, asset, how = CHANNELS.get(CHANNEL, CHANNELS[""])
-    out = {"current": label(), "latest": "", "newer": False, "error": "", "url": "", "page": page(), "how": how, "pip": not CHANNEL}
+    out = {"current": label(), "latest": "", "newer": False, "error": "", "url": "", "page": page(), "how": how, "pip": not CHANNEL,
+           "file": asset, "size": 0, "sha256": "", "install": False, "notes": "", "signer": ""}
     if not RELEASE_REPO:
         out["error"] = "还没有设置发布地址，暂时无法在线检查更新。"
         return out
     try:
         req = urllib.request.Request(
-            f"https://api.github.com/repos/{RELEASE_REPO}/releases/tags/{tag}",
+            f"{api()}/repos/{RELEASE_REPO}/releases/tags/{tag}",
             headers={"Accept": "application/vnd.github+json", "User-Agent": "fanyi-updater"},
         )
         with urllib.request.urlopen(req, timeout=10) as r:
@@ -64,13 +89,198 @@ def check() -> dict:
     out["latest"] = label(version, build if CHANNEL else 0)
     # A package is compared by version and build; a pip installation only knows its version.
     out["newer"] = (_ver(version), build) > (_ver(__version__), BUILD) if CHANNEL else _ver(version) > _ver(__version__)
+    m = NOTES.search(body)
+    out["notes"] = m.group(1).strip() if m else ""
+    m = re.search(r"fanyi-signer:\s*([0-9a-fA-F]{64})", body)
+    out["signer"] = m.group(1).lower() if m else ""           # Android: who signed the published app
     if asset:
-        out["url"] = next((a.get("browser_download_url", "") for a in release.get("assets") or [] if a.get("name") == asset), "") or page()
+        found = next((a for a in release.get("assets") or [] if a.get("name") == asset), None)
+        out["url"] = (found or {}).get("browser_download_url", "") or page()
+        if found:
+            out["size"] = int(found.get("size") or 0)
+            digest = str(found.get("digest") or "")
+            out["sha256"] = digest[7:].lower() if digest.startswith("sha256:") else ""
+            out["install"] = CHANNEL in SELF_INSTALL
     return out
 
 
+def fetch(url: str, dst: Path, size: int = 0, sha256: str = "", progress=None, tries: int = 4) -> Path:
+    """Download `url` to `dst`. A broken connection is picked up where it stopped, and the finished
+    file must have the published size and checksum, or it is thrown away."""
+    part = dst.with_name(dst.name + ".part")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    last = ""
+    for attempt in range(tries):
+        have = part.stat().st_size if part.exists() else 0
+        if size and have > size:
+            part.unlink()
+            have = 0
+        try:
+            if not (size and have == size):
+                req = urllib.request.Request(url, headers={"User-Agent": "fanyi-updater", **({"Range": f"bytes={have}-"} if have else {})})
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    if have and r.status != 206:              # the server sent the whole file again
+                        have = 0
+                    total = size or have + int(r.headers.get("Content-Length") or 0)
+                    with open(part, "ab" if have else "wb") as f:
+                        while True:
+                            block = r.read(256 * 1024)
+                            if not block:
+                                break
+                            f.write(block)
+                            have += len(block)
+                            if progress:
+                                progress(have, total)
+            if size and have != size:
+                raise OSError(f"got {have} of {size} bytes")
+            if sha256:
+                h = hashlib.sha256()
+                with open(part, "rb") as f:
+                    for block in iter(lambda: f.read(1024 * 1024), b""):
+                        h.update(block)
+                if h.hexdigest() != sha256:
+                    part.unlink()
+                    raise OSError("the file does not match the published checksum")
+            os.replace(part, dst)
+            return dst
+        except urllib.error.HTTPError as e:
+            if e.code == 416 and part.exists():               # what we have is not a prefix of the file
+                part.unlink()
+            last = f"HTTP {e.code}"
+        except Exception as e:
+            last = f"{type(e).__name__}: {e}"
+        if attempt + 1 < tries:
+            time.sleep(1 + attempt * 2)
+    raise TranslationError(f"新版本没能下载下来（{last}）。可以过一会儿再试；已经下载的部分会保留，下次接着下。")
+
+
+def app_bundle() -> Path | None:
+    """The fanyi.app this process runs from (macOS package), or None."""
+    exe = Path(sys.executable).resolve()
+    return exe.parents[2] if getattr(sys, "frozen", False) and exe.parent.name == "MacOS" and exe.parents[2].suffix == ".app" else None
+
+
+def _run(cmd: list[str], timeout: int = 180) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+
+
+def _detached(cmd: list[str]) -> None:
+    opts = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "close_fds": True,
+            "env": dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1")}
+    if sys.platform == "win32":
+        opts["creationflags"] = 0x00000008 | 0x00000200 | 0x08000000   # detached, own group, no console window
+    else:
+        opts["start_new_session"] = True
+    subprocess.Popen(cmd, **opts)
+
+
+def _install_windows(package: Path) -> None:
+    """Run the installer without questions. It stops this copy, replaces the files and starts fanyi again."""
+    log = package.with_name("install.log")
+    _detached([str(package), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/relaunch=1", f"/LOG={log}"])
+
+
+MAC_SWAP = r"""#!/bin/sh
+# Replace the installed fanyi.app by the copy that was checked, then start it again.
+new="$1"; app="$2"; pid="$3"; work="$4"
+exec >>"$work/install.log" 2>&1
+sleep 1          # let the page hear that the update is about to happen
+echo "$(date) swapping $app (server $pid)"
+kill "$pid" 2>/dev/null
+i=0; while kill -0 "$pid" 2>/dev/null && [ $i -lt 40 ]; do sleep 0.25; i=$((i+1)); done
+kill -9 "$pid" 2>/dev/null
+old="$work/old.app"; rm -rf "$old"
+if mv "$app" "$old"; then
+  if mv "$new" "$app"; then rm -rf "$old"; echo "replaced"; else mv "$old" "$app"; echo "could not put the new copy in place: kept the old one"; fi
+else
+  echo "could not move the old copy away: kept it"
+fi
+"$app/Contents/MacOS/fanyi" --background
+echo "$(date) started again: $?"
+"""
+
+
+def _install_mac(package: Path, say) -> None:
+    """Copy the app out of the disk image, check it, and hand over to a small script that swaps the two."""
+    app = app_bundle()
+    if app is None or "/AppTranslocation/" in str(app) or str(app).startswith("/Volumes/") or not os.access(app.parent, os.W_OK):
+        raise TranslationError("fanyi 现在不在“应用程序”文件夹里，或者那个位置不让改，所以没法自动替换。请打开下载好的文件手动安装：" + str(package))
+    work = package.parent
+    mnt, new = work / "mnt", work / "fanyi.app"
+    _run(["hdiutil", "detach", str(mnt), "-force"])
+    _run(["rm", "-rf", str(new)])
+    mnt.mkdir(parents=True, exist_ok=True)
+    say("正在打开安装包…")
+    r = _run(["hdiutil", "attach", str(package), "-nobrowse", "-readonly", "-mountpoint", str(mnt)])
+    if r.returncode:
+        raise TranslationError("安装包打不开：" + (r.stderr.strip().splitlines() or ["未知错误"])[-1])
+    try:
+        r = _run(["cp", "-R", str(mnt / "fanyi.app"), str(new)])
+    finally:
+        _run(["hdiutil", "detach", str(mnt), "-force"])
+    if r.returncode:
+        raise TranslationError("没能把新版本复制出来：" + (r.stderr.strip().splitlines() or ["未知错误"])[-1])
+    _run(["xattr", "-dr", "com.apple.quarantine", str(new)])
+    say("正在检查新版本…")
+    if _run(["codesign", "--verify", "--deep", str(new)]).returncode:
+        raise TranslationError("新版本的签名不完整，没有安装。请稍后再试。")
+    # The new copy must pass its own checks before it replaces the one that works.
+    test = work / "selftest.txt"
+    r = _run([str(new / "Contents" / "MacOS" / "fanyi"), "--selftest", str(test)], 240)
+    if r.returncode:
+        raise TranslationError("新版本没有通过自检，没有安装，现在的版本保持不变。")
+    script = work / "swap.sh"
+    script.write_text(MAC_SWAP, encoding="utf-8")
+    _detached(["/bin/sh", str(script), str(new), str(app), str(os.getpid()), str(work)])
+
+
+def install(send=None) -> dict:
+    """Fetch the newer package for this device, check it and install it.
+
+    Returns {"restart": True} when fanyi is about to be replaced and started again (computers),
+    or {"apk": path} for the Android app, which hands the file to the system installer."""
+    def say(text: str) -> None:
+        if send:
+            send({"note": text})
+
+    info = check()
+    if info["error"]:
+        raise TranslationError(info["error"])
+    if not info["newer"]:
+        return {"message": f"已经是最新版本（{info['current']}）。"}
+    if not info["install"] or not info["url"]:
+        raise TranslationError("这个版本不能自动安装：请点“下载新版本”。" + info["how"])
+    work = folder()
+    work.mkdir(parents=True, exist_ok=True)
+    package = work / info["file"]
+    part = work / (info["file"] + ".part")
+    if package.exists():                            # downloaded before: checked again below instead of fetched again
+        os.replace(package, part)
+    for old in work.iterdir():                      # leftovers of an earlier update
+        if old != part and old.is_file():
+            old.unlink()
+    last = [0.0]
+
+    def progress(done: int, total: int) -> None:
+        if send and (time.time() - last[0] > 0.25 or done == total):
+            last[0] = time.time()
+            send({"got": done, "total": total})
+
+    say("正在下载新版本…")
+    fetch(info["url"], package, info["size"], info["sha256"], progress)
+    if CHANNEL == "android":
+        return {"apk": str(package), "signer": info["signer"], "latest": info["latest"]}
+    if CHANNEL == "windows":
+        say("正在安装，装好后会自动重新打开…")
+        _install_windows(package)
+    else:
+        _install_mac(package, say)
+        say("正在替换旧版本，马上重新打开…")
+    return {"restart": True, "latest": info["latest"]}
+
+
 def run() -> str:
-    """Update a pip installation. A downloaded package is updated by downloading the new one."""
+    """Update a pip installation. A downloaded package is updated by install()."""
     info = check()
     if info["error"]:
         raise TranslationError(info["error"])

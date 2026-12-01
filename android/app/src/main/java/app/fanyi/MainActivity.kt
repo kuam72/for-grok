@@ -33,6 +33,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import java.io.File
@@ -137,6 +138,49 @@ class MainActivity : ComponentActivity() {
         /** New messages since the last call, as a JSON list of {app, from, text, time}. */
         @JavascriptInterface
         fun messages(): String = Inbox.take()
+
+        /** Who signed the installed app (SHA-256 of the certificate). A new version must carry the same signature to install over this one. */
+        @JavascriptInterface
+        fun signer(): String = try {
+            val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else @Suppress("DEPRECATION") PackageManager.GET_SIGNATURES
+            val info = packageManager.getPackageInfo(packageName, flags)
+            val first = if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners?.firstOrNull() else @Suppress("DEPRECATION") info.signatures?.firstOrNull()
+            if (first == null) "" else java.security.MessageDigest.getInstance("SHA-256").digest(first.toByteArray()).joinToString("") { "%02x".format(it) }
+        } catch (e: Exception) {
+            ""
+        }
+
+        /**
+         * Hands a downloaded update to the system installer, which shows its own "update this app?" question.
+         * Returns "" when the installer was opened, "allow" when the user first has to let fanyi install apps
+         * (the settings page for that is opened), or a message for the user.
+         */
+        @JavascriptInterface
+        fun installApk(path: String): String {
+            val file = File(path)
+            if (!file.isFile || file.parentFile?.absolutePath != File(filesDir, "update").absolutePath) return "安装包不见了，请重新下载。"
+            if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+                runOnUiThread {
+                    try {
+                        startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+                    } catch (e: Exception) {
+                        startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+                    }
+                }
+                return "allow"
+            }
+            return try {
+                val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", file)
+                val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                runOnUiThread { startActivity(view) }
+                Log.i("fanyi", "update: handed ${file.name} to the system installer")
+                ""
+            } catch (e: Exception) {
+                Log.e("fanyi", "update: could not open the installer", e)
+                "没能打开系统的安装界面：${e.message}"
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -269,6 +313,14 @@ class MainActivity : ComponentActivity() {
                         val result = Python.getInstance().getModule("fanyi.mobile")
                             .callAttr("selftest_wake", path, intent.getStringExtra("selftest_wake_start") ?: "", intent.getStringExtra("selftest_wake_stop") ?: "").toString()
                         Log.i("fanyi", "selftest wake: $result")
+                    }
+                }
+                // Used only by the automated test: fetch an update from the address given and open the installer for it.
+                intent.getStringExtra("selftest_update")?.let { api ->
+                    thread {
+                        val got = Python.getInstance().getModule("fanyi.mobile").callAttr("selftest_update", api).toString()
+                        Log.i("fanyi", "selftest update: signer=${Speaker().signer()} download=$got")
+                        if (got.startsWith("/")) Log.i("fanyi", "selftest update: installer=[${Speaker().installApk(got)}]")
                     }
                 }
                 // Used only by the automated test: recognise one audio file offline and log the text.

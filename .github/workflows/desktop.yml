@@ -3,7 +3,7 @@ name: Computer app
 on:
   push:
     branches: [main]
-    paths: ['desktop/**', 'fanyi/**', 'pyproject.toml', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'fanyi/**', 'pyproject.toml', 'CHANGES.md', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
 permissions:
@@ -36,7 +36,7 @@ jobs:
         shell: pwsh
         run: |
           python desktop/version.py windows-portable
-          python -m PyInstaller --noconfirm --onefile --windowed --name fanyi --icon desktop/fanyi.ico --paths . --collect-data fanyi --collect-submodules fanyi --collect-all vosk desktop/fanyi_app.py
+          python -m PyInstaller --noconfirm --onefile --windowed --name fanyi --icon desktop/fanyi.ico --version-file desktop/version_info.txt --paths . --collect-data fanyi --collect-submodules fanyi --collect-all vosk desktop/fanyi_app.py
           New-Item -ItemType Directory -Force out | Out-Null
           Move-Item dist\fanyi.exe out\fanyi.exe
           Get-Item out\fanyi.exe | Select-Object Name, Length
@@ -44,12 +44,14 @@ jobs:
         shell: pwsh
         run: |
           python desktop/version.py windows
-          python -m PyInstaller --noconfirm --windowed --name fanyi --icon desktop/fanyi.ico --paths . --collect-data fanyi --collect-submodules fanyi --collect-all vosk desktop/fanyi_app.py
+          python -m PyInstaller --noconfirm --windowed --name fanyi --icon desktop/fanyi.ico --version-file desktop/version_info.txt --paths . --collect-data fanyi --collect-submodules fanyi --collect-all vosk desktop/fanyi_app.py
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y | Select-Object -Last 3 }
           $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
-          # The installer speaks Chinese when the translation can be fetched, English otherwise.
-          try { Invoke-WebRequest -Uri https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/ChineseSimplified.isl -OutFile desktop\ChineseSimplified.isl -TimeoutSec 30 } catch { "no Chinese translation: $_" }
+          # The installer speaks Chinese: with the compiler's own translation when it has one, else the copy in desktop/.
+          $own = Join-Path (Split-Path $iscc) "Languages\ChineseSimplified.isl"
+          if (Test-Path $own) { $lang = "Chinese (the compiler's own translation)" } elseif (Test-Path desktop\ChineseSimplified.isl) { $lang = "Chinese (the translation kept with fanyi)" } else { throw "no Chinese translation for the installer" }
+          "INSTALLER_LANGUAGE=$lang" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           & $iscc /Q desktop\fanyi.iss
           if ($LASTEXITCODE -ne 0) { throw "the installer was not built" }
           Move-Item dist\fanyi-setup.exe out\fanyi-setup.exe
@@ -89,6 +91,7 @@ jobs:
           $app = Join-Path $env:LOCALAPPDATA "Programs\fanyi\fanyi.exe"
           $menu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\fanyi.lnk"
           $desk = Join-Path ([Environment]::GetFolderPath('Desktop')) "fanyi.lnk"
+          "installer language: $env:INSTALLER_LANGUAGE; file version: $((Get-Item out\fanyi-setup.exe).VersionInfo.FileVersion); program version: $((Get-Item $app).VersionInfo.FileVersion)" | Tee-Object -FilePath $log -Append
           "installer exit code $($i.ExitCode); program installed: $(Test-Path $app); Start menu entry: $(Test-Path $menu); desktop icon: $(Test-Path $desk)" | Tee-Object -FilePath $log -Append
           if (-not (Test-Path $app)) { throw "the program was not installed" }
           $res = Join-Path $PWD "st2.txt"
@@ -106,6 +109,32 @@ jobs:
           $again = Start-Process -FilePath out\fanyi-setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
           if (-not $again.WaitForExit(300000)) { throw "installing over a running copy did not finish" }
           "installing over a running copy: exit code $($again.ExitCode), program still there: $(Test-Path $app)" | Tee-Object -FilePath $log -Append
+          # "Update now" as the page does it: the running program fetches the installer from a stand-in release page
+          # (cut off twice on purpose), checks it against the published checksum, installs it over itself and starts again.
+          $env:FANYI_RELEASE_API = "http://127.0.0.1:9911"
+          $rel = Start-Process -FilePath python -ArgumentList 'desktop/fake_release.py', '9911', 'out\fanyi-setup.exe', '--drop', '2' -PassThru -WindowStyle Hidden -RedirectStandardOutput release-log.txt
+          Start-Sleep -Seconds 3
+          $s = Start-Process -FilePath $app -PassThru
+          if (-not $s.WaitForExit(120000)) { throw "the launcher did not return before the update" }
+          $token = { param($c) [regex]::Match($c, 'const TOKEN="([^"]+)"').Groups[1].Value }
+          $old = & $token (Invoke-WebRequest -Uri http://127.0.0.1:8765/ -UseBasicParsing -TimeoutSec 10).Content
+          $stamp = (Get-Item $app).LastWriteTimeUtc; (Get-Item $app).LastWriteTimeUtc = $stamp.AddDays(-1)
+          $t = Get-Date
+          $said = (& curl.exe -s -m 600 -X POST -H "X-Fanyi-Token: $old" -d "{}" http://127.0.0.1:8765/api/update/install) -join "`n"
+          $handed = $said -match '"restart": ?true'
+          $new = ""
+          for ($k = 0; $k -lt 120 -and -not $new; $k++) {
+            Start-Sleep -Seconds 2
+            try { $now = & $token (Invoke-WebRequest -Uri http://127.0.0.1:8765/ -UseBasicParsing -TimeoutSec 5).Content; if ($now -and $now -ne $old) { $new = $now } } catch { }
+          }
+          $replaced = (Get-Item $app).LastWriteTimeUtc -ge $stamp
+          $resumed = (Select-String -Path release-log.txt -Pattern ' 206 ' -ErrorAction SilentlyContinue | Measure-Object).Count
+          "update now: downloaded (resumed $resumed times after cut-offs) and checked: $handed; files replaced: $replaced; running again by itself: $([bool]$new) after $([int]((Get-Date) - $t).TotalSeconds) s" | Tee-Object -FilePath $log -Append
+          if (-not $handed) { $said | Write-Host }
+          Get-Content (Join-Path $env:APPDATA "fanyi\update\install.log") -Tail 6 -ErrorAction SilentlyContinue | Write-Host
+          Stop-Process -Id $rel.Id -Force -ErrorAction SilentlyContinue
+          Remove-Item Env:FANYI_RELEASE_API
+          if (-not $handed -or -not $replaced -or -not $new) { throw "update now did not work" }
           $un = Get-ChildItem (Join-Path $env:LOCALAPPDATA "Programs\fanyi") -Filter "unins*.exe" | Select-Object -First 1
           $u = Start-Process -FilePath $un.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
           if (-not $u.WaitForExit(120000)) { throw "the uninstaller did not finish" }
@@ -190,8 +219,27 @@ jobs:
           c=0; s=$SECONDS; "$app" || c=$?
           echo "a later start: launcher returned $c after $((SECONDS - s)) s" | tee -a selftest-mac.txt
           pkill -f 'fanyi.app/Contents/MacOS/fanyi' || true
+          sleep 2
+          # "Update now" as the page does it: the running app fetches the disk image from a stand-in release page (cut off
+          # twice on purpose), checks it, tests the new copy, swaps it in and starts again.
+          python desktop/fake_release.py 9911 "$DMG" --drop 2 > release-log.txt 2>&1 &
+          rel=$!; sleep 2
+          export FANYI_RELEASE_API=http://127.0.0.1:9911
+          "$app"
+          token() { curl -s --max-time 5 http://127.0.0.1:8765/ | grep -o 'const TOKEN="[^"]*"' | cut -d'"' -f2; }
+          old=$(token); before=$(stat -f %i installed/fanyi.app); s=$SECONDS
+          said=$(curl -s --max-time 600 -X POST -H "X-Fanyi-Token: $old" -d '{}' http://127.0.0.1:8765/api/update/install)
+          handed=no; echo "$said" | grep -q '"restart": *true' && handed=yes
+          new=""; for k in $(seq 1 60); do sleep 2; now=$(token || true); if [ -n "$now" ] && [ "$now" != "$old" ]; then new=$now; break; fi; done
+          after=$(stat -f %i installed/fanyi.app); swapped=no; [ "$before" != "$after" ] && swapped=yes
+          again=no; [ -n "$new" ] && again=yes
+          echo "update now: downloaded (resumed $(grep -c ' 206 ' release-log.txt) times after cut-offs), checked and tested: $handed; app replaced: $swapped; running again by itself: $again after $((SECONDS - s)) s" | tee -a selftest-mac.txt
+          [ "$handed" = yes ] || echo "$said"
+          cat ~/.config/fanyi/update/install.log || true
+          kill $rel || true
+          pkill -f 'fanyi.app/Contents/MacOS/fanyi' || true
           tail -8 ~/.config/fanyi/fanyi.log || true
-          [ "$ok" = yes ] && [ "$a" = 0 ] && [ "$b" = 0 ]
+          [ "$ok" = yes ] && [ "$a" = 0 ] && [ "$b" = 0 ] && [ "$handed" = yes ] && [ "$swapped" = yes ] && [ "$again" = yes ]
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -249,7 +297,7 @@ jobs:
             if [ "$kind" = mac ]; then dmg=fanyi-mac.dmg; else dmg=fanyi-mac-intel.dmg; fi
             good=""
             for dir in "$kind" "$kind-second"; do      # the same package built on a second kind of machine
-              if [ -z "$good" ] && [ -f "out/$dir/$dmg" ] && grep -q "^OK" "out/$dir/selftest-mac.txt" 2>/dev/null && grep -q "page served by the background process: yes" "out/$dir/selftest-mac.txt"; then good=$dir; fi
+              if [ -z "$good" ] && [ -f "out/$dir/$dmg" ] && grep -q "^OK" "out/$dir/selftest-mac.txt" 2>/dev/null && grep -q "page served by the background process: yes" "out/$dir/selftest-mac.txt" && grep -q "running again by itself: yes" "out/$dir/selftest-mac.txt"; then good=$dir; fi
             done
             if [ -n "$good" ]; then
               files="$files out/$good/$dmg"; stamps="${stamps}fanyi-version-${kind}: ${now}"$'\n'
@@ -278,7 +326,11 @@ jobs:
             echo "双击打开下载的文件，把 fanyi 拖到旁边的“应用程序”文件夹里。"
             echo "第一次打开会被系统拦住：到“系统设置 → 隐私与安全性”，在页面下方点“仍要打开”。"
             echo
-            echo "这些安装包都没有签名（签名要付费的开发者账号），所以系统会多问这一次。以后有新版本，软件里会提示。"
+            echo "这些安装包都没有签名（签名要付费的开发者账号），所以系统会多问这一次。以后有新版本，软件里会提示，点“立即更新”它会自己下载、核对、安装。"
+            echo
+            echo "## 这一版的变化"
+            echo
+            python3 desktop/version.py --changes
             echo
             echo "fanyi-version: ${now}"
             printf '%s' "$stamps"
@@ -290,6 +342,13 @@ jobs:
             echo '```'
           } > notes.txt
           cat notes.txt
-          gh release delete desktop-latest --yes --cleanup-tag || true
-          sleep 5
-          gh release create desktop-latest --title "fanyi 电脑版 ${version}（第 ${BUILD_NUMBER} 次构建）" --notes-file notes.txt $files
+          # The download page is updated in place, so the links never stop working: files first, then the
+          # description with the new version number, which is what tells installed copies that there is an update.
+          title="fanyi 电脑版 ${version}（第 ${BUILD_NUMBER} 次构建）"
+          if gh release view desktop-latest >/dev/null 2>&1; then
+            gh release upload desktop-latest $files --clobber
+            gh release edit desktop-latest --title "$title" --notes-file notes.txt
+            git tag -f desktop-latest && git push -f origin refs/tags/desktop-latest
+          else
+            gh release create desktop-latest --title "$title" --notes-file notes.txt $files
+          fi

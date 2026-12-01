@@ -332,3 +332,55 @@ def test_spoken_commands(monkeypatch, tmp_path):
     wake.close("s1")
     monkeypatch.setitem(sys.modules, "vosk", None)          # the package is not installed
     assert wake.available() == "" and "error" in wake.feed("s2", piece, "zh", "a", "b")
+
+
+def test_update_downloads_checks_and_hands_over(monkeypatch, tmp_path):
+    """ "Update now": the package is fetched (a broken connection is picked up where it stopped), compared with
+    the published checksum, and only then handed to the installer."""
+    import importlib.util
+    import threading
+
+    from fanyi import update
+
+    spec = importlib.util.spec_from_file_location("fake_release", Path(__file__).resolve().parent.parent / "desktop" / "fake_release.py")
+    fake = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fake)
+    package = tmp_path / "published" / "fanyi.apk"
+    package.parent.mkdir()
+    package.write_bytes(bytes(range(256)) * 9000)                    # 2.3 MB
+    httpd = fake.serve(0, [str(package)], signer="ab" * 32, drop=2)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        monkeypatch.setenv("FANYI_RELEASE_API", f"http://127.0.0.1:{httpd.server_address[1]}")
+        monkeypatch.setenv("FANYI_DATA", str(tmp_path / "data"))
+        monkeypatch.setattr(update, "CHANNEL", "android")
+        monkeypatch.setattr(update, "BUILD", 7)
+        monkeypatch.setattr(update.time, "sleep", lambda s: None)
+        info = update.check()
+        assert info["newer"] and info["install"] and info["size"] == package.stat().st_size and len(info["sha256"]) == 64
+        assert info["signer"] == "ab" * 32 and "演练用的新版本" in info["notes"] and "fanyi-version" not in info["notes"]
+        seen = []
+        got = update.install(seen.append)
+        assert Path(got["apk"]).read_bytes() == package.read_bytes() and got["signer"] == "ab" * 32
+        assert any(m.get("total") == package.stat().st_size and m.get("got") == m.get("total") for m in seen)
+        assert sum("206" in line for line in fake.LOG) >= 2, fake.LOG     # the two cut-off downloads were resumed, not restarted
+        # A file that is not what was published is thrown away, and nothing is handed over.
+        good = info["sha256"]
+        monkeypatch.setattr(fake, "digest", lambda path: "0" * 64)
+        with pytest.raises(TranslationError, match="没能下载"):
+            update.install()
+        assert not list((tmp_path / "data" / "update").glob("fanyi.apk*"))
+        monkeypatch.setattr(fake, "digest", lambda path: good)
+        # A package that cannot install itself is pointed to the download instead.
+        monkeypatch.setattr(update, "CHANNEL", "ios")
+        assert not update.check()["install"]
+        monkeypatch.setattr(update, "CHANNEL", "windows-portable")
+        with pytest.raises(TranslationError, match="不能自动安装"):
+            update.install()
+        # Up to date: nothing is downloaded.
+        monkeypatch.setattr(update, "CHANNEL", "android")
+        fake.VERSION = "0.0.1 build 1"
+        assert "已经是最新版本" in update.install()["message"]
+    finally:
+        httpd.shutdown()
+

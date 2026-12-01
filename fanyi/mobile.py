@@ -57,6 +57,21 @@ def selftest_speech(audio_path: str, language: str = "en") -> str:
         return f"FAILED {type(e).__name__}: {e}"
 
 
+def selftest_update(api: str) -> str:
+    """Fetch the update published at `api` the way "update now" does; used by the automated emulator test.
+    Returns the path of the checked package, or what went wrong."""
+    import os
+
+    from . import update
+
+    os.environ["FANYI_RELEASE_API"] = api
+    try:
+        got = update.install()
+        return got.get("apk") or f"FAILED nothing to install: {got}"
+    except Exception as e:
+        return f"FAILED {type(e).__name__}: {e}"
+
+
 def selftest_wake(pcm_path: str, start: str, stop: str = "", language: str = "en") -> str:
     """Listen for a spoken command in a recording; used by the automated emulator test."""
     from . import wake

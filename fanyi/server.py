@@ -232,6 +232,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"example": lesson_examples.get((q.get("course") or [""])[0], (q.get("lesson") or [""])[0])})
         if url.path == "/api/update":
             return self._json(update.check())
+        if url.path == "/api/backup":                     # everything the settings file holds, for the user's own backup
+            return self._json({"config": config.migrate(config.load())})
         if url.path.startswith("/api/download/"):
             path = DOWNLOADS.get(url.path.rsplit("/", 1)[-1])
             if not path or not path.is_file():
@@ -349,6 +351,16 @@ class Handler(BaseHTTPRequestHandler):
                     float(p.get("weight") or 0), float(p.get("target") or 0), str(p.get("activity", "")), p.get("limits") or [])})
             except (ValueError, TypeError) as e:
                 return self._json({"error": str(e) if "请" in str(e) else "请把各项都填上数字。"})
+        if route == "/api/restore":    # settings from a backup file made on this or another device
+            cfg = p.get("config")
+            if not isinstance(cfg, dict) or not all(isinstance(cfg.get(k, {}), dict) for k in ("keys", "route", "models", "urls")):
+                return self._json({"error": "这不是 fanyi 的备份文件，或者文件不完整。"})
+            cfg = config.migrate(cfg)
+            cfg["keys"] = {k: str(v).strip() for k, v in (cfg.get("keys") or {}).items() if k in config.PROVIDERS and str(v).strip()}
+            if p.get("keep_keys"):         # the backup was made without keys: keep the ones this device has
+                cfg["keys"] = {**config.saved_keys(config.load()), **cfg["keys"]}
+            config.save(cfg)
+            return self._json({"ok": True, "keys": len(cfg["keys"])})
         if route == "/api/savefile":   # text made in the page (a subtitle file) becomes a download like any other
             text = str(p.get("text", ""))
             if not text.strip() or len(text) > 4_000_000:
@@ -450,6 +462,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._stream(work)
         if route == "/api/update":
             return self._stream(lambda send: {"message": update.run()})
+        if route == "/api/update/install":   # a downloaded package fetches the new one, checks it and installs it
+            return self._stream(lambda send: update.install(send))
         self.send_error(404)
 
     def _live(self, q: dict, raw: bytes, send) -> dict:

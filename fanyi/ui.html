@@ -39,6 +39,10 @@ h1{font-size:24px;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 20px}
 .banner{background:var(--warn);border-radius:var(--radius);padding:12px 16px;margin:0 auto 20px;max-width:1120px;display:none}
 .banner a{color:var(--accent);font-weight:600;cursor:pointer}
+.updbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 2px;max-width:420px}.updbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.updbar.busy i{width:35%!important;animation:updrun 1.4s ease-in-out infinite}@keyframes updrun{0%{margin-left:-35%}100%{margin-left:100%}}
+@media (prefers-reduced-motion:reduce){.updbar i{transition:none}.updbar.busy i{animation:none;width:100%!important}}
+.updnotes{margin:8px 0 2px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0;font-size:14px;max-width:560px}.updnotes ul{margin:4px 0 0;padding-left:18px}.updnotes li{margin:2px 0}
 .banner.newver{display:block;background:var(--soft);border-color:var(--line)}.banner.newver[hidden]{display:none}
 
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
@@ -667,6 +671,14 @@ nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
     <details style="margin:10px 0 4px"><summary>通义实时通话的接口地址</summary>
       <label class="field">地址<input type="text" id="s-rwurl"></label></details>
     <div class="actions" style="margin-top:14px"><button class="primary" id="s-save">保存并测试</button><span id="s-status" class="hint"></span></div>
+  </div>
+  <h1 style="font-size:18px;margin-top:32px">备份与恢复</h1>
+  <div class="card">
+    <p class="hint" style="margin-top:0">把设置、密钥和学习进度存成一个文件。换手机、换电脑、重装之后，在这里导入就都回来了。</p>
+    <div class="actions"><button class="ghost" id="bk-out" type="button">导出备份</button><label class="hint"><input type="checkbox" id="bk-keys" checked> 包含密钥</label>
+      <button class="ghost" id="bk-in" type="button">导入备份</button><input type="file" id="bk-file" accept=".json,application/json" hidden></div>
+    <p class="hint" id="bk-note">备份文件里有你的密钥时，请像保管密码一样保管它，不要发给别人。</p>
+    <div class="result" id="bk-res" style="display:none"></div>
   </div>
   <h1 style="font-size:18px;margin-top:32px">下载与更新</h1>
   <table><tr><td>当前版本</td><td id="s-ver"></td></tr>
@@ -1378,15 +1390,71 @@ $("s-save").onclick=()=>busy($("s-save"),$("s-status"),async()=>{
     catch(e){bad++;box.className="st bad";st.textContent="✗ 不可用";$("s-status").dataset.err=(PROV[k]?PROV[k].name.split("（")[0]:"自定义接口")+"："+plain(e)}}
   if(bad&&!good)$("banner").style.display="block";
   setTimeout(()=>{const el=$("s-status");if(bad){el.className="err";el.textContent=el.dataset.err+"　这个密钥已经保存，但用不了：请检查有没有复制完整、账户里有没有余额，或者点“删除”换一个。"}else{el.className="hint";el.textContent=note?"✓ 已保存。"+note:"✓ 已保存"}},0)});
-$("upd").onclick=async()=>{go("settings");const box=$("s-upd");box.textContent="正在检查…";
-  const link=(text,url)=>{const a=el("a","ghost",text);a.href=url;a.target="_blank";a.rel="noopener";a.style.cssText="display:inline-block;text-decoration:none;margin:4px 6px 0 0";return a};
+/* backup: the settings file plus what this page keeps on the device (progress, preferences), as one file */
+$("bk-out").onclick=async()=>{const res=$("bk-res");res.style.display="block";res.className="result";res.textContent="正在准备…";
+  try{const cfg=(await(await api("/api/backup")).json()).config,keys=$("bk-keys").checked;if(!keys)cfg.keys={};
+    const local={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("fanyi.")&&!k.startsWith("fanyi.upd."))local[k]=localStorage.getItem(k)}
+    const d=new Date(),day=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+    const m=await(await api("/api/savefile",{method:"POST",body:JSON.stringify({name:"fanyi-备份-"+day+".json",text:JSON.stringify({app:"fanyi",backup:1,version:ST.version,made:d.toISOString(),with_keys:keys,config:cfg,local},null,1)})})).json();
+    if(m.error)throw new Error(m.error);res.textContent="备份好了（"+Object.keys(cfg.keys||{}).length+" 个密钥，"+Object.keys(local).length+" 项进度和偏好）：";dlLink(m,res).click()}
+  catch(e){res.className="result err";res.textContent="没能导出："+plain(e)}};
+$("bk-in").onclick=()=>$("bk-file").click();
+$("bk-file").onchange=async()=>{const f=$("bk-file").files[0],res=$("bk-res");$("bk-file").value="";if(!f)return;res.style.display="block";res.className="result";
+  try{let b;try{b=JSON.parse(await f.text())}catch{throw new Error("这个文件读不懂，它不是 fanyi 的备份文件。")}
+    if(!b||b.app!="fanyi"||!b.config)throw new Error("这不是 fanyi 的备份文件。");
+    const n=Object.keys(b.config.keys||{}).length,l=Object.keys(b.local||{}).length;
+    /* asked in the page itself: a pop-up question does not appear inside the iPhone app */
+    res.textContent="导入这份备份（"+String(b.made||"").slice(0,10)+"，"+n+" 个密钥，"+l+" 项进度和偏好）？现在的设置和学习进度会被它替换。 ";
+    const yes=el("button","primary","确认导入"),no=el("button","ghost","取消");yes.type=no.type="button";yes.id="bk-yes";res.append(yes," ",no);
+    no.onclick=()=>{res.style.display="none"};
+    yes.onclick=async()=>{try{const m=await(await api("/api/restore",{method:"POST",body:JSON.stringify({config:b.config,keep_keys:!b.with_keys})})).json();if(m.error)throw new Error(m.error);
+      for(const[k,v]of Object.entries(b.local||{}))if(k.startsWith("fanyi.")&&typeof v=="string")try{localStorage.setItem(k,v)}catch{}
+      res.textContent="✓ 已导入，马上刷新…";setTimeout(()=>location.reload(),900)}catch(e){res.className="result err";res.textContent=plain(e)}}}
+  catch(e){res.className="result err";res.textContent=plain(e)}};
+const updLink=(text,url)=>{const a=el("a","ghost",text);a.href=url;a.target="_blank";a.rel="noopener";a.style.cssText="display:inline-block;text-decoration:none;margin:4px 6px 0 0";return a};
+function updNotes(text){   /* what the new version changes, as published with it */
+  const lines=String(text||"").split("\n").map(x=>x.replace(/^\s*[-*•]\s*/,"").trim()).filter(x=>x&&!x.startsWith("#"));if(!lines.length)return null;
+  const box=el("div","updnotes"),ul=el("ul");box.append(el("b","","这一版的变化"));for(const x of lines.slice(0,12))ul.append(el("li","",x));box.append(ul);return box}
+$("upd").onclick=async()=>{go("settings");const box=$("s-upd");box.textContent="正在检查…";setTimeout(()=>$("upd2").scrollIntoView({block:"center"}),60);
   let u;try{u=await(await api("/api/update")).json()}catch(e){box.textContent="没能检查更新："+plain(e);return}
   box.textContent="";
-  if(u.error){box.append(u.error+" ");if(u.page)box.append(link("打开下载页面",u.page));return}
+  if(u.error){box.append(u.error+" ");if(u.page)box.append(updLink("打开下载页面",u.page));return}
   if(!u.newer){box.textContent="已经是最新版本。";return}
   box.append("发现新版本 "+u.latest+"　");
   if(u.pip){const b=el("button","ghost","立即更新");b.type="button";b.onclick=async()=>{b.disabled=true;try{const m=await stream("/api/update",{});box.textContent=m.message}catch(e){box.textContent=plain(e)}};box.append(b)}
-  else{box.append(link("下载新版本",u.url||u.page));if(u.how)box.append(el("p","hint",u.how))}};
+  else if(u.install){const b=el("button","primary","立即更新");b.type="button";b.id="upd-now";b.onclick=()=>updInstall(box,u);
+    box.append(b,el("p","hint","软件会自己下载（"+(u.size/1048576).toFixed(0)+" MB）、核对、安装，设置和密钥都保留。"+(ST.android?"最后一步安卓会问你一次是否更新。":"装好后这个窗口会自动刷新。")))}
+  else{box.append(updLink("下载新版本",u.url||u.page));if(u.how)box.append(el("p","hint",u.how))}
+  const notes=updNotes(u.notes);if(notes)box.append(notes)};
+/* "update now": fanyi fetches the new package itself, compares it with the published checksum and installs it */
+async function updInstall(box,u){
+  box.textContent="";const note=el("span","hint","正在准备…"),bar=el("div","updbar"),fill=el("i");bar.append(fill);box.append(note,bar);
+  const failed=text=>{box.textContent="";box.append(el("span","err",text)," ");const b=el("button","ghost","再试一次");b.type="button";b.onclick=()=>updInstall(box,u);box.append(b," ",updLink("手动下载",u.url||u.page))};
+  let m;
+  try{m=await stream("/api/update/install",{},x=>{if(x.note)note.textContent=x.note;
+    if(x.total){const pct=Math.floor(x.got/x.total*100);fill.style.width=pct+"%";note.textContent="正在下载新版本 "+pct+"%（"+(x.got/1048576).toFixed(1)+" / "+(x.total/1048576).toFixed(1)+" MB）"}})}
+  catch(e){failed(plain(e));return}
+  if(m.message){box.textContent=m.message;return}
+  if(m.apk){const N=window.FanyiNative;
+    if(!N||!N.installApk){box.textContent="新版本已经下载并核对好，但现在这一版还不会自己安装，这一次请手动装：";box.append(updLink("下载新版本",u.url||u.page));return}
+    const mine=N.signer?N.signer():"";
+    if(u.signer&&mine&&u.signer!=mine){box.textContent="";box.append(el("span","err","这一版换了签名，安卓不允许它直接覆盖旧版。"),el("p","hint","要更新需要四步：先在下面“备份与恢复”里导出一份备份；在手机上卸载 fanyi；下载并安装新版本；打开后在同一个地方导入备份。设置、密钥和学习进度都会回来。"),updLink("下载新版本",u.url||u.page));return}
+    const open=()=>{const r=N.installApk(m.apk);
+      if(r=="allow"){box.textContent="安卓要你先允许 fanyi 安装应用：在刚打开的页面里把开关打开，再回到这里。 ";const b=el("button","primary","已经允许，继续安装");b.type="button";b.onclick=open;box.append(b)}
+      else if(r)failed(r);
+      else{box.textContent="系统的安装界面已经打开：点“更新”。装好后点“打开”，设置和密钥都还在。 ";const b=el("button","ghost","没看到安装界面？再打开一次");b.type="button";b.onclick=open;box.append(b)}};
+    open();return}
+  if(m.restart){bar.classList.add("busy");save("upd.pending",m.latest||u.latest);note.textContent="正在安装新版本，装好后这个窗口会自动刷新，请不要关闭…";updWait(box,u)}}
+async function updWait(box,u){   /* the old copy stops, the new one answers: load the page again */
+  const t0=Date.now();let down=false;
+  for(;;){await new Promise(r=>setTimeout(r,1000));
+    let ok=false,tok="";try{const r=await fetch("/?t="+Date.now(),{cache:"no-store"});ok=r.ok;if(ok)tok=((await r.text()).match(/const TOKEN="([^"]+)"/)||[])[1]||""}catch{}
+    if(!ok)down=true;else if(down||(tok&&tok!=TOKEN)){location.reload();return}
+    if(Date.now()-t0>240e3){save("upd.pending","");box.textContent="";box.append(el("span","err","等了四分钟，新版本还没有启动。"),el("p","hint","可以关掉这个窗口，重新点一下 fanyi 的图标。打开后还是旧版本的话，请手动下载安装一次。"),updLink("下载新版本",u.url||u.page));return}}}
+/* after an update the page comes back here: say whether it worked */
+function updAfter(){const want=load("upd.pending");if(!want)return;save("upd.pending","");const now=ST.version_label||ST.version;
+  $("newver-text").textContent=now==want?"✓ 已更新到 "+now+"，设置和密钥都还在。":"更新没有成功，现在仍是 "+now+"。可以到“设置 → 下载与更新”再试一次。";
+  $("newver-go").hidden=now==want;$("newver-later").textContent=now==want?"知道了":"以后再说";$("newver").hidden=false}
 $("upd").onkeydown=e=>{if(e.key=="Enter")$("upd").click()};$("upd2").onclick=()=>$("upd").click();
 /* once a day, a little after start: is there a newer download for this device? Only a notice; nothing is installed by itself. */
 $("upd-auto").checked=load("upd.auto")!=="off";$("upd-auto").onchange=()=>{save("upd.auto",$("upd-auto").checked?"on":"off");if(!$("upd-auto").checked)$("newver").hidden=true};
@@ -1395,8 +1463,8 @@ for(const id of["newver-go","newver-later"])$(id).onkeydown=e=>{if(e.key=="Enter
 async function autoUpdate(){if(load("upd.auto")==="off"||ST.platform=="ios")return;
   const now=Date.now(),last=+load("upd.last")||0,later=+load("upd.later")||0;if(now-last<20*3600e3||now-later<3*24*3600e3)return;
   save("upd.last",String(now));let u;try{u=await(await api("/api/update")).json()}catch{return}
-  if(u&&u.newer&&!u.error){$("newver-text").textContent="fanyi 有新版本了："+u.latest+"（你现在用的是 "+u.current+"）。";$("newver").hidden=false}}
-setTimeout(autoUpdate,8000);
+  if(u&&u.newer&&!u.error&&$("newver").hidden){$("newver-go").hidden=false;$("newver-later").textContent="以后再说";$("newver-text").textContent="fanyi 有新版本了："+u.latest+"（你现在用的是 "+u.current+"）。";$("newver").hidden=false}}
+setTimeout(autoUpdate,8000);setTimeout(updAfter,1500);
 $("quit").onclick=async()=>{if(!confirm("退出以后要再用，需要重新双击 fanyi 的图标。确定退出吗？"))return;try{await api("/api/quit",{method:"POST"})}catch{}
   for(const e of document.querySelectorAll("body>nav,body>main"))e.style.display="none";const p=el("p","","fanyi 已经退出，可以关掉这个窗口了。");p.style.cssText="margin:auto;padding:40px;font-size:18px";document.body.append(p)};
 PERF.beforeRefresh=Math.round(performance.now());refresh();go.ready=true;PERF.mainEnd=Math.round(performance.now());

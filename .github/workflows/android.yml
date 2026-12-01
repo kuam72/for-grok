@@ -3,7 +3,7 @@ name: Android app
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'fanyi/**', 'desktop/version.py', '.github/workflows/android.yml']
+    paths: ['android/**', 'fanyi/**', 'desktop/version.py', 'desktop/fake_release.py', 'CHANGES.md', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
@@ -44,17 +44,19 @@ jobs:
           set -o pipefail
           cd android
           gradle --no-daemon --stacktrace assembleDebug 2>&1 | tee ../android-build-log.txt
-      - name: Publish the app
+      # A new app installs over the old one only when both carry the same signature.
+      - name: Compare the signature with the published app
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk fanyi.apk
-          gh release delete android-latest --yes --cleanup-tag || true
-          gh release delete android-build-log --yes --cleanup-tag || true
-          sleep 5
-          gh release create android-latest fanyi.apk \
-            --title "fanyi 安卓版 ${FANYI_VERSION}（第 ${BUILD_NUMBER} 次构建）" \
-            --notes "在安卓手机上下载 fanyi.apk，点开安装。首次安装需要允许“安装未知来源的应用”。以后有新版本，软件里“设置 → 检查更新”会提示，新版会直接覆盖旧版，设置和密钥都保留。
-
-          fanyi-version: ${FANYI_VERSION} build ${BUILD_NUMBER}"
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          who() { "$apksigner" verify --print-certs "$1" | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}'; }
+          signer=$(who fanyi.apk)
+          mkdir -p previous
+          gh release download android-latest -p fanyi.apk -D previous || echo "no published app yet"
+          old=""; [ -f previous/fanyi.apk ] && old=$(who previous/fanyi.apk)
+          echo "this build is signed by $signer; the published app by ${old:-nobody}"
+          echo "SIGNER=$signer" >> "$GITHUB_ENV"
+          if [ -n "$old" ] && [ "$old" != "$signer" ]; then echo "SIGNER_CHANGED=yes" >> "$GITHUB_ENV"; fi
       # Start the app on an emulator and publish screenshots, so a broken build is caught here.
       - name: Make a spoken test recording
         continue-on-error: true
@@ -84,6 +86,49 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash android/smoke.sh
+      - name: Start the app on an emulator (second try, only when the emulator itself failed)
+        if: steps.smoke.outcome == 'failure'
+        continue-on-error: true
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          disable-animations: true
+          script: bash android/smoke.sh
+      # Published only after the app was seen running on the emulator. The download page is updated in place, so the
+      # link never stops working: the file first, then the description with the version number.
+      - name: Publish the app
+        run: |
+          cat smoke-log.txt || true
+          if [ "$(cat smoke-verdict.txt 2>/dev/null)" != ok ]; then echo "the app was not seen running on the emulator: keeping the published app"; exit 1; fi
+          {
+            echo "在安卓手机上下载 fanyi.apk，点开安装。首次安装需要允许“安装未知来源的应用”。以后有新版本，软件里“设置 → 检查更新”会提示，点“立即更新”它会自己下载、核对，再交给系统安装，设置和密钥都保留。"
+            if [ -n "${SIGNER_CHANGED:-}" ]; then echo; echo "**注意：这一版换了签名，安卓不允许它直接覆盖旧版。** 请先在旧版“设置 → 备份与恢复”里导出备份，卸载旧版，装上这一版，再导入备份。"; fi
+            echo
+            echo "## 这一版的变化"
+            echo
+            python3 desktop/version.py --changes
+            echo
+            echo "fanyi-version: ${FANYI_VERSION} build ${BUILD_NUMBER}"
+            echo "fanyi-signer: ${SIGNER}"
+            echo
+            echo '```'
+            grep -E "^upgrade over|^verdict|^screen" smoke-log.txt || true
+            cat smoke-update.txt 2>/dev/null || true
+            echo '```'
+          } > notes.txt
+          title="fanyi 安卓版 ${FANYI_VERSION}（第 ${BUILD_NUMBER} 次构建）"
+          if gh release view android-latest >/dev/null 2>&1; then
+            gh release upload android-latest fanyi.apk --clobber
+            gh release edit android-latest --title "$title" --notes-file notes.txt
+            git tag -f android-latest && git push -f origin refs/tags/android-latest
+          else
+            gh release create android-latest fanyi.apk --title "$title" --notes-file notes.txt
+          fi
+          gh release delete android-build-log --yes --cleanup-tag || true
       - name: Publish the emulator screenshots
         if: always()
         continue-on-error: true
