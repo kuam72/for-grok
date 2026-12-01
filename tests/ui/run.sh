@@ -60,6 +60,7 @@ if [ "$what" = sizes ] || [ "$what" = all ]; then
   check "backup and restore"          "phone no-key backup"    -- node "$here/bk.js"
   check "update from inside the app"  "phone 8 success"        -- node "$here/upd2.js"
   check "the download page"           "download page ok"       -- node "$here/site.js"
+  check "the download page on a mirror" "mirror case: ok"      -- node "$here/site.js"
 fi
 if [ "$what" = click-desk ] || [ "$what" = all ]; then
   check "every control clicked, computer" "0 个有情况" -- node "$here/clickall.js" desk

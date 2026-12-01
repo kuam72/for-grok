@@ -34,6 +34,30 @@ CHANNELS = {
 STAMP = re.compile(r"fanyi-version:\s*([\d.]+)\s+build\s+(\d+)")
 SELF_INSTALL = ("windows", "mac", "mac-intel", "android")      # packages that can replace themselves
 NOTES = re.compile(r"<!-- changes -->(.*?)<!-- /changes -->", re.S)
+# The publisher's own second copy of the downloads, named in the release notes: an https address (or this machine, for a rehearsal).
+MIRROR = re.compile(r"^fanyi-mirror:\s*(https://[^\s]+|http://(?:127\.0\.0\.1|localhost)[^\s]*)\s*$", re.M)
+
+
+def own_mirror(remember: str | None = None) -> str:
+    """The publisher's mirror as last read from the release notes. Given a value, it is remembered for the day
+    GitHub cannot be reached."""
+    from . import config
+
+    cfg = config.load()
+    seen = str(cfg.get("mirror_seen") or "")
+    if remember is not None and remember != seen and remember:
+        cfg["mirror_seen"] = seen = remember
+        try:
+            config.save(cfg)
+        except OSError:
+            pass
+    return seen.rstrip("/")
+
+
+def _read(url: str) -> dict:
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "fanyi-updater"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.load(r)
 
 
 def api() -> str:
@@ -64,21 +88,26 @@ def check() -> dict:
     """What is installed, what is published, and where to get it."""
     tag, asset, how = CHANNELS.get(CHANNEL, CHANNELS[""])
     out = {"current": label(), "latest": "", "newer": False, "error": "", "url": "", "page": page(), "how": how, "pip": not CHANNEL,
-           "file": asset, "size": 0, "sha256": "", "install": False, "notes": "", "signer": "", "mirrors": mirrors()}
+           "file": asset, "size": 0, "sha256": "", "install": False, "notes": "", "signer": "", "mirrors": mirrors(), "mirror": "", "via": ""}
     if not RELEASE_REPO:
         out["error"] = "还没有设置发布地址，暂时无法在线检查更新。"
         return out
     try:
-        req = urllib.request.Request(
-            f"{api()}/repos/{RELEASE_REPO}/releases/tags/{tag}",
-            headers={"Accept": "application/vnd.github+json", "User-Agent": "fanyi-updater"},
-        )
-        with urllib.request.urlopen(req, timeout=10) as r:
-            release = json.load(r)
+        release = _read(f"{api()}/repos/{RELEASE_REPO}/releases/tags/{tag}")
     except Exception as e:
-        out["error"] = f"连不上发布页面，没能检查更新（{type(e).__name__}）。可以过一会儿再试，或者直接打开下载页面看看。"
-        return out
+        release = None
+        if own_mirror():                                # GitHub cannot be reached: the publisher's own mirror carries the same page
+            try:
+                release = _read(f"{own_mirror()}/{tag}.json")
+                out["via"] = "mirror"
+            except Exception:
+                release = None
+        if release is None:
+            out["error"] = f"连不上发布页面，没能检查更新（{type(e).__name__}）。可以过一会儿再试，或者直接打开下载页面看看。"
+            return out
     body = release.get("body") or ""
+    m = MIRROR.search(body)
+    out["mirror"] = own_mirror(m.group(1).rstrip("/") if m and not out["via"] else None)
     # A package can have a version line of its own (a Mac package carried over from an earlier build).
     m = re.search(rf"fanyi-version-{re.escape(CHANNEL)}:\s*([\d.]+)\s+build\s+(\d+)", body) if CHANNEL else None
     m = m or STAMP.search(body)
@@ -125,14 +154,16 @@ def mirrors() -> list[str]:
     return out[:5]
 
 
-def routes(url: str, sha256: str) -> list[str]:
-    """Where a package may be fetched from: the publisher first, then the backup routes.
-    A backup route is only used for a file whose checksum the publisher itself gave, so that whatever
-    it sends is compared with what was published and thrown away if it differs."""
+def routes(url: str, sha256: str, own: str = "") -> list[str]:
+    """Where a package may be fetched from: the publisher first, then the publisher's own mirror, then the
+    backup routes the user has set. Anything but the first is only used for a file whose checksum the
+    publisher gave, so that whatever arrives is compared with what was published and thrown away if it differs."""
     out = [url]
     if sha256 and url.startswith(("https://", "http://")):
+        if own:
+            out.append(own.rstrip("/") + "/" + url.rsplit("/", 1)[-1])
         out += [m.replace("{url}", url) if "{url}" in m else m + url for m in mirrors()]
-    return out
+    return list(dict.fromkeys(out))
 
 
 def fetch(url, dst: Path, size: int = 0, sha256: str = "", progress=None, tries: int = 4, note=None) -> Path:
@@ -310,7 +341,7 @@ def install(send=None) -> dict:
             send({"got": done, "total": total})
 
     say("正在下载新版本…")
-    fetch(routes(info["url"], info["sha256"]), package, info["size"], info["sha256"], progress, note=say)
+    fetch(routes(info["url"], info["sha256"], info["mirror"]), package, info["size"], info["sha256"], progress, note=say)
     if CHANNEL == "android":
         return {"apk": str(package), "signer": info["signer"], "latest": info["latest"]}
     if CHANNEL == "windows":

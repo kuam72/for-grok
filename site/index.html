@@ -130,19 +130,28 @@ function show(kinds,label,title){
   $("mine").dataset.pk=kinds.join(" ");
   const others=$("others");others.textContent="";
   for(const k of Object.keys(PK)){if(kinds.includes(k))continue;const row=el("div","row"),t=el("div");t.append(el("b","",PK[k].name),el("small","",PK[k].who));const sm=el("small");sm.dataset.meta=k;t.append(sm);
-    const a=el("a","","下载");a.href=link(k);a.setAttribute("download","");a.setAttribute("aria-label","下载 "+PK[k].name+"："+PK[k].file);row.append(t,a);others.append(row)}}
+    const a=el("a","","下载");a.href=link(k);a.dataset.pk=k;a.setAttribute("download","");a.setAttribute("aria-label","下载 "+PK[k].name+"："+PK[k].file);row.append(t,a);others.append(row)}}
 
 /* What is published: version, size, date and checksum of every file, read from the release pages. */
 const INFO={};
 function mb(n){return n?(n/1048576).toFixed(0)+" MB":""}
-async function release(tag){
+let MIRRORED=false,MIRROR="";
+/* When this page is served from the publisher's own mirror, what the release pages say lies next to it, and so do the packages. */
+async function page(tag){
+  if(/^https?:$/.test(location.protocol)&&!location.hostname.endsWith(".github.io")){
+    try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),r=await fetch(tag+".json",{cache:"no-store",signal:c.signal});clearTimeout(t);
+      if(r.ok){const j=await r.json();if(j&&Array.isArray(j.assets)){MIRRORED=true;return j}}}catch(e){}}
   const r=await fetch("https://api.github.com/repos/"+REPO+"/releases/tags/"+tag,{headers:{Accept:"application/vnd.github+json"}});
-  if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),body=j.body||"";
+  if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+async function release(tag){
+  const j=await page(tag),body=j.body||"";
+  const mm=body.match(/^fanyi-mirror:\s*(https:\/\/\S+)\s*$/m);if(mm)MIRROR=mm[1].replace(/\/$/,"");
   for(const k of Object.keys(PK)){if(PK[k].tag!==tag)continue;const a=(j.assets||[]).find(x=>x.name===PK[k].file);if(!a)continue;
     const own=PK[k].stamp&&body.match(new RegExp("fanyi-version-"+PK[k].stamp+":\\s*([\\d.]+)\\s+build\\s+(\\d+)")),m=own||body.match(/fanyi-version:\s*([\d.]+)\s+build\s+(\d+)/);
-    INFO[k]={version:m?m[1]+"（第 "+m[2]+" 次构建）":"",size:a.size,date:(a.updated_at||"").slice(0,10),sha:String(a.digest||"").replace(/^sha256:/,"")}}
+    INFO[k]={version:m?m[1]+"（第 "+m[2]+" 次构建）":"",size:a.size,date:(a.updated_at||"").slice(0,10),sha:String(a.digest||"").replace(/^sha256:/,""),url:a.browser_download_url||""}}
   const c=body.match(/<!-- changes -->([\s\S]*?)<!-- \/changes -->/);return c?c[1]:""}
 function fill(){
+  if(MIRRORED)document.querySelectorAll("a[data-pk]").forEach(a=>{const i=INFO[a.dataset.pk];if(i&&i.url)a.href=new URL(i.url,location.href).href});
   const mine=($("mine").dataset.pk||"").split(" ").filter(Boolean);
   if(mine.length){const parts=mine.map(k=>{const i=INFO[k];return i?[mine.length>1?PK[k].file:"",i.version&&"版本 "+i.version,mb(i.size),i.date&&"发布于 "+i.date].filter(Boolean).join(" · "):""}).filter(Boolean);
     $("mine-meta").textContent=parts.join("　｜　")}
@@ -171,6 +180,8 @@ function fill(){
   got.forEach((g,i)=>{if(g.status==="fulfilled"&&["desktop-latest","android-latest","ios-latest"][i]===mineTag)notes=g.value});
   fill();
   if(got.every(g=>g.status==="rejected"))$("mine-meta").textContent="版本信息暂时读不到，下载按钮照常可用。";
+  if(MIRRORED)note("这是国内下载线路，安装包和 GitHub 上发布的是同一份（校验值见页面下方）。");
+  else if(MIRROR){const p=el("p","note","在中国大陆从 GitHub 下载常常很慢，可以改用");const a=el("a","","国内下载页");a.href=MIRROR+"/index.html";a.style.color="inherit";a.style.fontWeight="700";p.append(a,"。");$("mine-notes").append(p)}
   const lines=notes.split("\n").map(x=>x.replace(/^\s*[-*]\s*/,"").trim()).filter(Boolean).slice(0,10);
   if(lines.length){const ul=$("changes");for(const x of lines)ul.append(el("li","",x));$("news").hidden=false}
   document.documentElement.dataset.ready="1";

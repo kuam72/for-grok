@@ -24,6 +24,7 @@ SIGNER = ""
 VERSION = "99.0.0 build 1"
 LOG: list[str] = []
 DEAD = False            # the publisher's own downloads fail
+MIRROR_LINE = ""        # "fanyi-mirror: <address>" as the mirror workflow adds it to the notes
 BAD_MIRROR = False      # the backup route sends something else
 
 
@@ -45,7 +46,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if "/releases/tags/" in self.path:
             base = f"http://{self.headers.get('Host')}"
-            body = "说明\n\n<!-- changes -->\n- 演练用的新版本\n- 第二条变化\n<!-- /changes -->\n\n" + f"fanyi-version: {VERSION}\n" + (f"fanyi-signer: {SIGNER}\n" if SIGNER else "")
+            body = "说明\n\n<!-- changes -->\n- 演练用的新版本\n- 第二条变化\n<!-- /changes -->\n\n" + f"fanyi-version: {VERSION}\n" + (MIRROR_LINE + "\n" if MIRROR_LINE else "") + (f"fanyi-signer: {SIGNER}\n" if SIGNER else "")
             assets = [{"name": n, "size": p.stat().st_size, "digest": "sha256:" + digest(p), "browser_download_url": f"{base}/dl/{n}"} for n, p in FILES.items()]
             data = json.dumps({"tag_name": self.path.rsplit("/", 1)[-1], "body": body, "assets": assets}).encode()
             self.send_response(200)

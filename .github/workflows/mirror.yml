@@ -1,0 +1,57 @@
+name: Mirror
+
+# Copies the packages, what the release pages say and the download page to a second place the owner controls,
+# for where GitHub is slow or blocked (see desktop/mirror.py). Nothing happens until the owner has set it up:
+#
+#   Settings -> Secrets and variables -> Actions
+#     Variables:  MIRROR_PUBLIC_URL  the public address of the bucket, e.g. https://dl.example.com/fanyi
+#                 MIRROR_ENDPOINT    the storage service, e.g. https://oss-cn-hangzhou.aliyuncs.com
+#                 MIRROR_BUCKET      the bucket, optionally with a folder: my-bucket/fanyi
+#                 MIRROR_REGION, MIRROR_STYLE   optional (see desktop/mirror.py)
+#     Secrets:    MIRROR_KEY_ID, MIRROR_KEY_SECRET   an access key that may write to the bucket
+#
+# The upload has only been run against a stand-in storage service, not a real one.
+on:
+  workflow_run:
+    workflows: ["Computer app", "Android app", "iPhone app"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MIRROR_PUBLIC_URL: ${{ vars.MIRROR_PUBLIC_URL }}
+      MIRROR_ENDPOINT: ${{ vars.MIRROR_ENDPOINT }}
+      MIRROR_BUCKET: ${{ vars.MIRROR_BUCKET }}
+      MIRROR_REGION: ${{ vars.MIRROR_REGION }}
+      MIRROR_STYLE: ${{ vars.MIRROR_STYLE }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the downloads to the mirror
+        env:
+          MIRROR_KEY_ID: ${{ secrets.MIRROR_KEY_ID }}
+          MIRROR_KEY_SECRET: ${{ secrets.MIRROR_KEY_SECRET }}
+        run: |
+          if [ -z "$MIRROR_PUBLIC_URL" ]; then echo "::notice::No mirror has been set up (the variable MIRROR_PUBLIC_URL is empty)."; exit 0; fi
+          python3 desktop/mirror.py "$RUNNER_TEMP/mirror" | tee mirror-log.txt
+          grep -q "^uploaded to the bucket" mirror-log.txt || { echo "::notice::The mirror folder was prepared but not uploaded: no bucket has been given."; exit 0; }
+          # tell the app and the download page where the mirror is: one line in the notes of each release
+          for tag in desktop-latest android-latest ios-latest; do
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .body > body.md
+            if ! grep -qx "fanyi-mirror: $MIRROR_PUBLIC_URL" body.md; then
+              grep -v '^fanyi-mirror:' body.md > notes.md || true
+              printf '\nfanyi-mirror: %s\n' "$MIRROR_PUBLIC_URL" >> notes.md
+              gh release edit "$tag" --notes-file notes.md
+              echo "$tag: the notes now name the mirror"
+            fi
+          done

@@ -446,6 +446,102 @@ def test_update_uses_a_backup_route_only_for_a_checked_file(monkeypatch, tmp_pat
         httpd.shutdown()
 
 
+
+def test_the_publishers_own_mirror_carries_the_downloads_when_github_cannot_be_reached(monkeypatch, tmp_path):
+    """The mirror folder holds the packages (each checked against its release page), what the pages say, and the
+    download page. An app that has once read the mirror's address from the release notes can check for an update
+    and fetch it from there when GitHub is gone, and still throws away a package that is not the published one."""
+    import functools
+    import importlib.util
+    import json
+    import threading
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    from fanyi import update
+
+    def load(name):
+        spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent.parent / "desktop" / f"{name}.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    fake, mirror = load("fake_release"), load("mirror")
+    published = tmp_path / "published"
+    published.mkdir()
+    for name in ("fanyi.apk", "fanyi-setup.exe", "fanyi.exe", "fanyi-mac.dmg", "fanyi-mac-intel.dmg", "fanyi-unsigned.ipa", "ios-1-start.png"):
+        (published / name).write_bytes(name.encode() * 5000)
+    httpd = fake.serve(0, [str(f) for f in published.iterdir()], signer="ab" * 32)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    out = tmp_path / "mirror"
+    out.mkdir()
+    quiet = type("Quiet", (SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
+    static = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(quiet, directory=str(out)))
+    threading.Thread(target=static.serve_forever, daemon=True).start()
+    api, there = f"http://127.0.0.1:{httpd.server_address[1]}", f"http://127.0.0.1:{static.server_address[1]}"
+    try:
+        monkeypatch.setenv("FANYI_RELEASE_API", api)
+        monkeypatch.setenv("FANYI_DATA", str(tmp_path / "data"))
+        monkeypatch.setenv("FANYI_CONFIG", str(tmp_path / "config.json"))
+        monkeypatch.setenv("FANYI_MIRRORS", "")
+        monkeypatch.setattr(update, "CHANNEL", "android")
+        monkeypatch.setattr(update, "BUILD", 7)
+        monkeypatch.setattr(update.time, "sleep", lambda s: None)
+        # the folder: every package a user downloads, nothing else, each identical to the published one
+        made = mirror.build(out, there)
+        assert sorted(made) == sorted(["fanyi.apk", "fanyi-setup.exe", "fanyi.exe", "fanyi-mac.dmg", "fanyi-mac-intel.dmg", "fanyi-unsigned.ipa",
+                                       "desktop-latest.json", "android-latest.json", "ios-latest.json", "index.html"])
+        assert not (out / "ios-1-start.png").exists() and (out / "fanyi.apk").read_bytes() == (published / "fanyi.apk").read_bytes()
+        page = json.loads((out / "android-latest.json").read_text(encoding="utf-8"))
+        assert page["assets"][0]["browser_download_url"] == there + "/fanyi.apk" and "fanyi-version" in page["body"]
+        assert not mirror.upload(out)                                   # no bucket given: only prepared
+        # a package that is not what its page says stops everything
+        monkeypatch.setattr(fake, "digest", lambda path: "0" * 64)
+        (out / "fanyi.apk").unlink()
+        with pytest.raises(SystemExit, match="does not match"):
+            mirror.build(out, there)
+        monkeypatch.undo()
+        monkeypatch.setenv("FANYI_RELEASE_API", api)
+        monkeypatch.setenv("FANYI_DATA", str(tmp_path / "data"))
+        monkeypatch.setenv("FANYI_CONFIG", str(tmp_path / "config.json"))
+        monkeypatch.setenv("FANYI_MIRRORS", "")
+        monkeypatch.setattr(update, "CHANNEL", "android")
+        monkeypatch.setattr(update, "BUILD", 7)
+        monkeypatch.setattr(update.time, "sleep", lambda s: None)
+        mirror.build(out, there)
+        # 1. the notes do not name a mirror: the app knows none
+        assert update.check()["mirror"] == "" and update.own_mirror() == ""
+        # 2. they do: it is remembered, and used when the publisher's own download fails
+        fake.MIRROR_LINE = "fanyi-mirror: " + there
+        info = update.check()
+        assert info["mirror"] == there and info["via"] == "" and update.own_mirror() == there
+        assert update.routes(info["url"], info["sha256"], info["mirror"]) == [info["url"], there + "/fanyi.apk"]
+        fake.DEAD = True
+        got = update.install()
+        assert Path(got["apk"]).read_bytes() == (published / "fanyi.apk").read_bytes()
+        Path(got["apk"]).unlink()
+        # 3. GitHub cannot be reached at all: the release is read from the mirror, and the package comes from it
+        monkeypatch.setenv("FANYI_RELEASE_API", "http://127.0.0.1:9")
+        info = update.check()
+        assert info["newer"] and info["via"] == "mirror" and info["url"] == there + "/fanyi.apk" and len(info["sha256"]) == 64 and "演练用的新版本" in info["notes"]
+        got = update.install()
+        assert Path(got["apk"]).read_bytes() == (published / "fanyi.apk").read_bytes() and got["signer"] == "ab" * 32
+        Path(got["apk"]).unlink()
+        # 4. the mirror's package has been changed: it does not match the checksum and is not handed over
+        (out / "fanyi.apk").write_bytes(b"x" * (out / "fanyi.apk").stat().st_size)
+        with pytest.raises(TranslationError, match="没能下载"):
+            update.install()
+        assert not list((tmp_path / "data" / "update").glob("fanyi.apk*"))
+        # 5. an app that never saw a mirror named has nowhere else to ask
+        (tmp_path / "config.json").write_text("{}", encoding="utf-8")
+        assert "连不上" in update.check()["error"]
+        # only an https address (or this machine) is ever taken from the notes
+        assert not update.MIRROR.search("fanyi-mirror: http://evil.example/x") and update.MIRROR.search("fanyi-mirror: https://dl.example.com/fanyi")
+    finally:
+        fake.DEAD, fake.MIRROR_LINE = False, ""
+        httpd.shutdown()
+        static.shutdown()
+
+
 def test_daily_plan_of_meals_and_training():
     """The health page: a week of meals that meets the plan's energy and protein, and a week of training made of
     standard exercises that respects where the person trains and what hurts."""

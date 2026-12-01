@@ -36,5 +36,19 @@ const WANT = { win: 'fanyi-setup.exe', mac: 'fanyi-mac.dmg fanyi-mac-intel.dmg',
       if (ok) good++; else console.log('WRONG', name, online ? 'online' : 'offline', '| offered:', files, '| meta:', meta, '| notes:', notes.slice(0, 80), '| links:', hrefs.length, '| sums:', sums, '| sideways:', wide);
       if (online && (name === 'android' || name === 'win')) await p.screenshot({ path: `site-${name}.png`, fullPage: true });
       await cx.close(); } }
+  // mirror case: the page served from the publisher's own mirror, GitHub unreachable. The packages and the versions come from next to the page.
+  const http = require('http'), fs = require('fs');
+  const srv = http.createServer((q, r) => { const n = q.url.split('?')[0].replace(/^\//, '') || 'index.html';
+    if (n === 'index.html') { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return r.end(fs.readFileSync(path.resolve(__dirname, '../../site/index.html'))); }
+    const m = n.match(/^(desktop|android|ios)-latest\.json$/); if (!m) { r.writeHead(404); return r.end(); }
+    const j = release(n.replace('.json', '')); j.assets.forEach(a => { a.browser_download_url = 'http://127.0.0.1:' + srv.address().port + '/' + a.name; }); r.writeHead(200, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(j)); });
+  await new Promise(done => srv.listen(0, '127.0.0.1', done));
+  { const cx = await b.newContext({ userAgent: UA.android[0], viewport: UA.android[3] }); const p = await cx.newPage(); p.on('pageerror', e => errs.push('mirror: ' + e.message.slice(0, 200)));
+    await p.route('https://api.github.com/**', r => r.abort());
+    await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html'); await p.waitForFunction(() => document.documentElement.dataset.ready === '1');
+    const hrefs = await p.$$eval('a[download]', e => e.map(a => a.href)), meta = await p.$eval('#mine-meta', e => e.textContent), notes = await p.$$eval('#mine-notes .note', e => e.map(x => x.textContent).join(' | '));
+    const ok = hrefs.length === 6 && hrefs.every(h => h.startsWith('http://127.0.0.1:' + srv.address().port + '/fanyi')) && /9\.9\.9/.test(meta) && /国内下载线路/.test(notes) && (await p.$$eval('#sums code', e => e.length)) === 6;
+    console.log('mirror case:', ok ? 'ok' : 'WRONG ' + JSON.stringify({ hrefs, meta, notes })); if (!ok) good = -99; await cx.close(); }
+  srv.close();
   console.log('download page:', good, 'of', Object.keys(UA).length * 2, 'cases right'); if (good === Object.keys(UA).length * 2) console.log('download page ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 500)); process.exit(1); });
