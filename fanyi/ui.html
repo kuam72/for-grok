@@ -494,6 +494,8 @@ section.on{animation:rise .34s var(--ease)}
   h1{font-size:26px}.hero h1{font-size:30px}
   .seg{border-radius:14px}
 }
+/* a background that stays put is repainted on every frame of a page change on phones: let it scroll there */
+@media (pointer:coarse){body{background-attachment:scroll}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}.tile:hover,.primary:hover:not(:disabled){transform:none}.tile:hover i,.swap:hover{transform:none}}
 </style>
 </head>

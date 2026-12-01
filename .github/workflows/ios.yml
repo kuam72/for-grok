@@ -72,15 +72,18 @@ jobs:
           sleep 2
           SIMCTL_CHILD_FANYI_SELFTEST=tour xcrun simctl launch --console-pty booted "$bundle" > ios-console2.txt 2>&1 &
           # The app shows home, learning, the lab and the settings one after another, 20 seconds each. How long it takes
-          # to start varies and what it prints arrives late, so a picture is taken every 10 seconds and each new view is kept.
-          started=$SECONDS; n=3; last=0
-          while [ $((SECONDS - started)) -lt 150 ]; do
-            sleep 10
+          # to start varies and what it prints arrives late, so a picture is taken every 6 seconds. A view is kept once
+          # two pictures in a row are the same (it has finished drawing) and it differs from the last one kept.
+          started=$SECONDS; n=3; kept=0; before=0
+          while [ $((SECONDS - started)) -lt 160 ]; do
+            sleep 6
             xcrun simctl io booted screenshot shot.png || continue
-            size=$(stat -f %z shot.png); diff=$((size > last ? size - last : last - size))
-            if [ $diff -gt $((size / 100)) ]; then mv shot.png "ios-$n-tour.png"; n=$((n + 1)); last=$size; fi
+            size=$(stat -f %z shot.png)
+            same() { d=$(($1 > $2 ? $1 - $2 : $2 - $1)); [ $d -le $(($1 / 150)) ]; }
+            if same $size $before && ! same $size $kept; then cp shot.png "ios-$n-tour.png"; n=$((n + 1)); kept=$size; fi
+            before=$size
           done
-          echo "tour: $((n - 3)) different views pictured"
+          echo "tour: $((n - 3)) settled views pictured"
           {
             echo "--- running"
             xcrun simctl spawn booted launchctl list | grep -i fanyi || echo "app is NOT running"
