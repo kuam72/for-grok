@@ -224,7 +224,8 @@ class Handler(BaseHTTPRequestHandler):
 
             return self._json({"activity": list(fitness.ACTIVITY), "limits": fitness.LIMITS, "levels": fitness.LEVELS, "places": training.PLACES,
                                "focus": training.FOCUS, "avoid": list(__import__("fanyi.menus", fromlist=["AVOID"]).AVOID), "library": training.library(), "knowledge": training.knowledge(), "rules": training.RULES,
-                               "figures": figures.names(), "standards": standards.STANDARD})
+                               "figures": figures.names(), "moving": [n for n in figures.names() if len(figures.frames(n)) == 3],
+                               "standards": standards.STANDARD})
         if url.path == "/api/laws":
             return self._json({"fields": laws.FIELDS, "laws": laws.as_dicts(), "info": laws.field_info()})
         if url.path == "/api/study":
@@ -243,7 +244,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/figure":                     # the drawing of one exercise: where it starts and where it ends
             from . import figures
 
-            data = figures.svg((q.get("name") or [""])[0], narrow=bool((q.get("narrow") or [""])[0])).encode("utf-8")
+            data = figures.svg((q.get("name") or [""])[0], narrow=bool((q.get("narrow") or [""])[0]), move=bool((q.get("move") or [""])[0])).encode("utf-8")
             if not data:
                 return self.send_error(404)
             self.send_response(200)

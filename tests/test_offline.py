@@ -633,9 +633,13 @@ def test_every_exercise_has_a_drawing_that_fits_the_picture():
 
     from fanyi import figures, training
 
-    names = [m["name"] for m in training.MOVES] + [w[0] for w in training.WARMUP + training.STRETCH]      # everything a day's plan can list
+    from fanyi import fitness
+
+    names = [m["name"] for m in training.MOVES] + [w[0] for w in training.WARMUP + training.STRETCH] + figures.ACTIVITY      # everything a day's plan can list
     assert set(names) == set(figures.FIGURES), set(names) ^ set(figures.FIGURES)
-    assert set(figures.SAME.values()) <= set(figures.FIGURES) and figures.svg("快走").startswith("<svg")
+    assert set(figures.SAME.values()) <= set(figures.FIGURES) and figures.svg("快走").startswith("<svg") and figures.svg("慢走").startswith("<svg")
+    # every aerobic activity a plan can choose has a drawing
+    assert {e[0] for e in fitness.EXERCISES if e[2] == "有氧"} <= set(figures.names())
     assert figures.svg("没有这个动作") == ""
     for name in names:
         s = figures.svg(name)
@@ -666,11 +670,55 @@ def test_every_exercise_has_a_drawing_that_fits_the_picture():
     assert abs(figures._turn(88, -125, 0.5) - 161.5) < 1e-6
 
 
+
+def test_moving_drawings_keep_what_is_planted_in_place():
+    """The drawing as a short film: nine positions from the start to the end, shown one at a time in a loop.
+    A foot that stands and a hand that rests stay where they are, and the bar or bench is drawn once."""
+    import re
+
+    from fanyi import figures
+
+    for name in figures.names():
+        s = figures.svg(name, move=True)
+        still = len(figures.frames(name)) == 1
+        assert s.startswith("<svg") and s.endswith("</svg>") and "nan" not in s.lower() and "<script" not in s, name
+        assert s.count('<g class="fr ') == (0 if still else figures.STEPS + 1), name
+        if still:
+            continue
+        assert "@keyframes k0{" in s and f"@keyframes k{figures.STEPS}{{" in s and "prefers-reduced-motion" in s, name
+        x0, y0, w, h = map(float, re.search(r'viewBox="([^"]+)"', s).group(1).split())
+        body = s[s.index("</style>"):]
+        pts = [(float(x), float(y)) for x, y in re.findall(r"(-?[\d.]+),(-?[\d.]+)", body)]
+        assert min(p[0] for p in pts) >= 0 and max(p[0] for p in pts) <= w and min(p[1] for p in pts) >= y0 and max(p[1] for p in pts) <= y0 + h, name
+    # every position is on screen for a moment, and the moments do not overlap: one visible at any time
+    s = figures.svg("深蹲", move=True)
+    shown = []
+    for i in range(figures.STEPS + 1):
+        marks = re.findall(r"([\d.]+)%\{visibility:(\w+)\}", re.search(rf"@keyframes k{i}\{{(.*?)\}}\.f{i}", s).group(1))
+        shown += [(float(p), float(marks[n + 1][0])) for n, (p, v) in enumerate(marks[:-1]) if v == "visible"]
+    shown.sort()
+    assert shown[0][0] == 0 and abs(shown[-1][1] - 100) < 0.2 and all(abs(a[1] - b[0]) < 0.2 for a, b in zip(shown, shown[1:])), shown
+
+    def drift(name, limb, joint):
+        figs, anchor = figures.movement(name)
+        at = [(f[limb][joint][0] - figures._where(f, anchor)[0], f[limb][joint][1] - figures._where(f, anchor)[1]) for f in figs]
+        return max(abs(p[0] - at[0][0]) + abs(p[1] - at[0][1]) for p in at)
+
+    assert drift("俯卧撑", "arm", 2) < 1 and drift("上斜俯卧撑", "arm", 2) < 1          # the hands stay on the floor, on the table
+    assert drift("箭步蹲", "leg2", 2) < 1 and drift("保加利亚分腿蹲", "leg2", 2) < 1   # the back foot stays where it is
+    assert drift("深蹲", "leg", 2) < 0.01 and drift("引体向上", "arm", 2) < 0.01        # the feet; the hands on the bar
+    assert drift("深蹲", "arm", 2) > 10                                                 # what is free does move
+    assert figures.movement("划船机")[1] == ("leg", 2)                                   # on the rower the feet are fixed and the seat slides
+
+
 def test_every_exercise_says_what_counts_as_standard():
     from fanyi import standards, training
 
-    names = [m["name"] for m in training.MOVES] + [w[0] for w in training.WARMUP + training.STRETCH]
+    from fanyi import figures, fitness
+
+    names = [m["name"] for m in training.MOVES] + [w[0] for w in training.WARMUP + training.STRETCH] + figures.ACTIVITY + ["快走", "慢走"]
     assert set(standards.STANDARD) == set(names), set(standards.STANDARD) ^ set(names)
+    assert {e[0] for e in fitness.EXERCISES if e[2] == "有氧"} <= set(standards.STANDARD)
     for name, d in standards.STANDARD.items():
         assert set(d) == {"checks", "middle", "tempo", "feel"}, name
         assert 3 <= len(d["checks"]) <= 4 and all(c.strip() and len(c) <= 36 for c in d["checks"]), name

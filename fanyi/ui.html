@@ -197,7 +197,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .mv>summary::-webkit-details-marker{display:none}.mv>summary::after{content:"›";margin-left:auto;color:var(--muted);transition:transform .15s}.mv[open]>summary::after{transform:rotate(90deg)}
 .mv>summary b{font-weight:600}.mv>summary .dose{color:var(--accent);font-weight:600;white-space:nowrap}.mv>summary small{color:var(--muted)}
 .mv .body{padding:0 0 12px 2px;font-size:14px;line-height:1.75}
-.mv .fig{margin:2px 0 10px;max-width:620px}.mv .fig img{display:block;width:100%;height:auto;min-height:60px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}.mv .fig figcaption{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.mv .fig.under{max-width:340px}
+.mv .fig{margin:2px 0 10px;max-width:620px}.mv .fig img{display:block;width:100%;height:auto;min-height:60px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}.mv .fig figcaption{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.mv .fig.under{max-width:340px}.mv .fig.film{max-width:420px}.mv .fig.film img{width:auto;max-width:100%;max-height:330px;min-width:200px}.mv .figplay{margin-top:8px}
 .mv .body>b{display:block;margin:10px 0 2px}.mv .when{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:var(--soft);border-radius:999px;padding:0 8px;margin-right:6px;line-height:1.7}
 .mv ol.steps{list-style:none;padding-left:0;counter-reset:st}.mv ol.steps li{margin:4px 0}
 .mv ul.std{list-style:none;margin:4px 0 6px;padding-left:0}.mv ul.std li{position:relative;padding-left:22px;margin:3px 0}.mv ul.std li::before{content:"✓";position:absolute;left:2px;color:var(--accent);font-weight:700}
@@ -1377,7 +1377,7 @@ mark("call");
 window.onLabReady=()=>{if(window.makeShow)window.makeShow();if(LAWS.length)lawsShow()};
 
 /* health: a daily plan of meals and training, computed by the app itself */
-const FIT={lib:[],figs:new Set(),std:{},know:[],rules:[],plan:null,tab:"",q:"",part:"",day:(new Date().getDay()+6)%7};
+const FIT={lib:[],figs:new Set(),films:new Set(),std:{},know:[],rules:[],plan:null,tab:"",q:"",part:"",day:(new Date().getDay()+6)%7};
 const FIT_TABS=[["today","今天"],["food","一周饮食"],["train","一周训练"],["moves","动作库"],["parts","部位要点"],["weight","体重记录"],["basis","计算依据"]];
 const numIn=id=>{const t=$(id).value.trim().replace(/[，,]/g,".").replace(/[^\d.\-]/g,"");return t===""?NaN:parseFloat(t)};   /* "180,5" and "65公斤" are read as numbers */
 const fitUnit=()=>{const u=$("h-unit").value,k=u=="斤"?0.5:1;return{u,k,w:x=>(x/k).toFixed(k==1?1:0)+" "+u}};
@@ -1392,8 +1392,14 @@ function moveRow(name,dose,note,tickId,done){const m=FIT.lib.find(x=>x.name==nam
     if(note)body.append(el("p","",note));
     const sd=FIT.std[name];
     if(FIT.figs.has(name)){const f=el("figure","fig"),im=el("img");im.src="/api/figure?"+qs({name,k:TOKEN,narrow:innerWidth<600?"1":""});im.alt=name+"的示意图：起始、做到一半、到位三个位置";im.loading="lazy";
-      const cap=el("figcaption","","从左到右：起始、做到一半、到位。绿色是主要用力（或被拉伸）的部位。");
-      im.onerror=()=>f.remove();im.onload=()=>{const u=im.naturalHeight>im.naturalWidth;f.classList.toggle("under",u);if(u)cap.textContent=cap.textContent.replace("从左到右","从上到下")};f.append(im,cap);body.append(f)}
+      const still="从左到右：起始、做到一半、到位。绿色是主要用力（或被拉伸）的部位。",cap=el("figcaption","",still);let film=false;
+      im.onerror=()=>f.remove();im.onload=()=>{const u=!film&&im.naturalHeight>im.naturalWidth;f.classList.toggle("under",u);f.classList.toggle("film",film);
+        cap.textContent=film?"循环演示：从起始到到位，再回到起始。演示比实际快，真做的时候按下面“节奏和呼吸”来。":u?still.replace("从左到右","从上到下"):still};
+      f.append(im,cap);
+      if(FIT.films.has(name)){const pb=el("button","ghost figplay","动起来看");pb.type="button";pb.setAttribute("aria-pressed","false");
+        pb.onclick=()=>{film=!film;pb.setAttribute("aria-pressed",String(film));pb.textContent=film?"看三步图":"动起来看";
+          im.src="/api/figure?"+qs(film?{name,k:TOKEN,move:"1"}:{name,k:TOKEN,narrow:innerWidth<600?"1":""})};f.append(pb)}
+      body.append(f)}
     if(m){const tags=el("p");for(const t of[m.part,m.needs,m.level])tags.append(el("span","tag",t));body.append(tags);
       if(!dose)body.append(el("p","","刚开始练："+m.dose["起步"]+"；有基础后："+m.dose["进阶"]))}
     const steps=[];if(m){steps.push(["起始",m.how[0]]);if(sd)steps.push(["做到一半",sd.middle]);steps.push(["到位",m.how[1]],["还原",m.how[2]])}else if(sd)steps.push(["过程中",sd.middle]);
@@ -1481,7 +1487,7 @@ async function fitGo(quiet){const st=$("h-status"),k=fitUnit().k;
   let j;try{j=await(await api("/api/fitness",{method:"POST",body:JSON.stringify(req)})).json()}catch(e){if(!quiet){st.className="err";st.textContent=plain(e)}return}
   if(j.error){if(!quiet){st.className="err";st.textContent=j.error}return}st.textContent="";FIT.plan=j.plan;save("fit.made","1");fitHead();fitTab(quiet===2?FIT.tab||"today":"today");
   if(!quiet)setTimeout(()=>{const m=document.querySelector("main");m.scrollTop+=$("h-head").getBoundingClientRect().top-m.getBoundingClientRect().top-12},0)}
-(async()=>{const j=await(await api("/api/fitness")).json();FIT.lib=j.library;FIT.figs=new Set(j.figures||[]);FIT.std=j.standards||{};FIT.know=j.knowledge;FIT.rules=j.rules;
+(async()=>{const j=await(await api("/api/fitness")).json();FIT.lib=j.library;FIT.figs=new Set(j.figures||[]);FIT.films=new Set(j.moving||[]);FIT.std=j.standards||{};FIT.know=j.knowledge;FIT.rules=j.rules;
   for(const a of j.activity)$("h-activity").append(new Option(a,a));for(const a of j.levels)$("h-level").append(new Option(a,a));for(const a of j.places)$("h-place").append(new Option(a,a));
   let saved={};try{saved=JSON.parse(load("fit.picks")||"{}")}catch{}
   const keep=()=>save("fit.picks",JSON.stringify({sex:picked("h-sex"),limits:[...document.querySelectorAll("#h-limits input:checked")].map(i=>i.value),focus:[...document.querySelectorAll("#h-focus input:checked")].map(i=>i.value),avoid:[...document.querySelectorAll("#h-avoid input:checked")].map(i=>i.value)}));
@@ -1861,7 +1867,7 @@ function chipPick(sp){const t=sp.textContent.trim();for(const[re,name]of BI_CHIP
 const BI_ID={"t-go":"translate","f-go":"translate","i-go":"eye","g-go":"spark","x-go":"scan","x-full":"expand","a-go":"mic","l-go":"mic","k-go":"phone","l-hud":"screen","c-go":"code","s-save":"save",
   "sc-go":"shield","sc-copy":"copy","bk-out":"download","bk-in":"upload","upd2":"refresh","quit":"power","p-go":"calendar","e-go":"send","e-map":"map","e-review":"history","e-clear":"refresh",
   "lab-save":"star","lab-ask":"chat","h-go":"calendar","wk-go":"mic","t-clear":"trash","l-clear":"trash","c-clear":"trash","upd-now":"download","bk-yes":"check","upd":"refresh","newver-go":"download","newver-later":"x"};
-const BI_TEXT=[[/已复制|已保存|✓/,"check"],[/复制/,"copy"],[/清空|删除/,"trash"],[/停止|结束|挂断/,"stop"],[/立即更新|下载|导出/,"download"],[/导入|上传|选择文件/,"upload"],
+const BI_TEXT=[[/已复制|已保存|✓/,"check"],[/动起来/,"play"],[/三步图/,"layers"],[/复制/,"copy"],[/清空|删除/,"trash"],[/停止|结束|挂断/,"stop"],[/立即更新|下载|导出/,"download"],[/导入|上传|选择文件/,"upload"],
   [/检查更新|再试一次|重新|恢复默认|换成|换一套|再打开一次/,"refresh"],[/保存/,"save"],[/确认|记下来|知道了|已经允许/,"check"],[/取消|收起|以后再说|关闭/,"x"],[/退出 fanyi/,"power"],[/退出/,"x"],[/回到/,"history"],[/再显示|更多/,"more"],
   [/全屏/,"expand"],[/字幕屏|投屏/,"screen"],[/通话/,"phone"],[/口令|录音|麦克风|语音|读出/,"mic"],[/扫描/,"scan"],[/画图讲解|画给我看/,"pen"],[/生成图片|生成/,"spark"],
   [/图片/,"img"],[/视频|抖音|YouTube/,"vid"],[/百科|例题|笔记本/,"book"],[/没听懂/,"help"],[/出题/,"quiz"],[/再深一层/,"layers"],[/整理笔记/,"notes"],[/复习/,"history"],
