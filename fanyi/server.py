@@ -259,8 +259,20 @@ class Handler(BaseHTTPRequestHandler):
 
             from . import kitchen
 
-            return self._json({"recipes": recipes.summaries(), "cuisines": recipes.CUISINES, "kinds": recipes.KINDS, "regions": recipes.REGIONS + ["其他"],
+            from . import dishes
+
+            return self._json({"recipes": recipes.summaries(), "cuisines": dishes.CUISINES, "kinds": recipes.KINDS, "regions": recipes.REGIONS + ["其他"], "catalog": dishes.counts(),
                                "terms": kitchen.TERMS, "basics": [{"title": t, "text": x} for t, x in kitchen.BASICS]})
+        if url.path == "/api/dishes":                     # names from the catalogue: dishes known by name, not written out
+            from . import dishes
+
+            def one(k):
+                return (q.get(k) or [""])[0]
+            try:
+                offset = int(one("offset") or 0)
+            except ValueError:
+                offset = 0
+            return self._json(dishes.find(one("cuisine"), one("region"), one("kind"), one("q"), offset))
         if url.path == "/api/recipe":
             from . import recipes
 
@@ -521,10 +533,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._stream(work)
         if route == "/api/recipe/make":                  # a dish the collection does not have, written by the cook's own model
             def work(send):
-                from . import recipes
+                from . import dishes, recipes
 
-                return recipes.compose(Engine(Options()), str(p.get("dish", "")), str(p.get("wishes", "")), bool(p.get("diet")),
-                                       note=lambda t: send({"note": t}))
+                dish = " ".join(str(p.get("dish", "")).split())
+                return recipes.compose(Engine(Options()), dish, str(p.get("wishes", "")), bool(p.get("diet")),
+                                       note=lambda t: send({"note": t}), about=dishes.about(dish, str(p.get("cuisine", ""))) or dishes.about(dish))
             return self._stream(work)
         if route == "/api/recipe/remove":
             from . import recipes

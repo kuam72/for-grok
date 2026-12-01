@@ -931,3 +931,35 @@ def test_a_recipe_can_be_read_by_a_beginner_and_by_a_machine():
         assert all(lo <= hi and lo > 0 for s in p for lo, hi in s["seconds"]), k
     assert recipes.plan({**r, "steps": ["中小火煎 1 分半钟，再转大火 30 到 40 秒，200 摄氏度烤 1 小时。"]})[0] | {"say": "", "add": []} == {
         "step": 1, "say": "", "add": [], "heat": ["中小火", "大火"], "carried": False, "celsius": [200], "seconds": [[90, 90], [30, 40], [3600, 3600]], "tools": [], "stage": "cook"}
+
+
+def test_the_catalogue_of_dish_names():
+    """Beyond the dishes written out, the names of many more: each with a cuisine that lies somewhere in the world,
+    a kind and a line saying what it is; none of them a dish the collection already has written out."""
+    import re
+
+    from fanyi import dishes, recipes
+
+    assert dishes.problems() == []
+    assert len(dishes.ALL) >= 50 and len({(c, n) for c, _, n, _ in dishes.ALL}) == len(dishes.ALL)
+    for cuisine, kind, name, note in dishes.ALL:
+        assert kind in recipes.KINDS and recipes.region(cuisine) in recipes.REGIONS, (cuisine, name)
+        assert not re.search(r"[A-Za-z]", name + note) and 2 <= len(name) <= 16 and 4 <= len(note) <= 40, name
+    written = {r["name"] for r in recipes.RECIPES.values() if recipes.group(r) == "日常"}
+    counts = dishes.counts()
+    everything = dishes.find(limit=200)
+    assert sum(c["count"] for c in counts) == everything["total"] and all(c["region"] in recipes.REGIONS for c in counts)
+    assert all(c["cuisine"] in dishes.CUISINES for c in counts) and dishes.CUISINES[:len(recipes.CUISINES)] == recipes.CUISINES
+    seen, at = [], 0
+    while True:                                                       # page by page, every name once
+        page = dishes.find(offset=at, limit=25)["dishes"]
+        if not page:
+            break
+        seen += [(d["cuisine"], d["name"]) for d in page]
+        at += len(page)
+    assert len(seen) == everything["total"] == len(set(seen)) and not written & {n for _, n in seen}
+    soup = dishes.find(cuisine="中国·川菜", kind="汤")
+    assert soup["total"] >= 3 and all(d["cuisine"] == "中国·川菜" and d["kind"] == "汤" for d in soup["dishes"])
+    assert dishes.find(q="白菜 高汤")["dishes"][0]["name"] == "开水白菜" and dishes.find(q="没有这样的菜")["total"] == 0
+    assert dishes.find(region="中国")["total"] == dishes.find(cuisine="")["total"] or dishes.find(region="中国")["total"] > 0
+    assert "白菜心" in dishes.about("开水白菜") and dishes.about("开水白菜", "日本") == "" and dishes.about("没有这样的菜") == ""

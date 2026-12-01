@@ -445,7 +445,7 @@ def _wrong(r: dict) -> tuple[list[str], list[str]]:
     return hard, soft
 
 
-def compose(eng, dish: str, wishes: str = "", diet: bool = False, note=None) -> dict:
+def compose(eng, dish: str, wishes: str = "", diet: bool = False, note=None, about: str = "") -> dict:
     """Have the model write `dish` in the form of the collection, check it, and keep it. Returns {"id": …}; a dish the
     collection already has is not written again."""
     from .engine import TranslationError
@@ -456,7 +456,8 @@ def compose(eng, dish: str, wishes: str = "", diet: bool = False, note=None) -> 
     have = [k for k, r in RECIPES.items() if r["name"] == dish and (group(r) == "减脂") == bool(diet)]
     if have:
         return {"id": have[0], "have": True}
-    user = (f"Dish: {dish}\n" + (f"The cook's wishes: {wishes.strip()[:300]}\n" if wishes.strip() else "")
+    user = (f"Dish: {dish}\n" + (f"What it is, from a catalogue of dishes: {about.strip()[:120]}\n" if about.strip() else "")
+            + (f"The cook's wishes: {wishes.strip()[:300]}\n" if wishes.strip() else "")
             + ("Write the version for someone who is losing weight: lean cuts, at most 8 grams of oil a person, no deep-frying, "
                "sugar only where the dish cannot do without it, and a serving that is a meal's worth. Say in `about` what was changed.\n" if diet else
                "Write it the way it is properly made at home where it comes from.\n")

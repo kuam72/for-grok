@@ -61,6 +61,16 @@ const { chromium } = require('playwright');
     say(name + ' kept under its own heading', (await p.evaluate(() => picked('rc-set'))) === '我的' && (await count()) === 1 && /模型写的 · 意大利/.test(await p.$eval('#rc-list .rcard small', e => e.textContent)) && /（1 道）/.test(await p.$eval('#rc-set label:nth-of-type(3)', e => e.textContent)));
     await p.click('#rc-list .rcard'); await p.waitForSelector('#rc-remove'); await p.click('#rc-remove'); await p.waitForFunction(() => /确认删除/.test(document.getElementById('rc-remove').textContent)); await p.click('#rc-remove'); await p.waitForSelector('#rc-count');
     say(name + ' removed when the cook says so', (await count()) === 0 && /（0 道）/.test(await p.$eval('#rc-set label:nth-of-type(3)', e => e.textContent)) && !(await wide()));
+    // the catalogue: dishes known by name only, listed after the written ones; a tap hands the name to the model
+    await p.click('#rc-set label:nth-of-type(2)'); await p.waitForFunction(() => picked('rc-set') === '日常'); await p.click('#rc-region label:has-text("中国")'); await p.waitForSelector('#rc-cuisine label');
+    await p.click('#rc-cuisine label:has-text("川菜")'); await p.waitForSelector('#rc-names .rname');
+    say(name + ' names beyond the written dishes', /另有 \d+ 道只有菜名/.test(await p.$eval('#rc-names-count', e => e.textContent)) && (await p.$$eval('#rc-names .rname b', e => e.map(x => x.textContent))).includes('夫妻肺片') && /另有菜名 \d+/.test(await p.$eval('#rc-cuisine label:has-text("川菜")', e => e.textContent)) && (await count()) >= 20 && !(await wide()));
+    await p.click('#rc-names .rname[data-name="开水白菜"]');
+    say(name + ' a name goes to the form', (await p.$eval('#rc-dish', e => e.value)) === '开水白菜' && (await p.$eval('#rc-make', e => e.open)) && /目录里的介绍：白菜心/.test(await p.$eval('#rc-make-note', e => e.textContent)));
+    await p.click('#rc-go'); await p.waitForSelector('#rc-mine-note');
+    await p.click('#rc-back'); await p.waitForSelector('#rc-q'); await p.fill('#rc-q', '开水白菜'); await p.waitForSelector('#rc-names .rname[data-name="开水白菜"]');
+    say(name + ' once written, the name opens the dish', /已写好/.test(await p.$eval('#rc-names .rname[data-name="开水白菜"] span', e => e.textContent)) && (await count()) === 1);
+    await p.click('#rc-names .rname[data-name="开水白菜"]'); await p.waitForSelector('#rc-remove'); await p.click('#rc-remove'); await p.waitForFunction(() => /确认删除/.test(document.getElementById('rc-remove').textContent)); await p.click('#rc-remove'); await p.waitForSelector('#rc-count');
     await cx.close(); }
-  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 44) console.log('recipes ok');
+  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 50) console.log('recipes ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });

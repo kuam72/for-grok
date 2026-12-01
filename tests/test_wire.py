@@ -776,6 +776,12 @@ def test_a_dish_the_collection_lacks_is_written_checked_and_kept(llm, monkeypatc
         k3 = recipes.compose(eng, "试验蒸鱼", wishes="不要辣", diet=True)["id"]
         assert "losing weight" in mock_llm.H.seen[-1][1]["messages"][-1]["content"] and "不要辣" in mock_llm.H.seen[-1][1]["messages"][-1]["content"]
         assert recipes.full(k3)["diet"] and len(recipes.MINE_RECIPES) == 3
+        # a dish from the catalogue is written with what the catalogue says it is
+        from fanyi import dishes
+
+        k4 = recipes.compose(eng, "开水白菜", about=dishes.about("开水白菜"))["id"]
+        assert "from a catalogue of dishes: 中国 川菜，蔬菜：白菜心" in mock_llm.H.seen[-1][1]["messages"][-1]["content"]
+        assert dishes.find(q="开水白菜")["dishes"][0]["id"] == k4 and recipes.remove_mine(k4) and "id" not in dishes.find(q="开水白菜")["dishes"][0]
         # kept: read again from the data folder; removed: gone from it
         recipes.MINE_RECIPES.clear()
         recipes.load_mine()

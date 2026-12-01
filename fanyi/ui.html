@@ -214,6 +214,9 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .rnote{margin:6px 0;font-size:14px;line-height:1.7}
 .term{border-bottom:1.5px dashed var(--accent);cursor:help}.term:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
 .termnote{margin:6px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px;line-height:1.7}
+.rnames{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:14px}.rnames:empty{display:none}.rnames>.hint,.rnames>.rnames-more{grid-column:1/-1;margin:2px 0}
+.rname{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink);cursor:pointer;min-height:44px}
+.rname b{font-size:15px}.rname small,.rname span{color:var(--muted);font-size:12.5px;line-height:1.5}.rname:hover{border-color:var(--accent)}.rname>.bi{display:none}
 .rmake{margin:2px 0 8px}.rmake .check{display:flex;align-items:center;gap:8px;margin:6px 0 10px;min-height:44px}.rmake .hint{margin:6px 0}.rnote.warn{background:var(--warn);border-radius:10px;padding:10px 12px}
 .rbasics{margin:2px 0 12px}.rmake summary,.rbasics summary,.rorder summary,.rplan summary{cursor:pointer;font-weight:600;color:var(--accent);padding:6px 0}.rbasics b{display:block;margin:10px 0 2px}.rbasics p{margin:0;font-size:14px;line-height:1.75}
 .rorder{margin:10px 0 2px}.rorder ol{margin:4px 0 6px;padding-left:26px;line-height:1.9}.rtaste{margin:12px 0 4px}.rtaste>b{display:block;margin-bottom:4px}.rtaste p{margin:2px 0}.rtaste ul{margin:4px 0;padding-left:22px;line-height:1.8}
@@ -1502,7 +1505,7 @@ function fitDayBar(onpick){const bar=el("div","daybar");"一二三四五六日".
    ingredients; the steps refer to them, so changing the number of people or the weight of a main ingredient changes
    every number in every step. Oil in the pan and whole spices grow more slowly than the food; blanching water not at all. */
 const RC={list:null,by:{},set:load("rec.set")||"减脂",region:"",cuisine:"",kind:"",q:"",all:false,open:null,tick:null};
-async function recLoad(){if(RC.list)return;const j=await(await api("/api/recipes")).json();RC.cuisines=j.cuisines;RC.kinds=j.kinds;RC.regions=j.regions||[];RC.terms=j.terms||{};RC.basics=j.basics||[];
+async function recLoad(){if(RC.list)return;const j=await(await api("/api/recipes")).json();RC.cuisines=j.cuisines;RC.kinds=j.kinds;RC.regions=j.regions||[];RC.catalog=j.catalog||[];RC.terms=j.terms||{};RC.basics=j.basics||[];
   RC.words=Object.keys(RC.terms).sort((a,b)=>b.length-a.length);
   for(const r of j.recipes)if(!RC.by[r.name]||r.set=="减脂")RC.by[r.name]=r.id;RC.list=j.recipes}
 const recShow=g=>{const v=g<10?Math.floor(g*2+.5)/2:g<100?Math.floor(g+.5):g<1000?Math.floor(g/5+.5)*5:Math.floor(g/10+.5)*10;return String(g>0&&v==0?.5:v)};
@@ -1524,10 +1527,12 @@ function recView(out){
   head.append(el("h3","","食谱"),el("p","hint","每道菜精确到每一步：每样食材和调料多少克、先放什么后放什么、多大火、多久。点开以后可以改人数，或者直接改某样主料的克数，调料用量和步骤里的数字会跟着变。"));
   head.append(recChips("rc-set","哪一套",[["减脂","减脂期吃的（"+n("减脂")+" 道）"],["日常","恢复正常饮食后 · 全球菜谱（"+n("日常")+" 道）"],["我的","我让模型写的（"+n("我的")+" 道）"]],RC.set,v=>{RC.set=v;RC.region=RC.cuisine=RC.kind="";RC.all=false;save("rec.set",v);fitTab("recipes")}));
   const q=el("input");q.type="search";q.id="rc-q";q.placeholder="搜菜名或食材：如 鸡胸肉、番茄、咖喱、面";q.value=RC.q;q.setAttribute("aria-label","搜索食谱");q.style.cssText="width:100%;min-width:0;box-sizing:border-box;margin:4px 0 10px";head.append(q);
-  const inSet=RC.list.filter(r=>r.set==RC.set),rs=RC.regions.filter(g=>inSet.some(r=>r.region==g)),count=f=>inSet.filter(f).length;
-  if(rs.length>1)head.append(recChips("rc-region","哪里的菜",[["","全世界（"+inSet.length+"）"],...rs.map(g=>[g,g+"（"+count(r=>r.region==g)+"）"])],RC.region,v=>{RC.region=v;RC.cuisine="";RC.all=false;fitTab("recipes")}));
-  const inRegion=inSet.filter(r=>!RC.region||r.region==RC.region),cs=RC.cuisines.filter(c=>inRegion.some(r=>r.cuisine==c)),ks=RC.kinds.filter(k=>inRegion.some(r=>r.kind==k));
-  if(cs.length>1&&(RC.region||rs.length<2))head.append(recChips("rc-cuisine","菜系",[["","全部（"+inRegion.length+"）"],...cs.map(c=>[c,c.replace("中国·","")+"（"+count(r=>r.cuisine==c)+"）"])],RC.cuisine,v=>{RC.cuisine=v;RC.all=false;recList(list)}));
+  const inSet=RC.list.filter(r=>r.set==RC.set),cat=RC.set=="日常"?RC.catalog:[],catN=f=>cat.filter(f).reduce((a,c)=>a+c.count,0),both=(n,m)=>"（"+n+(m?"，另有菜名 "+m:"")+"）";
+  const rs=RC.regions.filter(g=>inSet.some(r=>r.region==g)||cat.some(c=>c.region==g)),count=f=>inSet.filter(f).length;
+  if(cat.length)head.append(el("p","hint","写到每一克、每一步的有 "+inSet.length+" 道；另有菜名目录 "+catN(()=>true)+" 道——只有菜名和一句介绍，排在每个菜系的详细菜谱后面，点一下就让你的模型按同样的格式现写。"));
+  if(rs.length>1)head.append(recChips("rc-region","哪里的菜",[["","全世界"+both(inSet.length,catN(()=>true))],...rs.map(g=>[g,g+both(count(r=>r.region==g),catN(c=>c.region==g))])],RC.region,v=>{RC.region=v;RC.cuisine="";RC.all=false;fitTab("recipes")}));
+  const inRegion=inSet.filter(r=>!RC.region||r.region==RC.region),cs=RC.cuisines.filter(c=>inRegion.some(r=>r.cuisine==c)||cat.some(x=>x.cuisine==c&&(!RC.region||x.region==RC.region))),ks=RC.kinds.filter(k=>inRegion.some(r=>r.kind==k));
+  if(cs.length>1&&(RC.region||rs.length<2))head.append(recChips("rc-cuisine","菜系",[["","全部"+both(inRegion.length,catN(c=>!RC.region||c.region==RC.region))],...cs.map(c=>[c,c.replace("中国·","")+both(count(r=>r.cuisine==c),catN(x=>x.cuisine==c))])],RC.cuisine,v=>{RC.cuisine=v;RC.all=false;recList(list)}));
   head.append(recChips("rc-kind","类别",[["","全部类别"],...ks.map(k=>[k,k])],RC.kind,v=>{RC.kind=v;RC.all=false;recList(list)}));out.append(head);
   {const d=el("details","rmake"),dish=el("input"),wish=el("input"),lab=el("label","check"),diet=el("input"),go=el("button","primary","现写这道菜"),note=el("p","hint");d.id="rc-make";d.open=RC.set=="我的"||!!RC.makeOpen;
     d.append(el("summary","","库里没有想做的菜？报个菜名，让模型现写一份"));
@@ -1536,11 +1541,11 @@ function recView(out){
     wish.type="text";wish.id="rc-wishes";wish.placeholder="要求（可不填）：如 不要辣、没有烤箱、3 个人吃";wish.maxLength=300;wish.value=RC.makeWish||"";wish.setAttribute("aria-label","对这道菜的要求");
     diet.type="checkbox";diet.id="rc-diet";diet.checked=!!RC.makeDiet;lab.append(diet,el("span","","按减脂期的做法写（少油、不油炸、少糖）"));
     go.type="button";go.id="rc-go";note.id="rc-make-note";note.setAttribute("role","status");
-    dish.oninput=()=>{RC.makeDish=dish.value};wish.oninput=()=>{RC.makeWish=wish.value};diet.onchange=()=>{RC.makeDiet=diet.checked};d.addEventListener("toggle",()=>{RC.makeOpen=d.open});
+    dish.oninput=()=>{RC.makeDish=dish.value;RC.makeCuisine=""};wish.oninput=()=>{RC.makeWish=wish.value};diet.onchange=()=>{RC.makeDiet=diet.checked};d.addEventListener("toggle",()=>{RC.makeOpen=d.open});
     go.onclick=async()=>{const name=dish.value.trim();if(!name){note.textContent="请先填菜名。";dish.focus();return}
       go.disabled=true;note.textContent="正在让模型写“"+name+"”，一般要半分钟到两分钟，请不要离开这一页…";
-      try{const j=await stream("/api/recipe/make",{dish:name,wishes:wish.value,diet:diet.checked},m=>{if(m.note)note.textContent=m.note});
-        RC.list=null;RC.by={};await recLoad();RC.makeDish=RC.makeWish="";RC.makeOpen=false;if(!j.have){RC.set="我的";save("rec.set","我的")}RC.q="";recOpen(j.id)}
+      try{const j=await stream("/api/recipe/make",{dish:name,wishes:wish.value,diet:diet.checked,cuisine:RC.makeCuisine||""},m=>{if(m.note)note.textContent=m.note});
+        RC.list=null;RC.by={};await recLoad();RC.makeDish=RC.makeWish=RC.makeCuisine="";RC.makeOpen=false;if(!j.have){RC.set="我的";save("rec.set","我的")}RC.q="";recOpen(j.id)}
       catch(e){go.disabled=false;note.textContent="没写成："+plain(e)}};
     dish.onkeydown=e=>{if(e.key=="Enter")go.click()};
     for(const x of[dish,wish])x.style.cssText="width:100%;min-width:0;box-sizing:border-box;margin:4px 0";d.append(dish,wish,lab,go,note);head.append(d)}
@@ -1554,7 +1559,19 @@ function recList(box){box.textContent="";const words=RC.q.trim().split(/\s+/).fi
   for(const r of hit.slice(0,RC.all?hit.length:48)){const b=el("button","rcard");b.type="button";b.dataset.id=r.id;
     b.append(el("b","",r.name),el("small","",(words.length&&r.set=="减脂"?"减脂期 · ":"")+(r.set=="我的"?"模型写的"+(r.origin?" · "+r.origin.replace("中国·",""):""):r.cuisine.replace("中国·","").replace("减脂·",""))+" · "+r.kind+" · "+r.minutes+" 分钟"),el("span","",r.serves+" 人份　每人约 "+r.kcal+" 千卡　蛋白质 "+Math.round(r.protein)+" 克"));
     b.onclick=()=>recOpen(r.id);box.append(b)}
-  if(hit.length>48&&!RC.all){const m=el("button","ghost","再显示 "+(hit.length-48)+" 道");m.type="button";m.onclick=()=>{RC.all=true;recList(box)};box.append(m)}}
+  if(hit.length>48&&!RC.all){const m=el("button","ghost","再显示 "+(hit.length-48)+" 道");m.type="button";m.onclick=()=>{RC.all=true;recList(box)};box.append(m)}
+  if((RC.catalog||[]).length&&(words.length||RC.set=="日常")){const sec=el("div","rnames");sec.id="rc-names";box.append(sec);recNames(sec,0)}}
+/* names from the catalogue: dishes known by name only; a tap hands the name to the form that has the model write it */
+async function recNames(sec,offset){const mark=RC.namesMark=(RC.namesMark||0)+1,words=RC.q.trim();
+  let j;try{j=await(await api("/api/dishes?"+qs({q:words,kind:RC.kind,region:words?"":RC.region,cuisine:words?"":RC.cuisine,offset:String(offset)}))).json()}catch(e){return}
+  if(mark!=RC.namesMark||!sec.isConnected)return;
+  if(!offset){sec.textContent="";if(!j.total)return;const h=el("p","hint","菜名目录：这里另有 "+j.total+" 道只有菜名。点一道，让模型按上面那些菜谱的格式现写（要用到你的模型密钥，写好后存在“我让模型写的”里）。");h.id="rc-names-count";sec.append(h)}
+  const more=sec.querySelector(".rnames-more");if(more)more.remove();
+  for(const d of j.dishes){const b=el("button","rname");b.type="button";b.dataset.name=d.name;
+    b.append(el("b","",d.name),el("small","",d.note),el("span","",(d.id?"已写好 · ":"")+d.cuisine.replace("中国·","")+" · "+d.kind));
+    b.onclick=()=>{if(d.id)return recOpen(d.id);RC.makeDish=d.name;RC.makeCuisine=d.cuisine;RC.makeOpen=true;const f=$("rc-make"),i=$("rc-dish");f.open=true;i.value=d.name;
+      $("rc-make-note").textContent="目录里的介绍："+d.note+"。点“现写这道菜”开始。";f.scrollIntoView({block:"start"});$("rc-go").focus()};sec.append(b)}
+  const shown=offset+j.dishes.length;if(shown<j.total){const m=el("button","ghost rnames-more","再显示 "+Math.min(60,j.total-shown)+" 个菜名");m.type="button";m.onclick=()=>recNames(sec,shown);sec.append(m)}}
 function recDetail(out){const st=RC.open;
   if(!st.r){out.append(el("p","hint","正在打开…"));api("/api/recipe?"+qs({id:st.id})).then(x=>x.json()).then(r=>{st.r=r;
       if(st.want)for(const it of r.items)if(it.role=="主料"&&st.want[it.name]&&it.scaling!="定"){st.f=st.want[it.name]/it.grams;st.from=it.name;break}
@@ -2086,7 +2103,7 @@ const BI_TEXT=[[/已复制|已保存|^✓/,"check"],[/动起来/,"play"],[/现�
   [/从头开始教我/,"play"],[/讲给我听|讲这个|让 AI|讲“/,"chat"],[/实验/,"flask"],[/翻译/,"translate"],[/代码/,"code"],[/今天/,"calendar"],[/饮食|食谱/,"food"],[/动作库/,"grid"],[/训练|动作库/,"dumbbell"],
   [/部位/,"target"],[/体重|记录/,"chart"],[/计算依据/,"calc"],[/规划|路线/,"map"],[/计划|安排|^周[一二三四五六日]$/,"calendar"],[/原文/,"eye"],[/位置/,"move"],[/镜像/,"flip"],[/密钥/,"key"],
   [/自检/,"shield"],[/打开下载|下载页|打开/,"link"],[/继续|下一步|去更新|发送/,"arrow"],[/开始/,"play"]];
-function biPick(b){if(BI_ID[b.id])return BI_ID[b.id];if(b.classList.contains("rcard"))return"food";const t=b.textContent.trim();for(const[re,name]of BI_TEXT)if(re.test(t))return name;
+function biPick(b){if(BI_ID[b.id])return BI_ID[b.id];if(b.classList.contains("rcard")||b.classList.contains("rname"))return"food";const t=b.textContent.trim();for(const[re,name]of BI_TEXT)if(re.test(t))return name;
   if(b.dataset.law||b.closest("#lab-laws"))return"book";if(b.closest(".stage"))return"cap";if(b.closest(".lab-scenes,#lab-actions"))return"flask";if(b.closest(".updnotes"))return"dot";
   if(b.tagName=="A")return"link";if(b.closest(".pcard,.law"))return"book";return"dot"}
 const BI_SVG=name=>{const tmp=document.createElement("span");tmp.innerHTML='<svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+BI[name]+'</svg>';tmp.firstChild.dataset.bi=name;return tmp.firstChild};
