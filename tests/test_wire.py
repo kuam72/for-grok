@@ -686,3 +686,25 @@ def test_doubao_voice_call_through_the_bridge(monkeypatch, tmp_path):
             return json.loads(await asyncio.wait_for(ws.recv(), 5))
 
     assert "空格" in asyncio.run(bad_page())["error"]["message"]
+
+
+def test_exercise_drawing_is_served_to_the_page_only(monkeypatch):
+    import threading, urllib.error, urllib.request
+    from http.server import ThreadingHTTPServer
+    from urllib.parse import quote
+    from fanyi import server
+
+    for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy"):
+        monkeypatch.delenv(v, raising=False)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}/api/figure?name="
+    try:
+        r = urllib.request.urlopen(base + quote("俯卧撑") + "&k=" + server.TOKEN)     # the way an <img> asks for it
+        body = r.read().decode("utf-8")
+        assert r.headers["Content-Type"].startswith("image/svg+xml") and body.startswith("<svg") and "起始" in body
+        for bad in (base + quote("俯卧撑") + "&k=wrong", base + quote("没有这个动作") + "&k=" + server.TOKEN):
+            with pytest.raises(urllib.error.HTTPError):
+                urllib.request.urlopen(bad)
+    finally:
+        httpd.shutdown()

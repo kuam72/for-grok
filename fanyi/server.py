@@ -220,10 +220,11 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/products":
             return self._json({"products": products.as_dicts()})
         if url.path == "/api/fitness":
-            from . import training
+            from . import figures, standards, training
 
             return self._json({"activity": list(fitness.ACTIVITY), "limits": fitness.LIMITS, "levels": fitness.LEVELS, "places": training.PLACES,
-                               "focus": training.FOCUS, "avoid": list(__import__("fanyi.menus", fromlist=["AVOID"]).AVOID), "library": training.library(), "knowledge": training.knowledge(), "rules": training.RULES})
+                               "focus": training.FOCUS, "avoid": list(__import__("fanyi.menus", fromlist=["AVOID"]).AVOID), "library": training.library(), "knowledge": training.knowledge(), "rules": training.RULES,
+                               "figures": figures.names(), "standards": standards.STANDARD})
         if url.path == "/api/laws":
             return self._json({"fields": laws.FIELDS, "laws": laws.as_dicts(), "info": laws.field_info()})
         if url.path == "/api/study":
@@ -239,6 +240,19 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(update.check())
         if url.path == "/api/backup":                     # everything the settings file holds, for the user's own backup
             return self._json({"config": config.migrate(config.load())})
+        if url.path == "/api/figure":                     # the drawing of one exercise: where it starts and where it ends
+            from . import figures
+
+            data = figures.svg((q.get("name") or [""])[0], narrow=bool((q.get("narrow") or [""])[0])).encode("utf-8")
+            if not data:
+                return self.send_error(404)
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+            self.send_header("Cache-Control", "private, max-age=86400")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            return self.wfile.write(data)
         if url.path.startswith("/api/download/"):
             path = DOWNLOADS.get(url.path.rsplit("/", 1)[-1])
             if not path or not path.is_file():

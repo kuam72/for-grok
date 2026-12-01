@@ -565,3 +565,55 @@ def test_one_press_check_of_every_job(monkeypatch, tmp_path):
     finally:
         srv.shutdown()
 
+
+
+def test_every_exercise_has_a_drawing_that_fits_the_picture():
+    import re
+
+    from fanyi import figures, training
+
+    names = [m["name"] for m in training.MOVES] + [w[0] for w in training.WARMUP + training.STRETCH]      # everything a day's plan can list
+    assert set(names) == set(figures.FIGURES), set(names) ^ set(figures.FIGURES)
+    assert set(figures.SAME.values()) <= set(figures.FIGURES) and figures.svg("快走").startswith("<svg")
+    assert figures.svg("没有这个动作") == ""
+    for name in names:
+        s = figures.svg(name)
+        assert s.startswith("<svg") and s.endswith("</svg>") and "nan" not in s.lower() and "<script" not in s
+        x0, y0, w, h = map(float, re.search(r'viewBox="([^"]+)"', s).group(1).split())
+        body = re.sub(r'<path class="ar"[^>]*>', "", s[s.index("</style>"):])       # without the arrows between the positions
+        w = w / 3                                                           # each position is drawn in its own third
+        xs, ys = [], []
+        for x, y in re.findall(r"(-?[\d.]+),(-?[\d.]+)", body):          # every point of every shape
+            xs.append(float(x)), ys.append(float(y))
+        xs += [float(v) for v in re.findall(r'\b(?:x1|x2|cx|x)="(-?[\d.]+)"', body)]
+        ys += [float(v) for v in re.findall(r'\b(?:y1|y2|cy|y)="(-?[\d.]+)"', body)]
+        assert min(xs) >= 1 and max(xs) <= w - 1 and min(ys) >= y0 + 1 and max(ys) <= y0 + h, (name, min(xs), max(xs), min(ys), max(ys))
+        # start, halfway, end: three different positions, or a single one when nothing moves
+        f = figures.frames(name)
+        assert len(f) in (1, 3) and (len(f) == 1 or (f[0] != f[1] != f[2] and f[0] != f[2])), name
+        assert body.count('class="n"') == (3 if len(f) == 3 else 0)
+        assert figures.muscles(name) <= {"chest", "back", "shoulder", "upperarm", "arm", "abs", "glute", "thigh", "calf", "legs"}, name
+        assert 'class="m"' in s, name                                    # the working muscles are coloured in every drawing
+    # on a narrow screen someone who lies down gets one row for each position; someone who stands stays three across
+    for name, rows in (("俯卧撑", True), ("臀桥", True), ("深蹲", False), ("哑铃侧平举", False)):
+        x0, y0, w, h = map(float, re.search(r'viewBox="([^"]+)"', figures.svg(name, narrow=True)).group(1).split())
+        assert (h > w) == rows, name
+    # halfway really is halfway: in a squat the knee has bent half of what it bends in the end
+    a, m, b = figures.frames("深蹲")
+    assert abs(m["src"]["leg"][0] - (a["src"]["leg"][0] + b["src"]["leg"][0]) / 2) < 1e-6
+    # an angle goes the short way round: a forearm that swings behind the head does not pass through the body
+    assert abs(figures._turn(88, -125, 0.5) - 161.5) < 1e-6
+
+
+def test_every_exercise_says_what_counts_as_standard():
+    from fanyi import standards, training
+
+    names = [m["name"] for m in training.MOVES] + [w[0] for w in training.WARMUP + training.STRETCH]
+    assert set(standards.STANDARD) == set(names), set(standards.STANDARD) ^ set(names)
+    for name, d in standards.STANDARD.items():
+        assert set(d) == {"checks", "middle", "tempo", "feel"}, name
+        assert 3 <= len(d["checks"]) <= 4 and all(c.strip() and len(c) <= 36 for c in d["checks"]), name
+        for k in ("middle", "tempo", "feel"):
+            assert d[k].strip() and len(d[k]) <= 52 and not d[k].endswith("。"), (name, k)
+        text = "".join(d["checks"]) + d["middle"] + d["tempo"] + d["feel"]
+        assert "憋气" not in text.replace("不要憋气", "").replace("不憋气", "").replace("别憋气", ""), name      # nobody is told to hold their breath
