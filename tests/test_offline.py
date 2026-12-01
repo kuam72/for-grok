@@ -851,3 +851,49 @@ def test_every_exercise_says_what_counts_as_standard():
             assert d[k].strip() and len(d[k]) <= 52 and not d[k].endswith("。"), (name, k)
         text = "".join(d["checks"]) + d["middle"] + d["tempo"] + d["feel"]
         assert "憋气" not in text.replace("不要憋气", "").replace("不憋气", "").replace("别憋气", ""), name      # nobody is told to hold their breath
+
+
+def test_recipes_are_precise_and_follow_the_cook():
+    """Every recipe gives every ingredient in grams and uses each of them in its steps; the steps carry no numbers
+    of their own, so that the amounts can follow the number of people or the weight of a main ingredient."""
+    import re
+
+    from fanyi import menus, recipes
+    from fanyi.foodtable import FOOD
+
+    assert recipes.problems() == []
+    sets = [recipes.group(r) for r in recipes.RECIPES.values()]
+    assert sets.count("减脂") >= 85 and sets.count("日常") >= 300
+    assert len({r["cuisine"] for r in recipes.RECIPES.values()}) >= 30 and all(r["cuisine"] in recipes.CUISINES for r in recipes.RECIPES.values())
+    # the food table: energy agrees with protein, fat and carbohydrate for ordinary foods (not for spirits, spices, dried fungi)
+    for name, (kcal, prot, fat, carb) in FOOD.items():
+        if kcal >= 60 and not re.search(r"酒|味醂|粉$|碎$|粒$|（干）|香|花椒|八角|桂皮|丁香|小豆蔻|茴香|干辣椒|枸杞|酵母|牛至|罗望子|咖啡|可可|海带|紫菜", name):
+            assert abs(4 * prot + 9 * fat + 4 * carb - kcal) <= max(30, 0.2 * kcal), name
+    # the dishes for losing weight keep to their rules, by this app's own arithmetic
+    for k, r in recipes.RECIPES.items():
+        n = recipes.nutrition(r)
+        assert 20 <= n["kcal"] <= 1100 and n["salt"] <= 5, (k, n)
+        if recipes.group(r) == "减脂":
+            assert n["oil"] <= 8 and n["kcal"] <= 600 and n["salt"] <= 2.2, (k, n)
+            assert r["kind"] != "主菜" or n["protein"] >= 18, (k, n)
+    # every cooked dish the weekly menu names has a recipe, and the one for losing weight is the one found
+    dishes = {part for day in menus.WEEK for meal in day.values() for part in re.split("[、，]", meal["dish"])}
+    cooked = {d for d in dishes if not re.search(r"^(苹果|橙子|香蕉|米饭|馒头|牛奶|豆浆|番茄|青菜|鸡蛋|全麦面包|无糖酸奶|一小把坚果|坚果|煎蛋|蒸土豆)$", d)}
+    assert all(recipes.find(d).startswith("减脂") for d in cooked), sorted(d for d in cooked if not recipes.find(d).startswith("减脂"))
+    assert recipes.find("没有这道菜") == ""
+    # twice the dish: food and sauces twice, oil in the pan and whole spices less than twice, blanching water as it was
+    r = recipes.RECIPES["中国·川菜/宫保鸡丁"]
+    one, two = recipes.made(r, 1), recipes.made(r, 2)
+    for a, b in zip(one["items"], two["items"]):
+        want = a["grams"] if a["scaling"] == "定" else a["grams"] * 2 ** recipes.SLOW if a["scaling"] == "缓" else a["grams"] * 2
+        assert abs(b["grams"] - want) < 1e-9
+    assert two["people"] == 2 * one["people"] and any(i["scaling"] == "缓" for i in one["items"])
+    assert all("{" not in s and "}" not in s for s in two["steps"]) and one["steps"] != two["steps"]
+    assert recipes.scale(1000, 3, "定") == 1000 and recipes.show(2.5) == "2.5" and recipes.show(12.4) == "12" and recipes.show(238) == "240" and recipes.show(0.1) == "0.5"
+    # of deep-frying oil about a tenth is eaten, so a fried dish does not come out at thousands of kilocalories
+    fried = [r for r in recipes.RECIPES.values() if any(len(i) > 3 and i[3] == "定" and i[0] == "烹调油" and i[1] >= 300 for i in r["items"])]
+    assert fried and all(recipes.nutrition(r)["kcal"] < 900 for r in fried)
+    # a main dish is offered a staple and a vegetable from its own part of the world
+    full = recipes.full("中国·川菜/宫保鸡丁")
+    assert {x["kind"] for x in full["pairs"]} >= {"主食", "蔬菜"} and all(x["id"] in recipes.RECIPES for x in full["pairs"]) and recipes.full("nothing") is None
+    assert len(recipes.summaries()) == len(recipes.RECIPES)

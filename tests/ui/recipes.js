@@ -1,0 +1,46 @@
+// The recipes on the health page: two sets, search, a dish opened; more people or more of a main ingredient changes
+// every amount in the list and in the steps (oil more slowly, blanching water not at all); steps can be ticked and
+// timed; the weekly menu leads to the recipe of each dish in the amounts of that meal.
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8' } }); const errs = []; let good = 0, all = 0;
+  const say = (name, ok, more) => { all++; if (ok) good++; else console.log('WRONG', name, more === undefined ? '' : JSON.stringify(more)); };
+  for (const [name, vp] of [['desk', { width: 1366, height: 850 }], ['phone', { width: 393, height: 852 }]]) {
+    const cx = await b.newContext({ viewport: vp, isMobile: name === 'phone', hasTouch: name === 'phone', colorScheme: name === 'phone' ? 'dark' : 'light' }); const p = await cx.newPage(); p.on('pageerror', e => errs.push(name + ': ' + e.message.slice(0, 200)));
+    await p.goto('http://127.0.0.1:8765/'); await p.waitForFunction(() => window.LAB && ST.version && ST.routes);
+    await p.evaluate(() => { go('fit'); fitTab('recipes'); }); await p.waitForSelector('#rc-list .rcard');
+    const wide = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+    const count = async () => +(await p.$eval('#rc-count', e => e.textContent)).match(/(\d+) 道/)[1];
+    const diet = await count(); await p.click('#rc-set label:nth-of-type(2)'); await p.waitForFunction(() => picked('rc-set') === '日常'); const daily = await count();
+    say(name + ' two sets', diet >= 80 && daily >= 280, { diet, daily });
+    say(name + ' cuisines of the world', (await p.$$eval('#rc-cuisine label', e => e.map(x => x.textContent.trim()))).filter(x => /川菜|日本|意大利|泰国|墨西哥|中东|印度/.test(x)).length >= 6);
+    await p.fill('#rc-q', '鸡胸肉'); await p.waitForFunction(() => /找到/.test(document.getElementById('rc-count').textContent)); say(name + ' search by ingredient', (await count()) >= 10 && !(await wide()));
+    await p.fill('#rc-q', '宫保鸡丁'); await p.waitForFunction(() => document.querySelectorAll('#rc-list .rcard').length === 1); await p.click('#rc-list .rcard'); await p.waitForSelector('#rc-detail .rsteps li');
+    const read = () => p.evaluate(() => { const items = {}; for (const li of document.querySelectorAll('#rc-detail .ritems li')) { const inp = li.querySelector('input'); items[li.querySelector('span').textContent] = inp ? +inp.value : parseFloat(li.querySelector('i').textContent); }
+      return { people: document.getElementById('rc-people').textContent, items, amts: [...document.querySelectorAll('#rc-detail .rsteps .amt')].map(e => e.textContent), raw: /\{|\}/.test(document.querySelector('#rc-detail .rsteps').textContent), steps: document.querySelectorAll('#rc-detail .rsteps li').length }; });
+    const a = await read(), main = Object.keys(a.items)[0];
+    say(name + ' a dish: grams for everything, steps refer to them', a.steps >= 4 && !a.raw && Object.values(a.items).every(v => v > 0) && a.amts.some(t => /生抽 \d/.test(t)) && /人的量/.test(a.people), a);
+    await p.click('#rc-more'); await p.waitForFunction(was => document.getElementById('rc-people').textContent !== was, a.people); const m = await read(), k = parseFloat(m.people) / parseFloat(a.people);
+    const near = (x, y, tol) => Math.abs(x - y) <= Math.max(tol || 1, y * 0.04);
+    say(name + ' one more person: food and sauces in proportion', near(m.items[main], a.items[main] * k, 3) && near(m.items['生抽'], a.items['生抽'] * k), { k, was: a.items, now: m.items });
+    say(name + ' one more person: oil grows more slowly', m.items['烹调油'] > a.items['烹调油'] && m.items['烹调油'] < a.items['烹调油'] * k - 0.4, [a.items['烹调油'], m.items['烹调油']]);
+    say(name + ' the steps carry the new amounts', m.amts.join('|') !== a.amts.join('|') && m.amts.some(t => t === '生抽 ' + String(m.items['生抽']).replace(/\.0$/, '') + ' 克' || /生抽/.test(t)));
+    // the cook sets the weight of the main ingredient: everything follows
+    await p.fill('#rc-detail .ritems input', String(a.items[main] * 2)); await p.$eval('#rc-detail .ritems input', e => e.dispatchEvent(new Event('change', { bubbles: true })));
+    await p.waitForFunction(v => { const e = document.querySelector('#rc-detail .ritems input'); return e && +e.value === v; }, a.items[main] * 2); const d = await read();
+    say(name + ' twice the main ingredient: twice the sauce, twice the people', near(d.items['生抽'], a.items['生抽'] * 2) && near(parseFloat(d.people), parseFloat(a.people) * 2, 0.5) && /已经按/.test(await p.$eval('#rc-detail', e => e.textContent)), d);
+    // a step ticked stays ticked when the amounts change; a timer runs
+    await p.click('#rc-detail .rsteps li:first-child .tick'); const tb = await p.$('#rc-detail .rtimer'); if (tb) { await tb.click(); await p.waitForFunction(() => /还剩/.test(document.querySelector('#rc-detail .rtimer.on') ? document.querySelector('#rc-detail .rtimer.on').textContent : '')); }
+    await p.click('#rc-reset'); await p.waitForFunction(() => !document.getElementById('rc-reset'));
+    say(name + ' ticks and timers survive a change of amounts', await p.evaluate(() => document.querySelector('#rc-detail .rsteps li:first-child .tick').checked && (!document.querySelector('#rc-detail .rtimer') || !!document.querySelector('#rc-detail .rtimer.on'))));
+    say(name + ' goes with: a meal', (await p.$$('#rc-detail .rpairs button')).length >= 2 && /每人约 \d+ 千卡/.test(await p.$eval('#rc-detail .rpairs', e => e.textContent)) && !(await wide()));
+    say(name + ' pictures and videos', (await p.$$('#rc-detail .media a')).length >= 3);
+    await p.screenshot({ path: `recipe-${name}.png`, fullPage: false });
+    // from the weekly menu to the recipe, in the amounts of that meal
+    await p.click('#rc-back'); await p.waitForSelector('#rc-list');
+    await p.fill('#h-age', '30'); await p.fill('#h-height', '165'); await p.fill('#h-weight', '140'); await p.fill('#h-target', '120'); await p.click('#h-go'); await p.waitForSelector('#h-prog');
+    await p.click('#h-tabs button[data-tab=food]'); await p.waitForSelector('#h-out .mealhow button');
+    const label = await p.$eval('#h-out .mealhow button', e => e.textContent.trim()); await p.click('#h-out .mealhow button'); await p.waitForSelector('#rc-detail .rsteps li');
+    say(name + ' the menu leads to the recipe', label.includes(await p.$eval('#rc-detail h3', e => e.textContent)) && (await p.$eval('#h-tabs [aria-selected=true]', e => e.dataset.tab)) === 'recipes', label);
+    await cx.close(); }
+  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 24) console.log('recipes ok');
+  console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });

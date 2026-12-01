@@ -200,6 +200,18 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .mv>summary::-webkit-details-marker{display:none}.mv>summary::after{content:"›";margin-left:auto;color:var(--muted);transition:transform .15s}.mv[open]>summary::after{transform:rotate(90deg)}
 .mv>summary b{font-weight:600}.mv>summary .dose{color:var(--accent);font-weight:600;white-space:nowrap}.mv>summary small{color:var(--muted)}
 .mv .body{padding:0 0 12px 2px;font-size:14px;line-height:1.75}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.rlist>.hint,.rlist>.ghost{grid-column:1/-1;margin:0}
+.rcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);cursor:pointer;min-height:44px}
+.rcard b{font-size:16px}.rcard small,.rcard span{color:var(--muted);font-size:13px;line-height:1.5}.rcard:hover{border-color:var(--accent)}.rcard>.bi{display:none}
+.recipe>b{display:block;margin:14px 0 4px}.rpeople{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 6px}.rpeople b{font-size:17px;min-width:92px;text-align:center}
+.ritems{margin:10px 0 0}.ritems ul{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 18px}
+.ritems li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}.ritems li span{flex:1;min-width:0}.ritems li i{font-style:normal;color:var(--muted);white-space:nowrap}
+.ritems input{width:82px;min-width:0;padding:5px 8px;text-align:right;font-weight:600}
+.rsteps{list-style:none;margin:6px 0 10px;padding:0;counter-reset:rs}.rsteps li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);line-height:1.8;counter-increment:rs}
+.rsteps li:first-child{border-top:0}.rsteps li>div{flex:1;min-width:0}.rsteps li>div::before{content:counter(rs) "　";font-weight:700;color:var(--accent)}.rsteps .tick{margin-top:7px}
+.rsteps .amt{color:var(--accent);font-weight:700;white-space:nowrap}.rsteps li.done-row>div{color:var(--muted)}.rsteps li.done-row .amt{color:inherit}
+.rtimer{margin-top:6px}.rtimer.on{border-color:var(--accent);color:var(--accent);font-variant-numeric:tabular-nums}
+.rnote{margin:6px 0;font-size:14px;line-height:1.7}.rpairs{margin-top:12px}.rpairs>b{display:block;margin-bottom:6px}.mealhow{margin:4px 0 2px;gap:8px}
 .mv .fig{margin:2px 0 10px;max-width:620px}.mv .fig img{display:block;width:100%;height:auto;min-height:60px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}.mv .fig figcaption{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.mv .fig.under{max-width:340px}.mv .fig.film{max-width:420px}.mv .fig.film img{width:auto;max-width:100%;max-height:330px;min-width:200px}.mv .figplay{margin-top:8px}
 .mv .body>b{display:block;margin:10px 0 2px}.mv .when{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:var(--soft);border-radius:999px;padding:0 8px;margin-right:6px;line-height:1.7}
 .mv ol.steps{list-style:none;padding-left:0;counter-reset:st}.mv ol.steps li{margin:4px 0}
@@ -1413,7 +1425,7 @@ window.onLabReady=()=>{if(window.makeShow)window.makeShow();if(LAWS.length)lawsS
 
 /* health: a daily plan of meals and training, computed by the app itself */
 const FIT={lib:[],figs:new Set(),films:new Set(),std:{},know:[],rules:[],plan:null,tab:"",q:"",part:"",day:(new Date().getDay()+6)%7};
-const FIT_TABS=[["today","今天"],["food","一周饮食"],["train","一周训练"],["moves","动作库"],["parts","部位要点"],["weight","体重记录"],["basis","计算依据"]];
+const FIT_TABS=[["today","今天"],["food","一周饮食"],["recipes","食谱"],["train","一周训练"],["moves","动作库"],["parts","部位要点"],["weight","体重记录"],["basis","计算依据"]];
 const numIn=id=>{const t=$(id).value.trim().replace(/[，,]/g,".").replace(/[^\d.\-]/g,"");return t===""?NaN:parseFloat(t)};   /* "180,5" and "65公斤" are read as numbers */
 const fitUnit=()=>{const u=$("h-unit").value,k=u=="斤"?0.5:1;return{u,k,w:x=>(x/k).toFixed(k==1?1:0)+" "+u}};
 const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -1451,12 +1463,94 @@ function fitMeals(day,box,done,prefix){for(const m of day.meals){const row=el("d
     if(id){const c=el("input","tick");c.type="checkbox";c.checked=done.has(id);c.setAttribute("aria-label","吃完："+m.meal);row.classList.toggle("done-row",c.checked);
       c.onchange=()=>{c.checked?done.add(id):done.delete(id);row.classList.toggle("done-row",c.checked);save("fit.done."+dayKey(),JSON.stringify([...done]));fitProgress(done)};head.append(c)}
     head.append(el("b","",m.meal+"："+m.dish),el("small","","约 "+m.kcal+" 千卡 · 蛋白质 "+m.protein_g+" 克"));const ul=el("ul");
-    for(const i of m.items){const li=el("li","",i.food+" "+i.grams+" 克");li.append(el("span","","　"+i.about));ul.append(li)}row.append(head,ul);box.append(row)}}
+    for(const i of m.items){const li=el("li","",i.food+" "+i.grams+" 克");li.append(el("span","","　"+i.about));ul.append(li)}row.append(head,ul);
+    const how=m.dish.replace(/（.*?）/g,"").split(/[、，]/).map(x=>x.trim()).filter(x=>RC.by[x]);
+    if(how.length){const line=el("div","bar mealhow"),want={};for(const i of m.items)want[i.food.replace(/（.*?）/g,"")]=i.grams;
+      for(const x of how){const b=el("button","ghost","做法："+x);b.type="button";b.onclick=()=>recOpen(RC.by[x],want);line.append(b)}row.append(line)}
+    box.append(row)}}
 function fitBlocks(day,box,done,prefix){let n=0;for(const b of day.blocks){const h=el("div","blk",b.name+" ");h.append(el("span","","约 "+b.minutes+" 分钟"));box.append(h);if(b.note)box.append(el("p","hint",b.note));
     for(const i of b.items){const id=prefix?prefix+"x"+b.name+i.move:"";box.append(moveRow(i.move,i.dose,[i.note,i.tip].filter(Boolean).join("。"),id,done));n++}}return n}
 function fitDayBar(onpick){const bar=el("div","daybar");"一二三四五六日".split("").forEach((d,i)=>{const b=el("button","ghost",i==(new Date().getDay()+6)%7?"今天":"周"+d);b.type="button";if(i==FIT.day)b.classList.add("tell");b.onclick=()=>{FIT.day=i;onpick()};bar.append(b)});return bar}
+/* recipes: two sets (for the time of losing weight, and the world's everyday dishes). Amounts live in the list of
+   ingredients; the steps refer to them, so changing the number of people or the weight of a main ingredient changes
+   every number in every step. Oil in the pan and whole spices grow more slowly than the food; blanching water not at all. */
+const RC={list:null,by:{},set:load("rec.set")||"减脂",cuisine:"",kind:"",q:"",all:false,open:null,tick:null};
+async function recLoad(){if(RC.list)return;const j=await(await api("/api/recipes")).json();RC.cuisines=j.cuisines;RC.kinds=j.kinds;
+  for(const r of j.recipes)if(!RC.by[r.name]||r.set=="减脂")RC.by[r.name]=r.id;RC.list=j.recipes}
+const recShow=g=>{const v=g<10?Math.floor(g*2+.5)/2:g<100?Math.floor(g+.5):g<1000?Math.floor(g/5+.5)*5:Math.floor(g/10+.5)*10;return String(g>0&&v==0?.5:v)};
+const recScale=(it,f,slow)=>it.scaling=="定"?it.grams:it.scaling=="缓"?it.grams*Math.pow(f,slow):it.grams*f;
+function recOpen(id,want){RC.open={id,want:want||null,r:null,f:1,done:new Set,timers:{}};fitTab("recipes");$("h-tabs").scrollIntoView({block:"start"})}
+function recChips(id,label,values,now,pick){const box=el("div","chips bar strip");box.id=id;box.setAttribute("role","radiogroup");box.setAttribute("aria-label",label);
+  for(const[v,text]of values){const lab=el("label"),inp=el("input");inp.type="radio";inp.name=id;inp.value=v;inp.checked=v==now;inp.onchange=()=>pick(v);lab.append(inp,el("span","",text));box.append(lab)}return box}
+function recView(out){
+  if(!RC.list){out.append(el("p","hint","正在读取食谱…"));recLoad().then(()=>{if(FIT.tab=="recipes")fitTab("recipes")}).catch(e=>{out.textContent="没能读取食谱："+plain(e)});return}
+  if(RC.open)return recDetail(out);
+  const n=s=>RC.list.filter(r=>r.set==s).length,head=el("div","pcard");
+  head.append(el("h3","","食谱"),el("p","hint","每道菜精确到每一步：每样食材和调料多少克、先放什么后放什么、多大火、多久。点开以后可以改人数，或者直接改某样主料的克数，调料用量和步骤里的数字会跟着变。"));
+  head.append(recChips("rc-set","哪一套",[["减脂","减脂期吃的（"+n("减脂")+" 道）"],["日常","恢复正常饮食后 · 全球菜谱（"+n("日常")+" 道）"]],RC.set,v=>{RC.set=v;RC.cuisine=RC.kind="";RC.all=false;save("rec.set",v);fitTab("recipes")}));
+  const q=el("input");q.type="search";q.id="rc-q";q.placeholder="搜菜名或食材：如 鸡胸肉、番茄、咖喱、面";q.value=RC.q;q.setAttribute("aria-label","搜索食谱");q.style.cssText="width:100%;min-width:0;box-sizing:border-box;margin:4px 0 10px";head.append(q);
+  const inSet=RC.list.filter(r=>r.set==RC.set),cs=RC.cuisines.filter(c=>inSet.some(r=>r.cuisine==c)),ks=RC.kinds.filter(k=>inSet.some(r=>r.kind==k));
+  if(cs.length>1)head.append(recChips("rc-cuisine","菜系",[["","全部菜系"],...cs.map(c=>[c,c.replace("中国·","")])],RC.cuisine,v=>{RC.cuisine=v;RC.all=false;recList(list)}));
+  head.append(recChips("rc-kind","类别",[["","全部类别"],...ks.map(k=>[k,k])],RC.kind,v=>{RC.kind=v;RC.all=false;recList(list)}));out.append(head);
+  const list=el("div","rlist");list.id="rc-list";out.append(list);q.oninput=()=>{RC.q=q.value;RC.all=false;recList(list)};recList(list)}
+function recList(box){box.textContent="";const words=RC.q.trim().split(/\s+/).filter(Boolean);
+  const hit=RC.list.filter(r=>(words.length||r.set==RC.set)&&(!RC.cuisine||words.length||r.cuisine==RC.cuisine)&&(!RC.kind||r.kind==RC.kind)&&words.every(w=>r.name.includes(w)||r.has.includes(w)||r.cuisine.includes(w)));
+  const note=el("p","hint",(words.length?"两套里一共找到 ":"共 ")+hit.length+" 道"+(hit.length?"":"。换个词试试，或者清空搜索框。"));note.id="rc-count";box.append(note);
+  for(const r of hit.slice(0,RC.all?hit.length:48)){const b=el("button","rcard");b.type="button";b.dataset.id=r.id;
+    b.append(el("b","",r.name),el("small","",(words.length&&r.set=="减脂"?"减脂期 · ":"")+r.cuisine.replace("中国·","").replace("减脂·","")+" · "+r.kind+" · "+r.minutes+" 分钟"),el("span","",r.serves+" 人份　每人约 "+r.kcal+" 千卡　蛋白质 "+Math.round(r.protein)+" 克"));
+    b.onclick=()=>recOpen(r.id);box.append(b)}
+  if(hit.length>48&&!RC.all){const m=el("button","ghost","再显示 "+(hit.length-48)+" 道");m.type="button";m.onclick=()=>{RC.all=true;recList(box)};box.append(m)}}
+function recDetail(out){const st=RC.open;
+  if(!st.r){out.append(el("p","hint","正在打开…"));api("/api/recipe?"+qs({id:st.id})).then(x=>x.json()).then(r=>{st.r=r;
+      if(st.want)for(const it of r.items)if(it.role=="主料"&&st.want[it.name]&&it.scaling!="定"){st.f=st.want[it.name]/it.grams;st.from=it.name;break}
+      if(!st.from){const p=+load("rec.people."+r.id);if(p>0)st.f=p/r.serves}
+      if(FIT.tab=="recipes"&&RC.open===st)fitTab("recipes")}).catch(e=>{out.textContent="没能打开这道菜："+plain(e)});return}
+  const r=st.r,slow=r.slow,people=Math.round(r.serves*st.f*2)/2,amount=it=>recScale(it,st.f,slow),again=()=>{save("rec.people."+r.id,String(Math.round(r.serves*st.f*100)/100));fitTab("recipes")};
+  const back=el("button","ghost","回到食谱列表");back.type="button";back.id="rc-back";back.onclick=()=>{RC.open=null;fitTab("recipes")};out.append(back);
+  const c=el("div","pcard recipe");c.id="rc-detail";out.append(c);
+  c.append(el("h3","",r.name),el("p","hint",r.cuisine.replace("中国·","")+" · "+r.kind+" · 约 "+r.minutes+" 分钟 · 每人约 "+r.nutrition.kcal+" 千卡，蛋白质 "+r.nutrition.protein+" 克，脂肪 "+r.nutrition.fat+" 克，碳水 "+r.nutrition.carb+" 克，盐约 "+r.nutrition.salt+" 克"));
+  /* how many people */
+  const row=el("div","rpeople"),less=el("button","ghost","少 1 人"),more=el("button","ghost","多 1 人"),num=el("b","",String(people)+" 人的量");num.id="rc-people";
+  less.type=more.type="button";less.id="rc-less";more.id="rc-more";less.disabled=people<=1;more.disabled=people>=12;
+  less.onclick=()=>{st.f=Math.max(1,Math.ceil(people)-1)/r.serves;st.from="";again()};more.onclick=()=>{st.f=Math.min(12,Math.floor(people)+1)/r.serves;st.from="";again()};row.append(less,num,more);
+  if(Math.abs(st.f-1)>.01){const reset=el("button","ghost","恢复原量");reset.type="button";reset.id="rc-reset";reset.onclick=()=>{st.f=1;st.from="";again()};row.append(reset)}c.append(row);
+  c.append(el("p","hint",(st.from?"已经按 "+st.from+" "+recShow(amount(r.items.find(i=>i.name==st.from)))+" 克来换算，":"")+"原配方是 "+r.serves+" 人的量。吃的人多一个就点“多 1 人”；也可以直接改下面任何一样主料的克数，其余用量和步骤里的数字都会跟着变。"));
+  /* what goes in */
+  for(const role of["主料","配料","调料"]){const its=r.items.filter(i=>i.role==role);if(!its.length)continue;const g=el("div","ritems");g.append(el("b","",role));const ul=el("ul");
+    for(const it of its){const li=el("li");li.append(el("span","",it.name));
+      if(role=="主料"&&it.scaling!="定"){const inp=el("input");inp.type="number";inp.inputMode="decimal";inp.min="1";inp.step="any";inp.value=recShow(amount(it));inp.setAttribute("aria-label",it.name+"的克数");inp.dataset.item=it.name;
+        inp.onchange=()=>{const v=+inp.value;if(!(v>0))return again();const ratio=v/it.grams;st.f=Math.min(8,Math.max(.25,it.scaling=="缓"?Math.pow(ratio,1/slow):ratio));st.from=it.name;again()};li.append(inp,el("i","","克"))}
+      else li.append(el("i","",recShow(amount(it))+" 克"+(it.scaling=="定"?"（不随份量变）":it.scaling=="缓"&&Math.abs(st.f-1)>.01?"（不按倍数加）":"")));
+      ul.append(li)}g.append(ul);c.append(g)}
+  /* the steps, with today's amounts */
+  c.append(el("b","","一步一步做"));const ol=el("ol","rsteps");
+  r.steps.forEach((s,i)=>{const li=el("li"),tick=el("input","tick"),body=el("div");tick.type="checkbox";tick.checked=st.done.has(i);tick.setAttribute("aria-label","第 "+(i+1)+" 步做完了");li.classList.toggle("done-row",tick.checked);
+    tick.onchange=()=>{tick.checked?st.done.add(i):st.done.delete(i);li.classList.toggle("done-row",tick.checked)};
+    let last=0;const re=/\{([^{}:]+)(?::([\d.]+))?\}/g;let m;
+    while((m=re.exec(s))){if(m.index>last)body.append(s.slice(last,m.index));const it=r.items.find(x=>x.name==m[1]);
+      body.append(el("strong","amt",it?it.name+" "+recShow(recScale({grams:m[2]?+m[2]:it.grams,scaling:it.scaling},st.f,slow))+" 克":m[1]));last=re.lastIndex}
+    if(last<s.length)body.append(s.slice(last));
+    const t=s.replace(re,"").match(/(\d+(?:\.\d+)?)(?:\s*到\s*\d+(?:\.\d+)?)?\s*(小时|分钟|秒)/);
+    if(t){const secs=Math.round(+t[1]*(t[2]=="小时"?3600:t[2]=="分钟"?60:1));if(secs>=20){const tb=el("button","ghost rtimer","计时 "+t[1]+" "+t[2]);tb.type="button";tb.dataset.step=String(i);tb.dataset.label="计时 "+t[1]+" "+t[2];
+        tb.onclick=()=>{if(st.timers[i]){delete st.timers[i];tb.textContent=tb.dataset.label;tb.classList.remove("on")}else{st.timers[i]=Date.now()+secs*1000;recTick()}};body.append(el("br"),tb)}}
+    li.append(tick,body);ol.append(li)});c.append(ol);
+  if(r.more)c.append(el("p","rnote","份量变了要注意："+r.more));if(r.tips)c.append(el("p","rnote","要点："+r.tips));
+  /* what goes with it */
+  if(r.pairs.length){const p=el("div","rpairs");p.append(el("b","","搭成一餐"));const total=r.nutrition.kcal+r.pairs.reduce((a,x)=>a+x.kcal,0),prot=r.nutrition.protein+r.pairs.reduce((a,x)=>a+x.protein,0);
+    const line=el("div","bar");for(const x of r.pairs){const b=el("button","ghost","配"+x.kind+"："+x.name);b.type="button";b.onclick=()=>recOpen(x.id);line.append(b)}p.append(line);
+    p.append(el("p","hint","这几样一起吃，每人约 "+total+" 千卡，蛋白质约 "+Math.round(prot)+" 克"+(FIT.plan?"；你的计划是每天 "+FIT.plan.energy.intake+" 千卡，这一餐约占 "+Math.round(total/FIT.plan.energy.intake*100)+"%（午餐、晚餐各占三成到四成比较合适）。":"。")));c.append(p)}
+  c.append(mediaBar(r.name,"做法 步骤"));recTick()}
+function recTick(){const st=RC.open;if(!st||!st.r){clearInterval(RC.tick);RC.tick=null;return}
+  let running=false;for(const b of document.querySelectorAll("#rc-detail .rtimer")){const end=st.timers[+b.dataset.step];if(!end){if(b.classList.contains("on")){b.classList.remove("on");b.textContent=b.dataset.label}continue}
+    const left=Math.round((end-Date.now())/1000);
+    if(left<=0){delete st.timers[+b.dataset.step];b.classList.remove("on");b.textContent="时间到 ✓ 再"+b.dataset.label;
+      try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.25;o.start();o.stop(a.currentTime+1)}catch(e){}
+      try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+    else{running=true;b.classList.add("on");b.textContent="还剩 "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0")+"（点一下停止）"}}
+  if(running&&!RC.tick)RC.tick=setInterval(recTick,500);if(!running&&RC.tick){clearInterval(RC.tick);RC.tick=null}}
 function fitTab(name){FIT.tab=name;save("fit.tab",name);for(const b of $("h-tabs").children)b.setAttribute("aria-selected",b.dataset.tab==name);
   const out=$("h-out"),p=FIT.plan,{u,k,w}=fitUnit();out.textContent="";let done=new Set;try{done=new Set(JSON.parse(load("fit.done."+dayKey())||"[]"))}catch{}
+  if(name=="recipes")return recView(out);
   if(name=="today"){if(!p)return fitNeedPlan(out);const t=(new Date().getDay()+6)%7,key="d"+t,menu=p.menu.days[t],tr=p.programme.days[t];
     const top=el("div","pcard");top.append(el("h3","","今天 · 周"+"一二三四五六日"[t]+" · "+tr.title),el("p","hint","做完一项就在前面打勾；点动作的名字可以看做法和教学视频。"));
     const pr=el("div","prog");pr.id="h-prog";pr.dataset.day=key;pr.append(el("i"));const pt=el("p","hint");pt.id="h-prog-text";top.append(pr,pt);out.append(top);
@@ -1522,7 +1616,8 @@ async function fitGo(quiet){const st=$("h-status"),k=fitUnit().k;
   let j;try{j=await(await api("/api/fitness",{method:"POST",body:JSON.stringify(req)})).json()}catch(e){if(!quiet){st.className="err";st.textContent=plain(e)}return}
   if(j.error){if(!quiet){st.className="err";st.textContent=j.error}return}st.textContent="";FIT.plan=j.plan;save("fit.made","1");fitHead();fitTab(quiet===2?FIT.tab||"today":"today");
   if(!quiet)setTimeout(()=>{const m=document.querySelector("main");m.scrollTop+=$("h-head").getBoundingClientRect().top-m.getBoundingClientRect().top-12},0)}
-(async()=>{const j=await(await api("/api/fitness")).json();FIT.lib=j.library;FIT.figs=new Set(j.figures||[]);FIT.films=new Set(j.moving||[]);FIT.std=j.standards||{};FIT.know=j.knowledge;FIT.rules=j.rules;
+(async()=>{const j=await(await api("/api/fitness")).json();setTimeout(()=>recLoad().then(()=>{if(FIT.plan&&["today","food"].includes(FIT.tab)&&document.querySelector("section.on").id=="fit")fitTab(FIT.tab)}).catch(()=>{}),2500);   /* so that the menu can lead to each dish's recipe */
+  FIT.lib=j.library;FIT.figs=new Set(j.figures||[]);FIT.films=new Set(j.moving||[]);FIT.std=j.standards||{};FIT.know=j.knowledge;FIT.rules=j.rules;
   for(const a of j.activity)$("h-activity").append(new Option(a,a));for(const a of j.levels)$("h-level").append(new Option(a,a));for(const a of j.places)$("h-place").append(new Option(a,a));
   let saved={};try{saved=JSON.parse(load("fit.picks")||"{}")}catch{}
   const keep=()=>save("fit.picks",JSON.stringify({sex:picked("h-sex"),limits:[...document.querySelectorAll("#h-limits input:checked")].map(i=>i.value),focus:[...document.querySelectorAll("#h-focus input:checked")].map(i=>i.value),avoid:[...document.querySelectorAll("#h-avoid input:checked")].map(i=>i.value)}));
@@ -1901,19 +1996,19 @@ const BI_CHIP=[[/^全部|^不限/,"grid"],[/汽车|车辆|电动车/,"car"],[/�
   [/物理|力学|相对论|量子|科学|原子|核/,"atom"],[/外语|语言/,"translate"],[/地理|环境|地球|气象|地质/,"globe"],[/历史|文明/,"columns"],[/哲学|逻辑|思维/,"bulb"],[/艺术|审美|音乐/,"palette"],
   [/写作|文学/,"pen"],[/演讲|谈判|表达/,"mic"],[/经济|理财|金融|决策|博弈/,"coin"],[/法律/,"scales"],[/领导|管理|心理|人际|社会/,"users"],[/生物|生命|生态/,"leaf"],[/身体|健康|医学|医疗|有氧/,"heart"],
   [/专业文档/,"file"],[/营销/,"horn"],[/^男$|^女$/,"person"],[/方形/,"square"],[/横幅/,"wide"],[/竖幅/,"tall"],[/基础|进阶/,"layers"],[/腹肌|^胸$|^背$|^肩$|手臂|^臀$|^腿$/,"target"]];
-const BI_CHIPBOX=[["#h-avoid","x"],["#lab-list","flask"],["#m-list","cube"],["#h-limits","alert"],["#h-focus","target"],["#w-fields","book"],["#lab-fields","flask"],["#e-subject","cap"]];
+const BI_CHIPBOX=[["#rc-set","food"],["#rc-cuisine","globe"],["#rc-kind","grid"],["#h-avoid","x"],["#lab-list","flask"],["#m-list","cube"],["#h-limits","alert"],["#h-focus","target"],["#w-fields","book"],["#lab-fields","flask"],["#e-subject","cap"]];
 function chipPick(sp){const t=sp.textContent.trim();for(const[re,name]of BI_CHIP)if(re.test(t))return name;for(const[box,name]of BI_CHIPBOX)if(sp.closest(box))return name;return"dot"}
 const BI_ID={"t-go":"translate","f-go":"translate","i-go":"eye","g-go":"spark","x-go":"scan","x-full":"expand","a-go":"mic","l-go":"mic","k-go":"phone","l-hud":"screen","c-go":"code","s-save":"save",
   "sc-go":"shield","sc-copy":"copy","bk-out":"download","bk-in":"upload","upd2":"refresh","quit":"power","p-go":"calendar","e-go":"send","e-map":"map","e-review":"history","e-clear":"refresh",
   "lab-save":"star","lab-ask":"chat","h-go":"calendar","wk-go":"mic","t-clear":"trash","l-clear":"trash","c-clear":"trash","upd-now":"download","bk-yes":"check","upd":"refresh","newver-go":"download","newver-later":"x"};
-const BI_TEXT=[[/已复制|已保存|✓/,"check"],[/动起来/,"play"],[/三步图/,"layers"],[/复制/,"copy"],[/清空|删除/,"trash"],[/停止|结束|挂断/,"stop"],[/立即更新|下载|导出/,"download"],[/导入|上传|选择文件/,"upload"],
+const BI_TEXT=[[/已复制|已保存|^✓/,"check"],[/动起来/,"play"],[/三步图/,"layers"],[/计时|还剩|时间到/,"history"],[/^做法：|^配.+：/,"food"],[/^[少多] 1 人$/,"users"],[/恢复原量/,"refresh"],[/复制/,"copy"],[/清空|删除/,"trash"],[/停止|结束|挂断/,"stop"],[/立即更新|下载|导出/,"download"],[/导入|上传|选择文件/,"upload"],
   [/检查更新|再试一次|重新|恢复默认|换成|换一套|再打开一次/,"refresh"],[/保存/,"save"],[/确认|记下来|知道了|已经允许/,"check"],[/取消|收起|以后再说|关闭/,"x"],[/退出 fanyi/,"power"],[/退出/,"x"],[/回到/,"history"],[/再显示|更多/,"more"],
   [/全屏/,"expand"],[/字幕屏|投屏/,"screen"],[/通话/,"phone"],[/口令|录音|麦克风|语音|读出/,"mic"],[/扫描/,"scan"],[/画图讲解|画给我看/,"pen"],[/生成图片|生成/,"spark"],
   [/图片/,"img"],[/视频|抖音|YouTube/,"vid"],[/百科|例题|笔记本/,"book"],[/没听懂/,"help"],[/出题/,"quiz"],[/再深一层/,"layers"],[/整理笔记/,"notes"],[/复习/,"history"],
   [/从头开始教我/,"play"],[/讲给我听|讲这个|让 AI|讲“/,"chat"],[/实验/,"flask"],[/翻译/,"translate"],[/代码/,"code"],[/今天/,"calendar"],[/饮食|食谱/,"food"],[/动作库/,"grid"],[/训练|动作库/,"dumbbell"],
   [/部位/,"target"],[/体重|记录/,"chart"],[/计算依据/,"calc"],[/规划|路线/,"map"],[/计划|安排|^周[一二三四五六日]$/,"calendar"],[/原文/,"eye"],[/位置/,"move"],[/镜像/,"flip"],[/密钥/,"key"],
   [/自检/,"shield"],[/打开下载|下载页|打开/,"link"],[/继续|下一步|去更新|发送/,"arrow"],[/开始/,"play"]];
-function biPick(b){if(BI_ID[b.id])return BI_ID[b.id];const t=b.textContent.trim();for(const[re,name]of BI_TEXT)if(re.test(t))return name;
+function biPick(b){if(BI_ID[b.id])return BI_ID[b.id];if(b.classList.contains("rcard"))return"food";const t=b.textContent.trim();for(const[re,name]of BI_TEXT)if(re.test(t))return name;
   if(b.dataset.law||b.closest("#lab-laws"))return"book";if(b.closest(".stage"))return"cap";if(b.closest(".lab-scenes,#lab-actions"))return"flask";if(b.closest(".updnotes"))return"dot";
   if(b.tagName=="A")return"link";if(b.closest(".pcard,.law"))return"book";return"dot"}
 const BI_SVG=name=>{const tmp=document.createElement("span");tmp.innerHTML='<svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+BI[name]+'</svg>';tmp.firstChild.dataset.bi=name;return tmp.firstChild};

@@ -252,6 +252,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(update.check())
         if url.path == "/api/backup":                     # everything the settings file holds, for the user's own backup
             return self._json({"config": config.migrate(config.load())})
+        if url.path == "/api/recipes":                    # every recipe in a line: name, cuisine, kind, time, energy for one person
+            from . import recipes
+
+            return self._json({"recipes": recipes.summaries(), "cuisines": recipes.CUISINES, "kinds": recipes.KINDS})
+        if url.path == "/api/recipe":
+            from . import recipes
+
+            r = recipes.full((q.get("id") or [""])[0])
+            return self._json(r) if r else self.send_error(404)
         if url.path == "/api/figure":                     # the drawing of one exercise: where it starts and where it ends
             from . import figures
 
