@@ -41,6 +41,12 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
         const wrap = el("span", "lab-val"); wrap.append(nb, unit); row.append(sl, wrap); }
       box.append(row); }
     const acts = $("lab-actions"); acts.textContent = ""; for (const [label, fn] of lab.actions || []) { const b = el("button", "ghost", label); b.type = "button"; b.onclick = () => { fn.call(lab, vals); sync(); changed(); }; acts.append(b); }
+    /* "show me": one quantity runs through its range by itself and the picture follows, so that every experiment can be watched moving */
+    stopDemo(false); const nums = params().filter(q => typeof q[2] === "number" && typeof q[3] === "number" && q[3] > q[2]);
+    if (nums.length) { const wrap = el("span", "lab-demo"), b = el("button", "ghost", "自动演示"), sel = el("select"); b.type = "button"; b.id = "lab-demo"; sel.id = "lab-demo-k"; sel.setAttribute("aria-label", "自动演示哪个量");
+      nums.forEach(q => { const o = el("option", "", "让“" + q[1] + "”自己变"); o.value = q[0]; sel.append(o); });
+      b.onclick = () => { if (demo) stopDemo(true); else startDemo(nums.find(q => q[0] === sel.value) || nums[0], b); }; sel.onchange = () => { if (demo) { stopDemo(true); startDemo(nums.find(q => q[0] === sel.value), b); } };
+      wrap.append(b, sel); acts.append(wrap); box.addEventListener("input", () => { if (demo) stopDemo(false, true); }); }
     const reset = el("button", "ghost", "恢复默认"); reset.type = "button"; reset.onclick = () => open(lab.id, true); acts.append(reset);
     const deep = typeof LAB_DEEP !== "undefined" && LAB_DEEP[lab.id], dbox = $("lab-deep"); dbox.hidden = !deep; dbox.open = false;
     if (deep) { const body = $("lab-deep-body"); body.textContent = ""; for (const [k, title] of [["why", "公式从哪来"], ["limits", "这个模型的边界"], ["pro", "专业上怎么做"], ["make", "自己创作"]]) { const para = el("p"); para.append(el("b", "", title + "："), deep[k]); body.append(para); } }
@@ -49,6 +55,16 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
     tasks(); render(); arm(); }
   function sync() { document.querySelectorAll("#lab-params [data-k]").forEach(inp => { const v = vals[inp.dataset.k]; if (document.activeElement !== inp && String(inp.value) !== String(v)) inp.value = v; }); document.querySelectorAll("#lab-params [data-n]").forEach(inp => { const v = vals[inp.dataset.n]; if (document.activeElement !== inp) inp.value = typeof v === "number" ? +v.toPrecision(10) : v; }); }
   function changed() { render(); check(); }
+  let demo = null;
+  function startDemo(q, b) { demo = { q, b, t0: performance.now(), from: vals[q[0]], still: matchMedia("(prefers-reduced-motion: reduce)").matches }; b.textContent = "停止演示"; b.setAttribute("aria-pressed", "true");
+    if (demo.still) demo.timer = setInterval(() => demoStep(performance.now()), 900); else demo.raf = requestAnimationFrame(demoStep); }
+  function demoStep(now) { if (!demo) return; if (!$("lab").classList.contains("on")) return stopDemo(true);
+    const q = demo.q, ph = ((now - demo.t0) % 7000) / 7000, tri = ph < 0.5 ? ph * 2 : 2 - ph * 2, eased = (1 - Math.cos(Math.PI * tri)) / 2;
+    let v = q[2] + (q[3] - q[2]) * eased; if (q[4]) v = Math.round(v / q[4]) * q[4]; vals[q[0]] = labSnap(q, +v.toFixed(6)); sync(); render();   /* the tasks are not checked: watching is not doing */
+    if (!demo.still) demo.raf = requestAnimationFrame(demoStep); }
+  function stopDemo(restore, keepValue) { if (!demo) return; cancelAnimationFrame(demo.raf); clearInterval(demo.timer); const d = demo; demo = null;
+    if (d.b && d.b.isConnected) { d.b.textContent = "自动演示"; d.b.setAttribute("aria-pressed", "false"); }
+    if (restore && !keepValue) { vals[d.q[0]] = d.from; sync(); render(); } }
 
   /* ---- scenes: the ones that come with the experiment, and the user's own ---- */
   function snapshot() { const o = {}; for (const k in vals) if (k[0] !== "_" && typeof vals[k] !== "function") o[k] = vals[k]; return JSON.parse(JSON.stringify(o)); }

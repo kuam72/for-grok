@@ -162,7 +162,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .lab-num{width:92px;height:36px;text-align:right;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:15px;font-variant-numeric:tabular-nums}
 .lab-row.wide{grid-template-areas:"name name" "ctl ctl"}.lab-row.wide select,.lab-row.wide input[type=text]{grid-area:ctl;width:100%;height:42px;font-size:15px}
 .lab-savebar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.lab-savebar input{flex:1;min-width:150px;height:40px}.lab-savebar .ghost{height:40px}
-#lab-actions{margin-top:10px}#lab-actions .ghost,.lab-scenes .ghost,#lab-laws .ghost{min-height:38px;font-size:14px}
+#lab-actions{margin-top:10px}.lab-demo{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}.lab-demo select{min-height:38px;max-width:100%}#lab-actions .ghost,.lab-scenes .ghost,#lab-laws .ghost{min-height:38px;font-size:14px}
 #lab-laws .ghost{margin:0 6px 6px 0}
 .lab-note{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.65;border:1px solid var(--line);background:var(--panel)}
 .lab-note b{flex:none;font-size:12px;border-radius:999px;padding:2px 10px;margin-top:2px;background:var(--soft);color:var(--accent)}
@@ -2054,7 +2054,7 @@ function chipPick(sp){const t=sp.textContent.trim();for(const[re,name]of BI_CHIP
 const BI_ID={"t-go":"translate","f-go":"translate","i-go":"eye","g-go":"spark","x-go":"scan","x-full":"expand","a-go":"mic","l-go":"mic","k-go":"phone","l-hud":"screen","c-go":"code","s-save":"save",
   "sc-go":"shield","sc-copy":"copy","bk-out":"download","bk-in":"upload","upd2":"refresh","quit":"power","p-go":"calendar","e-go":"send","e-map":"map","e-review":"history","e-clear":"refresh",
   "lab-save":"star","lab-ask":"chat","h-go":"calendar","wk-go":"mic","t-clear":"trash","l-clear":"trash","c-clear":"trash","upd-now":"download","bk-yes":"check","upd":"refresh","newver-go":"download","newver-later":"x"};
-const BI_TEXT=[[/已复制|已保存|^✓/,"check"],[/动起来/,"play"],[/三步图/,"layers"],[/计时|还剩|时间到/,"history"],[/^做法：|^配.+：/,"food"],[/^[少多] 1 人$/,"users"],[/恢复原量/,"refresh"],[/现在录音/,"mic"],[/结束录音/,"stop"],[/复制/,"copy"],[/清空|删除/,"trash"],[/停止|结束|挂断/,"stop"],[/立即更新|下载|导出/,"download"],[/导入|上传|选择文件/,"upload"],
+const BI_TEXT=[[/已复制|已保存|^✓/,"check"],[/动起来/,"play"],[/三步图/,"layers"],[/计时|还剩|时间到/,"history"],[/^做法：|^配.+：/,"food"],[/^[少多] 1 人$/,"users"],[/恢复原量/,"refresh"],[/现在录音/,"mic"],[/结束录音/,"stop"],[/自动演示/,"play"],[/停止演示/,"stop"],[/复制/,"copy"],[/清空|删除/,"trash"],[/停止|结束|挂断/,"stop"],[/立即更新|下载|导出/,"download"],[/导入|上传|选择文件/,"upload"],
   [/检查更新|再试一次|重新|恢复默认|换成|换一套|再打开一次/,"refresh"],[/保存/,"save"],[/确认|记下来|知道了|已经允许/,"check"],[/取消|收起|以后再说|关闭/,"x"],[/退出 fanyi/,"power"],[/退出/,"x"],[/回到/,"history"],[/再显示|更多/,"more"],
   [/全屏/,"expand"],[/字幕屏|投屏/,"screen"],[/通话/,"phone"],[/口令|录音|麦克风|语音|读出/,"mic"],[/扫描/,"scan"],[/画图讲解|画给我看/,"pen"],[/生成图片|生成/,"spark"],
   [/图片/,"img"],[/视频|抖音|YouTube/,"vid"],[/百科|例题|笔记本/,"book"],[/没听懂/,"help"],[/出题/,"quiz"],[/再深一层/,"layers"],[/整理笔记/,"notes"],[/复习/,"history"],
