@@ -2016,10 +2016,11 @@ async function updInstall(box,u){
     open();return}
   if(m.restart){bar.classList.add("busy");save("upd.pending",m.latest||u.latest);note.textContent="正在安装新版本，装好后这个窗口会自动刷新，请不要关闭…";updWait(box,u)}}
 async function updWait(box,u){   /* the old copy stops, the new one answers: load the page again */
-  const t0=Date.now();let down=false;
+  const t0=Date.now();let down=false,was="";try{was=(await(await fetch("/api/hello",{cache:"no-store"})).json()).started||""}catch{}
   for(;;){await new Promise(r=>setTimeout(r,1000));
-    let ok=false,tok="";try{const r=await fetch("/?"+qs({k:TOKEN,t:Date.now()}),{cache:"no-store"});ok=r.ok;if(ok)tok=((await r.text()).match(/const TOKEN="([^"]+)"/)||[])[1]||""}catch{}
-    if(!ok)down=true;else if(down||(tok&&tok!=TOKEN)){location.reload();return}
+    let ok=false,tok="",now="";try{const r=await fetch("/?"+qs({k:TOKEN,t:Date.now()}),{cache:"no-store"});ok=r.ok;if(ok)tok=((await r.text()).match(/const TOKEN="([^"]+)"/)||[])[1]||""}catch{}
+    if(ok)try{now=(await(await fetch("/api/hello",{cache:"no-store"})).json()).started||""}catch{}
+    if(!ok)down=true;else if(down||(tok&&tok!=TOKEN)||(was&&now&&now!=was)){location.replace("/?"+qs({k:tok||TOKEN}));return}
     if(Date.now()-t0>240e3){save("upd.pending","");box.textContent="";box.append(el("span","err","等了四分钟，新版本还没有启动。"),el("p","hint","可以关掉这个窗口，重新点一下 fanyi 的图标。打开后还是旧版本的话，请手动下载安装一次。"),updLink("下载新版本",u.url||u.page));return}}}
 /* after an update the page comes back here: say whether it worked */
 function updAfter(){const want=load("upd.pending");if(!want)return;save("upd.pending","");const now=ST.version_label||ST.version;

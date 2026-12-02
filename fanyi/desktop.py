@@ -32,16 +32,40 @@ def _get(url: str, timeout: float = 1.5, headers: dict | None = None) -> str:
         return r.read().decode("utf-8", "replace")
 
 
+def token_file() -> Path:
+    from . import config
+
+    return config.config_path().parent / "session.token"
+
+
 def running() -> str:
     """Address of a copy of fanyi that is already running on this computer, or an empty string."""
+    import json
+
     for port in (PORT, PORT + 2, PORT + 4):
         url = f"http://127.0.0.1:{port}/"
         try:
-            if TITLE in _get(url)[:600]:
+            if json.loads(_get(url + "api/hello")).get("app") == "fanyi":
+                return url
+        except (OSError, ValueError, AttributeError):
+            pass
+        try:
+            if TITLE in _get(url)[:600]:              # a copy from before there was /api/hello
                 return url
         except OSError:
             continue
     return ""
+
+
+def with_token(url: str) -> str:
+    """The address the window opens: with the token from this user's own file, which the page needs."""
+    try:
+        tok = token_file().read_text(encoding="utf-8").strip()
+    except OSError:
+        return url
+    from urllib.parse import quote
+
+    return url + "?k=" + quote(tok) if tok else url
 
 
 def show(url: str) -> None:
@@ -172,7 +196,11 @@ def main(argv: list[str] | None = None) -> int:
     os.environ["FANYI_DESKTOP"] = "1"
     try:
         if argv[:1] == ["--serve"]:
+            from . import server
             from .server import serve
+
+            server.GATED = True                     # another account on this computer must not be able to open the page
+            server.TOKEN = server.kept_token(token_file())
 
             print(time.strftime("%Y-%m-%d %H:%M:%S"), "server starting")
             import threading
@@ -191,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
         if not url:
             raise RuntimeError("the server did not answer within a minute")
         if not quiet and not os.environ.get("FANYI_NO_BROWSER"):
-            show(url)
+            show(with_token(url))
         return 0
     except Exception:
         traceback.print_exc()

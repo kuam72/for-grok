@@ -17,6 +17,29 @@ from .engine import AUTO_TARGET, STYLES, Engine, Options, TranslationError
 from .formats import default_output, translate_file, translate_long_text, translate_many
 
 PAGE = Path(__file__).with_name("ui.html")
+STARTED = secrets.token_hex(6)          # changes each time the app starts: how a page or a test tells that it started again
+
+
+def kept_token(path: Path) -> str:
+    """The page token of the computer app, kept in a file only this user can read. The page itself is shut to anyone
+    without it, so another account on the same computer cannot open it and read the keys. It stays the same from one
+    start to the next, so that the window still works after the app restarts itself (an update)."""
+    try:
+        tok = path.read_text(encoding="utf-8").strip()
+        if len(tok) >= 24:
+            return tok
+    except OSError:
+        pass
+    tok = secrets.token_urlsafe(24)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(tok)
+    try:
+        path.chmod(0o600)
+    except OSError:
+        pass
+    return tok
 MAX_UPLOAD = 500 * 1024 * 1024
 TOKEN = secrets.token_urlsafe(24)
 LAN = False  # True when serving phones on the local network over HTTPS
@@ -181,8 +204,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(403)
         if os.environ.get("FANYI_SELFTEST") and url.path in ("/", "/api/state"):
             print("fanyi: request", url.path, flush=True)   # lets the simulator test tell "page never asked" from "page asked but did not draw"
+        if url.path == "/api/hello":                     # "is fanyi running here?": nothing secret, no token needed
+            return self._json({"app": "fanyi", "started": STARTED, "gated": GATED or LAN})
         if url.path == "/":
             if (LAN or GATED) and not self._authed(q):
+                if GATED and not LAN:                          # the computer app: say how to get in, in words
+                    body = ("<!doctype html><meta charset=utf-8><title>fanyi</title><body style='font:16px/1.7 sans-serif;padding:40px'>"
+                            "<h2>请从 fanyi 的图标打开</h2><p>为了不让这台电脑上的其他账户看到你的密钥，fanyi 的页面只能从它自己的图标打开。"
+                            "关掉这一页，双击桌面或开始菜单（苹果电脑在“应用程序”里）的 fanyi 图标即可。</p>").encode()
+                    self.send_response(403)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    return self.wfile.write(body)
                 return self.send_error(403, "Open the full link shown in the terminal")
             body = (PAGE.read_text(encoding="utf-8").replace("__TOKEN__", TOKEN).replace("__WSPORT__", str(WS_PORT))
                     .replace("/*__LABJS__*/", "\n".join(f.read_text(encoding="utf-8") for f in sorted(PAGE.parent.glob("lab*.js")))).encode())

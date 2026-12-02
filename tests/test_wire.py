@@ -713,7 +713,7 @@ def test_exercise_drawing_is_served_to_the_page_only(monkeypatch):
 def test_on_a_phone_the_page_itself_needs_the_token(monkeypatch):
     """Every app on a phone can reach 127.0.0.1. The page carries the token that opens the saved keys, so in the
     phone apps the page is given only to the app's own window, which knows the token; and no site may frame it."""
-    import threading, urllib.error, urllib.request
+    import json, threading, urllib.error, urllib.request
     from http.server import ThreadingHTTPServer
     from fanyi import server
 
@@ -732,6 +732,13 @@ def test_on_a_phone_the_page_itself_needs_the_token(monkeypatch):
                 urllib.request.urlopen(bad)
             assert e.value.code == 403 and server.TOKEN not in (e.value.read() or b"").decode("utf-8", "replace")
         assert server.TOKEN in urllib.request.urlopen(base + "/?k=" + server.TOKEN).read().decode("utf-8")
+        # the computer app: the page is shut too, with words saying how to get in; "is fanyi running" needs no token
+        with pytest.raises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(base + "/")
+        said = e.value.read().decode("utf-8")
+        assert e.value.code == 403 and "图标" in said and server.TOKEN not in said
+        hello = json.loads(urllib.request.urlopen(base + "/api/hello").read())
+        assert hello == {"app": "fanyi", "started": server.STARTED, "gated": True} and server.TOKEN not in json.dumps(hello)
     finally:
         httpd.shutdown()
     # a language typed with a slash does not become a folder in the name of the translated file
@@ -799,3 +806,38 @@ def test_a_dish_the_collection_lacks_is_written_checked_and_kept(llm, monkeypatc
         assert set(recipes.MINE_RECIPES) == {k, k3} and recipes.full(k)["nutrition"]["kcal"] > 300
     finally:
         recipes.MINE_RECIPES.clear()
+
+
+def test_the_computer_app_keeps_its_page_token_to_this_user(monkeypatch, tmp_path):
+    """The token that opens the computer app's page is kept in a file only its user can read, stays the same from one
+    start to the next (the window survives the app restarting itself), and the launcher opens the page with it."""
+    import os
+    import stat
+    import threading
+
+    from fanyi import desktop, server
+
+    monkeypatch.setenv("FANYI_CONFIG", str(tmp_path / "cfg" / "config.json"))
+    f = desktop.token_file()
+    assert f.parent == tmp_path / "cfg" and not f.exists()
+    a = server.kept_token(f)
+    assert len(a) >= 24 and f.read_text(encoding="utf-8") == a and server.kept_token(f) == a
+    if os.name == "posix":
+        assert stat.S_IMODE(f.stat().st_mode) == 0o600
+    f.write_text("short", encoding="utf-8")                          # a damaged file is replaced, not trusted
+    b = server.kept_token(f)
+    assert b != "short" and len(b) >= 24
+    assert desktop.with_token("http://127.0.0.1:8765/") == "http://127.0.0.1:8765/?k=" + b
+    f.unlink()
+    assert desktop.with_token("http://127.0.0.1:8765/") == "http://127.0.0.1:8765/"
+    # the launcher recognises a running copy by asking, without the token
+    monkeypatch.setattr(server, "GATED", True)
+    httpd = server.LocalServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        monkeypatch.setattr(desktop, "PORT", httpd.server_address[1])
+        for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
+            monkeypatch.delenv(v, raising=False)
+        assert desktop.running() == f"http://127.0.0.1:{httpd.server_address[1]}/"
+    finally:
+        httpd.shutdown()

@@ -87,7 +87,13 @@ jobs:
           if (-not $first.WaitForExit(120000)) { throw "the launcher did not return" }
           "first start: launcher returned $($first.ExitCode) after $([int]((Get-Date) - $t).TotalSeconds) s" | Tee-Object -FilePath $log -Append
           $ok = $false
-          try { $r = Invoke-WebRequest -Uri http://127.0.0.1:8765/ -UseBasicParsing -TimeoutSec 10; $ok = $r.Content -match '<title>fanyi' } catch { $_ | Out-String | Write-Host }
+          $tf = Join-Path $env:APPDATA "fanyi\session.token"
+          try {
+            $shut = $false; try { Invoke-WebRequest -Uri http://127.0.0.1:8765/ -UseBasicParsing -TimeoutSec 10 | Out-Null } catch { $shut = $_.Exception.Response.StatusCode.value__ -eq 403 }
+            $r = Invoke-WebRequest -Uri ("http://127.0.0.1:8765/?k=" + (Get-Content $tf -Raw).Trim()) -UseBasicParsing -TimeoutSec 10
+            $ok = $shut -and ($r.Content -match '<title>fanyi')
+            "page shut without the token: $shut; opened with the token from the user's own file: $($r.Content -match '<title>fanyi')" | Write-Host
+          } catch { $_ | Out-String | Write-Host }
           "page served by the background process: $ok" | Tee-Object -FilePath $log -Append
           $second = Start-Process -FilePath out\fanyi.exe -PassThru
           if (-not $second.WaitForExit(120000)) { throw "the second launcher did not return" }
@@ -118,7 +124,13 @@ jobs:
           $first = Start-Process -FilePath $app -PassThru
           if (-not $first.WaitForExit(120000)) { throw "the installed launcher did not return" }
           $ok = $false
-          try { $r = Invoke-WebRequest -Uri http://127.0.0.1:8765/ -UseBasicParsing -TimeoutSec 10; $ok = $r.Content -match '<title>fanyi' } catch { $_ | Out-String | Write-Host }
+          $tf = Join-Path $env:APPDATA "fanyi\session.token"
+          try {
+            $shut = $false; try { Invoke-WebRequest -Uri http://127.0.0.1:8765/ -UseBasicParsing -TimeoutSec 10 | Out-Null } catch { $shut = $_.Exception.Response.StatusCode.value__ -eq 403 }
+            $r = Invoke-WebRequest -Uri ("http://127.0.0.1:8765/?k=" + (Get-Content $tf -Raw).Trim()) -UseBasicParsing -TimeoutSec 10
+            $ok = $shut -and ($r.Content -match '<title>fanyi')
+            "page shut without the token: $shut; opened with the token from the user's own file: $($r.Content -match '<title>fanyi')" | Write-Host
+          } catch { $_ | Out-String | Write-Host }
           "installed program: started in $([int]((Get-Date) - $t).TotalSeconds) s, page served: $ok" | Tee-Object -FilePath $log -Append
           # Installing again over a running copy is what an update does.
           $again = Start-Process -FilePath out\fanyi-setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
@@ -131,8 +143,9 @@ jobs:
           Start-Sleep -Seconds 3
           $s = Start-Process -FilePath $app -PassThru
           if (-not $s.WaitForExit(120000)) { throw "the launcher did not return before the update" }
-          $token = { param($c) [regex]::Match($c, 'const TOKEN="([^"]+)"').Groups[1].Value }
-          $old = & $token (Invoke-WebRequest -Uri http://127.0.0.1:8765/ -UseBasicParsing -TimeoutSec 10).Content
+          $old = (Get-Content (Join-Path $env:APPDATA "fanyi\session.token") -Raw).Trim()
+          $hello = { (Invoke-WebRequest -Uri http://127.0.0.1:8765/api/hello -UseBasicParsing -TimeoutSec 5).Content | ConvertFrom-Json }
+          $was = (& $hello).started
           $stamp = (Get-Item $app).LastWriteTimeUtc; (Get-Item $app).LastWriteTimeUtc = $stamp.AddDays(-1)
           $t = Get-Date
           $said = (& curl.exe -s -m 600 -X POST -H "X-Fanyi-Token: $old" -d "{}" http://127.0.0.1:8765/api/update/install) -join "`n"
@@ -140,7 +153,7 @@ jobs:
           $new = ""
           for ($k = 0; $k -lt 120 -and -not $new; $k++) {
             Start-Sleep -Seconds 2
-            try { $now = & $token (Invoke-WebRequest -Uri http://127.0.0.1:8765/ -UseBasicParsing -TimeoutSec 5).Content; if ($now -and $now -ne $old) { $new = $now } } catch { }
+            try { $now = (& $hello).started; if ($now -and $now -ne $was) { $new = $now } } catch { }
           }
           $replaced = (Get-Item $app).LastWriteTimeUtc -ge $stamp
           $resumed = (Select-String -Path release-log.txt -Pattern ' 206 ' -ErrorAction SilentlyContinue | Measure-Object).Count
@@ -239,8 +252,10 @@ jobs:
           export FANYI_NO_BROWSER=1
           a=0; s=$SECONDS; "$app" || a=$?
           echo "first start: launcher returned $a after $((SECONDS - s)) s" | tee -a selftest-mac.txt
-          ok=no; curl -s --max-time 10 http://127.0.0.1:8765/ | grep -q '<title>fanyi' && ok=yes
-          echo "page served by the background process: $ok" | tee -a selftest-mac.txt
+          tf=~/.config/fanyi/session.token
+          shut=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:8765/)
+          ok=no; [ "$shut" = 403 ] && curl -s --max-time 10 "http://127.0.0.1:8765/?k=$(cat "$tf")" | grep -q '<title>fanyi' && ok=yes
+          echo "page served by the background process: $ok (without the token: $shut; file mode $(stat -f %Lp "$tf"))" | tee -a selftest-mac.txt
           b=0; "$app" || b=$?
           echo "second start found the running copy: exit code $b" | tee -a selftest-mac.txt
           pkill -f 'fanyi.app/Contents/MacOS/fanyi' || true
@@ -257,11 +272,11 @@ jobs:
           for k in $(seq 1 30); do curl -s --max-time 2 -o /dev/null http://127.0.0.1:9911/repos/x/releases/tags/desktop-latest && break; sleep 1; done
           export FANYI_RELEASE_API=http://127.0.0.1:9911
           "$app"
-          token() { curl -s --max-time 5 http://127.0.0.1:8765/ | grep -o 'const TOKEN="[^"]*"' | cut -d'"' -f2; }
-          old=$(token); before=$(stat -f %i installed/fanyi.app); s=$SECONDS
+          started() { curl -s --max-time 5 http://127.0.0.1:8765/api/hello | grep -o '"started": *"[^"]*"' | cut -d'"' -f4; }
+          old=$(cat ~/.config/fanyi/session.token); was=$(started); before=$(stat -f %i installed/fanyi.app); s=$SECONDS
           said=$(curl -s --max-time 600 -X POST -H "X-Fanyi-Token: $old" -d '{}' http://127.0.0.1:8765/api/update/install)
           handed=no; echo "$said" | grep -q '"restart": *true' && handed=yes
-          new=""; for k in $(seq 1 60); do sleep 2; now=$(token || true); if [ -n "$now" ] && [ "$now" != "$old" ]; then new=$now; break; fi; done
+          new=""; for k in $(seq 1 60); do sleep 2; now=$(started || true); if [ -n "$now" ] && [ "$now" != "$was" ]; then new=$now; break; fi; done
           after=$(stat -f %i installed/fanyi.app); swapped=no; [ "$before" != "$after" ] && swapped=yes
           again=no; [ -n "$new" ] && again=yes
           echo "update now: downloaded (resumed $(grep -c ' 206 ' release-log.txt) times after cut-offs), checked and tested: $handed; app replaced: $swapped; running again by itself: $again after $((SECONDS - s)) s" | tee -a selftest-mac.txt
