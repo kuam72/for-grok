@@ -135,6 +135,10 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .rrow small{display:block;color:var(--muted);font-size:12px}
 @media (max-width:820px),(max-height:540px){.krow{grid-template-columns:1fr auto}.krow>span:first-child{grid-column:1/-1;font-weight:600}
   .rrow{grid-template-columns:1fr 1fr}.rrow>div:first-child{grid-column:1/-1}}
+.eover{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px;margin:0 0 12px}
+.eover .bar{align-items:center;gap:10px;margin:0}.eover .hint{margin:6px 0 0}.eover details{margin-top:6px}.eover summary{cursor:pointer;color:var(--accent);font-weight:600;padding:4px 0}
+.ecourse{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:7px 0;min-height:44px;cursor:pointer;border-top:1px dashed var(--line)}
+.ecourse span{font-size:14.5px}.ecourse small{color:var(--muted);font-size:13px}.ecourse i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden;display:block}.ecourse i b{display:block;height:100%;background:var(--accent);border-radius:3px}.ecourse>.bi{display:none}
 .stage{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 14px;margin-bottom:8px}
 .stage summary{color:var(--ink);font-weight:600;font-size:15px}
 .stage p{margin:6px 0 8px;color:var(--muted);font-size:14px}
@@ -761,6 +765,7 @@ section.on{animation:rise .34s var(--ease)}
     <details id="p-orderbox" hidden><summary id="p-ordersum"></summary><div id="p-order"></div></details>
     <div id="p-day"></div>
   </div>
+  <div id="e-over" class="eover" hidden></div>
   <div class="chips bar strip" id="e-subject" role="radiogroup" aria-label="科目"></div>
   <div class="bar"><label class="field" style="flex:1;min-width:180px">具体想学什么（可不填）<input type="text" id="e-topic" placeholder="如：微积分、相对论、化学键、排序算法、搭建 AI 模型、英语口语、日语入门"></label>
     <label class="field">我的基础<select id="e-level"><option>零基础</option><option>学过一点</option><option>想深入</option><option>专业与研究</option></select></label></div>
@@ -1810,7 +1815,28 @@ $("e-clear").onclick=()=>{hush();lesson=[];lessonNow="";save(lessonKey(),"[]");s
 const making=()=>picked("e-subject")=="我想做…";
 const subjectName=()=>making()?"制作："+$("e-topic").value.trim():picked("e-subject")==FREE?"答疑（学生随时提出的问题，不属于某一门固定课程）":picked("e-subject")+($("e-topic").value.trim()?"："+$("e-topic").value.trim():"");
 let lessonNow="";
-function roadShow(){const box=$("e-road");box.textContent="";let road=null,done=[],builtin=false;setTimeout(()=>box.parentNode.classList.toggle("noroad",!box.firstChild),0);
+/* where the learner stands, over all the built-in courses: the lesson to go on with, and how much of each course is done */
+const courseDone=c=>{let d=[];try{d=JSON.parse(load((load("road.lesson."+c+".")?"doneb":"done")+".lesson."+c+".")||"[]")}catch{}const all=new Set((ST.courses[c]||[]).flatMap(s=>s.topics));return d.filter(t=>all.has(t))};
+function learnOver(){const box=$("e-over");if(!ST.courses){box.hidden=true;return}box.textContent="";
+  const rows=Object.keys(ST.courses).map(c=>{const topics=ST.courses[c].flatMap(s=>s.topics),done=courseDone(c);return{c,total:topics.length,done:done.length,next:topics.find(t=>!done.includes(t))||""}});
+  const total=rows.reduce((n,r)=>n+r.total,0),got=rows.reduce((n,r)=>n+r.done,0),begun=rows.filter(r=>r.done>0);
+  let last=null;try{last=JSON.parse(load("learn.last")||"null")}catch{}
+  if(last&&!(ST.courses[last.course]&&ST.courses[last.course].some(s=>s.topics.includes(last.lesson))))last=null;
+  const row=last&&rows.find(r=>r.c==last.course),finished=last&&courseDone(last.course).includes(last.lesson);
+  const to=last?(finished?(row.next?{course:last.course,lesson:row.next,word:"上一节学完了，下一节"}:null):{course:last.course,lesson:last.lesson,word:"接着上次学"}):null;
+  if(!to&&!got){box.hidden=true;return}box.hidden=false;
+  const line=el("div","bar");
+  if(to){const b=el("button","primary",to.word+"："+to.course+" · "+to.lesson);b.type="button";b.id="e-resume";
+    b.onclick=()=>{const r=document.querySelector('#e-subject input[value="'+to.course+'"]');if(!r)return;r.checked=true;$("e-topic").value="";save("learn.subject",to.course);lessonSwitch();
+      const st=ST.courses[to.course].findIndex(s=>s.topics.includes(to.lesson));lessonNow=to.lesson;save("now."+lessonKey(),lessonNow);save("learn.last",JSON.stringify({course:to.course,lesson:to.lesson}));roadShow();
+      if(lesson.length&&!finished){chatIntoView();$("e-in").focus()}else lessonSay("请教我这一节："+to.lesson+"（第 "+(st+1)+" 阶段“"+ST.courses[to.course][st].title+"”）。")};line.append(b)}
+  box.append(line,el("p","hint","全部内置课程已掌握 "+got+" / "+total+" 节"+(begun.length?"，开始学了 "+begun.length+" 门课。":"。")+"一节课要老师确认你答对了题才算掌握。"));
+  if(begun.length){const d=el("details"),sm=el("summary","","每门课学到哪了");d.id="e-courses";d.append(sm);
+    for(const r of begun.sort((a,b)=>b.done/b.total-a.done/a.total)){const b=el("button","ecourse"),bar=document.createElement("i"),fill=document.createElement("b");b.type="button";fill.style.width=Math.round(r.done/r.total*100)+"%";bar.append(fill);
+      b.append(el("span","",r.c),el("small","",r.done+" / "+r.total+" 节"+(r.next?"　下一节："+r.next:"　全部学完")),bar);
+      b.onclick=()=>{const x=document.querySelector('#e-subject input[value="'+r.c+'"]');if(!x)return;x.checked=true;$("e-topic").value="";save("learn.subject",r.c);lessonSwitch();$("e-road").scrollIntoView({block:"nearest"})};d.append(b)}
+    box.append(d)}}
+function roadShow(){learnOver();const box=$("e-road");box.textContent="";let road=null,done=[],builtin=false;setTimeout(()=>box.parentNode.classList.toggle("noroad",!box.firstChild),0);
   try{road=JSON.parse(load("road."+lessonKey())||"null");done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}
   if(!road&&ST.courses&&ST.courses[picked("e-subject")]&&(!$("e-topic").value.trim()||picked("e-subject")=="外语")){road=ST.courses[picked("e-subject")];builtin=true}   /* 外语 keeps its built-in route whatever language is typed */
   $("e-map").textContent=making()?"规划怎么做：要学什么、用什么、每一步":builtin?"换成按我的情况生成的路线":"生成学习路线（从零到顶尖）";
@@ -1827,7 +1853,7 @@ function roadShow(){const box=$("e-road");box.textContent="";let road=null,done=
     const g=document.createElement("p");g.textContent=st.goal;d.append(sm,g);
     for(const t of st.topics){const b=document.createElement("button");b.className="ghost"+(done.includes(t)?" done":"");b.textContent=(done.includes(t)?"✓ ":"")+t;
       if(t==lessonNow&&!done.includes(t)){b.textContent="● "+t;b.style.borderColor="var(--accent)"}
-      b.onclick=()=>{lessonNow=t;save("now."+lessonKey(),lessonNow);roadShow();
+      b.onclick=()=>{lessonNow=t;save("now."+lessonKey(),lessonNow);if(builtin)save("learn.last",JSON.stringify({course:picked("e-subject"),lesson:t}));roadShow();
         lessonSay(making()?"请详细教我这一项，精确到每一个操作，并告诉我怎样检查做对了："+t+"（“"+st.title+"”）。":"请教我这一节："+t+"（第 "+(i+1)+" 阶段“"+st.title+"”）。")};d.append(b)}
     box.append(d)})}
 $("e-map").onclick=async()=>{const b=$("e-map"),st=$("e-mapst");b.disabled=true;st.className="hint";st.textContent="正在规划…";
@@ -1843,7 +1869,7 @@ $("e-subject").onchange=lessonSwitch;$("e-topic").onchange=lessonSwitch;lessonSw
 /* study plan: order of courses and a timetable for each day, computed by the app */
 const planState=()=>{try{return JSON.parse(load("plan")||"null")}catch{return null}};
 function openLesson(course,lessonName,prompt){const r=document.querySelector('#e-subject input[value="'+course+'"]');if(!r)return;r.checked=true;$("e-topic").value="";lessonSwitch();
-  if(lessonName){lessonNow=lessonName;save("now."+lessonKey(),lessonNow);roadShow()}lessonSay(prompt)}
+  if(lessonName){lessonNow=lessonName;save("now."+lessonKey(),lessonNow);if(ST.courses&&ST.courses[course])save("learn.last",JSON.stringify({course,lesson:lessonName}));roadShow()}lessonSay(prompt)}
 function exampleBox(course,lesson,x){const b=el("div","ex"),d=document.createElement("details"),su=document.createElement("summary"),ol=document.createElement("ol");
   b.append(el("b","","例题 · "+lesson),el("p","",x.q));su.textContent="我做完了，展开看解答";for(const st of x.steps)ol.append(el("li","",st));
   d.append(su,ol,el("p","ans","答案："+x.a),el("small","",x.checked?"这道题的数字已经由程序重新算过一遍。":"这是一道分析题，答案是示范，你的说法不同但理由站得住也算对。"));
@@ -2100,14 +2126,14 @@ function chipPick(sp){const t=sp.textContent.trim();for(const[re,name]of BI_CHIP
 const BI_ID={"t-go":"translate","f-go":"translate","i-go":"eye","g-go":"spark","x-go":"scan","x-full":"expand","a-go":"mic","l-go":"mic","k-go":"phone","l-hud":"screen","c-go":"code","s-save":"save",
   "sc-go":"shield","sc-copy":"copy","bk-out":"download","bk-in":"upload","upd2":"refresh","quit":"power","p-go":"calendar","e-go":"send","e-map":"map","e-review":"history","e-clear":"refresh",
   "lab-save":"star","lab-ask":"chat","h-go":"calendar","wk-go":"mic","t-clear":"trash","l-clear":"trash","c-clear":"trash","upd-now":"download","bk-yes":"check","upd":"refresh","newver-go":"download","newver-later":"x"};
-const BI_TEXT=[[/已复制|已保存|^✓/,"check"],[/动起来/,"play"],[/现写/,"pen"],[/三步图/,"layers"],[/计时|还剩|时间到/,"history"],[/^做法：|^配.+：/,"food"],[/^[少多] 1 人$/,"users"],[/恢复原量/,"refresh"],[/现在录音/,"mic"],[/结束录音/,"stop"],[/自动演示/,"play"],[/停止演示/,"stop"],[/复制/,"copy"],[/清空|删除/,"trash"],[/停止|结束|挂断/,"stop"],[/立即更新|下载|导出/,"download"],[/导入|上传|选择文件/,"upload"],
+const BI_TEXT=[[/已复制|已保存|^✓/,"check"],[/动起来/,"play"],[/现写/,"pen"],[/^接着上次学|下一节：/,"play"],[/三步图/,"layers"],[/计时|还剩|时间到/,"history"],[/^做法：|^配.+：/,"food"],[/^[少多] 1 人$/,"users"],[/恢复原量/,"refresh"],[/现在录音/,"mic"],[/结束录音/,"stop"],[/自动演示/,"play"],[/停止演示/,"stop"],[/复制/,"copy"],[/清空|删除/,"trash"],[/停止|结束|挂断/,"stop"],[/立即更新|下载|导出/,"download"],[/导入|上传|选择文件/,"upload"],
   [/检查更新|再试一次|重新|恢复默认|换成|换一套|再打开一次/,"refresh"],[/保存/,"save"],[/确认|记下来|知道了|已经允许/,"check"],[/取消|收起|以后再说|关闭/,"x"],[/退出 fanyi/,"power"],[/退出/,"x"],[/回到/,"history"],[/再显示|更多/,"more"],
   [/全屏/,"expand"],[/字幕屏|投屏/,"screen"],[/通话/,"phone"],[/口令|录音|麦克风|语音|读出/,"mic"],[/扫描/,"scan"],[/画图讲解|画给我看/,"pen"],[/生成图片|生成/,"spark"],
   [/图片/,"img"],[/视频|抖音|YouTube/,"vid"],[/百科|例题|笔记本/,"book"],[/没听懂/,"help"],[/出题/,"quiz"],[/再深一层/,"layers"],[/整理笔记/,"notes"],[/复习/,"history"],
   [/从头开始教我/,"play"],[/讲给我听|讲这个|让 AI|讲“/,"chat"],[/实验/,"flask"],[/翻译/,"translate"],[/代码/,"code"],[/今天/,"calendar"],[/饮食|食谱/,"food"],[/动作库/,"grid"],[/训练|动作库/,"dumbbell"],
   [/部位/,"target"],[/体重|记录/,"chart"],[/计算依据/,"calc"],[/规划|路线/,"map"],[/计划|安排|^周[一二三四五六日]$/,"calendar"],[/原文/,"eye"],[/位置/,"move"],[/镜像/,"flip"],[/密钥/,"key"],
   [/自检/,"shield"],[/打开下载|下载页|打开/,"link"],[/继续|下一步|去更新|发送/,"arrow"],[/开始/,"play"]];
-function biPick(b){if(BI_ID[b.id])return BI_ID[b.id];if(b.classList.contains("rcard")||b.classList.contains("rname"))return"food";const t=b.textContent.trim();for(const[re,name]of BI_TEXT)if(re.test(t))return name;
+function biPick(b){if(BI_ID[b.id])return BI_ID[b.id];if(b.classList.contains("rcard")||b.classList.contains("rname"))return"food";if(b.classList.contains("ecourse"))return"book";const t=b.textContent.trim();for(const[re,name]of BI_TEXT)if(re.test(t))return name;
   if(b.dataset.law||b.closest("#lab-laws"))return"book";if(b.closest(".stage"))return"cap";if(b.closest(".lab-scenes,#lab-actions"))return"flask";if(b.closest(".updnotes"))return"dot";
   if(b.tagName=="A")return"link";if(b.closest(".pcard,.law"))return"book";return"dot"}
 const BI_SVG=name=>{const tmp=document.createElement("span");tmp.innerHTML='<svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+BI[name]+'</svg>';tmp.firstChild.dataset.bi=name;return tmp.firstChild};

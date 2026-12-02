@@ -65,6 +65,7 @@ if [ "$what" = sizes ] || [ "$what" = all ]; then
   check "replies, rows of choices, banner" "polish ok"          -- node "$here/polish.js"
   check "recipes that follow the cook"  "recipes ok"           -- node "$here/recipes.js"
   check "lab show-me, record now, key links" "lab demo ok"      -- node "$here/labdemo.js"
+  check "where the learner stands"    "learn overview ok"      -- node "$here/learnover.js"
 fi
 if [ "$what" = click-desk ] || [ "$what" = all ]; then
   check "every control clicked, computer" "0 个有情况" -- node "$here/clickall.js" desk
