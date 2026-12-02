@@ -645,7 +645,14 @@ def test_daily_plan_of_meals_and_training():
             assert w["avoid"] == avoid and not {i["food"] for d in w["days"] for m in d["meals"] for i in m["items"]} & gone, (avoid, mode)
             assert all(abs(d["kcal"] - kcal) <= 0.06 * kcal and d["protein_g"] >= 0.93 * protein for d in w["days"]), (avoid, mode, [(d["kcal"], d["protein_g"]) for d in w["days"]])
             assert all(i["grams"] <= 300 for d in w["days"] for m in d["meals"] for i in m["items"] if "豆腐" in i["food"]), (avoid, mode)
-            assert any("换成" in m["dish"] or "不放" in m["dish"] for d in w["days"] for m in d["meals"])
+            said = any("换成" in m["dish"] or "不放" in m["dish"] for d in w["days"] for m in d["meals"])
+            assert said or avoid == ["所有肉类（吃素）"]                # the meatless week has dishes of its own: nothing to replace
+            if "所有肉类（吃素）" in avoid:                           # ... real ones: no meat dish with the meat taken out, and two bean foods in most meals
+                names = "".join(m["dish"] for d in w["days"] for m in d["meals"])
+                assert not re.search(r"鸡胸|鸡丝|牛肉|肉片|虾|鱼|鸡肉", names) and "B12" in w["note"], names
+                beans = [sum(1 for i in m["items"] if re.search(r"豆腐|千张|腐竹|毛豆|鹰嘴豆|扁豆", i["food"])) for d in w["days"] for m in d["meals"][1:3]]
+                assert min(beans) >= 1 and sum(b >= 2 for b in beans) >= 8, beans
+                assert len({m["dish"].split("（")[0] for d in w["days"] for m in d["meals"][1:3]}) == 14
     assert all(f in menus.FOODS for foods in menus.AVOID.values() for f in foods) and all(f in menus.FOODS for v in menus.INSTEAD.values() for f in v)
     assert menus.picture("鸡蛋", 100) == "2 个" and menus.picture("米饭（熟）", 150) == "约 1 小碗" and menus.picture("北豆腐", 200) == "约半盒"
 
@@ -877,7 +884,7 @@ def test_recipes_are_precise_and_follow_the_cook():
             assert n["oil"] <= 8 and n["kcal"] <= 600 and n["salt"] <= 2.2, (k, n)
             assert r["kind"] != "主菜" or n["protein"] >= 18, (k, n)
     # every cooked dish the weekly menu names has a recipe, and the one for losing weight is the one found
-    dishes = {part for day in menus.WEEK for meal in day.values() for part in re.split("[、，]", meal["dish"])}
+    dishes = {part for day in menus.WEEK + menus.WEEK_VEG for meal in day.values() for part in re.split("[、，]", meal["dish"])}
     cooked = {d for d in dishes if not re.search(r"^(苹果|橙子|香蕉|米饭|馒头|牛奶|豆浆|番茄|青菜|鸡蛋|全麦面包|无糖酸奶|一小把坚果|坚果|煎蛋|蒸土豆)$", d)}
     assert all(recipes.find(d).startswith("减脂") for d in cooked), sorted(d for d in cooked if not recipes.find(d).startswith("减脂"))
     assert recipes.find("没有这道菜") == ""

@@ -1496,7 +1496,7 @@ function fitMeals(day,box,done,prefix){for(const m of day.meals){const row=el("d
 /* the way from a meal to the recipe of each of its dishes, in the amounts of that meal; added in place once the recipes are known */
 function mealHow(row){const m=row._meal;if(!m||!RC.list||row.querySelector(".mealhow"))return;
   const how=m.dish.replace(/（.*?）/g,"").split(/[、，]/).map(x=>x.trim()).filter(x=>RC.by[x]);if(!how.length)return;
-  const line=el("div","bar mealhow"),want={};for(const i of m.items)want[i.food.replace(/（.*?）/g,"")]=i.grams;
+  const line=el("div","bar mealhow"),want={};for(const i of m.items)want[i.food]=want[i.food.replace(/（.*?）/g,"")]=i.grams;
   for(const x of how){const b=el("button","ghost","做法："+x);b.type="button";b.onclick=()=>recOpen(RC.by[x],want);line.append(b)}row.append(line)}
 function fitBlocks(day,box,done,prefix){let n=0;for(const b of day.blocks){const h=el("div","blk",b.name+" ");h.append(el("span","","约 "+b.minutes+" 分钟"));box.append(h);if(b.note)box.append(el("p","hint",b.note));
     for(const i of b.items){const id=prefix?prefix+"x"+b.name+i.move:"";box.append(moveRow(i.move,i.dose,[i.note,i.tip].filter(Boolean).join("。"),id,done));n++}}return n}
