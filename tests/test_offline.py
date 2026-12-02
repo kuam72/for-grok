@@ -947,7 +947,11 @@ def test_the_catalogue_of_dish_names():
 
     from fanyi import dishes, recipes
 
+    import pathlib
+
     assert dishes.problems() == []
+    here = {f.stem[len("dishes_"):] for f in pathlib.Path(dishes.__file__).parent.glob("dishes_*.py")}
+    assert set(dishes.NAMES) == here and len(dishes.NAMES) == len(here), here ^ set(dishes.NAMES)       # no part left out
     assert len(dishes.ALL) >= 50 and len({(c, n) for c, _, n, _ in dishes.ALL}) == len(dishes.ALL)
     for cuisine, kind, name, note in dishes.ALL:
         assert kind in recipes.KINDS and recipes.region(cuisine) in recipes.REGIONS, (cuisine, name)

@@ -16,7 +16,9 @@ import re
 
 from . import recipes
 
-NAMES = ["cn_seed"]
+# Listed by name, not found by looking at the folder: inside the packaged apps the modules are not files on disk.
+NAMES = ["cn_seed", "cn_chuan", "cn_yue", "cn_lujing", "cn_south2", "cn_northwest", "cn_common",
+         "jp", "kr_th_vn", "eu_south", "eu_north", "africa_oceania"]
 LINE = re.compile(r"^([^|]+)\|([^|]+)\|([^|]+)\|([^|]*)$")
 
 
