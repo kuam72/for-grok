@@ -973,4 +973,10 @@ def test_the_catalogue_of_dish_names():
     assert soup["total"] >= 3 and all(d["cuisine"] == "中国·川菜" and d["kind"] == "汤" for d in soup["dishes"])
     assert dishes.find(q="白菜 高汤")["dishes"][0]["name"] == "开水白菜" and dishes.find(q="没有这样的菜")["total"] == 0
     assert dishes.find(region="中国")["total"] == dishes.find(cuisine="")["total"] or dishes.find(region="中国")["total"] > 0
+    # what the owner does not want is in neither list, although the files still hold it
+    gone = [c for part in recipes.PARTS for c in part.CUISINES if recipes.left_out(c)]
+    assert "印度与南亚" in gone and "北非与非洲" in gone and recipes.left_out("摩洛哥") and not recipes.left_out("日本") and not recipes.left_out("中国·川菜")
+    assert not any(recipes.left_out(r["cuisine"]) for r in recipes.RECIPES.values()) and not any(recipes.left_out(d[0]) for d in dishes.ALL)
+    assert not any(recipes.left_out(c) for c in dishes.CUISINES) and "非洲" not in recipes.REGIONS and "南亚" not in recipes.REGIONS
+    assert dishes.find(q="塔吉锅")["total"] == 0 and recipes.find("印度黄油鸡") == ""
     assert "白菜心" in dishes.about("开水白菜") and dishes.about("开水白菜", "日本") == "" and dishes.about("没有这样的菜") == ""

@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
     const count = async () => +(await p.$eval('#rc-count', e => e.textContent)).match(/(\d+) 道/)[1];
     const diet = await count(); await p.click('#rc-set label:nth-of-type(2)'); await p.waitForFunction(() => picked('rc-set') === '日常'); const daily = await count();
     say(name + ' two sets', diet >= 80 && daily >= 280, { diet, daily });
-    say(name + ' the world by region', (await p.$$eval('#rc-region label', e => e.map(x => x.textContent.trim()))).filter(x => /全世界|中国|东亚|东南亚|南亚|欧洲|北美|拉丁美洲|非洲/.test(x)).length >= 8);
+    say(name + ' the world by region', (await p.$$eval('#rc-region label', e => e.map(x => x.textContent.trim()))).filter(x => /全世界|中国|东亚|东南亚|中亚与西亚|欧洲|北美|拉丁美洲|大洋洲/.test(x)).length >= 8 && !(await p.$$eval('#rc-region label', e => e.some(x => /^南亚|非洲/.test(x.textContent.trim())))));
     await p.click('#rc-region label:has-text("欧洲")'); await p.waitForSelector('#rc-cuisine label');
     say(name + ' a region opens its cuisines', (await p.$$eval('#rc-cuisine label', e => e.map(x => x.textContent.trim()))).filter(x => /意大利|法国|西班牙|希腊|德国|英国|俄罗斯/.test(x)).length >= 6 && (await count()) >= 40);
     await p.click('#rc-region label:first-child'); await p.waitForFunction(() => picked('rc-region') === '');

@@ -58,6 +58,22 @@ def region(cuisine: str) -> str:
     return "中国" if cuisine.startswith("中国") else _REGION.get(cuisine, "其他")
 
 
+# What the owner of the app does not want in it: whole parts of the world, and single cuisines elsewhere. The files
+# keep what was written; it is simply not loaded, neither as dishes written out nor as names in the catalogue.
+LEFT_OUT_REGIONS = {"南亚", "非洲"}
+LEFT_OUT = {"缅甸老挝柬埔寨", "也门", "阿富汗", "伊拉克", "塔吉克斯坦与土库曼斯坦"}
+
+
+def left_out(cuisine: str) -> bool:
+    return cuisine in LEFT_OUT or region(cuisine) in LEFT_OUT_REGIONS
+
+
+for _k in [k for k, r in RECIPES.items() if left_out(r["cuisine"])]:
+    del RECIPES[_k]
+CUISINES = [c for c in CUISINES if not left_out(c)]
+REGIONS = [g for g in REGIONS if g not in LEFT_OUT_REGIONS]
+
+
 def group(r: dict) -> str:
     return "减脂" if r["cuisine"].startswith("减脂") else "我的" if r["cuisine"] == "我的菜谱" else "日常"
 

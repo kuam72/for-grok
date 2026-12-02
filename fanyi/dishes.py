@@ -37,6 +37,8 @@ def _read() -> tuple[list[tuple[str, str, str, str]], list[str]]:
                 bad.append(f"{n} line {i}: not 菜系|类别|菜名|一句话")
                 continue
             cuisine, kind, name, note = (x.strip() for x in m.groups())
+            if recipes.left_out(cuisine):             # not wanted in the app: see recipes.LEFT_OUT
+                continue
             if kind not in recipes.KINDS:
                 bad.append(f"{n} line {i}: kind {kind}")
             elif recipes.region(cuisine) in ("", "其他"):
