@@ -1518,6 +1518,7 @@ function recWords(box,text,seen,note){let i=0;
     const show=()=>{const on=!note.hidden&&note.dataset.word==w;note.hidden=on;note.dataset.word=w;note.textContent=w+"："+RC.terms[w];s.setAttribute("aria-expanded",String(!on))};
     s.onclick=show;s.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();show()}};box.append(s);i=at+w.length}}
 function recOpen(id,want){RC.open={id,want:want||null,r:null,f:1,done:new Set,timers:{}};fitTab("recipes");$("h-tabs").scrollIntoView({block:"start"})}
+const recKind=k=>k=="小食"?"小吃":k=="甜点"?"甜点饮品":k;   /* the words people use for these two kinds */
 function recChips(id,label,values,now,pick){const box=el("div","chips bar strip");box.id=id;box.setAttribute("role","radiogroup");box.setAttribute("aria-label",label);
   for(const[v,text]of values){const lab=el("label"),inp=el("input");inp.type="radio";inp.name=id;inp.value=v;inp.checked=v==now;inp.onchange=()=>pick(v);lab.append(inp,el("span","",text));box.append(lab)}return box}
 function recView(out){
@@ -1532,8 +1533,10 @@ function recView(out){
   if(cat.length)head.append(el("p","hint","写到每一克、每一步的有 "+inSet.length+" 道；另有菜名目录 "+catN(()=>true)+" 道——只有菜名和一句介绍，排在每个菜系的详细菜谱后面，点一下就让你的模型按同样的格式现写。"));
   if(rs.length>1)head.append(recChips("rc-region","哪里的菜",[["","全世界"+both(inSet.length,catN(()=>true))],...rs.map(g=>[g,g+both(count(r=>r.region==g),catN(c=>c.region==g))])],RC.region,v=>{RC.region=v;RC.cuisine="";RC.all=false;fitTab("recipes")}));
   const inRegion=inSet.filter(r=>!RC.region||r.region==RC.region),cs=RC.cuisines.filter(c=>inRegion.some(r=>r.cuisine==c)||cat.some(x=>x.cuisine==c&&(!RC.region||x.region==RC.region))),ks=RC.kinds.filter(k=>inRegion.some(r=>r.kind==k));
-  if(cs.length>1&&(RC.region||rs.length<2))head.append(recChips("rc-cuisine","菜系",[["","全部"+both(inRegion.length,catN(c=>!RC.region||c.region==RC.region))],...cs.map(c=>[c,c.replace("中国·","")+both(count(r=>r.cuisine==c),catN(x=>x.cuisine==c))])],RC.cuisine,v=>{RC.cuisine=v;RC.all=false;recList(list)}));
-  head.append(recChips("rc-kind","类别",[["","全部类别"],...ks.map(k=>[k,k])],RC.kind,v=>{RC.kind=v;RC.all=false;recList(list)}));out.append(head);
+  if(cs.length>1&&(RC.region||rs.length<2))head.append(recChips("rc-cuisine","菜系",[["","全部"+both(inRegion.length,catN(c=>!RC.region||c.region==RC.region))],...cs.map(c=>[c,c.replace("中国·","")+both(count(r=>r.cuisine==c),catN(x=>x.cuisine==c))])],RC.cuisine,v=>{RC.cuisine=v;RC.all=false;fitTab("recipes")}));
+  const here=r=>(!RC.region||r.region==RC.region)&&(!RC.cuisine||r.cuisine==RC.cuisine),catK=k=>cat.filter(here).reduce((a,c)=>a+((c.kinds||{})[k]||0),0);
+  const kinds=RC.kinds.filter(k=>ks.includes(k)||catK(k)>0);if(RC.kind&&!kinds.includes(RC.kind))RC.kind="";
+  head.append(recChips("rc-kind","类别",[["","全部类别"],...kinds.map(k=>[k,recKind(k)+both(count(r=>here(r)&&r.kind==k),catK(k))])],RC.kind,v=>{RC.kind=v;RC.all=false;recList(list)}));out.append(head);
   {const d=el("details","rmake"),dish=el("input"),wish=el("input"),lab=el("label","check"),diet=el("input"),go=el("button","primary","现写这道菜"),note=el("p","hint");d.id="rc-make";d.open=RC.set=="我的"||!!RC.makeOpen;
     d.append(el("summary","","库里没有想做的菜？报个菜名，让模型现写一份"));
     d.append(el("p","hint","全世界的菜成千上万，库里收不全。在这里填任何一道菜的名字，你在“设置”里配好的模型会按和库里同样的格式写出来：每样东西多少克、先放什么后放什么、每一步什么火多久、味道不对怎么调，同样能改人数、能给机器执行。写好以后存在“我让模型写的”里，下次直接看。"));
@@ -1557,7 +1560,7 @@ function recList(box){box.textContent="";const words=RC.q.trim().split(/\s+/).fi
   if(words.length&&!hit.some(r=>r.name==RC.q.trim())&&RC.q.trim().length>=2&&hit.length<6){const w=el("button","ghost","库里没有“"+RC.q.trim().slice(0,20)+"”这道菜？让模型现写一份");w.type="button";w.id="rc-write";
     w.onclick=()=>{RC.makeDish=RC.q.trim().slice(0,40);RC.makeOpen=true;const d=$("rc-make"),i=$("rc-dish");d.open=true;i.value=RC.makeDish;d.scrollIntoView({block:"nearest"});i.focus()};box.append(w)}
   for(const r of hit.slice(0,RC.all?hit.length:48)){const b=el("button","rcard");b.type="button";b.dataset.id=r.id;
-    b.append(el("b","",r.name),el("small","",(words.length&&r.set=="减脂"?"减脂期 · ":"")+(r.set=="我的"?"模型写的"+(r.origin?" · "+r.origin.replace("中国·",""):""):r.cuisine.replace("中国·","").replace("减脂·",""))+" · "+r.kind+" · "+r.minutes+" 分钟"),el("span","",r.serves+" 人份　每人约 "+r.kcal+" 千卡　蛋白质 "+Math.round(r.protein)+" 克"));
+    b.append(el("b","",r.name),el("small","",(words.length&&r.set=="减脂"?"减脂期 · ":"")+(r.set=="我的"?"模型写的"+(r.origin?" · "+r.origin.replace("中国·",""):""):r.cuisine.replace("中国·","").replace("减脂·",""))+" · "+recKind(r.kind)+" · "+r.minutes+" 分钟"),el("span","",r.serves+" 人份　每人约 "+r.kcal+" 千卡　蛋白质 "+Math.round(r.protein)+" 克"));
     b.onclick=()=>recOpen(r.id);box.append(b)}
   if(hit.length>48&&!RC.all){const m=el("button","ghost","再显示 "+(hit.length-48)+" 道");m.type="button";m.onclick=()=>{RC.all=true;recList(box)};box.append(m)}
   if((RC.catalog||[]).length&&(words.length||RC.set=="日常")){const sec=el("div","rnames");sec.id="rc-names";box.append(sec);recNames(sec,0)}}
@@ -1568,7 +1571,7 @@ async function recNames(sec,offset){const mark=RC.namesMark=(RC.namesMark||0)+1,
   if(!offset){sec.textContent="";if(!j.total)return;const h=el("p","hint","菜名目录：这里另有 "+j.total+" 道只有菜名。点一道，让模型按上面那些菜谱的格式现写（要用到你的模型密钥，写好后存在“我让模型写的”里）。");h.id="rc-names-count";sec.append(h)}
   const more=sec.querySelector(".rnames-more");if(more)more.remove();
   for(const d of j.dishes){const b=el("button","rname");b.type="button";b.dataset.name=d.name;
-    b.append(el("b","",d.name),el("small","",d.note),el("span","",(d.id?"已写好 · ":"")+d.cuisine.replace("中国·","")+" · "+d.kind));
+    b.append(el("b","",d.name),el("small","",d.note),el("span","",(d.id?"已写好 · ":"")+d.cuisine.replace("中国·","")+" · "+recKind(d.kind)));
     b.onclick=()=>{if(d.id)return recOpen(d.id);RC.makeDish=d.name;RC.makeCuisine=d.cuisine;RC.makeOpen=true;const f=$("rc-make"),i=$("rc-dish");f.open=true;i.value=d.name;
       $("rc-make-note").textContent="目录里的介绍："+d.note+"。点“现写这道菜”开始。";f.scrollIntoView({block:"start"});$("rc-go").focus()};sec.append(b)}
   const shown=offset+j.dishes.length;if(shown<j.total){const m=el("button","ghost rnames-more","再显示 "+Math.min(60,j.total-shown)+" 个菜名");m.type="button";m.onclick=()=>recNames(sec,shown);sec.append(m)}}
@@ -1580,7 +1583,7 @@ function recDetail(out){const st=RC.open;
   const r=st.r,slow=r.slow,people=Math.round(r.serves*st.f*2)/2,amount=it=>recScale(it,st.f,slow),again=()=>{save("rec.people."+r.id,String(Math.round(r.serves*st.f*100)/100));fitTab("recipes")};
   const back=el("button","ghost","回到食谱列表");back.type="button";back.id="rc-back";back.onclick=()=>{RC.open=null;fitTab("recipes")};out.append(back);
   const c=el("div","pcard recipe");c.id="rc-detail";out.append(c);
-  c.append(el("h3","",r.name),el("p","hint",(r.mine?"模型写的"+(r.origin?" · "+r.origin.replace("中国·",""):"")+(r.diet?" · 减脂做法":""):r.cuisine.replace("中国·",""))+" · "+r.kind+" · 约 "+r.minutes+" 分钟 · 每人约 "+r.nutrition.kcal+" 千卡，蛋白质 "+r.nutrition.protein+" 克，脂肪 "+r.nutrition.fat+" 克，碳水 "+r.nutrition.carb+" 克，盐约 "+r.nutrition.salt+" 克"));
+  c.append(el("h3","",r.name),el("p","hint",(r.mine?"模型写的"+(r.origin?" · "+r.origin.replace("中国·",""):"")+(r.diet?" · 减脂做法":""):r.cuisine.replace("中国·",""))+" · "+recKind(r.kind)+" · 约 "+r.minutes+" 分钟 · 每人约 "+r.nutrition.kcal+" 千卡，蛋白质 "+r.nutrition.protein+" 克，脂肪 "+r.nutrition.fat+" 克，碳水 "+r.nutrition.carb+" 克，盐约 "+r.nutrition.salt+" 克"));
   if(r.mine){const w=el("p","rnote warn","这道菜是模型"+(r.model?"（"+r.model+"）":"")+(r.made?"在 "+r.made+" ":"")+"现写的，不是库里核对过的菜谱。程序只检查了格式：每样东西都有克数、步骤里用到的量加得起来、开火的步骤写了火候和时间；味道和火候对不对没有人照着做过。第一次做请少放盐和辣，边做边尝，按下面“味道怎么调”修正。");w.id="rc-mine-note";c.append(w);
     if(r.about)c.append(el("p","rnote",r.about))}
   /* how many people */

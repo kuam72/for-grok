@@ -17,8 +17,8 @@ import re
 from . import recipes
 
 # Listed by name, not found by looking at the folder: inside the packaged apps the modules are not files on disk.
-NAMES = ["cn_seed", "cn_chuan", "cn_yue", "cn_lujing", "cn_south2", "cn_northwest", "cn_common",
-         "jp", "kr_th_vn", "eu_south", "eu_north", "africa_oceania"]
+NAMES = ["cn_seed", "cn_chuan", "cn_yue", "cn_jiangzhe", "cn_lujing", "cn_central", "cn_south2", "cn_northwest", "cn_common",
+         "jp", "kr_th_vn", "sea_south", "west_asia", "eu_south", "eu_north", "americas", "africa_oceania"]
 LINE = re.compile(r"^([^|]+)\|([^|]+)\|([^|]+)\|([^|]*)$")
 
 
@@ -63,11 +63,13 @@ def problems() -> list[str]:
 
 def counts() -> list[dict]:
     """How many names each cuisine has in the catalogue beyond the dishes written out, in the order of the cuisines."""
-    have, n = _written(), {}
-    for cuisine, _, name, _ in ALL:
+    have, n, kinds = _written(), {}, {}
+    for cuisine, kind, name, _ in ALL:
         if name not in have:
             n[cuisine] = n.get(cuisine, 0) + 1
-    return [{"cuisine": c, "region": recipes.region(c), "count": n[c]} for c in CUISINES if c in n]
+            k = kinds.setdefault(cuisine, {})
+            k[kind] = k.get(kind, 0) + 1
+    return [{"cuisine": c, "region": recipes.region(c), "count": n[c], "kinds": kinds[c]} for c in CUISINES if c in n]
 
 
 def find(cuisine: str = "", region: str = "", kind: str = "", q: str = "", offset: int = 0, limit: int = 60) -> dict:
