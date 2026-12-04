@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import importlib
 
-PARTS = ["physics"]
+PARTS = ["physics", "math", "chemistry", "basics", "electronics", "programming", "ai", "computer", "hardware", "robotics", "auto",
+         "making", "phone", "exo", "biology", "health", "geography", "language", "thinking", "people", "money", "history", "philosophy",
+         "art", "writing", "speech", "economics", "law", "leadership"]
 _ALL: dict | None = None
 
 

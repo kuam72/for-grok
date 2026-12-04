@@ -149,6 +149,18 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .law h3{margin:0 0 6px;font-size:17px}
 .law h3 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
 .pdiagwrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.pdiagwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}.pdiagwrap img{display:block;width:100%;min-width:560px;height:auto;margin:0 auto}
+.talk{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#0f1714;color:#f1f4f2;padding:max(12px,var(--sat,0px)) 16px max(12px,var(--sab,0px))}
+.talk-top{display:flex;align-items:center;gap:10px;justify-content:space-between}.talk-top b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.talk .ghost{color:#f1f4f2;border-color:#3d4a45;background:#18231f;min-height:44px}.talk .ghost:disabled{opacity:.4}.talk .ghost:hover:not(:disabled),.talk .ghost:focus,.talk .ghost:active{background:#24332d;color:#fff;border-color:#9fe0c6}
+.talk-big .now{color:#fff}.talk-big span{color:#93a39c;transition:color .2s}.talk-big.lit{text-align:left}
+.talk-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 0;overflow:hidden}
+.talk-pic{max-width:min(100%,860px);max-height:62vh;flex:0 1 auto;min-height:0;object-fit:contain;background:#fff;border-radius:12px;padding:8px;box-sizing:border-box}
+.talk-head{margin:0;font-size:clamp(18px,3.2vw,28px);text-align:center;color:#9fe0c6}.talk-big{font-size:clamp(19px,3.4vw,30px);overflow:auto;max-height:52vh;text-align:center;margin:0;max-width:900px;line-height:1.5}
+.talk-sub{min-height:4.6em;margin:0 auto;max-width:900px;width:100%;font-size:clamp(17px,2.4vw,22px);line-height:1.6;text-align:center;color:#fff}
+.talk-prog{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}.talk-dot{width:22px;height:22px;min-height:22px;border-radius:50%;border:2px solid #4b5a54;background:transparent;padding:0;cursor:pointer}
+.talk-dot.done{background:#3d6b5b;border-color:#3d6b5b}.talk-dot.on{background:#9fe0c6;border-color:#9fe0c6}.talk-dot>.bi{display:none}
+.talk-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.talk-bar select{min-height:44px;background:#18231f;color:#f1f4f2;border:1px solid #3d4a45;border-radius:12px;padding:0 10px}
+body.talking{overflow:hidden}
 .ltext{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:4px 14px}.ltext summary{cursor:pointer;font-weight:600;color:var(--accent);padding:8px 0;min-height:28px}
 .ltextbody{background:transparent;border:0;padding:4px 0 10px;max-width:none}.ltextbody img.diagram{display:block;max-width:100%;height:auto;margin:10px auto;background:#fff;border-radius:10px}
 .lsym{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0 0 10px;font-size:14px;line-height:1.6}.lsym dt{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:var(--accent);white-space:nowrap}.lsym dd{margin:0;color:var(--ink)}
@@ -950,6 +962,56 @@ const save=(k,v)=>{try{localStorage.setItem("fanyi."+k,v)}catch{}}, load=k=>{try
 function speak(text,lang){text=String(text).replace(/<svg[\s\S]*?<\/svg>/g,"").replace(/```[\s\S]*?```/g,"").replace(/【本节完成】/g,"").trim();if(!text)return;
   if(window.FanyiNative&&FanyiNative.speak){FanyiNative.speak(text,lang||"");return}
   if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);if(lang)u.lang=lang;speechSynthesis.speak(u)}
+/* The narrated player ("讲解"): a lesson, a law, a product or a recipe shown part by part like a video, with the picture
+   of each part, its heading, and the sentence being spoken as a subtitle. The voice is the device's own (no key, no
+   network). Where a device has no voice the subtitles still move on at reading pace, so it works as a silent video. */
+const TALK={segs:[],i:0,j:0,on:false,timer:0,rate:+load("talk.rate")||1,wait:false,auto:true,gen:0};
+function talkSentences(text){return String(text).replace(/<svg[\s\S]*?<\/svg>/g,"").replace(/```[\s\S]*?```/g,"（代码见文字版）").replace(/\*\*|__|`/g,"")
+  .split(/\n+|(?<=[。！？；!?])/).map(x=>x.replace(/^\s*(?:[-*•]|\d+[.、)])\s*/,"").replace(/^#+\s*/,"").replace(/\|/g,"，").trim()).filter(x=>x&&/[\p{L}\p{N}]/u.test(x))}
+/* a Markdown text in parts: a part starts at each heading, keeps the first drawing that follows it */
+function talkFromMarkdown(text){const segs=[];let cur=null;
+  for(const block of String(text).split(/\n(?=#{1,4}\s)/)){const m=block.match(/^#{1,4}\s+(.+)/),head=m?m[1].replace(/\*\*/g,"").trim():"",pic=(block.match(/<svg[\s\S]*?<\/svg>/)||[])[0]||"";
+    const body=m?block.slice(m[0].length):block;cur={head,lines:talkSentences(body),pic};if(cur.lines.length||cur.pic)segs.push(cur)}
+  return segs}
+function talkOpen(title,segs,opts){if(!segs||!segs.length)return;hush();talkClose(true);opts=opts||{};
+  Object.assign(TALK,{segs,i:0,j:0,on:true,auto:opts.auto!==false,title,gen:TALK.gen+1});
+  const box=el("div","talk");box.id="talk";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","讲解："+title);
+  const top=el("div","talk-top");top.append(el("b","",title));const x=el("button","ghost","关闭");x.type="button";x.id="talk-close";x.onclick=()=>talkClose();top.append(x);
+  const stage=el("div","talk-stage");stage.id="talk-stage";const sub=el("p","talk-sub");sub.id="talk-sub";sub.setAttribute("aria-live","off");
+  const bar=el("div","talk-bar");const prog=el("div","talk-prog");prog.id="talk-prog";
+  const mk=(id,t,f)=>{const b=el("button","ghost",t);b.type="button";b.id=id;b.onclick=f;return b};
+  const rate=el("select");rate.id="talk-rate";rate.setAttribute("aria-label","语速");for(const r of[0.75,1,1.25,1.5])rate.append(new Option(r==1?"正常语速":r<1?"慢一点":r==1.25?"快一点":"更快",r));rate.value=String(TALK.rate);
+  rate.onchange=()=>{TALK.rate=+rate.value;save("talk.rate",rate.value);if(TALK.on&&!TALK.wait)talkSay()};
+  bar.append(mk("talk-prev","上一段",()=>talkGo(TALK.i-1)),mk("talk-play","暂停",()=>talkToggle()),mk("talk-next",TALK.auto?"下一段":"下一步",()=>talkGo(TALK.i+1)),rate);
+  box.append(top,stage,sub,prog,bar);document.body.append(box);document.body.classList.add("talking");
+  box.addEventListener("keydown",e=>{if(e.key=="Escape")talkClose();else if(e.key==" "&&e.target.tagName!="SELECT"&&e.target.tagName!="BUTTON"){e.preventDefault();talkToggle()}else if(e.key=="ArrowRight")talkGo(TALK.i+1);else if(e.key=="ArrowLeft")talkGo(TALK.i-1)});
+  if(window.icons)icons(box);$("talk-play").focus();talkShow();talkSay()}
+function talkShow(){const sg=TALK.segs[TALK.i],st=$("talk-stage");if(!sg||!st)return;st.textContent="";
+  if(sg.pic){const im=el("img","talk-pic");im.alt=sg.head||"图";if(/^</.test(sg.pic)){let svg=sg.pic;if(!/xmlns=/.test(svg))svg=svg.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}else im.src=sg.pic;st.append(im)}
+  if(sg.head)st.append(el("h3","talk-head",sg.head));
+  if(!sg.pic&&sg.big===true){const p=el("p","talk-big lit");p.id="talk-lit";sg.lines.forEach((t,k)=>{const sp=el("span","",t);sp.dataset.k=k;p.append(sp," ")});st.append(p)}
+  else if(!sg.pic&&sg.big)st.append(el("p","talk-big",sg.big));
+  const pr=$("talk-prog");pr.textContent="";TALK.segs.forEach((x,k)=>{const d=el("button","talk-dot"+(k==TALK.i?" on":k<TALK.i?" done":""));d.type="button";d.setAttribute("aria-label","第 "+(k+1)+" 段"+(x.head?"："+x.head:""));d.onclick=()=>talkGo(k);pr.append(d)});
+  $("talk-prev").disabled=TALK.i==0;$("talk-next").disabled=TALK.i>=TALK.segs.length-1}
+function talkSay(){const gen=++TALK.gen,sg=TALK.segs[TALK.i];clearTimeout(TALK.timer);hush();if(!sg||!TALK.on)return;
+  const line=sg.lines[TALK.j],lit=$("talk-lit");$("talk-sub").textContent=lit?"":line||"";
+  if(lit)for(const sp of lit.children)sp.classList.toggle("now",+sp.dataset.k===TALK.j);if(!line){talkNext(gen);return}
+  TALK.wait=false;$("talk-play").textContent="暂停";if(window.icons)icons($("talk-play").parentNode);
+  const est=Math.max(1200,line.length*230/TALK.rate),t0=Date.now();let seen=false;
+  if(window.FanyiNative&&FanyiNative.speak)FanyiNative.speak(line,"zh-CN");
+  else if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(line);u.lang="zh-CN";u.rate=TALK.rate;speechSynthesis.speak(u)}
+  const tick=()=>{if(gen!=TALK.gen||!TALK.on)return;const now=speaking();if(now)seen=true;
+    if((seen&&!now)||(!seen&&Date.now()-t0>est)){TALK.j++;if(TALK.j<sg.lines.length){talkSay()}else talkNext(gen);return}TALK.timer=setTimeout(tick,200)};
+  TALK.timer=setTimeout(tick,300)}
+function talkNext(gen){if(gen!=TALK.gen)return;
+  if(TALK.i>=TALK.segs.length-1){TALK.wait=true;$("talk-play").textContent="从头再讲";$("talk-sub").textContent="讲完了。";if(window.icons)icons($("talk-play").parentNode);return}
+  if(!TALK.auto){TALK.wait=true;$("talk-play").textContent="继续";$("talk-sub").textContent="这一步做完了，点“下一步”接着讲。";if(window.icons)icons($("talk-play").parentNode);return}
+  TALK.timer=setTimeout(()=>{if(gen==TALK.gen)talkGo(TALK.i+1)},700)}
+function talkGo(k){if(k<0||k>=TALK.segs.length)return;TALK.i=k;TALK.j=0;talkShow();talkSay()}
+function talkToggle(){if(!TALK.on)return;if(TALK.wait){if(TALK.i>=TALK.segs.length-1&&TALK.j>=TALK.segs[TALK.i].lines.length)talkGo(0);else if(TALK.j>=TALK.segs[TALK.i].lines.length)talkGo(TALK.i+1);else talkSay();return}
+  TALK.gen++;clearTimeout(TALK.timer);hush();TALK.wait=true;$("talk-play").textContent="继续";if(window.icons)icons($("talk-play").parentNode)}
+function talkClose(quiet){TALK.on=false;TALK.gen++;clearTimeout(TALK.timer);if(!quiet)hush();const b=$("talk");if(b){b.remove();document.body.classList.remove("talking")}}
+function talkButton(label,make){const b=el("button","ghost tell talkbtn",label);b.type="button";b.onclick=()=>{const x=make();if(x)talkOpen(x.title,x.segs,x.opts)};return b}
 function hush(){if(window.FanyiNative&&FanyiNative.stop)FanyiNative.stop();else if(window.speechSynthesis)speechSynthesis.cancel()}
 function speaking(){return window.FanyiNative&&FanyiNative.speaking?FanyiNative.speaking():!!(window.speechSynthesis&&speechSynthesis.speaking)}
 /* a reply may contain a diagram as inline SVG; showing it as an image means nothing inside it can run */
@@ -1447,7 +1509,8 @@ mark("call");
     const plan=el("button","primary","规划我怎么做一个");plan.onclick=()=>{go("learn");document.querySelector('#e-subject input[value="我想做…"]').checked=true;$("e-topic").value=p.name;lessonSwitch();$("e-map").click()};
     top.append(plan);
     for(const[id,nm]of(window.LAB?window.LAB.forProduct(p.name):[])){const lb=el("button","ghost tell","去实验室动手："+nm);lb.style.marginLeft="8px";lb.onclick=()=>{go("lab");window.LAB.open(id);window.LAB.render()};top.append(lb)}
-    top.append(mediaBar(p.name,"结构 原理"));b.append(top);
+    top.append(mediaBar(p.name,"结构 原理"));top.querySelector(".media").prepend(talkButton("听讲解",()=>{const pic=p.diagram?"/api/product/diagram?"+qs({name:p.name,k:TOKEN}):"";
+      return{title:p.name,segs:[{head:p.name,lines:talkSentences(p.summary),pic},...p.parts.map(x=>({head:x.name,lines:talkSentences(x.about),pic})),{head:"关键数字",lines:p.numbers},{head:"难在哪里",lines:talkSentences(p.hard)},{head:"第一个可以动手的项目",lines:talkSentences(p.first)}]}}));b.append(top);
     if(p.diagram){const g=el("div","pcard pdiag"),w=el("div","pdiagwrap"),im=el("img");w.tabIndex=0;w.setAttribute("role","region");w.setAttribute("aria-label",p.name+"的结构图，可左右滚动");im.alt=p.name+"的结构图：各部件之间传送什么";im.decoding="async";
       im.onload=()=>{im.style.minWidth=Math.round(im.naturalWidth*0.85)+"px";im.style.maxWidth=im.naturalWidth+"px"};im.src="/api/product/diagram?"+qs({name:p.name,k:TOKEN});w.append(im);g.append(el("h3","","结构图"),el("p","hint","方框是部件，箭头是部件之间传送的东西：电、信号、数据、力、热、光、流体，颜色见图下方。虚线框是产品以外的东西。手机上可以左右滑动看全图。"),w);b.append(g)}
     for(const part of p.parts){const c=el("div","pcard");c.append(el("h3","",part.name),el("p","",part.about),mediaBar(part.name,p.name));
@@ -1621,6 +1684,13 @@ function recDetail(out){const st=RC.open;
     r.steps.forEach((s,i)=>{const names=[];s.replace(/\{([^{}:]+)(?::[\d.]+)?\}/g,(m,n)=>{if(!names.includes(n))names.push(n);return m});if(names.length){const li=el("li","",names.join(" → "));li.value=i+1;ul.append(li)}});
     d.append(ul,el("p","hint","每一行是一步里按先后放进去的东西；前面的数字是第几步。具体的克数、火候和时间看下面每一步。"));c.append(d)}
   /* the steps, with today's amounts */
+  /* cooking with the voice: each step read out with today's amounts; it waits for you before the next one */
+  {const said=t=>t.replace(/\{([^{}:]+)(?::([\d.]+))?\}/g,(m,n,g)=>{const it=r.items.find(x=>x.name==n);return it?n+" "+recShow(recScale({grams:g?+g:it.grams,scaling:it.scaling},st.f,slow))+" 克":n});
+    const tb=talkButton("跟着做：用声音一步一步讲",()=>({title:r.name+"（"+people+" 人的量）",opts:{auto:false},segs:[
+      {head:"先把东西备齐",big:r.items.map(it=>it.name+" "+recShow(amount(it))+" 克").join("　"),lines:["这道菜是 "+people+" 人的量，要准备："].concat(r.items.map(it=>it.name+" "+recShow(amount(it))+" 克"))},
+      ...r.steps.map((t,i)=>({head:"第 "+(i+1)+" 步（共 "+r.steps.length+" 步）",big:true,lines:talkSentences(said(t))})),
+      ...(r.taste?[{head:"尝一尝，味道怎么调",lines:["做好应该是："+r.taste.is].concat(r.taste.fix)}]:[])]}));
+    tb.id="rc-talk";const row=el("div","bar");row.append(tb,el("span","hint","手上沾着油不方便看屏幕时用：每讲完一步就停下，做完了点“下一步”。"));c.append(row)}
   c.append(el("b","","一步一步做"));c.append(el("p","hint","带虚线的词是厨房用语，点一下就解释。做完一步可以在前面打勾。"));const ol=el("ol","rsteps");
   r.steps.forEach((s,i)=>{const li=el("li"),tick=el("input","tick"),body=el("div");tick.type="checkbox";tick.checked=st.done.has(i);tick.setAttribute("aria-label","第 "+(i+1)+" 步做完了");li.classList.toggle("done-row",tick.checked);
     tick.onchange=()=>{tick.checked?st.done.add(i):st.done.delete(i);li.classList.toggle("done-row",tick.checked)};
@@ -1756,6 +1826,11 @@ mark("fit");
 let LAWS=[],FINFO={};
 const lawNorm=t=>t.toLowerCase().replace(/[\s*·×^_（）()，,。、“”"'：:]/g,"").replace(/²/g,"2").replace(/³/g,"3");
 const LAWALIAS={newton:"牛顿",ohm:"欧姆",kepler:"开普勒",maxwell:"麦克斯韦",einstein:"质能",bayes:"贝叶斯",fourier:"傅里叶",coulomb:"库仑",faraday:"法拉第",bernoulli:"伯努利",hooke:"胡克",snell:"折射",carnot:"卡诺",pid:"pid",moore:"摩尔定律",shannon:"香农",amdahl:"阿姆达尔",pythagor:"勾股",taylor:"泰勒",euler:"欧拉",gauss:"高斯",boltzmann:"玻尔兹曼",planck:"普朗克",kirchhoff:"基尔霍夫",ampere:"安培",lorentz:"洛伦兹",doppler:"多普勒",arrhenius:"阿伦尼乌斯",nernst:"能斯特",nyquist:"奈奎斯特"};
+function lawTalk(l){const segs=[{head:l.name,big:l.formula,lines:talkSentences(l.meaning)}];
+  if(l.symbols&&l.symbols.length)segs.push({head:"公式里的每个字母",big:l.formula,lines:l.symbols.map(x=>x.s+"："+x.is+(x.unit?"，单位是"+x.unit:""))});
+  segs.push({head:"什么时候成立",lines:talkSentences(l.holds)});
+  if(l.example){segs.push({head:"例题",lines:talkSentences(l.example.q)},{head:"一步一步算",lines:l.example.steps.map(x=>String(x))},{head:"答案",lines:talkSentences(l.example.a)})}
+  return segs}
 function lawsShow(){const raw=$("w-q").value.trim(),f=picked("w-field"),box=$("w-list");box.textContent="";let q=lawNorm(raw);
   for(const k in LAWALIAS)if(q&&q.startsWith(k.slice(0,Math.max(4,Math.min(k.length,q.length)))))q=LAWALIAS[k];
   const words=raw.toLowerCase().split(/\s+/).filter(Boolean).map(lawNorm).filter(Boolean);
@@ -1773,7 +1848,7 @@ function lawsShow(){const raw=$("w-q").value.trim(),f=picked("w-field"),box=$("w
     const m=document.createElement("p");m.textContent=l.meaning;const k=document.createElement("p");k.className="cond";k.textContent="适用条件："+l.holds;
     const b=document.createElement("button");b.className="tellme";b.type="button";b.textContent="讲给我听";
     b.onclick=()=>{ask("请从头给我讲明白“"+l.name+"”："+l.formula+"。它说的是什么、每个符号的含义、怎么来的、怎么用（带一道例题）、什么情况下不成立。"+(l.level=="进阶"?"这是进阶内容：先告诉我学懂它需要哪些前置知识，我没学过的先补上，再讲它本身。":""))};
-    const bar=mediaBar(l.name,l.field);bar.prepend(b);d.append(h,c);
+    const bar=mediaBar(l.name,l.field);bar.prepend(b);bar.prepend(talkButton("听讲解",()=>({title:l.name,segs:lawTalk(l)})));d.append(h,c);
     if(l.symbols&&l.symbols.length){const dl=el("dl","lsym");for(const x of l.symbols){dl.append(el("dt","",x.s),el("dd","",x.is+(x.unit?"（单位："+x.unit+"）":"")))}d.append(dl)}
     d.append(m,k);
     if(l.example){const det=document.createElement("details"),su=document.createElement("summary");su.textContent="例题";det.append(su);
@@ -1891,7 +1966,8 @@ function exampleBox(course,lesson,x){const b=el("div","ex"),d=document.createEle
 async function lessonExample(){const box=$("e-example"),c=picked("e-subject"),l=lessonNow;box.textContent="";box.hidden=true;if(!l)return;
   try{const j=await(await api("/api/example?"+qs({course:c,lesson:l}))).json();if((j.example||j.text)&&l===lessonNow&&c===picked("e-subject")){box.textContent="";
       if(j.text){const d=el("details","ltext"),sm=el("summary","","内置讲义：“"+l+"”（约 "+Math.max(3,Math.round(j.text.replace(/<svg[\s\S]*?<\/svg>/g,"").length/350))+" 分钟读完，不用密钥）"),body=el("div","msg ltextbody");d.id="e-text";
-        d.append(sm,body);d.addEventListener("toggle",()=>{if(d.open&&!body.childNodes.length)renderMsg(body,j.text)},{once:false});box.append(d)}
+        d.append(sm,body);d.addEventListener("toggle",()=>{if(d.open&&!body.childNodes.length)renderMsg(body,j.text)},{once:false});
+        const tb=talkButton("播放讲解：语音 + 画面",()=>({title:c+" · "+l,segs:talkFromMarkdown(j.text)}));tb.id="e-talk";const row=el("div","bar");row.style.margin="0 0 8px";row.append(tb,el("span","hint","眼睛累了就听：一段一段讲，配着图，像看视频。"));box.append(row,d)}
       if(j.example)box.append(exampleBox(c,l,j.example));box.hidden=false}}catch{}}
 function lessonExtra(){lessonExample();{const mb=$("e-media");mb.textContent="";if(lessonNow)mb.append(mediaBar(lessonNow,picked("e-subject")))}const box=$("e-extra");box.textContent="";const c=picked("e-subject"),x=STUDY&&lessonNow&&STUDY.links[c]&&STUDY.links[c][lessonNow];box.hidden=!x;if(!x)return;
   box.append(el("span","hint","“"+lessonNow+"”这一节配套："));for(const id of x.labs||[]){const b=el("button","ghost tell","动手实验："+(window.LAB?window.LAB.name(id):id));b.onclick=()=>{go("lab");window.LAB.open(id);window.LAB.render()};box.append(b)}
@@ -2143,7 +2219,7 @@ function chipPick(sp){const t=sp.textContent.trim();for(const[re,name]of BI_CHIP
 const BI_ID={"t-go":"translate","f-go":"translate","i-go":"eye","g-go":"spark","x-go":"scan","x-full":"expand","a-go":"mic","l-go":"mic","k-go":"phone","l-hud":"screen","c-go":"code","s-save":"save",
   "sc-go":"shield","sc-copy":"copy","bk-out":"download","bk-in":"upload","upd2":"refresh","quit":"power","p-go":"calendar","e-go":"send","e-map":"map","e-review":"history","e-clear":"refresh",
   "lab-save":"star","lab-ask":"chat","h-go":"calendar","wk-go":"mic","t-clear":"trash","l-clear":"trash","c-clear":"trash","upd-now":"download","bk-yes":"check","upd":"refresh","newver-go":"download","newver-later":"x"};
-const BI_TEXT=[[/已复制|已保存|^✓/,"check"],[/动起来/,"play"],[/现写/,"pen"],[/^接着上次学|下一节：/,"play"],[/三步图/,"layers"],[/计时|还剩|时间到/,"history"],[/^做法：|^配.+：/,"food"],[/^[少多] 1 人$/,"users"],[/恢复原量/,"refresh"],[/现在录音/,"mic"],[/结束录音/,"stop"],[/自动演示/,"play"],[/停止演示/,"stop"],[/复制/,"copy"],[/清空|删除/,"trash"],[/停止|结束|挂断/,"stop"],[/立即更新|下载|导出/,"download"],[/导入|上传|选择文件/,"upload"],
+const BI_TEXT=[[/已复制|已保存|^✓/,"check"],[/动起来/,"play"],[/现写/,"pen"],[/^(播放讲解|听讲解|跟着做|听.*讲|讲一遍)/,"play"],[/^暂停$/,"stop"],[/^(继续|从头再讲)$/,"play"],[/^(下一段|下一步)$/,"arrow"],[/^上一段$/,"history"],[/^接着上次学|下一节：/,"play"],[/三步图/,"layers"],[/计时|还剩|时间到/,"history"],[/^做法：|^配.+：/,"food"],[/^[少多] 1 人$/,"users"],[/恢复原量/,"refresh"],[/现在录音/,"mic"],[/结束录音/,"stop"],[/自动演示/,"play"],[/停止演示/,"stop"],[/复制/,"copy"],[/清空|删除/,"trash"],[/停止|结束|挂断/,"stop"],[/立即更新|下载|导出/,"download"],[/导入|上传|选择文件/,"upload"],
   [/检查更新|再试一次|重新|恢复默认|换成|换一套|再打开一次/,"refresh"],[/保存/,"save"],[/确认|记下来|知道了|已经允许/,"check"],[/取消|收起|以后再说|关闭/,"x"],[/退出 fanyi/,"power"],[/退出/,"x"],[/回到/,"history"],[/再显示|更多/,"more"],
   [/全屏/,"expand"],[/字幕屏|投屏/,"screen"],[/通话/,"phone"],[/口令|录音|麦克风|语音|读出/,"mic"],[/扫描/,"scan"],[/画图讲解|画给我看/,"pen"],[/生成图片|生成/,"spark"],
   [/图片/,"img"],[/视频|抖音|YouTube/,"vid"],[/百科|例题|笔记本/,"book"],[/没听懂/,"help"],[/出题/,"quiz"],[/再深一层/,"layers"],[/整理笔记/,"notes"],[/复习/,"history"],
