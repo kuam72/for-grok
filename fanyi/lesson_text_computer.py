@@ -4414,5 +4414,497 @@ retry:
 3. count 原来是 5，两个线程不加锁各执行一次 `count++`，结果可能是多少？
 
 答案：1. 它是读、加、写三条指令，中间可能被别的线程插进来。2. 规定一个全局顺序，比如 A、B、C，每个线程都按这个顺序拿锁。3. 可能是 7（正确），也可能是 6（丢失了一次更新）。""",
+        "分层与封装": """## 寄一个快递
+
+你给外地的朋友寄一封信：写好信纸，装进信封写上“某某收”；快递员把它装进包裹，贴上写着城市、街道、门牌的面单；包裹在一个个转运中心之间，被装上不同的卡车。卡车司机只看车上的装货单，不管包裹里是什么；快递员只看面单，不拆信封；只有你的朋友才读信的内容。
+
+每个环节只管自己那一层，看自己那一层的“标签”，这就是网络通信的基本思路：**分层**。
+
+## 为什么要分层
+
+让两台电脑通信，要解决的问题一大堆：数据是什么意思；丢了怎么办；怎样跨越全世界成千上万个网络找到对方；电信号怎样在网线、光纤、无线电波里传。如果一个程序全包，没人写得出来。
+
+分层之后，每一层只解决一类问题，**用下面一层提供的服务，向上面一层提供服务**。好处是可以单独替换某一层：你从网线换成 Wi-Fi，浏览器一行代码都不用改。
+
+## 四层各管什么
+
+常用的互联网模型分四层，从上到下：
+
+1. **应用层**：数据本身是什么意思。浏览网页用 HTTP，查域名用 DNS，发邮件用 SMTP。
+2. **传输层**：在两台电脑的**两个程序**之间传数据。用**端口号**区分一台电脑上的不同程序，比如网页服务常用 443 端口。TCP 保证可靠、按顺序送达；UDP 简单快速，不作保证。
+3. **网络层**：把数据包从一台电脑送到**世界上任何一台**电脑。核心是 IP 协议：每台电脑有一个 IP 地址，路由器按地址一站站转发。它只是“尽力而为”，包可能丢失、重复、乱序。
+4. **链路层**：在**同一个局域网**内，把数据送到相邻的下一台设备，比如以太网、Wi-Fi。每块网卡有一个 48 位的 **MAC 地址**。最下面还有把 0 和 1 变成电压、光脉冲、无线电波的物理层。
+
+教科书里还有一种分得更细的七层模型，思路相同。
+
+## 封装：一层层加头
+
+发送时，数据从上往下走，**每经过一层，就在前面加上这一层的“头”**，就像一层层套信封：
+
+- 应用层交出数据，比如一段 HTTP 请求；
+- 传输层加上 TCP 头（源端口、目的端口、序号等），成为**报文段**；
+- 网络层加上 IP 头（源 IP 地址、目的 IP 地址、还能经过几个路由器等），成为**数据包**；
+- 链路层加上以太网头（源、目的 MAC 地址，里面装的是什么协议），末尾再加一个校验码，成为**帧**，变成信号发出去。
+
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="14" y="52" font-size="13" font-weight="bold" fill="#1d2a25">应用层</text>
+<rect x="290" y="30" width="230" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="405" y="52" text-anchor="middle" font-size="12" fill="#1d2a25">HTTP 请求（数据）</text>
+<text x="528" y="52" font-size="12" fill="#3a7bd5">数据</text>
+<text x="14" y="104" font-size="13" font-weight="bold" fill="#1d2a25">传输层</text>
+<rect x="226" y="82" width="64" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="258" y="104" text-anchor="middle" font-size="12" fill="#1d2a25">TCP 头</text>
+<rect x="290" y="82" width="230" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="405" y="104" text-anchor="middle" font-size="12" fill="#1d2a25">HTTP 请求（数据）</text>
+<text x="528" y="104" font-size="12" fill="#3a7bd5">报文段</text>
+<text x="14" y="156" font-size="13" font-weight="bold" fill="#1d2a25">网络层</text>
+<rect x="170" y="134" width="56" height="34" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="198" y="156" text-anchor="middle" font-size="12" fill="#1d2a25">IP 头</text>
+<rect x="226" y="134" width="64" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="258" y="156" text-anchor="middle" font-size="12" fill="#1d2a25">TCP 头</text>
+<rect x="290" y="134" width="230" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="405" y="156" text-anchor="middle" font-size="12" fill="#1d2a25">HTTP 请求（数据）</text>
+<text x="528" y="156" font-size="12" fill="#3a7bd5">数据包</text>
+<text x="14" y="208" font-size="13" font-weight="bold" fill="#1d2a25">链路层</text>
+<rect x="96" y="186" width="74" height="34" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="133" y="208" text-anchor="middle" font-size="12" fill="#1d2a25">以太网头</text>
+<rect x="170" y="186" width="56" height="34" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="198" y="208" text-anchor="middle" font-size="12" fill="#1d2a25">IP 头</text>
+<rect x="226" y="186" width="64" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="258" y="208" text-anchor="middle" font-size="12" fill="#1d2a25">TCP 头</text>
+<rect x="290" y="186" width="230" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="405" y="208" text-anchor="middle" font-size="12" fill="#1d2a25">HTTP 请求（数据）</text>
+<rect x="520" y="186" width="46" height="34" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="543" y="208" text-anchor="middle" font-size="12" fill="#1d2a25">校验</text>
+<text x="574" y="208" font-size="12" fill="#3a7bd5">帧</text>
+<text x="320" y="262" text-anchor="middle" font-size="13" fill="#1d2a25">发送时从上往下，每一层在前面加自己的头；接收时从下往上一层层拆掉</text>
+</svg>
+
+接收时反过来，叫**解封装**：每一层检查并拆掉自己的头，再根据头里的字段把剩下的部分交给上一层。以太网头说“里面是 IP”，就交给 IP；IP 头说“里面是 TCP”，就交给 TCP；TCP 头说目的端口是 443，就交给网页服务程序。
+
+每层的头有多大？以太网头 14 字节加末尾校验 4 字节，IPv4 头至少 20 字节，TCP 头至少 20 字节，UDP 头只有 8 字节。以太网一帧最多装 1500 字节的数据（叫 **MTU**），减去 IP 头和 TCP 头，每个包最多装 `1500 - 20 - 20 = 1460` 字节的应用数据。一个大文件会被切成许多这样的包分别发送。
+
+满载时，一帧 `1460 + 20 + 20 + 18 = 1518` 字节，有效数据约占 96%；但如果只发 1 个字节（比如远程登录时敲一个键），也要背上几十字节的头，效率就很低了。
+
+## 中途的设备只看到某一层
+
+数据在路上会经过交换机和路由器，它们只拆到自己需要的那一层：
+
+- **交换机**只看链路层的 MAC 地址，决定从哪个口转发出去；
+- **路由器**拆掉链路层的头，读 IP 头决定下一站，再换上一个新的链路层头（新的源、目的 MAC 地址）发出去。
+
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c30k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a7bd5"/></marker></defs>
+<text x="70" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">你的电脑</text>
+<rect x="20" y="32" width="100" height="36" rx="4" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="70" y="55" text-anchor="middle" font-size="13" fill="#1d2a25">应用层</text>
+<rect x="20" y="72" width="100" height="36" rx="4" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="70" y="95" text-anchor="middle" font-size="13" fill="#1d2a25">传输层</text>
+<rect x="20" y="112" width="100" height="36" rx="4" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="70" y="135" text-anchor="middle" font-size="13" fill="#1d2a25">网络层</text>
+<rect x="20" y="152" width="100" height="36" rx="4" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="70" y="175" text-anchor="middle" font-size="13" fill="#1d2a25">链路层</text>
+<text x="320" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">路由器</text>
+<rect x="270" y="112" width="100" height="36" rx="4" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="320" y="135" text-anchor="middle" font-size="13" fill="#1d2a25">网络层</text>
+<rect x="270" y="152" width="100" height="36" rx="4" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="320" y="175" text-anchor="middle" font-size="13" fill="#1d2a25">链路层</text>
+<text x="570" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">服务器</text>
+<rect x="520" y="32" width="100" height="36" rx="4" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="570" y="55" text-anchor="middle" font-size="13" fill="#1d2a25">应用层</text>
+<rect x="520" y="72" width="100" height="36" rx="4" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="570" y="95" text-anchor="middle" font-size="13" fill="#1d2a25">传输层</text>
+<rect x="520" y="112" width="100" height="36" rx="4" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="570" y="135" text-anchor="middle" font-size="13" fill="#1d2a25">网络层</text>
+<rect x="520" y="152" width="100" height="36" rx="4" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="570" y="175" text-anchor="middle" font-size="13" fill="#1d2a25">链路层</text>
+<polyline points="106,60 106,202 282,202 282,120" fill="none" stroke="#3a7bd5" stroke-width="2.5" marker-end="url(#c30k)"/>
+<polyline points="358,120 358,202 534,202 534,62" fill="none" stroke="#3a7bd5" stroke-width="2.5" marker-end="url(#c30k)"/>
+<text x="195" y="222" text-anchor="middle" font-size="12" fill="#1d2a25">以太网：MAC 甲 → MAC 乙</text>
+<text x="445" y="222" text-anchor="middle" font-size="12" fill="#1d2a25">换成：MAC 丙 → MAC 丁</text>
+<text x="320" y="250" text-anchor="middle" font-size="13" fill="#1d2a25">IP 地址一路不变；链路层的头每过一个路由器换一次</text>
+</svg>
+
+所以，IP 地址从头到尾不变，标明起点和终点；MAC 地址每一跳都会换，只标明“这一段路”的两头。
+
+## 常见错误
+
+- 把 IP 地址和 MAC 地址混为一谈：IP 是全网的“门牌号”，MAC 是网卡在本地网络里的身份，每经过一个路由器就换一次。
+- 以为端口号标识的是一台电脑：它标识的是电脑上的某个程序。
+- 以为 Wi-Fi 就是互联网：Wi-Fi 只是链路层的一种，它把你连到路由器，后面还有很长的路。
+
+### 自测
+
+1. 端口号属于哪一层？它的作用是什么？
+2. 数据包经过一个路由器时，哪一层的头会被换掉？
+3. 用 UDP（头 8 字节）通过以太网发送，一帧最多能装多少字节的应用数据？
+
+答案：1. 传输层；区分同一台电脑上的不同程序。2. 链路层的头（包括 MAC 地址）被换成新的，IP 头里的地址不变。3. `1500 - 20 - 8 = 1472` 字节。""",
+        "IP 与路由": """## 一封信怎样找到你家
+
+信封上写着“某省某市某街道某号”。寄信时，本地邮局并不需要知道全国每户人家在哪，它只要知道“寄往某省的信交给哪辆车”；到了那个省，再看是哪个市……地址是**分层**的，每一站只做一个小决定，信就一步步接近目的地。
+
+互联网上的数据包也是这样送达的：IP 地址是分层的，路沿途的每个路由器只决定“下一站交给谁”。
+
+## IP 地址
+
+**IPv4 地址**是 32 位的二进制数，为了好读，把 4 个字节分别写成十进制，用点隔开，例如 `192.168.1.20`，每一段是 0 到 255。
+
+32 位只有约 43 亿个地址，早就不够全世界用了，两个办法：
+
+- **私有地址加地址转换**：`10.x.x.x`、`172.16.x.x` 到 `172.31.x.x`、`192.168.x.x` 这几段留给内部网络，各家各户可以重复使用。家里的路由器只有一个公网地址，替家里所有设备收发数据，并记住哪个回复该交给谁，叫 NAT；
+- **IPv6**：地址长 128 位，用十六进制分组书写，如 `2001:db8::1`，数量多到可以给地球上每一粒沙子分配许多个。
+
+## 子网：地址分两段
+
+一个 IP 地址分成两部分：前面是**网络号**，指出在哪个网络；后面是**主机号**，指出是网络里的哪台机器。写法 `172.16.5.130/25` 里的 25 表示前 25 位是网络号，剩下 7 位是主机号。也可以用**子网掩码**表示：前 25 位全是 1、后 7 位全是 0，写作 `255.255.255.128`。
+
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="142" y="56" text-anchor="end" font-size="12" fill="#1d2a25">地址 172.16.5.130</text>
+<rect x="150" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="157" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="164" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="171" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="178" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="185" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="192" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="199" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="206" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="213" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="220" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="227" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="234" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="241" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="248" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="255" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="268" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="275" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="282" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="289" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="296" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="303" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="310" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="317" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="324" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="331" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="338" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="345" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="352" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="359" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="366" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="373" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="386" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="393" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="400" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="407" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="414" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="421" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="428" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="435" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="442" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="449" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="456" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="463" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="470" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="477" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="484" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="491" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="504" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="511" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="518" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="525" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="532" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="539" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="546" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="553" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="560" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="567" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="574" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="581" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="588" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="595" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="602" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="609" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="142" y="96" text-anchor="end" font-size="12" fill="#1d2a25">掩码 255.255.255.128</text>
+<rect x="150" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="157" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="164" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="171" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="178" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="185" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="192" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="199" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="206" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="213" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="220" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="227" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="234" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="241" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="248" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="255" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="268" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="275" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="282" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="289" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="296" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="303" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="310" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="317" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="324" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="331" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="338" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="345" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="352" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="359" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="366" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="373" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="386" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="393" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="400" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="407" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="414" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="421" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="428" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="435" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="442" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="449" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="456" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="463" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="470" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="477" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="484" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="491" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="504" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="511" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="518" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="525" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="532" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="539" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="546" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="553" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="560" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="567" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="574" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="581" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="588" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="595" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="602" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
+<text x="609" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<line x1="517" y1="30" x2="517" y2="114" stroke="#d0453a" stroke-width="2.5"/>
+<text x="334" y="134" text-anchor="middle" font-size="13" font-weight="bold" fill="#3a7bd5">前 25 位：网络号</text>
+<text x="568" y="134" text-anchor="middle" font-size="13" font-weight="bold" fill="#d08a1d">后 7 位：主机号</text>
+<text x="30" y="170" font-size="13" fill="#1d2a25">网络地址（主机号全 0）：172.16.5.128</text>
+<text x="30" y="192" font-size="13" fill="#1d2a25">广播地址（主机号全 1）：172.16.5.255</text>
+<text x="30" y="214" font-size="13" fill="#2f8f5b">可用主机：.129 到 .254，共 2^7 - 2 = 126 个</text>
+</svg>
+
+对 `172.16.5.130/25`：
+
+- 网络地址：主机号全为 0，得 `172.16.5.128`；
+- 广播地址：主机号全为 1，得 `172.16.5.255`，发给它等于发给网内所有机器；
+- 可用的主机地址：`.129` 到 `.254`，共 `2^7 - 2 = 126` 个（去掉上面那两个）。
+
+**发一个包之前，电脑先判断对方和自己是否在同一个子网**：把两个地址分别和掩码做逐位“与”，比较网络号。
+
+- 发往 `172.16.5.200`：网络号也是 `172.16.5.128`，在同一子网，直接用链路层送过去。要先知道对方的 MAC 地址，就在网内广播一句“谁是 172.16.5.200？”，对方回答，这叫 ARP；
+- 发往 `172.16.5.20`：网络号是 `172.16.5.0`，不同，于是交给**默认网关**，也就是本网络的路由器。
+
+## 路由器怎样一跳一跳地转发
+
+路由器连着好几个网络，里面有一张**路由表**，每一行说“去往某个网络的包，交给哪个下一跳”。例如：
+
+| 目的网络 | 下一跳 |
+|---|---|
+| 10.0.0.0/8 | 路由器 B |
+| 10.20.0.0/16 | 路由器 C |
+| 0.0.0.0/0 | 运营商（默认路由） |
+
+每收到一个包，路由器读出目的 IP 地址，在表里找能匹配的行；如果有好几行都匹配，选**前缀最长**的那一行，因为它最具体：
+
+- 发往 `10.20.3.4`：/8 和 /16 两行都匹配，选 /16，交给 C；
+- 发往 `10.5.6.7`：只匹配 /8，交给 B；
+- 发往 `8.8.8.8`：只有 /0 匹配（它匹配一切），交给运营商。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c31k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f5b"/></marker></defs>
+<line x1="90" y1="70" x2="230" y2="70" stroke="#9aa5a0" stroke-width="2.5"/>
+<line x1="230" y1="70" x2="380" y2="70" stroke="#9aa5a0" stroke-width="2.5"/>
+<line x1="230" y1="70" x2="230" y2="200" stroke="#9aa5a0" stroke-width="2.5"/>
+<line x1="380" y1="70" x2="530" y2="70" stroke="#9aa5a0" stroke-width="2.5"/>
+<line x1="380" y1="70" x2="380" y2="200" stroke="#9aa5a0" stroke-width="2.5"/>
+<line x1="230" y1="200" x2="380" y2="200" stroke="#9aa5a0" stroke-width="2.5"/>
+<line x1="530" y1="70" x2="530" y2="200" stroke="#9aa5a0" stroke-width="2.5"/>
+<line x1="138" y1="70" x2="180" y2="70" stroke="#2f8f5b" stroke-width="4" marker-end="url(#c31k)"/>
+<line x1="278" y1="70" x2="330" y2="70" stroke="#2f8f5b" stroke-width="4" marker-end="url(#c31k)"/>
+<line x1="380" y1="88" x2="380" y2="180" stroke="#2f8f5b" stroke-width="4" marker-end="url(#c31k)"/>
+<rect x="42.0" y="52" width="96" height="36" rx="18" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="90" y="75" text-anchor="middle" font-size="13" fill="#1d2a25">你的电脑</text>
+<rect x="182.0" y="52" width="96" height="36" rx="18" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="230" y="75" text-anchor="middle" font-size="13" fill="#1d2a25">路由器 A</text>
+<rect x="332.0" y="52" width="96" height="36" rx="18" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="380" y="75" text-anchor="middle" font-size="13" fill="#1d2a25">路由器 B</text>
+<rect x="482.0" y="52" width="96" height="36" rx="18" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="530" y="75" text-anchor="middle" font-size="13" fill="#1d2a25">路由器 D</text>
+<rect x="182.0" y="182" width="96" height="36" rx="18" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="230" y="205" text-anchor="middle" font-size="13" fill="#1d2a25">路由器 E</text>
+<rect x="332.0" y="182" width="96" height="36" rx="18" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="380" y="205" text-anchor="middle" font-size="13" fill="#1d2a25">路由器 C</text>
+<rect x="465.0" y="182" width="130" height="36" rx="18" fill="#eeeeee" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="530" y="205" text-anchor="middle" font-size="13" fill="#1d2a25">互联网其他部分</text>
+<rect x="300" y="236" width="160" height="34" rx="6" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="380" y="258" text-anchor="middle" font-size="13" fill="#1d2a25">10.20.0.0/16 网络</text>
+<line x1="380" y1="218" x2="380" y2="236" stroke="#9aa5a0" stroke-width="2.5"/>
+<text x="160" y="40" text-anchor="middle" font-size="12" fill="#2f8f5b">① 交给网关</text>
+<text x="305" y="40" text-anchor="middle" font-size="12" fill="#2f8f5b">② A 查表：去 B</text>
+<text x="392" y="130" font-size="12" fill="#2f8f5b">③ B 查表：</text>
+<text x="392" y="148" font-size="12" fill="#2f8f5b">10.20.0.0/16 → C</text>
+<text x="20" y="290" font-size="13" fill="#1d2a25">发往 10.20.3.4 的包：每个路由器只决定下一跳，绿色箭头就是它走过的路</text>
+</svg>
+
+转发时，路由器还把 IP 头里的“生存时间”（TTL）减 1，减到 0 就丢掉这个包，并告诉发送方。这样即使路由表配错形成了环，包也不会永远绕圈。Windows 的 `tracert`、Linux 的 `traceroute` 命令正是利用这一点，列出到达目的地沿途经过的每一个路由器，通常是十几跳。
+
+路由表是怎么来的？小网络里可以手工配置；大网络里，路由器之间用**路由协议**互相告知“我能到达哪些网络、有多远”，自动算出表来。整个互联网由几万个独立管理的网络组成，它们之间用 BGP 协议交换路由信息。没有哪台路由器知道完整的路径，**每一站只管下一跳**，包就这样一跳一跳地到达了目的地。
+
+## 常见错误
+
+- 以为一台设备的 IP 地址固定不变：大多数设备每次联网时由路由器临时分配（DHCP），换个网络地址就变了。
+- 以为路由器知道整条路径：它只知道下一跳。
+- 数主机个数时忘了去掉网络地址和广播地址。
+
+### 自测
+
+1. `10.0.8.0/22` 这个子网有多少个可用的主机地址？
+2. 地址为 `172.16.5.130/25` 的电脑要发包给 `172.16.5.100`，是直接发，还是交给网关？
+3. 按上面的路由表，发往 `10.20.200.1` 的包交给谁？
+
+答案：1. 主机号 10 位，`2^10 - 2 = 1022` 个。2. `172.16.5.100` 的网络号是 `172.16.5.0`，和自己的 `172.16.5.128` 不同，要交给网关。3. 它同时匹配 /8 和 /16，选更长的 /16，交给路由器 C。""",
+        "TCP 与 UDP": """## 用明信片寄一部小说
+
+你要把一部小说寄给朋友，但只能用明信片，一张写一千字。邮局并不可靠：有的明信片会丢，有的晚到，后寄的可能先到。怎样保证朋友读到的是完整、顺序正确的小说？
+
+- 给每张明信片**编号**；
+- 朋友每收到一些，就回一张“第某某字之前的我都收到了”；
+- 你寄出后等一阵子，没等到回音的，就**再寄一遍**。
+
+上一课的 IP 正是这样一个不可靠的邮局：包可能丢失、重复、乱序、出错。传输层的 TCP 就用上面这几招，在它上面做出了可靠的传输。
+
+## UDP：只加一个薄薄的头
+
+先看简单的那个。**UDP** 只在数据前面加 8 字节的头：源端口、目的端口、长度、校验和。它不建立连接，不编号，不确认，不重传，丢了就丢了。
+
+这不是缺点而是取舍：查域名（DNS）只是一问一答，丢了重问一次就好；视频通话、网络游戏里，晚到的数据已经没用了，与其等重传，不如直接用下一帧。新一代的网页协议 HTTP/3 也建在 UDP 上，由程序自己实现需要的可靠性。
+
+## TCP：连接、序号和确认
+
+**建立连接。**TCP 通信前先“握手”三次：客户端发 SYN（我想连接，我的起始序号是多少），服务器回 SYN 和 ACK（同意，我的起始序号是多少），客户端再回 ACK。这要花一个来回的时间，然后才开始发数据。
+
+**序号。**TCP 给发送的**每一个字节**编号。每个报文段带着它第一个字节的序号。
+
+**确认。**接收方回复的**确认号**，是它“下一个期望收到的字节”的序号，意思是“这之前的全收到了”。例如收到序号 1、长 1000 字节的报文段，就回确认号 1001。
+
+接收方用序号把乱序到达的数据重新排好，丢掉重复的，用校验和发现出错的报文段并丢弃（就当它丢了）。
+
+## 重传
+
+**超时重传。**发送方每发出一段就计时，超过一定时间还没被确认，就重发。这个时间根据实测的往返时间算出来，略长于平时的往返时间。
+
+**快速重传。**看下图：第二段丢了，第三段到了，接收方只能继续回“我要 1001”。发送方连续收到三个重复的确认，就知道 1001 那段多半丢了，不等超时立刻重发。
+
+<svg viewBox="0 0 640 392" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c32b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a7bd5"/></marker><marker id="c32o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1d"/></marker><marker id="c32r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<text x="140" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">发送方</text>
+<text x="500" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">接收方</text>
+<line x1="140" y1="34" x2="140" y2="356" stroke="#1d2a25" stroke-width="2"/>
+<line x1="500" y1="34" x2="500" y2="356" stroke="#1d2a25" stroke-width="2"/>
+<line x1="140" y1="50" x2="498" y2="90" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c32b)"/>
+<text x="132" y="55" text-anchor="end" font-size="12" fill="#3a7bd5">序号 1</text>
+<line x1="140" y1="70" x2="338" y2="92" stroke="#3a7bd5" stroke-width="2"/>
+<text x="342" y="97" font-size="13" font-weight="bold" fill="#d0453a">✕ 丢失</text>
+<text x="132" y="75" text-anchor="end" font-size="12" fill="#3a7bd5">序号 1001</text>
+<line x1="140" y1="90" x2="498" y2="130" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c32b)"/>
+<text x="132" y="95" text-anchor="end" font-size="12" fill="#3a7bd5">序号 2001</text>
+<line x1="140" y1="110" x2="498" y2="150" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c32b)"/>
+<text x="132" y="115" text-anchor="end" font-size="12" fill="#3a7bd5">序号 3001</text>
+<line x1="140" y1="130" x2="498" y2="170" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c32b)"/>
+<text x="132" y="135" text-anchor="end" font-size="12" fill="#3a7bd5">序号 4001</text>
+<line x1="500" y1="90" x2="142" y2="130" stroke="#d08a1d" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#c32o)"/>
+<text x="508" y="95" font-size="12" fill="#d08a1d">确认 1001</text>
+<line x1="500" y1="130" x2="142" y2="170" stroke="#d08a1d" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#c32o)"/>
+<text x="508" y="135" font-size="12" fill="#d08a1d">确认 1001（重复）</text>
+<line x1="500" y1="150" x2="142" y2="190" stroke="#d08a1d" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#c32o)"/>
+<text x="508" y="155" font-size="12" fill="#d08a1d">确认 1001（重复）</text>
+<line x1="500" y1="170" x2="142" y2="210" stroke="#d08a1d" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#c32o)"/>
+<text x="508" y="175" font-size="12" fill="#d08a1d">确认 1001（重复）</text>
+<text x="132" y="230" text-anchor="end" font-size="12" fill="#d0453a">三个重复确认</text>
+<text x="132" y="248" text-anchor="end" font-size="12" fill="#d0453a">→ 立刻重发</text>
+<line x1="140" y1="270" x2="498" y2="310" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c32b)"/>
+<text x="132" y="275" text-anchor="end" font-size="12" fill="#3a7bd5">重发 1001</text>
+<line x1="500" y1="310" x2="142" y2="350" stroke="#2f8f5b" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#c32o)"/>
+<text x="508" y="315" font-size="12" font-weight="bold" fill="#2f8f5b">确认 5001</text>
+<text x="508" y="333" font-size="12" fill="#2f8f5b">（2001 到 4001 早已</text>
+<text x="508" y="351" font-size="12" fill="#2f8f5b">收好，一次全确认）</text>
+<text x="320" y="384" text-anchor="middle" font-size="13" fill="#1d2a25">每段 1000 字节；确认号 = 下一个期望收到的字节</text>
+</svg>
+
+**滑动窗口。**如果每发一段都要等确认，大部分时间都在等。TCP 允许同时有一批**已发出、未确认**的数据在路上，这批数据的最大量叫**窗口**。最大吞吐量约等于 `窗口 ÷ 往返时间`：窗口 64 KiB、往返 50 毫秒，每秒最多约 `65536 ÷ 0.05 ≈ 1.3` MB。接收方还会在确认里告诉对方“我还能收多少”，免得自己的缓冲区被撑爆，这叫**流量控制**。
+
+## 拥塞控制
+
+如果每个发送方都拼命发，路由器的队列就会塞满，开始大量丢包；丢了就重传，重传又加重拥堵，最后网络几乎什么都传不动。1986 年互联网就真的出现过这样的“拥塞崩溃”。
+
+于是 TCP 还有一个**拥塞窗口**，根据网络的反应自我约束：
+
+1. **慢启动**：开始时只发少量几段，每收到一轮确认，窗口就翻一倍，很快试探出网络的能力；
+2. **拥塞避免**：窗口超过一个门限后，每个往返只加 1 段，小心地增长；
+3. **发现丢包**：认为网络拥堵了，把窗口**减半**，再慢慢增长。
+
+“慢慢加、猛地减”，让共用一条线路的许多连接自动地大致平分带宽。实际能发的量取接收方允许的量和拥塞窗口中**较小**的那个。Linux 默认的算法叫 CUBIC，谷歌提出的 BBR 则主要根据测得的带宽和延迟来调节。
+
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="70" y1="240" x2="620" y2="240" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="70" y1="240" x2="70" y2="20" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="78" y="24" font-size="13" fill="#1d2a25">拥塞窗口（段）</text>
+<text x="610" y="262" text-anchor="end" font-size="13" fill="#1d2a25">时间（往返次数）</text>
+<line x1="64" y1="240.0" x2="70" y2="240.0" stroke="#1d2a25"/>
+<text x="58" y="245" text-anchor="end" font-size="12" fill="#1d2a25">0</text>
+<line x1="64" y1="185.0" x2="70" y2="185.0" stroke="#1d2a25"/>
+<text x="58" y="190" text-anchor="end" font-size="12" fill="#1d2a25">10</text>
+<line x1="64" y1="130.0" x2="70" y2="130.0" stroke="#1d2a25"/>
+<text x="58" y="135" text-anchor="end" font-size="12" fill="#1d2a25">20</text>
+<line x1="64" y1="75.0" x2="70" y2="75.0" stroke="#1d2a25"/>
+<text x="58" y="80" text-anchor="end" font-size="12" fill="#1d2a25">30</text>
+<line x1="64" y1="20.0" x2="70" y2="20.0" stroke="#1d2a25"/>
+<text x="58" y="25" text-anchor="end" font-size="12" fill="#1d2a25">40</text>
+<polyline points="70.0,234.5 89.5,229.0 109.0,218.0 128.5,196.0 148.0,152.0 167.5,64.0 187.0,58.5 206.5,53.0 226.0,47.5 245.5,42.0 265.0,36.5 284.5,31.0 304.0,25.5 323.5,132.8 343.0,127.2 362.5,121.8 382.0,116.2 401.5,110.8 421.0,105.2 440.5,99.8 460.0,94.2 479.5,88.8 499.0,164.4 518.5,158.9 538.0,153.4 557.5,147.9 577.0,142.4 596.5,136.9" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
+<circle cx="304.0" cy="25.5" r="5" fill="#d0453a"/>
+<circle cx="479.5" cy="88.8" r="5" fill="#d0453a"/>
+<text x="304" y="13.5" text-anchor="middle" font-size="12" fill="#d0453a">丢包：减半</text>
+<text x="479.5" y="76.75" text-anchor="middle" font-size="12" fill="#d0453a">丢包：减半</text>
+<text x="181.5" y="113.5" font-size="12" fill="#3a7bd5">慢启动：</text>
+<text x="181.5" y="131.5" font-size="12" fill="#3a7bd5">每轮翻倍</text>
+<text x="332.5" y="185" font-size="12" fill="#3a7bd5">拥塞避免：每轮 +1</text>
+</svg>
+
+| | TCP | UDP |
+|---|---|---|
+| 连接 | 先握手 | 不需要 |
+| 可靠、按序 | 是 | 否 |
+| 拥塞控制 | 有 | 没有，由程序自己负责 |
+| 头部 | 至少 20 字节 | 8 字节 |
+| 常见用途 | 网页、文件、邮件 | 查域名、视频通话、游戏 |
+
+## 常见错误
+
+- 以为 TCP 保证数据一定送到：它保证的是“要么按顺序完整送到，要么报告连接出错”，网线断了它也没办法。
+- 以为确认号是“最后收到的字节”：它是下一个期望收到的字节。
+- 以为 TCP 会保留消息的分界：它传的是一串连续的字节，发两次 100 字节，对方可能一次收到 200 字节，程序要自己约定怎样分开消息。
+
+### 自测
+
+1. 之前的数据都已收到，现在收到序号 5001、长 1200 字节的报文段，确认号是多少？
+2. 窗口 128 KiB，往返时间 100 毫秒，最大吞吐量约多少？
+3. 视频通话为什么常用 UDP 而不是 TCP？
+
+答案：1. 6201。2. `131072 ÷ 0.1 ≈ 1.3` MB 每秒，约 10.5 Mbps。3. 晚到的画面和声音已经没用，TCP 的等待和重传反而造成卡顿。""",
     },
 }
