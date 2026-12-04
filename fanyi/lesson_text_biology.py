@@ -326,7 +326,7 @@ TEXTS = {
 <g fill="#fbe6cf" stroke="#d08a1d" stroke-width="2"><ellipse cx="390" cy="100" rx="34" ry="17"/><ellipse cx="180" cy="245" rx="30" ry="15"/></g>
 <g fill="none" stroke="#d08a1d" stroke-width="1.5"><polyline points="362,100 370,92 378,108 386,92 394,108 402,92 410,108 418,100"/><polyline points="156,245 163,238 170,252 177,238 184,252 191,238 198,252 204,245"/></g>
 <circle cx="150" cy="150" r="12" fill="#f6d6d2" stroke="#d0453a" stroke-width="1.5"/>
-<g stroke="#1d2a25" stroke-width="1"><line x1="98" y1="56" x2="226" y2="116"/><line x1="98" y1="96" x2="238" y2="146"/><line x1="98" y1="150" x2="136" y2="150"/><line x1="98" y1="246" x2="150" y2="245"/><line x1="98" y1="286" x2="158" y2="203"/><line x1="502" y1="56" x2="436" y2="70"/><line x1="502" y1="96" x2="425" y2="100"/><line x1="502" y1="136" x2="349" y2="158"/><line x1="502" y1="176" x2="457" y2="173"/><line x1="502" y1="216" x2="432" y2="208"/><line x1="502" y1="276" x2="300" y2="282"/></g>
+<g stroke="#1d2a25" stroke-width="1"><line x1="98" y1="56" x2="232" y2="120"/><line x1="98" y1="96" x2="238" y2="146"/><line x1="98" y1="150" x2="136" y2="150"/><line x1="98" y1="246" x2="150" y2="245"/><line x1="98" y1="286" x2="158" y2="203"/><line x1="502" y1="56" x2="436" y2="70"/><line x1="502" y1="96" x2="425" y2="100"/><line x1="502" y1="136" x2="349" y2="158"/><line x1="502" y1="176" x2="457" y2="173"/><line x1="502" y1="216" x2="432" y2="208"/><line x1="502" y1="276" x2="300" y2="282"/></g>
 <g text-anchor="end" fill="#1d2a25" font-size="13"><text x="95" y="60">细胞核</text><text x="95" y="100">核仁</text><text x="95" y="154">溶酶体</text><text x="95" y="250">线粒体</text><text x="95" y="290">游离核糖体</text></g>
 <g fill="#1d2a25" font-size="13"><text x="506" y="60">细胞膜</text><text x="506" y="100">线粒体</text><text x="506" y="140">粗面内质网</text><text x="506" y="180">囊泡</text><text x="506" y="220">高尔基体</text><text x="506" y="280">细胞质基质</text></g>
 <text x="300" y="322" text-anchor="middle" fill="#1d2a25" font-size="13">动物细胞示意（不按比例）；内质网上的小黑点是附着的核糖体</text>
@@ -576,11 +576,11 @@ TEXTS = {
 <line x1="78" y1="54" x2="160" y2="96" stroke="#d08a1d" stroke-width="2" marker-end="url(#c2)"/>
 <line x1="40" y1="160" x2="152" y2="146" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c2)"/>
 <text x="20" y="180" fill="#3a7bd5">H₂O 进</text>
-<line x1="156" y1="182" x2="60" y2="230" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c2)"/>
+<line x1="152" y1="172" x2="60" y2="228" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c2)"/>
 <text x="20" y="252" fill="#3a7bd5">O₂ 放出</text>
 <line x1="560" y1="40" x2="452" y2="96" stroke="#1d2a25" stroke-width="2" marker-end="url(#c2)"/>
 <text x="540" y="30" fill="#1d2a25">CO₂ 进</text>
-<line x1="450" y1="180" x2="560" y2="230" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c2)"/>
+<line x1="466" y1="174" x2="560" y2="228" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c2)"/>
 <text x="500" y="252" fill="#2f8f5b">糖（葡萄糖等）</text>
 </svg>
 
@@ -600,6 +600,561 @@ TEXTS = {
 3. 光反应为碳反应提供了哪两种物质？
 
 答案：1. 细胞质基质，不需要氧气。2. 在氧化磷酸化（线粒体内膜），作为电子传递链最终的电子接受者，与氢结合生成水。3. ATP 和 NADPH。
+""",
+
+        "DNA 与复制": """## 一本用四个字母写成的书
+
+你像父母，是因为从他们那里各得到一份“说明书”。这份说明书就是 **DNA**（脱氧核糖核酸）。它只用四个“字母”，却写下了造一个人所需的大部分信息。第二课说过，核酸是由**核苷酸**连成的多聚体；这一课看 DNA 的结构，以及它怎样被准确地复制。
+
+## 双螺旋
+
+每个核苷酸由三部分组成：一个脱氧核糖、一个磷酸、一个碱基。碱基有四种：**A**（腺嘌呤）、**T**（胸腺嘧啶）、**G**（鸟嘌呤）、**C**（胞嘧啶）。
+
+1953 年，沃森和克里克借助富兰克林拍摄的 X 射线衍射照片，提出了 DNA 的**双螺旋**模型：
+
+- 两条长链反向平行地盘绕成右手螺旋。糖和磷酸交替相连，构成外侧的“扶手”；碱基朝内，构成“台阶”。
+- 两条链的碱基严格配对：**A 对 T，G 对 C**，靠氢键相连。A 与 T 之间 2 个氢键，G 与 C 之间 3 个，所以 G、C 多的片段更“结实”。
+- 每条链有方向，一端叫 5′ 端，另一端叫 3′ 端；两条链方向相反。
+
+<svg viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="70" y="40" width="460" height="14" rx="7" fill="#dbe7f8" stroke="#3a7bd5"/>
+<rect x="70" y="176" width="460" height="14" rx="7" fill="#dbe7f8" stroke="#3a7bd5"/>
+<g stroke-width="10"><line x1="100" y1="54" x2="100" y2="106" stroke="#2f8f5b"/><line x1="100" y1="124" x2="100" y2="176" stroke="#d0453a"/><line x1="160" y1="54" x2="160" y2="106" stroke="#d08a1d"/><line x1="160" y1="124" x2="160" y2="176" stroke="#3a7bd5"/><line x1="220" y1="54" x2="220" y2="106" stroke="#3a7bd5"/><line x1="220" y1="124" x2="220" y2="176" stroke="#d08a1d"/><line x1="280" y1="54" x2="280" y2="106" stroke="#d0453a"/><line x1="280" y1="124" x2="280" y2="176" stroke="#2f8f5b"/><line x1="340" y1="54" x2="340" y2="106" stroke="#2f8f5b"/><line x1="340" y1="124" x2="340" y2="176" stroke="#d0453a"/><line x1="400" y1="54" x2="400" y2="106" stroke="#d08a1d"/><line x1="400" y1="124" x2="400" y2="176" stroke="#3a7bd5"/><line x1="460" y1="54" x2="460" y2="106" stroke="#d0453a"/><line x1="460" y1="124" x2="460" y2="176" stroke="#2f8f5b"/><line x1="520" y1="54" x2="520" y2="106" stroke="#3a7bd5"/><line x1="520" y1="124" x2="520" y2="176" stroke="#d08a1d"/></g>
+<g stroke="#1d2a25" stroke-dasharray="2,2"><line x1="97" y1="106" x2="97" y2="124"/><line x1="103" y1="106" x2="103" y2="124"/><line x1="156" y1="106" x2="156" y2="124"/><line x1="160" y1="106" x2="160" y2="124"/><line x1="164" y1="106" x2="164" y2="124"/><line x1="216" y1="106" x2="216" y2="124"/><line x1="220" y1="106" x2="220" y2="124"/><line x1="224" y1="106" x2="224" y2="124"/><line x1="277" y1="106" x2="277" y2="124"/><line x1="283" y1="106" x2="283" y2="124"/><line x1="337" y1="106" x2="337" y2="124"/><line x1="343" y1="106" x2="343" y2="124"/><line x1="396" y1="106" x2="396" y2="124"/><line x1="400" y1="106" x2="400" y2="124"/><line x1="404" y1="106" x2="404" y2="124"/><line x1="457" y1="106" x2="457" y2="124"/><line x1="463" y1="106" x2="463" y2="124"/><line x1="516" y1="106" x2="516" y2="124"/><line x1="520" y1="106" x2="520" y2="124"/><line x1="524" y1="106" x2="524" y2="124"/></g>
+<g text-anchor="middle" fill="#1d2a25" font-weight="bold"><text x="100" y="30">A</text><text x="160" y="30">G</text><text x="220" y="30">C</text><text x="280" y="30">T</text><text x="340" y="30">A</text><text x="400" y="30">G</text><text x="460" y="30">T</text><text x="520" y="30">C</text>
+<text x="100" y="210">T</text><text x="160" y="210">C</text><text x="220" y="210">G</text><text x="280" y="210">A</text><text x="340" y="210">T</text><text x="400" y="210">C</text><text x="460" y="210">A</text><text x="520" y="210">G</text></g>
+<text x="60" y="52" text-anchor="end" fill="#1d2a25">5′</text><text x="540" y="52" fill="#1d2a25">3′</text>
+<text x="60" y="188" text-anchor="end" fill="#1d2a25">3′</text><text x="540" y="188" fill="#1d2a25">5′</text>
+<text x="300" y="227" text-anchor="middle" fill="#1d2a25" font-size="13">蓝色带：糖—磷酸骨架　虚线：氢键（A—T 两条，G—C 三条）</text>
+</svg>
+
+图中把螺旋“拉直”成梯子以便看清配对。真实的 DNA 每转一圈约 10 个碱基对，螺旋直径约 2 纳米。因为配对严格，只要知道一条链，就能写出另一条：5′-AGCT-3′ 的对面一定是 3′-TCGA-5′。由此还可推出：双链 DNA 中 A 与 T 的数量相等，G 与 C 的数量相等。
+
+## 半保留复制
+
+细胞分裂前，DNA 必须复制一份。过程是：
+
+1. **解旋酶**把双链像拉链一样从中间拉开。
+2. 每条旧链都作为**模板**，**DNA 聚合酶**按配对规则把游离的核苷酸一个个接上去，新链只能从 5′ 向 3′ 方向延伸。
+3. 结果得到两个 DNA 分子，每个都由**一条旧链加一条新链**组成，所以叫**半保留复制**。
+
+<svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g stroke="#3a7bd5" stroke-width="6" fill="none"><line x1="30" y1="96" x2="230" y2="96"/><line x1="30" y1="124" x2="230" y2="124"/><path d="M230,96 C280,96 320,50 420,50 L560,50"/><path d="M230,124 C280,124 320,170 420,170 L560,170"/></g>
+<g stroke="#2f8f5b" stroke-width="6"><line x1="400" y1="74" x2="560" y2="74"/><line x1="400" y1="146" x2="560" y2="146"/></g>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="50" y1="99" x2="50" y2="121"/><line x1="80" y1="99" x2="80" y2="121"/><line x1="110" y1="99" x2="110" y2="121"/><line x1="140" y1="99" x2="140" y2="121"/><line x1="170" y1="99" x2="170" y2="121"/><line x1="200" y1="99" x2="200" y2="121"/><line x1="430" y1="53" x2="430" y2="71"/><line x1="470" y1="53" x2="470" y2="71"/><line x1="510" y1="53" x2="510" y2="71"/><line x1="550" y1="53" x2="550" y2="71"/><line x1="430" y1="149" x2="430" y2="167"/><line x1="470" y1="149" x2="470" y2="167"/><line x1="510" y1="149" x2="510" y2="167"/><line x1="550" y1="149" x2="550" y2="167"/></g>
+<ellipse cx="248" cy="110" rx="18" ry="26" fill="#f6d6d2" stroke="#d0453a" stroke-width="2"/>
+<ellipse cx="392" cy="74" rx="16" ry="13" fill="#fbe6cf" stroke="#d08a1d" stroke-width="2"/>
+<ellipse cx="392" cy="146" rx="16" ry="13" fill="#fbe6cf" stroke="#d08a1d" stroke-width="2"/>
+<text x="248" y="160" text-anchor="middle" fill="#d0453a" font-size="13">解旋酶</text>
+<text x="340" y="112" text-anchor="middle" fill="#d08a1d" font-size="13">DNA 聚合酶</text>
+<text x="130" y="80" text-anchor="middle" fill="#3a7bd5" font-size="13">亲代 DNA（两条旧链）</text>
+<text x="480" y="30" text-anchor="middle" fill="#3a7bd5" font-size="13">旧链作模板</text>
+<text x="480" y="100" text-anchor="middle" fill="#2f8f5b" font-size="13">新合成的链</text>
+<text x="300" y="208" text-anchor="middle" fill="#1d2a25" font-size="13">每个子代 DNA：一条旧链（蓝）＋一条新链（绿）</text>
+</svg>
+
+1958 年，梅塞尔森和斯塔尔用含重氮（¹⁵N）和轻氮（¹⁴N）的培养基区分新旧链，证实了半保留复制。下面的例题会用这个实验算一算。
+
+## 校对：几乎不出错的抄写员
+
+DNA 聚合酶自己有**校对**功能：如果刚接上的核苷酸配错了，它会“退一步”切掉，再接上正确的。加上复制后的错配修复系统，最终每复制约 10 亿个碱基才留下大约 1 个错误。人类基因组很大，所以每次细胞分裂仍会留下少量新的突变，这是后面讲突变与进化、癌症的伏笔。
+
+## 染色体与人类基因组
+
+一个人体细胞里的 DNA 拉直了约有 2 米长，却要塞进直径几微米的细胞核。办法是层层包装：DNA 缠绕在叫**组蛋白**的蛋白质上，形成一串“珠子”（核小体），再一层层盘绕折叠。分裂时压缩得最紧，在显微镜下就是一条条**染色体**。
+
+- 人的体细胞有 **46 条染色体**，即 23 对：22 对常染色体，加 1 对性染色体（女性 XX，男性 XY）。
+- 一套（23 条）染色体的 DNA，即人类基因组，约 **30 亿个碱基对**。
+- 其中约 **2 万个**基因编码蛋白质，编码部分只占基因组的 1% 到 2%，其余大部分序列参与调控或功能尚未完全清楚。
+
+**基因**就是 DNA 上一段具有遗传功能的序列，多数基因编码一种或几种蛋白质。
+
+## 常见错误
+
+- 写配对时写成 A 对 G。记住：A—T、G—C。
+- 以为复制后“一个全旧、一个全新”。那是全保留复制，已被实验否定。
+- 以为基因组的大部分都是编码蛋白质的基因。
+
+### 自测
+
+1. 一条链是 5′-ATTGCA-3′，写出它的互补链。
+2. 为什么 G、C 含量高的 DNA 更不容易被加热解开？
+3. 人的一个精子细胞里有几条染色体？
+
+答案：1. 3′-TAACGT-5′（也可写作 5′-TGCAAT-3′）。2. G—C 之间有 3 个氢键，比 A—T 的 2 个多。3. 23 条。
+""",
+        "中心法则": """## 从图纸到机器
+
+上一课说，DNA 储存遗传信息；第三课说，真正干活的是蛋白质。DNA 待在细胞核里，蛋白质却在细胞质的核糖体上合成，信息是怎样“搬”过去的？1958 年克里克把答案概括为**中心法则**：
+
+`DNA →（转录）→ RNA →（翻译）→ 蛋白质`
+
+信息还会随着 DNA 的复制传给子细胞。
+
+<svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker><marker id="d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<rect x="30" y="90" width="120" height="50" rx="8" fill="#dbe7f8" stroke="#3a7bd5" stroke-width="2"/>
+<rect x="240" y="90" width="120" height="50" rx="8" fill="#d9efe2" stroke="#2f8f5b" stroke-width="2"/>
+<rect x="450" y="90" width="120" height="50" rx="8" fill="#fbe6cf" stroke="#d08a1d" stroke-width="2"/>
+<g text-anchor="middle" fill="#1d2a25"><text x="90" y="120">DNA</text><text x="300" y="120">RNA</text><text x="510" y="120">蛋白质</text></g>
+<line x1="150" y1="106" x2="238" y2="106" stroke="#1d2a25" stroke-width="2.5" marker-end="url(#d1)"/>
+<line x1="360" y1="115" x2="448" y2="115" stroke="#1d2a25" stroke-width="2.5" marker-end="url(#d1)"/>
+<line x1="238" y1="128" x2="152" y2="128" stroke="#d0453a" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#d2)"/>
+<text x="194" y="98" text-anchor="middle" fill="#1d2a25" font-size="13">转录</text>
+<text x="404" y="106" text-anchor="middle" fill="#1d2a25" font-size="13">翻译</text>
+<text x="194" y="154" text-anchor="middle" fill="#d0453a" font-size="13">逆转录</text>
+<path d="M60,90 C40,40 140,40 120,88" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#d1)"/>
+<text x="90" y="34" text-anchor="middle" fill="#1d2a25" font-size="13">复制</text>
+<text x="194" y="190" text-anchor="middle" fill="#3a7bd5" font-size="13">真核细胞：在细胞核内</text>
+<text x="404" y="190" text-anchor="middle" fill="#2f8f5b" font-size="13">在细胞质的核糖体上</text>
+<text x="300" y="214" text-anchor="middle" fill="#d0453a" font-size="13">红色虚线：逆转录病毒（如艾滋病病毒）特有的方向</text>
+</svg>
+
+## RNA：DNA 的“工作副本”
+
+RNA（核糖核酸）和 DNA 很像，但有三点不同：糖是**核糖**而不是脱氧核糖；用 **U**（尿嘧啶）代替 T；通常是**单链**。参与造蛋白质的主要有三种 RNA：
+
+- **信使 RNA**（mRNA）：抄下基因的信息，带到核糖体；
+- **转运 RNA**（tRNA）：一头携带氨基酸，另一头有三个碱基组成的**反密码子**；
+- **核糖体 RNA**（rRNA）：和蛋白质一起构成核糖体。
+
+## 转录：DNA → mRNA
+
+**RNA 聚合酶**结合在基因前端，把 DNA 双链局部解开，以其中一条链（**模板链**）为模板，按配对规则合成 mRNA：模板上的 A 对应 U，T 对应 A，G 对应 C，C 对应 G。合成方向是 5′ 到 3′。
+
+于是，mRNA 的序列与 DNA 的另一条链（**编码链**）相同，只是 T 换成 U。真核细胞的 mRNA 在细胞核里加工后，经核孔进入细胞质。
+
+## 翻译：mRNA → 蛋白质
+
+核糖体沿 mRNA 从 5′ 向 3′ 移动，每次读 **3 个碱基**，叫一个**密码子**。携带相应氨基酸的 tRNA 用反密码子与密码子配对，核糖体把氨基酸用肽键连起来，肽链一节节变长。
+
+<svg viewBox="0 0 620 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="20" y="170" width="580" height="26" fill="#d9efe2" stroke="#2f8f5b" stroke-width="2"/>
+<g stroke="#2f8f5b"><line x1="140" y1="170" x2="140" y2="196"/><line x1="230" y1="170" x2="230" y2="196"/><line x1="320" y1="170" x2="320" y2="196"/><line x1="410" y1="170" x2="410" y2="196"/><line x1="500" y1="170" x2="500" y2="196"/></g>
+<g text-anchor="middle" fill="#1d2a25" font-family="monospace" font-size="15"><text x="95" y="189">AUG</text><text x="185" y="189">GCU</text><text x="275" y="189">UGG</text><text x="365" y="189">AAA</text><text x="455" y="189">UAA</text></g>
+<text x="12" y="216" fill="#1d2a25" font-size="13">mRNA 5′</text><text x="608" y="216" text-anchor="end" fill="#1d2a25" font-size="13">3′</text>
+<path d="M150,168 C150,120 175,96 230,96 L330,96 C385,96 410,120 410,168 Z" fill="#eef1f0" stroke="#1d2a25" stroke-width="2" opacity="0.6"/>
+<text x="350" y="118" fill="#1d2a25" font-size="13">核糖体</text>
+<rect x="160" y="128" width="50" height="30" rx="5" fill="#dbe7f8" stroke="#3a7bd5" stroke-width="2"/>
+<rect x="250" y="128" width="50" height="30" rx="5" fill="#dbe7f8" stroke="#3a7bd5" stroke-width="2"/>
+<g text-anchor="middle" fill="#3a7bd5" font-family="monospace" font-size="14"><text x="185" y="148">CGA</text><text x="275" y="148">ACC</text></g>
+<line x1="275" y1="128" x2="275" y2="104" stroke="#3a7bd5" stroke-width="2"/>
+<g fill="#fbe6cf" stroke="#d08a1d" stroke-width="2"><circle cx="275" cy="92" r="13"/><circle cx="246" cy="80" r="13"/><circle cx="217" cy="68" r="13"/></g>
+<g text-anchor="middle" fill="#1d2a25" font-size="13"><text x="275" y="97">色</text><text x="246" y="85">丙</text><text x="217" y="73">甲</text></g>
+<text x="130" y="44" fill="#d08a1d" font-size="13">正在延长的肽链</text>
+<text x="440" y="140" fill="#3a7bd5" font-size="13">tRNA：反密码子</text>
+<text x="440" y="158" fill="#3a7bd5" font-size="13">与密码子配对</text>
+<line x1="436" y1="146" x2="302" y2="146" stroke="#3a7bd5" stroke-dasharray="3,3"/>
+<g text-anchor="middle" fill="#1d2a25" font-size="13"><text x="95" y="238">起始·甲硫氨酸</text><text x="185" y="238">丙氨酸</text><text x="275" y="238">色氨酸</text><text x="365" y="238">赖氨酸</text><text x="455" y="238">终止</text></g>
+</svg>
+
+## 64 个密码子
+
+4 种碱基，每 3 个一组，共有 `4 × 4 × 4 = 64` 种密码子，却只需要编码 20 种氨基酸：
+
+- 61 个密码子编码氨基酸，所以多数氨基酸对应不止一个密码子（叫**简并性**），这让一部分碱基突变不改变蛋白质；
+- **AUG** 是**起始密码子**，同时编码甲硫氨酸；
+- **UAA、UAG、UGA** 是三个**终止密码子**，不对应任何 tRNA，读到它们翻译就结束；
+- 密码子几乎在所有生物里通用，所以细菌能“读懂”人的胰岛素基因，用来生产药物。
+
+## 动手译一段
+
+编码链：`5′-ATG GCT TGG AAA TAA-3′`
+
+1. 模板链与它互补：`3′-TAC CGA ACC TTT ATT-5′`。
+2. mRNA 与编码链相同、T 换 U：`5′-AUG GCU UGG AAA UAA-3′`。
+3. 查密码子表：AUG 甲硫氨酸，GCU 丙氨酸，UGG 色氨酸，AAA 赖氨酸，UAA 终止。
+4. 得到四肽：甲硫氨酸—丙氨酸—色氨酸—赖氨酸。
+
+如果第三个密码子 UGG 的最后一个 G 突变成 A，变成 UGA，就提前出现终止，蛋白质被截短，往往失去功能。下面的例题从模板链出发，再练一遍。
+
+## 逆转录：反方向的箭头
+
+有些病毒的遗传物质是 RNA，例如艾滋病病毒（HIV）。它带着**逆转录酶**，能以 RNA 为模板合成 DNA，再把 DNA 插进宿主的染色体里。这修正了“信息只能从 DNA 流向 RNA”的旧看法。逆转录酶后来也成了实验室的重要工具。另外，许多 RNA 病毒（如流感病毒）能直接复制自己的 RNA。至今没有发现信息从蛋白质流回核酸的情况。
+
+## 常见错误
+
+- 把 mRNA 写成与**编码链**互补。mRNA 与**模板链**互补，与编码链相同（T 换 U）。
+- 在 RNA 里写 T。RNA 用 U。
+- 从序列中间随便开始三个三个地读。翻译从起始密码子 AUG 开始，读框一旦错位，后面全错。
+
+### 自测
+
+1. 一段 mRNA 是 5′-AUG AAA-3′，它的 DNA 模板链是什么？
+2. 为什么 64 个密码子只编码 20 种氨基酸？
+3. 转录和翻译在真核细胞的什么地方进行？
+
+答案：1. 3′-TAC TTT-5′。2. 多个密码子可对应同一种氨基酸（简并性），另有 3 个是终止密码子。3. 转录主要在细胞核，翻译在细胞质中的核糖体上。
+""",
+        "基因表达调控": """## 同一本书，不同的读法
+
+你的神经细胞和肝细胞含有完全相同的 DNA，可前者传递电信号，后者解毒、合成蛋白质。差别不在于“书”，而在于**读哪几页、读多少遍**。在某一时刻，一个细胞只表达它全部基因的一部分。决定哪些基因开、哪些关、开多大的机制，叫**基因表达调控**。
+
+调控可以发生在多个环节：转录、RNA 加工、翻译以及蛋白质合成以后。最主要的开关在**转录**这一步。
+
+## 启动子与转录因子
+
+上一课说，转录从 RNA 聚合酶结合到基因前端开始。这段让聚合酶“落脚”的 DNA 序列叫**启动子**。真核细胞的 RNA 聚合酶自己找不准位置，需要一群叫**转录因子**的蛋白质帮忙：
+
+- **激活因子**结合在启动子或远处的增强子上，招来聚合酶，让基因“开”；
+- **抑制因子**挡住聚合酶，让基因“关”。
+
+每种细胞拥有一套特有的转录因子组合，就像一套独特的“开关面板”。激素、营养、温度等信号常常就是通过改变转录因子的活性来改变基因表达的。
+
+## 细菌的经典开关：乳糖操纵子
+
+1961 年，雅各布和莫诺在大肠杆菌里发现了第一个被讲清楚的基因开关。分解乳糖所需的三个基因排在一起，共用一个启动子，前面还有一小段叫**操纵基因**的序列。这样一组被共同控制的基因叫**操纵子**。
+
+<svg viewBox="0 0 620 290" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f5b"/></marker></defs>
+<text x="20" y="24" fill="#1d2a25">① 没有乳糖：开关关闭</text>
+<g stroke="#1d2a25" stroke-width="1.5"><rect x="40" y="70" width="90" height="26" fill="#eef1f0"/><rect x="130" y="70" width="60" height="26" fill="#f6d6d2"/><rect x="190" y="70" width="130" height="26" fill="#dbe7f8"/><rect x="320" y="70" width="130" height="26" fill="#dbe7f8"/><rect x="450" y="70" width="130" height="26" fill="#dbe7f8"/></g>
+<g text-anchor="middle" fill="#1d2a25" font-size="13"><text x="85" y="88">启动子</text><text x="160" y="88">操纵</text><text x="255" y="88">分解乳糖</text><text x="385" y="88">运进乳糖</text><text x="515" y="88">第三个酶</text></g>
+<ellipse cx="85" cy="56" rx="34" ry="14" fill="#d9efe2" stroke="#2f8f5b" stroke-width="2"/>
+<text x="40" y="116" fill="#2f8f5b" font-size="13">绿色椭圆：RNA 聚合酶</text>
+<path d="M134,70 L134,50 Q160,36 186,50 L186,70 Z" fill="#d0453a"/>
+<text x="196" y="50" fill="#d0453a" font-size="13">阻遏蛋白挡住去路 → 三个基因不转录</text>
+<text x="20" y="144" fill="#1d2a25">② 有乳糖：开关打开</text>
+<g stroke="#1d2a25" stroke-width="1.5"><rect x="40" y="210" width="90" height="26" fill="#eef1f0"/><rect x="130" y="210" width="60" height="26" fill="#f6d6d2"/><rect x="190" y="210" width="130" height="26" fill="#dbe7f8"/><rect x="320" y="210" width="130" height="26" fill="#dbe7f8"/><rect x="450" y="210" width="130" height="26" fill="#dbe7f8"/></g>
+<g text-anchor="middle" fill="#1d2a25" font-size="13"><text x="85" y="228">启动子</text><text x="160" y="228">操纵</text><text x="255" y="228">分解乳糖</text><text x="385" y="228">运进乳糖</text><text x="515" y="228">第三个酶</text></g>
+<ellipse cx="235" cy="196" rx="34" ry="14" fill="#d9efe2" stroke="#2f8f5b" stroke-width="2"/>
+<line x1="272" y1="196" x2="560" y2="196" stroke="#2f8f5b" stroke-width="2.5" marker-end="url(#e1)"/>
+<text x="420" y="188" text-anchor="middle" fill="#2f8f5b" font-size="13">转录出 mRNA → 合成三种酶</text>
+<path d="M470,166 L470,148 Q496,134 522,148 L522,166 Z" fill="#d0453a"/>
+<circle cx="496" cy="144" r="7" fill="#d08a1d"/>
+<text x="460" y="158" text-anchor="end" fill="#d0453a" font-size="13">乳糖（黄点）与阻遏蛋白结合，使它脱落</text>
+<text x="310" y="274" text-anchor="middle" fill="#1d2a25" font-size="13">需要时才造酶，不需要时不浪费原料和能量</text>
+</svg>
+
+- **没有乳糖时**：一种**阻遏蛋白**牢牢结合在操纵基因上，RNA 聚合酶过不去，三个基因不转录。
+- **有乳糖时**：乳糖（准确地说是它的一种异构体）与阻遏蛋白结合，使其变形、从 DNA 上脱落，聚合酶畅通无阻，细菌开始生产分解乳糖的酶。
+
+此外，大肠杆菌更爱葡萄糖：葡萄糖充足时，还有另一层机制压低这个操纵子的表达。下面的例题会把几种情况组合起来分析。
+
+## 表观遗传：不改字母，改“书签”
+
+有些调控不改变 DNA 序列，却能在细胞分裂时传给子细胞，叫**表观遗传**。
+
+- **DNA 甲基化**：在 DNA 的某些胞嘧啶（C）上加一个甲基。启动子区域甲基化多，基因通常被关闭。
+- **组蛋白修饰**：DNA 缠绕在组蛋白上。给组蛋白加上乙酰基等化学标记，染色质变得松散，基因容易被读取；另一些标记让它缠得更紧，基因沉默。
+
+例如女性的两条 X 染色体中有一条在胚胎早期被整体关闭，就依赖这类机制。同卵双胞胎基因相同，年龄越大表观遗传差异越多，这部分解释了他们为什么会变得不一样。饮食、吸烟、压力等环境因素也可能影响这些标记，但市面上“改写基因”的保健宣传大多夸大其词。
+
+## 可变剪接：一个基因，多种蛋白
+
+真核生物的基因常被分割成若干段：有用的叫**外显子**，夹在中间的叫**内含子**。转录出的前体 RNA 要把内含子剪掉、把外显子拼接起来，才成为成熟的 mRNA，这叫**剪接**。
+
+如果拼接时选用不同的外显子组合，同一个基因就能产生几种不同的蛋白质，叫**可变剪接**。人类绝大多数含多个外显子的基因都会可变剪接，这是约 2 万个基因能造出远多于 2 万种蛋白质的重要原因。
+
+<svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="30" y1="50" x2="570" y2="50" stroke="#1d2a25" stroke-width="2"/>
+<g stroke="#1d2a25" stroke-width="1.5"><rect x="30" y="36" width="70" height="28" fill="#dbe7f8"/><rect x="180" y="36" width="70" height="28" fill="#d9efe2"/><rect x="330" y="36" width="70" height="28" fill="#fbe6cf"/><rect x="480" y="36" width="70" height="28" fill="#f6d6d2"/></g>
+<g text-anchor="middle" fill="#1d2a25"><text x="65" y="55">1</text><text x="215" y="55">2</text><text x="365" y="55">3</text><text x="515" y="55">4</text></g>
+<text x="140" y="30" text-anchor="middle" fill="#1d2a25" font-size="13">内含子</text>
+<text x="300" y="86" text-anchor="middle" fill="#1d2a25" font-size="13">前体 RNA：外显子（彩色方块）被内含子（细线）隔开</text>
+<g stroke="#1d2a25" stroke-width="1.5"><rect x="60" y="120" width="60" height="26" fill="#dbe7f8"/><rect x="120" y="120" width="60" height="26" fill="#d9efe2"/><rect x="180" y="120" width="60" height="26" fill="#f6d6d2"/><rect x="360" y="120" width="60" height="26" fill="#dbe7f8"/><rect x="420" y="120" width="60" height="26" fill="#fbe6cf"/><rect x="480" y="120" width="60" height="26" fill="#f6d6d2"/></g>
+<g text-anchor="middle" fill="#1d2a25"><text x="90" y="138">1</text><text x="150" y="138">2</text><text x="210" y="138">4</text><text x="390" y="138">1</text><text x="450" y="138">3</text><text x="510" y="138">4</text></g>
+<text x="150" y="172" text-anchor="middle" fill="#1d2a25" font-size="13">mRNA 甲 → 蛋白质甲</text>
+<text x="450" y="172" text-anchor="middle" fill="#1d2a25" font-size="13">mRNA 乙 → 蛋白质乙</text>
+<text x="300" y="194" text-anchor="middle" fill="#3a7bd5" font-size="13">同一个基因，不同的拼法</text>
+</svg>
+
+## 非编码 RNA
+
+并非所有 RNA 都用来编码蛋白质。除了 tRNA 和 rRNA，细胞里还有大量调控用的**非编码 RNA**：
+
+- **微小 RNA**（miRNA）只有约 22 个核苷酸，能与特定 mRNA 部分配对，使其降解或无法翻译，相当于“调音量”；
+- **长链非编码 RNA** 可以招募蛋白质改造染色质，例如 XIST RNA 包裹住一条 X 染色体，使其失活。
+
+## 同一基因组，为何分化出不同细胞
+
+受精卵分裂成的每个细胞都带着同一套基因组。在发育过程中，细胞所处的位置和收到的信号不同，启动了不同的转录因子；这些因子又打开下游的一批基因，同时通过表观遗传标记把这种状态“锁住”并传给子细胞。于是一部分细胞成了神经细胞，一部分成了肝细胞，这个过程叫**细胞分化**。分化后的细胞一般保留全套基因，只是表达的组合不同。
+
+## 常见错误
+
+- 以为不同组织的细胞含有不同的基因。基因组基本相同，不同的是表达。
+- 以为表观遗传改变了 DNA 碱基序列。它改变的是“标记”，不是“字母”。
+- 把“阻遏蛋白”当成乳糖分解酶。它是开关，不是工人。
+
+### 自测
+
+1. 乳糖操纵子中，阻遏蛋白结合在哪里？乳糖怎样解除抑制？
+2. 某基因启动子区域高度甲基化，它的表达通常会怎样？
+3. 一个含 4 个外显子的基因，为什么可能产生不止一种蛋白质？
+
+答案：1. 结合在操纵基因上；乳糖与阻遏蛋白结合使其脱落，聚合酶得以转录。2. 通常被抑制或关闭。3. 可变剪接可以选择不同的外显子组合，形成不同的成熟 mRNA。
+""",
+
+        "细胞分裂": """## 一个变两个
+
+你由一个受精卵发育而来，如今有数十万亿个细胞；每天你的皮肤、肠道和骨髓还在制造数以亿计的新细胞。这一切都靠**细胞分裂**。分裂前，细胞要把 DNA 复制一份（第七课），然后准确地分给两个子细胞。
+
+## 细胞周期与检查点
+
+一个细胞从一次分裂结束到下一次分裂结束，叫一个**细胞周期**。它分为两大段：
+
+- **间期**（占绝大部分时间）：G1 期细胞生长、合成蛋白质；**S 期**复制 DNA；G2 期为分裂做准备。
+- **分裂期**（M 期）：有丝分裂加上细胞质一分为二。
+
+<svg viewBox="0 0 600 270" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<path d="M150,140 L150,40 A100,100 0 0,1 184,234 Z" fill="#d9efe2" stroke="#1d2a25" stroke-width="1.5"/>
+<path d="M150,140 L184,234 A100,100 0 0,1 50,131 Z" fill="#dbe7f8" stroke="#1d2a25" stroke-width="1.5"/>
+<path d="M150,140 L50,131 A100,100 0 0,1 100,53 Z" fill="#fbe6cf" stroke="#1d2a25" stroke-width="1.5"/>
+<path d="M150,140 L100,53 A100,100 0 0,1 150,40 Z" fill="#f6d6d2" stroke="#1d2a25" stroke-width="1.5"/>
+<g text-anchor="middle" fill="#1d2a25"><text x="205" y="126">G1 期</text><text x="205" y="146" font-size="13">生长</text><text x="110" y="186">S 期</text><text x="110" y="206" font-size="13">复制 DNA</text><text x="96" y="112">G2</text><text x="134" y="84">M</text></g>
+<g stroke="#d0453a" stroke-width="5"><line x1="181" y1="226" x2="190" y2="249"/><line x1="104" y1="60" x2="92" y2="40"/><line x1="134" y1="49" x2="130" y2="26"/></g>
+<g fill="#d0453a" font-weight="bold"><text x="196" y="262">①</text><text x="70" y="34">②</text><text x="120" y="18">③</text></g>
+<text x="290" y="48" fill="#1d2a25">检查点（红色短线）：</text>
+<text x="290" y="80" fill="#1d2a25" font-size="13">① G1 末：DNA 有没有损伤，条件是否合适</text>
+<text x="290" y="106" fill="#1d2a25" font-size="13">② G2 末：DNA 是否已完整复制</text>
+<text x="290" y="132" fill="#1d2a25" font-size="13">③ 分裂中期：每条染色体是否都已</text>
+<text x="310" y="152" fill="#1d2a25" font-size="13">连上纺锤丝</text>
+<text x="290" y="190" fill="#1d2a25" font-size="13">任何一项不合格：暂停、修复，</text>
+<text x="290" y="210" fill="#1d2a25" font-size="13">修不好就启动细胞自杀（凋亡）</text>
+<text x="290" y="248" fill="#1d2a25" font-size="13">各期长短仅为示意，不同细胞差别很大</text>
+</svg>
+
+细胞周期中设有几道**检查点**，像流水线上的质检员：DNA 有损伤、复制没完成、染色体没连好，就暂停下来修复；修不好，细胞会启动程序性死亡。著名的 p53 蛋白就是 G1 检查点的关键“质检员”。检查点失灵、细胞不受控制地分裂，正是癌症的核心特征之一，后面会再讲。
+
+## 有丝分裂：复制一份，平分两份
+
+DNA 复制后，每条染色体由两条完全相同的**姐妹染色单体**组成，在着丝粒处相连。有丝分裂按顺序分为：
+
+1. **前期**：染色质缩成清晰的染色体；纺锤体开始形成；核膜解体。
+2. **中期**：纺锤丝牵引每条染色体，排列在细胞中央的赤道面上，这时最便于在显微镜下数染色体。
+3. **后期**：着丝粒分开，姐妹染色单体被拉向两极，成为两套完全相同的染色体。
+4. **末期**：两极重新形成核膜；随后细胞质分裂，得到两个子细胞。
+
+结果：两个子细胞的染色体数目和遗传信息都与母细胞**相同**。人体生长、伤口愈合、更新皮肤都靠有丝分裂。
+
+## 减数分裂：为了下一代减半
+
+精子和卵细胞（统称**配子**）由**减数分裂**产生：DNA 只复制一次，细胞却连续分裂两次。
+
+- **第一次分裂**：来自父亲和母亲的两条同源染色体先**配对**，此时它们的染色单体之间可以交换对应的片段，叫**交叉互换**。随后**同源染色体分开**，分别进入两个细胞，染色体数目在这一步减半。
+- **第二次分裂**：类似有丝分裂，姐妹染色单体分开。
+
+最终一个细胞产生四个细胞，每个只含一套染色体（人类为 23 条）。
+
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="20" y="24" fill="#1d2a25" font-weight="bold">有丝分裂</text>
+<g fill="none" stroke="#1d2a25" stroke-width="1.5"><circle cx="80" cy="85" r="42"/><circle cx="225" cy="85" r="36"/><circle cx="315" cy="85" r="36"/><circle cx="80" cy="230" r="42"/><circle cx="200" cy="230" r="34"/><circle cx="280" cy="230" r="34"/><circle cx="385" cy="230" r="24"/><circle cx="445" cy="230" r="24"/><circle cx="505" cy="230" r="24"/><circle cx="565" cy="230" r="24"/></g>
+<g fill="#d0453a"><rect x="60" y="65" width="7" height="40" rx="3"/><rect x="69" y="65" width="7" height="40" rx="3"/><rect x="213" y="67" width="7" height="36" rx="3"/><rect x="303" y="67" width="7" height="36" rx="3"/></g>
+<g fill="#3a7bd5"><rect x="84" y="65" width="7" height="40" rx="3"/><rect x="93" y="65" width="7" height="40" rx="3"/><rect x="230" y="67" width="7" height="36" rx="3"/><rect x="320" y="67" width="7" height="36" rx="3"/></g>
+<g fill="#1d2a25"><circle cx="68" cy="85" r="3"/><circle cx="92" cy="85" r="3"/></g>
+<line x1="128" y1="85" x2="182" y2="85" stroke="#1d2a25" stroke-width="2" marker-end="url(#f1)"/>
+<text x="375" y="80" fill="#1d2a25" font-size="13">复制 1 次，分裂 1 次</text>
+<text x="375" y="102" fill="#1d2a25" font-size="13">得到 2 个与亲代相同的细胞（2n）</text>
+<line x1="20" y1="140" x2="620" y2="140" stroke="#1d2a25" stroke-dasharray="3,4"/>
+<text x="20" y="166" fill="#1d2a25" font-weight="bold">减数分裂</text>
+<g fill="#d0453a"><rect x="64" y="210" width="7" height="40" rx="3"/><rect x="73" y="210" width="7" height="40" rx="3"/><rect x="187" y="212" width="7" height="36" rx="3"/><rect x="196" y="212" width="7" height="36" rx="3"/><rect x="276" y="236" width="7" height="12" rx="3"/><rect x="382" y="214" width="7" height="32" rx="3"/><rect x="442" y="214" width="7" height="32" rx="3"/><rect x="502" y="234" width="7" height="12" rx="3"/></g>
+<g fill="#3a7bd5"><rect x="82" y="210" width="7" height="40" rx="3"/><rect x="91" y="210" width="7" height="40" rx="3"/><rect x="73" y="236" width="7" height="14" rx="3"/><rect x="267" y="212" width="7" height="36" rx="3"/><rect x="276" y="212" width="7" height="24" rx="3"/><rect x="196" y="236" width="7" height="12" rx="3"/><rect x="502" y="214" width="7" height="20" rx="3"/><rect x="562" y="214" width="7" height="32" rx="3"/><rect x="442" y="234" width="7" height="12" rx="3"/></g>
+<rect x="82" y="236" width="7" height="14" rx="3" fill="#d0453a"/>
+<g stroke="#1d2a25" stroke-width="2" marker-end="url(#f1)"><line x1="126" y1="230" x2="162" y2="230"/><line x1="318" y1="230" x2="356" y2="230"/></g>
+<g text-anchor="middle" fill="#1d2a25" font-size="13"><text x="80" y="292">配对与交叉互换</text><text x="240" y="292">① 同源染色体分开</text><text x="475" y="292">② 姐妹染色单体分开</text></g>
+<text x="475" y="312" text-anchor="middle" fill="#2f8f5b" font-size="13">4 个配子，染色体减半（n）</text>
+<text x="400" y="182" fill="#1d2a25" font-size="13">红：来自母亲　蓝：来自父亲</text>
+</svg>
+
+**为什么要减半？** 如果配子和体细胞一样有 46 条，受精卵就会有 92 条，每代翻倍。减数分裂让精子和卵细胞各带 23 条，受精后恢复为 46 条，物种的染色体数目代代稳定。
+
+减数分裂还制造**多样性**：每对同源染色体分到哪个配子是随机的，各对之间互不影响；再加上交叉互换把父母的片段重新组合，以及哪个精子遇上哪个卵细胞也是随机的，所以除同卵双胞胎外，同一对父母的孩子在遗传上都各不相同。
+
+## 出错的时候：染色体不分离
+
+如果在减数分裂中，某一对同源染色体（或姐妹染色单体）没有分开，就叫**染色体不分离**。结果一个配子多一条，另一个少一条。多一条的配子受精后，胚胎的某号染色体就有三条，叫**三体**。
+
+最常见的能存活到出生的例子是 **21 三体综合征**（唐氏综合征）：多了一条 21 号染色体，会伴有不同程度的智力障碍、特殊面容，先天性心脏病的风险也更高。它的风险随母亲年龄增长而上升，粗略地说，35 岁时每三四百个新生儿中约 1 个，40 岁时约百分之一。孕期有专门的筛查和诊断方法，是否做、做哪种，应在产检时与医生商量。
+
+## 常见错误
+
+- 把“染色体数目”和“DNA 分子数”混为一谈。复制后、着丝粒分开前，染色体数不变，DNA 分子数已经加倍。
+- 以为减数分裂两次分裂都“减半”。减半发生在第一次分裂（同源染色体分开）。
+- 以为有丝分裂会产生遗传多样性。它产生的是相同的细胞。
+
+### 自测
+
+1. DNA 复制发生在细胞周期的哪一期？
+2. 减数分裂中，同源染色体在第几次分裂时分开？
+3. 一个人的体细胞里某号染色体有三条，这可能源于亲代形成配子时发生了什么？
+
+答案：1. 间期中的 S 期。2. 第一次分裂。3. 染色体不分离，使某个配子多带了一条该号染色体。
+""",
+        "孟德尔遗传": """## 豌豆园里的数学
+
+为什么两个双眼皮的父母会生出单眼皮的孩子？一百五十多年前，奥地利修道士孟德尔在修道院的园子里种了八年豌豆，用计数和比例回答了这类问题。他当时还不知道 DNA 和染色体，却推断出遗传是由成对的“因子”控制的，这些因子就是今天说的**基因**。
+
+## 几个基本概念
+
+- **相对性状**：同一性状的不同表现，如豌豆种子的黄色和绿色。
+- **等位基因**：位于一对同源染色体同一位置、控制同一性状的不同版本，常用同一字母的大小写表示，如 Y（黄）和 y（绿）。
+- **显性与隐性**：Yy 的豌豆是黄色的，黄色叫**显性**，绿色叫**隐性**。隐性性状只有在两个等位基因都是隐性（yy）时才表现出来。
+- **基因型**是基因的组成（YY、Yy、yy）；**表型**是表现出来的性状（黄或绿）。两个等位基因相同叫**纯合子**，不同叫**杂合子**。
+
+## 分离定律
+
+每个个体的每对等位基因，在形成配子时**彼此分离**，各进入一个配子，所以每个配子只带一个。上一课的减数分裂正是它的细胞学基础：同源染色体在第一次分裂时分开。
+
+用**棋盘法**（也叫庞纳特方格）计算后代：把一方配子写在上方，另一方写在左侧，格子里填组合。
+
+<svg viewBox="0 0 560 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="230" y="24" text-anchor="middle" fill="#1d2a25">父方 Yy 的配子</text>
+<text x="40" y="150" text-anchor="middle" fill="#1d2a25">母方</text>
+<text x="40" y="170" text-anchor="middle" fill="#1d2a25">Yy</text>
+<text x="40" y="190" text-anchor="middle" fill="#1d2a25" font-size="13">的配子</text>
+<g text-anchor="middle" fill="#1d2a25" font-weight="bold"><text x="190" y="52">Y</text><text x="270" y="52">y</text><text x="132" y="115">Y</text><text x="132" y="195">y</text></g>
+<g stroke="#1d2a25" stroke-width="2"><rect x="150" y="70" width="80" height="80" fill="#f7e7a8"/><rect x="230" y="70" width="80" height="80" fill="#f7e7a8"/><rect x="150" y="150" width="80" height="80" fill="#f7e7a8"/><rect x="230" y="150" width="80" height="80" fill="#cfe8d5"/></g>
+<g text-anchor="middle" fill="#1d2a25"><text x="190" y="108">YY</text><text x="190" y="128" font-size="13">黄</text><text x="270" y="108">Yy</text><text x="270" y="128" font-size="13">黄</text><text x="190" y="188">Yy</text><text x="190" y="208" font-size="13">黄</text><text x="270" y="188">yy</text><text x="270" y="208" font-size="13">绿</text></g>
+<text x="340" y="100" fill="#1d2a25">基因型</text>
+<text x="340" y="124" fill="#1d2a25" font-size="13">YY : Yy : yy = 1 : 2 : 1</text>
+<text x="340" y="166" fill="#1d2a25">表型</text>
+<text x="340" y="190" fill="#1d2a25" font-size="13">黄 : 绿 = 3 : 1</text>
+<text x="340" y="226" fill="#1d2a25" font-size="13">每个格子的概率都是 1/4</text>
+</svg>
+
+两株 Yy 杂交，后代中黄与绿约为 3 : 1，这正是孟德尔数出来的比例（他的实际计数是 6022 粒黄、2001 粒绿）。
+
+同样的道理用于人类的**常染色体隐性遗传病**（如白化病、苯丙酮尿症）：一对夫妇都表型正常，却都是携带者（Aa），每次生育，孩子患病（aa）的概率是 1/4，携带者的概率是 1/2，完全不带致病基因的概率是 1/4。“1/4”是**每一胎**的概率，不是“生四个必有一个”。下面的例题会把这个计算展开。
+
+## 自由组合定律
+
+研究两对性状时，孟德尔发现：控制不同性状、位于**不同对染色体上**的基因，在形成配子时**自由组合**、互不影响。两对都杂合的个体（YyRr，R 控制圆粒、r 控制皱粒）相互杂交，后代四种表型之比为 **9 : 3 : 3 : 1**，相当于两个 3 : 1 相乘。注意：如果两个基因在同一条染色体上且靠得很近，它们倾向于一起遗传（叫连锁），就不符合这个定律。
+
+## 伴性遗传
+
+人的性染色体：女性 XX，男性 XY。Y 染色体很小，X 上的大多数基因在 Y 上没有对应的等位基因。因此，X 上的隐性致病基因在男性身上只要一份就会表现出来，这类病**男性患者远多于女性**，叫**伴 X 隐性遗传**，例如红绿色盲、血友病 A。
+
+一位携带者母亲（XᴬXᵃ）与正常父亲（XᴬY）的孩子：儿子有 1/2 患病，女儿有 1/2 是携带者、但不患病。父亲的 X 只传给女儿，所以这类病**不会由父亲传给儿子**。
+
+## 读系谱图
+
+**系谱图**用符号记录一个家族的性状：方形是男性，圆形是女性，涂黑表示患病，横线连接夫妻，竖线引向子女。
+
+<svg viewBox="0 0 560 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g stroke="#1d2a25" stroke-width="2" fill="none"><line x1="75" y1="50" x2="135" y2="50"/><line x1="105" y1="50" x2="105" y2="88"/><line x1="50" y1="88" x2="160" y2="88"/><line x1="50" y1="88" x2="50" y2="100"/><line x1="105" y1="88" x2="105" y2="100"/><line x1="160" y1="88" x2="160" y2="100"/>
+<line x1="375" y1="50" x2="435" y2="50"/><line x1="405" y1="50" x2="405" y2="88"/><line x1="350" y1="88" x2="460" y2="88"/><line x1="350" y1="88" x2="350" y2="100"/><line x1="405" y1="88" x2="405" y2="100"/><line x1="460" y1="88" x2="460" y2="100"/></g>
+<g stroke="#1d2a25" stroke-width="2"><rect x="45" y="35" width="30" height="30" fill="#ffffff"/><circle cx="150" cy="50" r="15" fill="#ffffff"/><rect x="35" y="100" width="30" height="30" fill="#ffffff"/><circle cx="105" cy="115" r="15" fill="#1d2a25"/><rect x="145" y="100" width="30" height="30" fill="#ffffff"/>
+<rect x="345" y="35" width="30" height="30" fill="#ffffff"/><circle cx="450" cy="50" r="15" fill="#ffffff"/><rect x="335" y="100" width="30" height="30" fill="#1d2a25"/><circle cx="405" cy="115" r="15" fill="#ffffff"/><rect x="445" y="100" width="30" height="30" fill="#ffffff"/></g>
+<g fill="#1d2a25"><circle cx="450" cy="50" r="4"/><circle cx="405" cy="115" r="4"/></g>
+<g fill="#1d2a25"><text x="14" y="55">Ⅰ</text><text x="14" y="120">Ⅱ</text><text x="314" y="55">Ⅰ</text><text x="314" y="120">Ⅱ</text></g>
+<text x="105" y="160" text-anchor="middle" fill="#1d2a25">甲：常染色体隐性</text>
+<text x="105" y="180" text-anchor="middle" fill="#1d2a25" font-size="13">父母都正常，女儿患病</text>
+<text x="405" y="160" text-anchor="middle" fill="#1d2a25">乙：伴 X 隐性（如色盲）</text>
+<text x="405" y="180" text-anchor="middle" fill="#1d2a25" font-size="13">母亲携带，儿子患病</text>
+<g stroke="#1d2a25" stroke-width="1.5"><rect x="30" y="210" width="14" height="14" fill="#ffffff"/><circle cx="100" cy="217" r="7" fill="#ffffff"/><rect x="150" y="210" width="14" height="14" fill="#1d2a25"/><circle cx="240" cy="217" r="7" fill="#ffffff"/></g>
+<circle cx="240" cy="217" r="2.5" fill="#1d2a25"/>
+<g fill="#1d2a25" font-size="13"><text x="50" y="222">男</text><text x="112" y="222">女</text><text x="170" y="222">患病</text><text x="252" y="222">携带者（表型正常，有时不标出）</text></g>
+</svg>
+
+分析系谱的几条思路：
+
+- **父母都正常、孩子患病** → 致病基因是隐性的（“无中生有为隐性”）。
+- 在隐性的前提下，若**患病的是女儿而父亲正常**，就不可能是伴 X 隐性（女儿患病需要从父亲那里得到一个致病 X），应为常染色体隐性，如图甲。
+- **患者的父母至少一方患病**、代代都有患者，多半是显性遗传。
+- 男性患者明显多于女性，且由母亲传给儿子，提示伴 X 隐性，如图乙。
+
+现实中的遗传病判断远比课本复杂：许多性状（身高、血压、多数常见病）受很多基因和环境共同影响，并不遵循简单的 3 : 1。家族中有遗传病、计划生育时担心遗传风险，应寻求医院的**遗传咨询**。
+
+## 常见错误
+
+- 把“显性”理解成“更常见”或“更好”。显性只说明杂合子表现哪种性状，与频率和优劣无关。
+- 以为 1/4 的概率意味着前三个孩子正常、第四个一定患病。每一胎独立。
+- 把双眼皮、耳垂等日常性状当作严格的单基因遗传来推断亲子关系。它们受多个基因影响，这样推断并不可靠。
+
+### 自测
+
+1. 基因型为 Aa 和 aa 的两人生育，孩子表现隐性性状的概率是多少？
+2. 父亲患红绿色盲、母亲不携带，他们的儿子会患色盲吗？
+3. 两个患病的父母生出一个正常孩子，这种病是显性还是隐性？
+
+答案：1. 1/2。2. 不会，儿子的 X 来自母亲；但女儿都是携带者。3. 显性（“有中生无为显性”）。
+""",
+        "突变与进化": """## 抗生素为什么越来越不灵
+
+几十年前一针青霉素就能治好的感染，现在有些已经很难治。细菌没有“学会”抵抗，而是在用药过程中，碰巧带有耐药基因的少数细菌活了下来，繁殖出耐药的后代。这就是进化在我们眼前发生：**变异提供原料，环境进行筛选**。
+
+## 突变：变异的根本来源
+
+DNA 序列的改变叫**突变**。第七课说过，复制时偶尔会出错；紫外线、某些化学物质和辐射也会损伤 DNA。主要类型：
+
+- **点突变（碱基替换）**：一个碱基换成另一个。可能**不改变**氨基酸（同义突变，得益于密码子的简并性）；可能**换了一个氨基酸**（错义突变，如镰状细胞病）；也可能变成**终止密码子**，使蛋白质被截短（无义突变）。
+- **插入或缺失**：多了或少了碱基。若数目不是 3 的倍数，后面的阅读框全部错位，叫**移码突变**，影响通常很大。
+- **染色体变异**：大片段的缺失、重复、倒位、易位，以及上一课讲的染色体数目改变。
+
+只有发生在生殖细胞里的突变才会遗传给后代；体细胞突变只影响本人，例如导致癌症。大多数突变是中性的或有害的，少数在特定环境中有利。突变是**随机**的，不会因为“需要”而定向发生。
+
+## 进化的几种力量
+
+生物学里，**进化**指群体中基因频率的世代变化。推动它的力量有：
+
+1. **自然选择**（达尔文提出）：个体之间存在可遗传的变异；生下的后代多于环境能养活的；更适应环境的个体存活和繁殖的机会更大，它们的基因在下一代中比例上升。
+
+<svg viewBox="0 0 620 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<g fill="#d9c3a0" stroke="#8a5a2b" stroke-width="1.5"><rect x="20" y="40" width="170" height="120" rx="8"/><rect x="225" y="40" width="170" height="120" rx="8"/><rect x="430" y="40" width="170" height="120" rx="8"/></g>
+<g fill="#2f8f5b"><ellipse cx="50" cy="70" rx="10" ry="7"/><ellipse cx="110" cy="62" rx="10" ry="7"/><ellipse cx="160" cy="95" rx="10" ry="7"/><ellipse cx="70" cy="130" rx="10" ry="7"/><ellipse cx="135" cy="140" rx="10" ry="7"/>
+<ellipse cx="255" cy="70" rx="10" ry="7"/><ellipse cx="365" cy="95" rx="10" ry="7"/><ellipse cx="275" cy="130" rx="10" ry="7"/><ellipse cx="455" cy="70" rx="10" ry="7"/></g>
+<g fill="#8a5a2b"><ellipse cx="80" cy="92" rx="10" ry="7"/><ellipse cx="150" cy="60" rx="10" ry="7"/><ellipse cx="40" cy="105" rx="10" ry="7"/><ellipse cx="110" cy="112" rx="10" ry="7"/><ellipse cx="170" cy="132" rx="10" ry="7"/>
+<ellipse cx="285" cy="92" rx="10" ry="7"/><ellipse cx="355" cy="60" rx="10" ry="7"/><ellipse cx="245" cy="105" rx="10" ry="7"/><ellipse cx="315" cy="112" rx="10" ry="7"/><ellipse cx="375" cy="132" rx="10" ry="7"/>
+<ellipse cx="490" cy="62" rx="10" ry="7"/><ellipse cx="540" cy="70" rx="10" ry="7"/><ellipse cx="580" cy="90" rx="10" ry="7"/><ellipse cx="460" cy="102" rx="10" ry="7"/><ellipse cx="510" cy="100" rx="10" ry="7"/><ellipse cx="555" cy="118" rx="10" ry="7"/><ellipse cx="470" cy="140" rx="10" ry="7"/><ellipse cx="520" cy="138" rx="10" ry="7"/><ellipse cx="580" cy="145" rx="10" ry="7"/></g>
+<g stroke="#d0453a" stroke-width="2.5"><line x1="243" y1="58" x2="267" y2="82"/><line x1="267" y1="58" x2="243" y2="82"/><line x1="353" y1="83" x2="377" y2="107"/><line x1="377" y1="83" x2="353" y2="107"/><line x1="263" y1="118" x2="287" y2="142"/><line x1="287" y1="118" x2="263" y2="142"/></g>
+<g stroke="#1d2a25" stroke-width="2" marker-end="url(#g1)"><line x1="192" y1="100" x2="222" y2="100"/><line x1="397" y1="100" x2="427" y2="100"/></g>
+<g text-anchor="middle" fill="#1d2a25" font-size="13"><text x="105" y="28">① 颜色有差异（随机突变）</text><text x="310" y="28">② 鸟更容易发现绿色的</text><text x="515" y="28">③ 多代以后棕色占多数</text>
+<text x="105" y="182">绿 5 只，棕 5 只</text><text x="310" y="182">红叉：被吃掉</text><text x="515" y="182">绿 1 只，棕 9 只</text></g>
+<text x="310" y="216" text-anchor="middle" fill="#2f8f5b" font-size="13">环境不制造变异，只“挑选”已有的变异；换一个环境，被挑中的可能相反</text>
+</svg>
+
+2. **遗传漂变**：基因频率的**随机**波动。小群体中尤其明显，比如少数个体迁到孤岛建立新群体（奠基者效应），某些罕见基因可能因此变得常见。
+3. **基因流**：个体在群体间迁移、婚配，把基因带进带出，使群体之间变得相似。
+4. **突变**：不断提供新的等位基因。
+
+## 新物种怎样形成
+
+同一物种的两个群体如果被山脉、海洋等**地理隔离**，各自积累不同的突变、受到不同的选择，久而久之，即使重新相遇也不能交配或不能产生可育的后代，就形成了**生殖隔离**，成为两个物种。达尔文在加拉帕戈斯群岛看到的各种雀鸟，就是一个祖先在不同岛屿上分化出来的。
+
+## 进化的证据
+
+- **化石**：越古老的地层，生物越简单；还发现了许多过渡类型，如兼有鱼和四足动物特征的提塔利克鱼、兼有恐龙和鸟类特征的始祖鸟。
+- **同源结构**：人的手臂、蝙蝠的翅膀、鲸的鳍肢、猫的前腿，功能不同，骨骼却由同样的几块骨头按同样的顺序组成，说明来自共同的祖先。
+- **分子比较**：亲缘越近的物种，DNA 和蛋白质序列越相似。人与黑猩猩可比对的 DNA 序列相似度约 98.8%，与小鼠就低得多。
+- **直接观察**：细菌耐药、害虫抗药等进化，在几年到几十年内就能观察到。
+
+## 哈迪—温伯格平衡：没有进化时的“基准线”
+
+设某基因有两个等位基因 A 和 a，在群体中的频率分别是 p 和 q，`p + q = 1`。如果群体**很大、随机婚配、没有突变、没有选择、没有迁移**，那么一代之后基因型频率就稳定为：
+
+`p² + 2pq + q² = 1`
+
+其中 p² 是 AA 的频率，2pq 是 Aa 的频率，q² 是 aa 的频率。
+
+<svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g stroke="#1d2a25" stroke-width="2"><rect x="80" y="40" width="140" height="140" fill="#dbe7f8"/><rect x="220" y="40" width="60" height="140" fill="#d9efe2"/><rect x="80" y="180" width="140" height="60" fill="#d9efe2"/><rect x="220" y="180" width="60" height="60" fill="#f6d6d2"/></g>
+<g text-anchor="middle" fill="#1d2a25"><text x="150" y="105">AA</text><text x="150" y="126">p²</text><text x="250" y="105">Aa</text><text x="250" y="126">pq</text><text x="150" y="208">Aa</text><text x="150" y="228">pq</text><text x="250" y="208">aa</text><text x="250" y="228">q²</text></g>
+<g text-anchor="middle" fill="#1d2a25" font-size="13"><text x="150" y="30">A：p</text><text x="250" y="30">a：q</text><text x="50" y="115">A：p</text><text x="50" y="215">a：q</text></g>
+<text x="320" y="60" fill="#1d2a25">例：p = 0.7，q = 0.3</text>
+<text x="320" y="94" fill="#3a7bd5" font-size="13">AA：p² = 0.49</text>
+<text x="320" y="120" fill="#2f8f5b" font-size="13">Aa：2pq = 2 × 0.7 × 0.3 = 0.42</text>
+<text x="320" y="146" fill="#d0453a" font-size="13">aa：q² = 0.09</text>
+<text x="320" y="176" fill="#1d2a25" font-size="13">合计：0.49 + 0.42 + 0.09 = 1</text>
+<text x="320" y="216" fill="#1d2a25" font-size="13">面积代表基因型频率</text>
+</svg>
+
+例如 p = 0.7、q = 0.3 时，AA 占 49%，Aa 占 42%，aa 占 9%。它的用途有二：一是由隐性表型的比例（q²）反推等位基因频率和携带者比例，下面的例题就是这样做的；二是作为“零假设”，实际数据偏离它，就说明有选择、近亲婚配、迁移等力量在起作用。
+
+## 常见错误
+
+- 以为个体在一生中会“进化”。进化发生在群体的世代之间。
+- 以为生物会为了适应环境而“主动”产生有利突变。突变是随机的，选择才有方向。
+- 说“人是从黑猩猩变来的”。人和黑猩猩有共同的祖先，是“堂兄弟”而不是“祖孙”。
+
+### 自测
+
+1. 一个碱基替换没有改变蛋白质的氨基酸序列，为什么可能？
+2. 自然选择和遗传漂变的关键区别是什么？
+3. 某群体中 q = 0.1，按哈迪—温伯格平衡，杂合子 Aa 的比例是多少？
+
+答案：1. 密码子有简并性，新的密码子可能编码同一种氨基酸。2. 自然选择有方向（适应环境的被保留），遗传漂变是随机的。3. 2pq = 2 × 0.9 × 0.1 = 0.18，即 18%。
 """,
 
     },

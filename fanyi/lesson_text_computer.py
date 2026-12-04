@@ -1273,5 +1273,741 @@ n 个输入的真值表有 `2^n` 行。画电路图时，每种门有固定的�
 3. 用 4 位加法器算 `1001 + 1000`，得到什么？
 
 答案：1. S = 0，C = 1。2. 有两个 1，所以 S = 0、Cout = 1。3. 9 + 8 = 17，4 位只剩 0001，最高位的进位输出为 1，发生了溢出。""",
+        "选择器、译码器与运算器": """## 道岔和楼层按钮
+
+火车站的道岔：几条轨道汇到一处，扳动道岔，决定**哪一条**轨道上的车能开过去。电梯里按下“3”，只有 3 楼那一盏指示灯亮，其他都灭。
+
+这两件事在处理器里天天发生：从几个数据里**挑一个**，叫选择器；把一个编号变成**某一根线亮起来**，叫译码器。有了它们，就能把加法器和各种门组合成会做多种运算的运算器。
+
+## 多路选择器
+
+**2 选 1 选择器**有两个数据输入 D0、D1，一个选择输入 S，一个输出 Y：S = 0 时 Y = D0，S = 1 时 Y = D1。写成布尔式：
+
+`Y = ¬S·D0 + S·D1`
+
+S = 0 时第二项为 0，第一项等于 D0；S = 1 时反过来。只需一个非门、两个与门、一个或门。
+
+**4 选 1** 有 D0 到 D3 四个数据输入，用两根选择线 S1S0 组成的二进制数指明选哪一个：S1S0 = 10 时选 D2。一般地，**k 根选择线能从 `2^k` 个输入里选一个**。
+
+要在两个 8 位数之间选，就把 8 个 2 选 1 选择器并排放，共用同一根 S。
+
+## 译码器
+
+**译码器**把 n 位的编号变成 `2^n` 根输出线，**恰好有一根是 1**，就是编号对应的那一根。2 线-4 线译码器：
+
+- `Y0 = ¬A1·¬A0`
+- `Y1 = ¬A1·A0`
+- `Y2 = A1·¬A0`
+- `Y3 = A1·A0`
+
+输入 A1A0 = 10 时只有 Y2 = 1。内存用它从地址找到要读写的那一行；处理器用它从指令的编号找到要做的那种操作。选择器内部其实就是一个译码器：译码器选出一根线，用与门只放行对应的数据，再用或门汇到一起。
+
+<svg viewBox="0 0 620 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="115" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">4 选 1 选择器</text>
+<text x="420" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">2 线-4 线译码器</text>
+<polygon points="80,40 150,70 150,190 80,220" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="40,70 80,70" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="34" y="75" text-anchor="end" fill="#1d2a25">D0</text>
+<polyline points="40,110 80,110" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="34" y="115" text-anchor="end" fill="#1d2a25">D1</text>
+<polyline points="40,150 80,150" fill="none" stroke="#2f8f5b" stroke-width="2.5"/>
+<text x="34" y="155" text-anchor="end" font-weight="bold" fill="#2f8f5b">D2</text>
+<polyline points="40,190 80,190" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="34" y="195" text-anchor="end" fill="#1d2a25">D3</text>
+<polyline points="80,150 115,150 115,130 150,130" fill="none" stroke="#2f8f5b" stroke-width="2"/>
+<line x1="80" y1="150" x2="150" y2="130" stroke="none"/>
+<polyline points="150,130 200,130" fill="none" stroke="#2f8f5b" stroke-width="2.5"/>
+<text x="206" y="135" font-weight="bold" fill="#2f8f5b">Y = D2</text>
+<polyline points="100,211.4 100,245" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="130,198.6 130,245" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="100" y="262" text-anchor="middle" fill="#1d2a25">S1=1</text>
+<text x="140" y="262" fill="#1d2a25">S0=0</text>
+<rect x="370" y="50" width="100" height="170" rx="4" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="420" y="140" text-anchor="middle" fill="#1d2a25">译码</text>
+<polyline points="320,100 370,100" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="312" y="105" text-anchor="end" fill="#1d2a25">A1=1</text>
+<polyline points="320,170 370,170" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="312" y="175" text-anchor="end" fill="#1d2a25">A0=0</text>
+<polyline points="470,70 530,70" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="538" y="75" fill="#1d2a25">Y0 = 0</text>
+<polyline points="470,110 530,110" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="538" y="115" fill="#1d2a25">Y1 = 0</text>
+<polyline points="470,150 530,150" fill="none" stroke="#2f8f5b" stroke-width="2.5"/>
+<text x="538" y="155" font-weight="bold" fill="#2f8f5b">Y2 = 1</text>
+<polyline points="470,190 530,190" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="538" y="195" fill="#1d2a25">Y3 = 0</text>
+<text x="420" y="256" text-anchor="middle" fill="#1d2a25">输入 10（即 2），只有 Y2 为 1</text>
+</svg>
+
+## 算术逻辑单元
+
+处理器里做计算的部件叫**算术逻辑单元**（ALU，也叫运算器）。它的思路出奇地简单：**几种运算同时都算出来，再用选择器挑一个结果**。
+
+以支持加、减、与、或的 4 位运算器为例：
+
+- **与、或**：4 个与门、4 个或门，每一位各自算。
+- **加**：上一课的 4 位加法器。
+- **减**：第二课说过，`A - B = A + (¬B) + 1`。不必另造减法器：B 的每一位先经过一个异或门，异或门的另一个输入接控制信号“减”。`B ⊕ 0 = B`，`B ⊕ 1 = ¬B`；同时把“减”也接到加法器最低位的进位输入 Cin，正好补上那个 +1。一个加法器，加减两用。
+- **选择器**：两位操作码选结果，比如 00 加、01 减、10 与、11 或。
+
+<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c09k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="110" y="155" width="100" height="40" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="160" y="180" text-anchor="middle" fill="#1d2a25">B ⊕ 减</text>
+<rect x="250" y="100" width="110" height="85" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="305" y="147.5" text-anchor="middle" fill="#1d2a25">加法器</text>
+<rect x="250" y="230" width="110" height="34" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="305" y="252" text-anchor="middle" fill="#1d2a25">A 与 B（逐位）</text>
+<rect x="250" y="280" width="110" height="34" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="305" y="302" text-anchor="middle" fill="#1d2a25">A 或 B（逐位）</text>
+<polyline points="40,125 246,125" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<line x1="200" y1="125" x2="248" y2="125" stroke="#1d2a25" stroke-width="2" marker-end="url(#c09k)"/>
+<text x="32" y="130" text-anchor="end" font-weight="bold" fill="#1d2a25">A</text>
+<polyline points="40,175 108,175" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="32" y="180" text-anchor="end" font-weight="bold" fill="#1d2a25">B</text>
+<line x1="210" y1="175" x2="248" y2="165" stroke="#1d2a25" stroke-width="2" marker-end="url(#c09k)"/>
+<polyline points="40,212 305,212" fill="none" stroke="#d0453a" stroke-width="2"/>
+<polyline points="305,212 305,187" fill="none" stroke="#d0453a" stroke-width="2"/>
+<polyline points="160,212 160,197" fill="none" stroke="#d0453a" stroke-width="2"/>
+<circle cx="160" cy="212" r="3.5" fill="#d0453a"/>
+<text x="32" y="217" text-anchor="end" font-weight="bold" fill="#d0453a">减</text>
+<text x="312" y="205" fill="#d0453a">Cin</text>
+<polygon points="450,90 500,115 500,295 450,320" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="360,142 450,142" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="360,247 450,247" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="360,297 450,297" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="405" y="135" text-anchor="middle" font-size="13" fill="#1d2a25">00、01</text>
+<text x="405" y="240" text-anchor="middle" font-size="13" fill="#1d2a25">10</text>
+<text x="405" y="290" text-anchor="middle" font-size="13" fill="#1d2a25">11</text>
+<polyline points="475,307.5 475,330" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="475" y="350" text-anchor="middle" fill="#1d2a25">操作码（2 位）选结果</text>
+<line x1="500" y1="205" x2="580" y2="205" stroke="#1d2a25" stroke-width="2.5" marker-end="url(#c09k)"/>
+<text x="586" y="210" font-weight="bold" fill="#1d2a25">Y</text>
+<text x="510" y="245" font-size="13" fill="#1d2a25">标志位：零、负、</text>
+<text x="510" y="265" font-size="13" fill="#1d2a25">进位、溢出</text>
+<text x="40" y="262" font-size="13" fill="#d0453a">减 = 1 时：</text>
+<text x="40" y="282" font-size="13" fill="#d0453a">B 取反且 Cin = 1，</text>
+<text x="40" y="302" font-size="13" fill="#d0453a">算的就是 A - B</text>
+<text x="320" y="62" text-anchor="middle" font-weight="bold" fill="#1d2a25">运算器：几种运算同时算，选择器挑一个</text>
+</svg>
+
+举例：A = 0101（5），B = 0010（2）。
+
+- 加：0101 + 0010 = 0111（7）。
+- 减：B 取反得 1101，`0101 + 1101 + 1 = 1 0011`，丢掉进位得 0011（3）。
+- 与：0000。或：0111。
+
+运算器旁边通常还输出几个**标志位**：结果是否为零、是否为负（最高位）、有没有进位、有没有溢出。比较 A 和 B 是否相等，就是做一次 `A - B`，看“零”标志是不是 1。上面的“与”运算结果是 0000，零标志就会是 1。
+
+## 常见错误
+
+- 以为 8 选 1 需要 8 根选择线：只要 3 根，因为 `2^3 = 8`。
+- 把译码器和选择器混淆：译码器是“编号变成一根线”，选择器是“编号决定放哪个数据过去”。
+- 做减法只把 B 取反，忘了让 Cin = 1，结果会少 1。
+- 以为运算器只算被选中的那种运算：所有运算电路一直都在算，选择器只决定让谁的结果出去。
+
+### 自测
+
+1. 8 选 1 选择器需要几根选择线？
+2. 2 线-4 线译码器输入 A1A0 = 11 时，哪根输出为 1？
+3. 4 位运算器做 `0111 - 0010`，加法器的两个数和 Cin 各是什么？结果是多少？
+
+答案：1. 3 根。2. Y3。3. 0111、1101、Cin = 1，`0111 + 1101 + 1 = 1 0101`，结果 0101（5）。""",
+        "锁存器与触发器": """## 门铃和电灯开关
+
+门铃按钮，按住才响，一松手就停；电灯开关，拨一下，灯就一直亮着，直到你再拨回去。前面几课搭的电路都像门铃：输出只由**此刻**的输入决定，输入一变，输出跟着变，这叫**组合电路**。
+
+可是计算机要记住数据、记住算到哪一步了，就需要像电灯开关那样“拨了就保持”的电路。秘诀只有一条：**把输出接回输入**。
+
+## 两个非门首尾相接
+
+把两个非门接成一个圈：第一个的输出接第二个的输入，第二个的输出再接回第一个的输入。
+
+- 如果第一个输出 Q = 1，第二个输出就是 0，0 送回第一个，第一个输出 1，正好保持 Q = 1。
+- 如果 Q = 0，同样的道理，它会一直保持 0。
+
+这个圈有两个稳定状态，停在哪一个就一直待在那里，这就是 **1 位的记忆**。只是它没有办法从外面改写。
+
+## SR 锁存器：能写进去的记忆
+
+把两个非门换成两个**或非门**，各多出一个输入，分别叫 S（置位）和 R（复位）：
+
+- S = 1、R = 0：Q 变成 1；
+- S = 0、R = 1：Q 变成 0；
+- S = 0、R = 0：**保持原来的值**，这就是记忆；
+- S = 1、R = 1：两个输出都被压成 0，松开后结果说不准，规定不许这样用。
+
+验证第一行：S = 1 使下面的或非门输出 `¬Q = 0`；上面的或非门输入是 R = 0 和 0，输出 Q = 1。之后即使 S 回到 0，Q = 1 也会通过交叉的反馈线自己维持住。
+
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<path d="M250,50 Q265.2,70.0 250,90 Q284.72,90 306.0,70.0 Q284.72,50 250,50 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="311.0" cy="70.0" r="5" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<path d="M250,150 Q265.2,170.0 250,190 Q284.72,190 306.0,170.0 Q284.72,150 250,150 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="311.0" cy="170.0" r="5" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="90,60 254,60" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="84" y="65" text-anchor="end" fill="#1d2a25">R（复位）</text>
+<polyline points="90,180 254,180" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="84" y="185" text-anchor="end" fill="#1d2a25">S（置位）</text>
+<polyline points="316,70 400,70" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="316,170 400,170" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="406" y="75" font-weight="bold" fill="#1d2a25">Q</text>
+<text x="406" y="175" font-weight="bold" fill="#1d2a25">¬Q</text>
+<circle cx="360" cy="70" r="3.5" fill="#d08a1d"/>
+<circle cx="360" cy="170" r="3.5" fill="#d08a1d"/>
+<polyline points="360,70 360,105 230,135 230,160 254,160" fill="none" stroke="#d08a1d" stroke-width="2.5"/>
+<polyline points="360,170 360,135 230,105 230,80 254,80" fill="none" stroke="#d08a1d" stroke-width="2.5"/>
+<text x="380" y="124" font-size="13" fill="#d08a1d">输出接回输入</text>
+<text x="490" y="60" text-anchor="middle" font-weight="bold" fill="#1d2a25">S</text>
+<text x="530" y="60" text-anchor="middle" font-weight="bold" fill="#1d2a25">R</text>
+<text x="580" y="60" text-anchor="middle" font-weight="bold" fill="#1d2a25">Q</text>
+<text x="490" y="90" text-anchor="middle" fill="#1d2a25">1</text>
+<text x="530" y="90" text-anchor="middle" fill="#1d2a25">0</text>
+<text x="580" y="90" text-anchor="middle" fill="#1d2a25">1</text>
+<text x="490" y="120" text-anchor="middle" fill="#1d2a25">0</text>
+<text x="530" y="120" text-anchor="middle" fill="#1d2a25">1</text>
+<text x="580" y="120" text-anchor="middle" fill="#1d2a25">0</text>
+<text x="490" y="150" text-anchor="middle" fill="#1d2a25">0</text>
+<text x="530" y="150" text-anchor="middle" fill="#1d2a25">0</text>
+<text x="580" y="150" text-anchor="middle" fill="#2f8f5b">保持</text>
+<text x="490" y="180" text-anchor="middle" fill="#1d2a25">1</text>
+<text x="530" y="180" text-anchor="middle" fill="#1d2a25">1</text>
+<text x="580" y="180" text-anchor="middle" fill="#d0453a">禁止</text>
+<line x1="470" y1="68" x2="615" y2="68" stroke="#1d2a25"/>
+<text x="170" y="228" text-anchor="middle" font-weight="bold" fill="#1d2a25">两个或非门交叉相接</text>
+</svg>
+
+## D 锁存器
+
+为了避免“禁止”的情况，只留一个数据输入 D，再加一个使能输入 E，令 `S = D·E`，`R = ¬D·E`：
+
+- E = 1：Q 跟着 D 变，像一扇打开的门，叫“透明”；
+- E = 0：S、R 都是 0，Q 保持不变。
+
+它的问题也出在“透明”上。设想 Q 经过一个加 1 电路再送回 D：E = 1 期间，加了 1 的结果马上又流回来再加 1，绕着圈一直加，最后停在几就看 E 打开了多久，完全不可控。
+
+## 时钟和边沿触发器
+
+解决办法是引入**时钟**：一个按固定频率在 0 和 1 之间来回跳的方波信号。3 GHz 的时钟每秒跳 30 亿次，一个周期是 `1 ÷ (3 × 10^9) ≈ 0.33` 纳秒。
+
+**D 触发器**只在时钟从 0 变到 1 的那一瞬间（**上升沿**）把 D 的值抄进 Q，其余时间无论 D 怎么变，Q 都不动。它用两个 D 锁存器前后相接做成：时钟为 0 时前一个打开、后一个关着；时钟变成 1 的瞬间，前一个关门锁住 D，后一个开门把它送到 Q。前后两扇门从不同时打开，所以数据每个周期只前进一步。
+
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="180" y1="20" x2="180" y2="240" stroke="#9aa5a0" stroke-dasharray="3,4"/>
+<line x1="260" y1="20" x2="260" y2="240" stroke="#9aa5a0" stroke-dasharray="3,4"/>
+<line x1="340" y1="20" x2="340" y2="240" stroke="#9aa5a0" stroke-dasharray="3,4"/>
+<line x1="420" y1="20" x2="420" y2="240" stroke="#9aa5a0" stroke-dasharray="3,4"/>
+<line x1="500" y1="20" x2="500" y2="240" stroke="#9aa5a0" stroke-dasharray="3,4"/>
+<line x1="580" y1="20" x2="580" y2="240" stroke="#9aa5a0" stroke-dasharray="3,4"/>
+<text x="12" y="62" fill="#1d2a25">时钟</text>
+<polyline points="140,70 180,70 180,44 220,44 220,70 260,70 260,44 300,44 300,70 340,70 340,44 380,44 380,70 420,70 420,44 460,44 460,70 500,70 500,44 540,44 540,70 580,70 580,44 620,44 620,70" fill="none" stroke="#1d2a25" stroke-width="2.5"/>
+<text x="12" y="117" fill="#3a7bd5">输入 D</text>
+<polyline points="140,125 205,125 205,99 245,99 245,125 290,125 290,99 370,99 370,125 400,125 400,99 455,99 455,125 560,125 560,99 620,99" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
+<text x="12" y="172" fill="#d08a1d">D 锁存器的 Q</text>
+<polyline points="140,180 205,180 205,154 260,154 260,180 290,180 290,154 370,154 370,180 420,180 420,154 455,154 455,180 580,180 580,154 620,154" fill="none" stroke="#d08a1d" stroke-width="2.5"/>
+<text x="12" y="227" fill="#2f8f5b">D 触发器的 Q</text>
+<polyline points="140,235 340,235 340,209 500,209 500,235 580,235 580,209 620,209" fill="none" stroke="#2f8f5b" stroke-width="2.5"/>
+<text x="380" y="262" text-anchor="middle" font-size="13" fill="#1d2a25">虚线：上升沿。触发器只在虚线处更新</text>
+</svg>
+
+图中锁存器在时钟为 1 的整段时间里都跟着 D 变，触发器只在每个上升沿“拍一张照”。
+
+这就是时钟边沿的作用：**全电路的触发器在同一瞬间更新**，像队伍听着“一、二、一”的口令一起迈步。两个上升沿之间，组合电路慢慢算出下一步的值，只要在下一个上升沿到来前算完、信号稳定下来就行。所以时钟周期必须长于最慢那条组合电路的延迟，比如前面说的进位链。超频超过了头，电路来不及算完，就会出错死机。
+
+## 常见错误
+
+- 把锁存器和触发器混为一谈：锁存器看电平（E 为 1 的整段时间都透明），触发器看边沿（只在一瞬间采样）。
+- 以为 D 一变，触发器的 Q 马上变：要等到下一个上升沿。
+- 让 SR 锁存器的 S 和 R 同时为 1。
+
+### 自测
+
+1. 或非门 SR 锁存器中，S = 0、R = 0 时 Q 是多少？
+2. 时钟频率 2 GHz，一个周期多长？
+3. 一个上升沿触发的 D 触发器，在两个上升沿之间 D 变了三次，Q 变几次？
+
+答案：1. 保持原来的值。2. `1 ÷ (2 × 10^9) = 0.5` 纳秒。3. 一次也不变，要等下一个上升沿才把那时的 D 抄进来。""",
+        "寄存器与计数器": """## 一排小格子
+
+上一课的 D 触发器能记住 1 位。要记住一个 8 位的数，就把 8 个触发器排成一排，**共用同一个时钟**：每到上升沿，8 位同时抄进新值，其余时间一起保持。这样一排触发器就叫**寄存器**，它是处理器里最快的存储，处理器手边的那几十个数就放在寄存器里。
+
+## 写使能：想写才写
+
+大多数时候，寄存器应该保持原值，只有被要求时才写入。做法是在每个触发器的 D 前面放一个上一课学过的 2 选 1 选择器：
+
+- **写使能** = 1：选择器选新数据，下一个上升沿写入；
+- **写使能** = 0：选择器选触发器自己的输出 Q，上升沿时抄进去的还是原值，相当于不变。
+
+这样，时钟可以一直跳，而寄存器只在需要时才更新。
+
+## 计数器
+
+把寄存器的输出接到一个“加 1”电路（就是加法器，另一个加数固定为 1），再把结果接回寄存器的输入，就成了**计数器**：每来一个上升沿，数值加 1。
+
+这里不会出现上一课说的“绕着圈一直加”，因为触发器只在边沿那一瞬间采样，加 1 的结果要等到下一个边沿才写进去。
+
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c11k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker><marker id="c11o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1d"/></marker></defs>
+<rect x="80" y="40" width="240" height="44" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="200" y="67" text-anchor="middle" fill="#1d2a25">加 1 电路</text>
+<rect x="80" y="160" width="60" height="50" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="110" y="192" text-anchor="middle" font-size="18" fill="#1d2a25">0</text>
+<text x="110" y="154" text-anchor="middle" font-size="13" fill="#1d2a25">Q3</text>
+<line x1="110" y1="84" x2="110" y2="134" stroke="#d08a1d" stroke-width="2" marker-end="url(#c11o)"/>
+<line x1="110" y1="246" x2="110" y2="210" stroke="#1d2a25" stroke-width="1.5"/>
+<polygon points="104,210 116,210 110,200" fill="none" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="140" y="160" width="60" height="50" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="170" y="192" text-anchor="middle" font-size="18" fill="#1d2a25">1</text>
+<text x="170" y="154" text-anchor="middle" font-size="13" fill="#1d2a25">Q2</text>
+<line x1="170" y1="84" x2="170" y2="134" stroke="#d08a1d" stroke-width="2" marker-end="url(#c11o)"/>
+<line x1="170" y1="246" x2="170" y2="210" stroke="#1d2a25" stroke-width="1.5"/>
+<polygon points="164,210 176,210 170,200" fill="none" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="200" y="160" width="60" height="50" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="230" y="192" text-anchor="middle" font-size="18" fill="#1d2a25">1</text>
+<text x="230" y="154" text-anchor="middle" font-size="13" fill="#1d2a25">Q1</text>
+<line x1="230" y1="84" x2="230" y2="134" stroke="#d08a1d" stroke-width="2" marker-end="url(#c11o)"/>
+<line x1="230" y1="246" x2="230" y2="210" stroke="#1d2a25" stroke-width="1.5"/>
+<polygon points="224,210 236,210 230,200" fill="none" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="260" y="160" width="60" height="50" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="290" y="192" text-anchor="middle" font-size="18" fill="#1d2a25">0</text>
+<text x="290" y="154" text-anchor="middle" font-size="13" fill="#1d2a25">Q0</text>
+<line x1="290" y1="84" x2="290" y2="134" stroke="#d08a1d" stroke-width="2" marker-end="url(#c11o)"/>
+<line x1="290" y1="246" x2="290" y2="210" stroke="#1d2a25" stroke-width="1.5"/>
+<polygon points="284,210 296,210 290,200" fill="none" stroke="#1d2a25" stroke-width="1.5"/>
+<polyline points="50,246 290,246" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="44" y="251" text-anchor="end" font-size="13" fill="#1d2a25">时钟</text>
+<polyline points="320,185 360,185 360,62 326,62" fill="none" stroke="#3a7bd5" stroke-width="3"/>
+<line x1="340" y1="62" x2="324" y2="62" stroke="#3a7bd5" stroke-width="3" marker-end="url(#c11k)"/>
+<text x="368" y="128" fill="#3a7bd5">Q</text>
+<text x="72" y="108" text-anchor="end" font-size="13" fill="#d08a1d">D = Q + 1</text>
+<text x="72" y="128" text-anchor="end" font-size="13" fill="#d08a1d">= 0111</text>
+<text x="200" y="280" text-anchor="middle" fill="#1d2a25">寄存器（4 个 D 触发器）</text>
+<text x="430" y="30" text-anchor="middle" font-weight="bold" fill="#1d2a25">沿</text>
+<text x="530" y="30" text-anchor="middle" font-weight="bold" fill="#1d2a25">Q3 Q2 Q1 Q0</text>
+<line x1="410" y1="38" x2="610" y2="38" stroke="#1d2a25"/>
+<text x="430" y="58" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="490" y="58" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="517" y="58" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="544" y="58" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="571" y="58" text-anchor="middle" font-size="13" fill="#2f8f5b">0</text>
+<text x="430" y="81" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="490" y="81" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="517" y="81" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="544" y="81" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="571" y="81" text-anchor="middle" font-size="13" fill="#2f8f5b">1</text>
+<text x="430" y="104" text-anchor="middle" font-size="13" fill="#1d2a25">2</text>
+<text x="490" y="104" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="517" y="104" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="544" y="104" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="571" y="104" text-anchor="middle" font-size="13" fill="#2f8f5b">0</text>
+<text x="430" y="127" text-anchor="middle" font-size="13" fill="#1d2a25">3</text>
+<text x="490" y="127" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="517" y="127" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="544" y="127" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="571" y="127" text-anchor="middle" font-size="13" fill="#2f8f5b">1</text>
+<text x="430" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">4</text>
+<text x="490" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="517" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="544" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="571" y="150" text-anchor="middle" font-size="13" fill="#2f8f5b">0</text>
+<text x="430" y="173" text-anchor="middle" font-size="13" fill="#1d2a25">5</text>
+<text x="490" y="173" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="517" y="173" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="544" y="173" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="571" y="173" text-anchor="middle" font-size="13" fill="#2f8f5b">1</text>
+<text x="430" y="196" text-anchor="middle" font-size="13" fill="#1d2a25">6</text>
+<text x="490" y="196" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="517" y="196" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="544" y="196" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="571" y="196" text-anchor="middle" font-size="13" fill="#2f8f5b">0</text>
+<text x="430" y="219" text-anchor="middle" font-size="13" fill="#1d2a25">7</text>
+<text x="490" y="219" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="517" y="219" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="544" y="219" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="571" y="219" text-anchor="middle" font-size="13" fill="#2f8f5b">1</text>
+<text x="430" y="242" text-anchor="middle" font-size="13" fill="#1d2a25">8</text>
+<text x="490" y="242" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="517" y="242" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="544" y="242" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="571" y="242" text-anchor="middle" font-size="13" fill="#2f8f5b">0</text>
+<text x="430" y="265" text-anchor="middle" fill="#1d2a25">…</text>
+<text x="530" y="265" text-anchor="middle" fill="#1d2a25">…</text>
+</svg>
+
+一个 4 位计数器从 0000 数到 1111（15），再来一个沿就回到 0000，这正是第二课讲的溢出“绕一圈”。看右边的表会发现：
+
+- 最低位 Q0 每个沿翻转一次，频率是时钟的 1/2；
+- Q1 每两个沿翻转一次，频率是时钟的 1/4；
+- 一般地，第 k 位的频率是时钟的 `1/2^(k+1)`。
+
+所以计数器也是**分频器**。电子表里的石英晶体每秒振动 32768 次，32768 = 2^15，经过 15 级二分频，正好得到每秒一次的“嘀嗒”。
+
+想让计数器只数 0 到 9（比如显示一位十进制数），就用一个门检测“现在是 1001”，一旦检测到，下一个沿就让寄存器装入 0 而不是加 1。处理器里记录“下一条指令在哪里”的程序计数器，也是一个计数器。
+
+## 移位寄存器
+
+把每个触发器的输出接到旁边一个触发器的输入，每个上升沿，所有位就整体挪一格，这就是**移位寄存器**。
+
+<svg viewBox="0 0 640 312" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c11b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="170" y="40" width="60" height="44" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="200" y="67" text-anchor="middle" font-size="13" fill="#1d2a25">D 触发器</text>
+<line x1="230" y1="62" x2="248" y2="62" stroke="#1d2a25" stroke-width="2" marker-end="url(#c11b)"/>
+<rect x="250" y="40" width="60" height="44" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="280" y="67" text-anchor="middle" font-size="13" fill="#1d2a25">D 触发器</text>
+<line x1="310" y1="62" x2="328" y2="62" stroke="#1d2a25" stroke-width="2" marker-end="url(#c11b)"/>
+<rect x="330" y="40" width="60" height="44" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="360" y="67" text-anchor="middle" font-size="13" fill="#1d2a25">D 触发器</text>
+<line x1="390" y1="62" x2="408" y2="62" stroke="#1d2a25" stroke-width="2" marker-end="url(#c11b)"/>
+<rect x="410" y="40" width="60" height="44" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="440" y="67" text-anchor="middle" font-size="13" fill="#1d2a25">D 触发器</text>
+<line x1="470" y1="62" x2="488" y2="62" stroke="#1d2a25" stroke-width="2" marker-end="url(#c11b)"/>
+<line x1="110" y1="62" x2="168" y2="62" stroke="#1d2a25" stroke-width="2" marker-end="url(#c11b)"/>
+<text x="104" y="58" text-anchor="end" font-size="13" fill="#1d2a25">串行</text>
+<text x="104" y="76" text-anchor="end" font-size="13" fill="#1d2a25">输入</text>
+<text x="496" y="58" font-size="13" fill="#1d2a25">串行</text>
+<text x="496" y="76" font-size="13" fill="#1d2a25">输出</text>
+<text x="320" y="110" text-anchor="middle" fill="#3a7bd5">每个上升沿，所有位向右挪一格</text>
+<text x="150" y="146" text-anchor="middle" font-weight="bold" fill="#1d2a25">时钟</text>
+<text x="240" y="146" text-anchor="middle" font-weight="bold" fill="#1d2a25">送入</text>
+<text x="405" y="146" text-anchor="middle" font-weight="bold" fill="#1d2a25">寄存器内容</text>
+<line x1="110" y1="154" x2="510" y2="154" stroke="#1d2a25"/>
+<text x="150" y="176" text-anchor="middle" font-size="13" fill="#1d2a25">开始</text>
+<text x="240" y="176" text-anchor="middle" font-size="13" font-weight="bold" fill="#d08a1d"></text>
+<text x="330" y="176" text-anchor="middle" font-size="14" fill="#1d2a25">0</text>
+<text x="380" y="176" text-anchor="middle" font-size="14" fill="#1d2a25">0</text>
+<text x="430" y="176" text-anchor="middle" font-size="14" fill="#1d2a25">0</text>
+<text x="480" y="176" text-anchor="middle" font-size="14" fill="#1d2a25">0</text>
+<text x="150" y="200" text-anchor="middle" font-size="13" fill="#1d2a25">沿 1</text>
+<text x="240" y="200" text-anchor="middle" font-size="13" font-weight="bold" fill="#d08a1d">1</text>
+<text x="330" y="200" text-anchor="middle" font-size="14" fill="#d08a1d">1</text>
+<text x="380" y="200" text-anchor="middle" font-size="14" fill="#1d2a25">0</text>
+<text x="430" y="200" text-anchor="middle" font-size="14" fill="#1d2a25">0</text>
+<text x="480" y="200" text-anchor="middle" font-size="14" fill="#1d2a25">0</text>
+<text x="150" y="224" text-anchor="middle" font-size="13" fill="#1d2a25">沿 2</text>
+<text x="240" y="224" text-anchor="middle" font-size="13" font-weight="bold" fill="#d08a1d">1</text>
+<text x="330" y="224" text-anchor="middle" font-size="14" fill="#d08a1d">1</text>
+<text x="380" y="224" text-anchor="middle" font-size="14" fill="#1d2a25">1</text>
+<text x="430" y="224" text-anchor="middle" font-size="14" fill="#1d2a25">0</text>
+<text x="480" y="224" text-anchor="middle" font-size="14" fill="#1d2a25">0</text>
+<text x="150" y="248" text-anchor="middle" font-size="13" fill="#1d2a25">沿 3</text>
+<text x="240" y="248" text-anchor="middle" font-size="13" font-weight="bold" fill="#d08a1d">0</text>
+<text x="330" y="248" text-anchor="middle" font-size="14" fill="#d08a1d">0</text>
+<text x="380" y="248" text-anchor="middle" font-size="14" fill="#1d2a25">1</text>
+<text x="430" y="248" text-anchor="middle" font-size="14" fill="#1d2a25">1</text>
+<text x="480" y="248" text-anchor="middle" font-size="14" fill="#1d2a25">0</text>
+<text x="150" y="272" text-anchor="middle" font-size="13" fill="#1d2a25">沿 4</text>
+<text x="240" y="272" text-anchor="middle" font-size="13" font-weight="bold" fill="#d08a1d">1</text>
+<text x="330" y="272" text-anchor="middle" font-size="14" fill="#d08a1d">1</text>
+<text x="380" y="272" text-anchor="middle" font-size="14" fill="#1d2a25">0</text>
+<text x="430" y="272" text-anchor="middle" font-size="14" fill="#1d2a25">1</text>
+<text x="480" y="272" text-anchor="middle" font-size="14" fill="#1d2a25">1</text>
+<text x="320" y="304" text-anchor="middle" fill="#2f8f5b">4 个时钟后，一次并行读出 1011：串行变成了并行</text>
+</svg>
+
+它有两大用处：
+
+- **串行和并行互换**。USB、网线这类接口，数据是一位一位顺着一根线送的。接收方用移位寄存器每个时钟收一位，收满 8 位，再一次读出一个字节。发送方反过来，把一个字节装进去，一位位移出去。
+- **乘以或除以 2**。二进制数整体左移一位，每一位的位权都翻倍，相当于乘 2：00000101（5）左移得 00001010（10）。右移一位相当于除以 2 并舍去余数：00001101（13）右移得 00000110（6）。
+
+对补码表示的负数右移时，左边要补上**符号位**而不是 0，才能保持是负数：11111000（-8）右移得 11111100（-4）。这叫算术右移，补 0 的叫逻辑右移。
+
+## 常见错误
+
+- 以为输入一变，寄存器马上跟着变：要等到下一个上升沿，并且写使能为 1。
+- 忘了计数器会溢出回到 0。
+- 左移时最高位被挤出去就丢了，可能溢出；右移时最低位丢了，所以只能得到商的整数部分。
+- 对负数用逻辑右移，结果会变成一个很大的正数。
+
+### 自测
+
+1. 一个 8 位计数器从 0 开始，经过 300 个上升沿后显示多少？
+2. 8 位寄存器里是 00010110，逻辑右移一位后是多少？
+3. 时钟是 1 MHz，4 位计数器最高位 Q3 的频率是多少？
+
+答案：1. `300 - 256 = 44`，即 00101100。2. 00001011，22 变成了 11。3. `1000000 ÷ 2^4 = 62500` Hz。""",
+        "状态机": """## 洗衣机是怎样一步步干活的
+
+洗衣机的程序：进水，水满了就开始洗涤；洗够 15 分钟就排水；水排完就脱水；脱水时间到就停机。任何时刻它都处在某一个“步骤”里，并且只在某个条件满足时，才进入下一个步骤。
+
+自动售货机、电梯、红绿灯都是这样工作的。描述这类“按步骤工作”的电路，最好的工具叫**有限状态机**，简称状态机。
+
+## 状态机的三要素
+
+- **状态**：电路可能处在的有限几种情况。当前状态存在寄存器里，n 个触发器最多能区分 `2^n` 个状态。
+- **转移**：规则“在状态 X 下，如果条件 Y 成立，下一步就到状态 Z”。条件不成立时就留在原状态，这也是一种转移。转移只在时钟的上升沿发生。
+- **输出**：每个状态下电路要做什么，比如该亮哪盏灯。
+
+电路结构总是同一个样子：状态寄存器存着当前状态；一块组合电路根据**当前状态和输入**算出下一个状态，上升沿时写回寄存器；另一块组合电路根据当前状态算出输出。上一课的计数器就是最简单的状态机：没有输入，每个沿都转到“加 1”的状态。
+
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c12m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="70" y="50" width="140" height="56" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="140" y="83" text-anchor="middle" fill="#1d2a25">下一状态逻辑</text>
+<rect x="260" y="50" width="140" height="56" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="330" y="83" text-anchor="middle" fill="#1d2a25">状态寄存器</text>
+<rect x="450" y="50" width="120" height="56" rx="6" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<text x="510" y="83" text-anchor="middle" fill="#1d2a25">输出逻辑</text>
+<line x1="20" y1="78" x2="68" y2="78" stroke="#1d2a25" stroke-width="2" marker-end="url(#c12m)"/>
+<text x="22" y="70" font-size="13" fill="#1d2a25">输入</text>
+<line x1="210" y1="78" x2="258" y2="78" stroke="#1d2a25" stroke-width="2" marker-end="url(#c12m)"/>
+<line x1="400" y1="78" x2="448" y2="78" stroke="#1d2a25" stroke-width="2" marker-end="url(#c12m)"/>
+<line x1="570" y1="78" x2="618" y2="78" stroke="#1d2a25" stroke-width="2" marker-end="url(#c12m)"/>
+<text x="586" y="70" font-size="13" fill="#1d2a25">输出</text>
+<polyline points="425,78 425,140 140,140" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<line x1="140" y1="140" x2="140" y2="108" stroke="#1d2a25" stroke-width="2" marker-end="url(#c12m)"/>
+<circle cx="425" cy="78" r="3.5" fill="#1d2a25"/>
+<text x="282" y="160" text-anchor="middle" font-size="13" fill="#3a7bd5">当前状态（反馈回去）</text>
+<line x1="330" y1="18" x2="330" y2="48" stroke="#1d2a25" stroke-width="2" marker-end="url(#c12m)"/>
+<text x="338" y="26" font-size="13" fill="#1d2a25">时钟</text>
+</svg>
+
+画图时用**圆圈表示状态，箭头表示转移**，箭头上写转移的条件，这叫状态图。
+
+## 设计一个十字路口的红绿灯
+
+**第一步：列出状态。**南北向和东西向轮流通行，黄灯用来提醒“快要变红了”：
+
+| 状态 | 南北 | 东西 | 持续 |
+|---|---|---|---|
+| A | 绿 | 红 | 25 秒 |
+| B | 黄 | 红 | 5 秒 |
+| C | 红 | 绿 | 25 秒 |
+| D | 红 | 黄 | 5 秒 |
+
+**第二步：确定输入。**用一个按秒计数的计数器计时，到了当前状态该持续的时间，就给出信号 T = 1（“时间到”），状态一变，计数器清零重新计。
+
+**第三步：给状态编码。**4 个状态要 2 个触发器，记作 S1S0：A = 00，B = 01，C = 10，D = 11。
+
+**第四步：写转移。**T = 0 时留在原状态；T = 1 时 A→B→C→D→A。按上面的编码，这恰好是“加 1”，所以下一状态 = 当前状态 + T，用一个 2 位加法器就能实现，11 加 1 溢出后正好回到 00。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c12k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<circle cx="170" cy="90" r="52" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<text x="170" y="72" text-anchor="middle" font-weight="bold" fill="#1d2a25">A：00</text>
+<text x="170" y="94" text-anchor="middle" fill="#2f8f5b">南北 绿</text>
+<text x="170" y="114" text-anchor="middle" fill="#d0453a">东西 红</text>
+<path d="M121.1,72.2 C58.0,42.0 58.0,138.0 121.1,107.8" fill="none" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c12k)"/>
+<text x="68" y="95" text-anchor="end" font-size="13" fill="#1d2a25">T=0</text>
+<circle cx="470" cy="90" r="52" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<text x="470" y="72" text-anchor="middle" font-weight="bold" fill="#1d2a25">B：01</text>
+<text x="470" y="94" text-anchor="middle" fill="#d08a1d">南北 黄</text>
+<text x="470" y="114" text-anchor="middle" fill="#d0453a">东西 红</text>
+<path d="M518.9,72.2 C582.0,42.0 582.0,138.0 518.9,107.8" fill="none" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c12k)"/>
+<text x="572" y="95" font-size="13" fill="#1d2a25">T=0</text>
+<circle cx="470" cy="250" r="52" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<text x="470" y="232" text-anchor="middle" font-weight="bold" fill="#1d2a25">C：10</text>
+<text x="470" y="254" text-anchor="middle" fill="#d0453a">南北 红</text>
+<text x="470" y="274" text-anchor="middle" fill="#2f8f5b">东西 绿</text>
+<path d="M518.9,232.2 C582.0,202.0 582.0,298.0 518.9,267.8" fill="none" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c12k)"/>
+<text x="572" y="255" font-size="13" fill="#1d2a25">T=0</text>
+<circle cx="170" cy="250" r="52" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<text x="170" y="232" text-anchor="middle" font-weight="bold" fill="#1d2a25">D：11</text>
+<text x="170" y="254" text-anchor="middle" fill="#d0453a">南北 红</text>
+<text x="170" y="274" text-anchor="middle" fill="#d08a1d">东西 黄</text>
+<path d="M121.1,232.2 C58.0,202.0 58.0,298.0 121.1,267.8" fill="none" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c12k)"/>
+<text x="68" y="255" text-anchor="end" font-size="13" fill="#1d2a25">T=0</text>
+<line x1="224" y1="90" x2="414" y2="90" stroke="#1d2a25" stroke-width="2" marker-end="url(#c12k)"/>
+<text x="320" y="80" text-anchor="middle" fill="#3a7bd5">T=1（25 秒到）</text>
+<line x1="470" y1="144" x2="470" y2="194" stroke="#1d2a25" stroke-width="2" marker-end="url(#c12k)"/>
+<text x="480" y="175" fill="#3a7bd5">T=1（5 秒到）</text>
+<line x1="416" y1="250" x2="226" y2="250" stroke="#1d2a25" stroke-width="2" marker-end="url(#c12k)"/>
+<text x="320" y="272" text-anchor="middle" fill="#3a7bd5">T=1（25 秒到）</text>
+<line x1="170" y1="196" x2="170" y2="146" stroke="#1d2a25" stroke-width="2" marker-end="url(#c12k)"/>
+<text x="160" y="175" text-anchor="end" fill="#3a7bd5">T=1（5 秒到）</text>
+<text x="320" y="322" text-anchor="middle" fill="#1d2a25">圆圈是状态，箭头是转移；T 是计时器给出的“时间到”</text>
+</svg>
+
+**第五步：写输出。**对照状态表和编码：
+
+- 南北绿 = `¬S1·¬S0`，南北黄 = `¬S1·S0`，南北红 = `S1`
+- 东西绿 = `S1·¬S0`，东西黄 = `S1·S0`，东西红 = `¬S1`
+
+**第六步：检查安全。**南北绿灯要求 S1 = 0，东西绿灯要求 S1 = 1，一个触发器不可能同时是 0 和 1，所以两边**绝不会同时亮绿灯**。好的编码能让安全性一眼可见。整个周期是 `25 + 5 + 25 + 5 = 60` 秒。
+
+想加一个行人过街按钮？只要增加一个输入和几条转移规则，比如“在状态 A 下按钮被按下，就提前转到 B”。
+
+## 状态机无处不在
+
+处理器里指挥各部件按顺序工作的控制器、网络通信的握手过程、电梯调度、游戏里怪物的行为，都可以画成状态图。写程序时，一个记录“当前状态”的变量加上一组“如果……就转到……”的判断，也就是一个软件状态机。
+
+## 常见错误
+
+- 只画“条件成立”的箭头，忘了条件不成立时要留在原地。
+- 不管没用到的编码：3 个触发器有 8 种组合，如果只用了 5 种，上电时可能随机落在没定义的那 3 种里。要规定它们都转到一个安全状态，比如全红。
+- 把输出当成状态：A 和 B 时东西都是红灯，但它们是两个不同的状态。
+
+### 自测
+
+1. 一个状态机有 6 个状态，至少需要几个触发器？
+2. 按本课的编码，状态为 10 时两个方向各亮什么灯？
+3. 状态为 01 且 T = 0 时，下一个状态是什么？
+
+答案：1. 3 个，因为 `2^2 = 4 < 6 ≤ 8 = 2^3`。2. 南北红、东西绿。3. 仍然是 01，时间没到就保持。""",
+        "存储器": """## 一栋有门牌号的大楼
+
+想象一栋很高的公寓楼，每个房间有一个门牌号，房间里放着一个字节。要取东西，就报上门牌号，管理员把那个房间里的东西拿给你；要存东西，就报上门牌号，把东西放进去。
+
+计算机的**内存**就是这样：门牌号叫**地址**，房间里放的叫**数据**。地址和数据都是二进制数，但意思完全不同，一个说“在哪里”，一个说“是什么”。
+
+## 地址线和数据线
+
+一块存储芯片对外有三组线：
+
+- **地址线**：n 根地址线能给出 `2^n` 个不同的地址；
+- **数据线**：每次读写的位数，比如 8 根就是每次一个字节；
+- **控制线**：告诉芯片这次是读还是写。
+
+容量 = `2^n × 数据线根数` 位。20 根地址线、8 根数据线：`2^20 × 8` 位 = 1 MiB。
+
+芯片内部，存储单元排成一个大方阵。地址的一部分送进**译码器**，点亮其中一行；另一部分送进**选择器**，从这一行里挑出要的那几列。这两样都是第九课的老朋友。
+
+<svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c13k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="330" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">地址</text>
+<text x="430" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">数据（1 字节）</text>
+<rect x="380" y="36" width="100" height="30" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="56" text-anchor="middle" fill="#1d2a25">0x3A</text>
+<text x="330" y="56" text-anchor="middle" fill="#1d2a25">000</text>
+<rect x="380" y="66" width="100" height="30" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="86" text-anchor="middle" fill="#1d2a25">0x07</text>
+<text x="330" y="86" text-anchor="middle" fill="#1d2a25">001</text>
+<rect x="380" y="96" width="100" height="30" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="116" text-anchor="middle" fill="#1d2a25">0xC2</text>
+<text x="330" y="116" text-anchor="middle" fill="#1d2a25">010</text>
+<rect x="380" y="126" width="100" height="30" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="146" text-anchor="middle" font-weight="bold" fill="#2f8f5b">0x4F</text>
+<text x="330" y="146" text-anchor="middle" font-weight="bold" fill="#2f8f5b">011</text>
+<rect x="380" y="156" width="100" height="30" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="176" text-anchor="middle" fill="#1d2a25">0x00</text>
+<text x="330" y="176" text-anchor="middle" fill="#1d2a25">100</text>
+<rect x="380" y="186" width="100" height="30" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="206" text-anchor="middle" fill="#1d2a25">0x91</text>
+<text x="330" y="206" text-anchor="middle" fill="#1d2a25">101</text>
+<rect x="380" y="216" width="100" height="30" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="236" text-anchor="middle" fill="#1d2a25">0x5E</text>
+<text x="330" y="236" text-anchor="middle" fill="#1d2a25">110</text>
+<rect x="380" y="246" width="100" height="30" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="266" text-anchor="middle" fill="#1d2a25">0x18</text>
+<text x="330" y="266" text-anchor="middle" fill="#1d2a25">111</text>
+<rect x="170" y="36" width="90" height="240" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="215" y="160" text-anchor="middle" fill="#1d2a25">译码器</text>
+<line x1="260" y1="141" x2="300" y2="141" stroke="#2f8f5b" stroke-width="2.5"/>
+<line x1="60" y1="156" x2="168" y2="156" stroke="#1d2a25" stroke-width="3" marker-end="url(#c13k)"/>
+<text x="60" y="140" font-weight="bold" fill="#1d2a25">地址 011</text>
+<line x1="480" y1="141" x2="560" y2="141" stroke="#2f8f5b" stroke-width="3" marker-end="url(#c13k)"/>
+<text x="500" y="128" fill="#2f8f5b">读出</text>
+<text x="500" y="166" font-weight="bold" fill="#2f8f5b">0x4F</text>
+<text x="60" y="190" font-size="13" fill="#1d2a25">3 根地址线</text>
+<text x="60" y="210" font-size="13" fill="#1d2a25">→ 2^3 = 8 个地址</text>
+<text x="310" y="294" text-anchor="middle" fill="#1d2a25">报上地址，译码器选中那一行，数据从数据线送出</text>
+</svg>
+
+地址的位数也限制了能用多大的内存：32 位地址最多 `2^32` 字节，即 4 GiB，这就是老式 32 位电脑装了 8 GB 内存也只能用 4 GB 左右的原因。
+
+## 三种存储单元
+
+**静态内存（SRAM）**：每一位用 6 个晶体管，核心就是第十课那两个首尾相接的非门。只要有电，数据就一直保持，读写只要约 1 纳秒。缺点是一位要 6 个管子，占地方，所以只在处理器内部用作小而快的缓存。
+
+**动态内存（DRAM）**：每一位只用 **1 个晶体管加 1 个电容**。电容充了电是 1，没电是 0，晶体管是控制读写的门。结构简单、密度高，所以内存条用的都是它。代价有三：
+
+- 电容会慢慢漏电，几十毫秒内就会忘掉，必须定期读出再写回，叫**刷新**，“动态”二字由此而来；
+- 电容里的电荷极少，读的时候会被读掉，读完要再写回去；
+- 一断电，全部丢失。一次访问约需几十纳秒。
+
+**闪存（Flash）**：在晶体管的栅极下面再埋一个四周被绝缘层包住的“浮栅”。写入时用较高的电压把电子推进浮栅，绝缘层把它们关在里面，**断电十年也跑不掉**。浮栅里电子的多少会改变晶体管导通所需的电压，读的时候据此判断存的是什么。
+
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="150" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">DRAM：1 个晶体管 + 1 个电容</text>
+<polyline points="60,60 240,60" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
+<text x="60" y="50" font-size="13" fill="#3a7bd5">字线（选中这一行）</text>
+<polyline points="90,60 90,200" fill="none" stroke="#d08a1d" stroke-width="2.5"/>
+<text x="96" y="214" font-size="13" fill="#d08a1d">位线（读写数据）</text>
+<polyline points="90,110 130,110" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<line x1="130" y1="96" x2="130" y2="124" stroke="#1d2a25" stroke-width="3"/>
+<line x1="138" y1="96" x2="138" y2="124" stroke="#1d2a25" stroke-width="3"/>
+<polyline points="138,100 175,100" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="138,120 175,120" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="175,100 175,60" fill="none" stroke="#3a7bd5" stroke-width="2"/>
+<polyline points="175,120 175,150" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="155,150 195,150" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<polyline points="155,160 195,160" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<polyline points="175,160 175,185" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="160,185 190,185" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="165,191 185,191" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="170,197 180,197" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="204" y="160" font-size="13" fill="#1d2a25">电容：</text>
+<text x="204" y="180" font-size="13" fill="#1d2a25">有电 = 1</text>
+<text x="204" y="198" font-size="13" fill="#1d2a25">没电 = 0</text>
+<text x="490" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">闪存：浮栅晶体管</text>
+<rect x="360" y="160" width="260" height="60" fill="#eeeeee" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="490" y="212" text-anchor="middle" font-size="13" fill="#1d2a25">硅</text>
+<rect x="360" y="160" width="50" height="24" fill="#d8dcd9" stroke="#1d2a25"/>
+<rect x="570" y="160" width="50" height="24" fill="#d8dcd9" stroke="#1d2a25"/>
+<text x="385" y="177" text-anchor="middle" font-size="13" fill="#1d2a25">源</text>
+<text x="595" y="177" text-anchor="middle" font-size="13" fill="#1d2a25">漏</text>
+<rect x="420" y="66" width="140" height="94" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="430" y="44" width="120" height="22" fill="#d8dcd9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="490" y="60" text-anchor="middle" font-size="13" fill="#1d2a25">控制栅</text>
+<rect x="430" y="96" width="120" height="30" fill="#e3edf9" stroke="#3a7bd5" stroke-width="2"/>
+<text x="490" y="146" text-anchor="middle" font-size="13" fill="#1d2a25">绝缘层</text>
+<circle cx="444" cy="111" r="5" fill="#3a7bd5"/>
+<circle cx="463" cy="111" r="5" fill="#3a7bd5"/>
+<circle cx="482" cy="111" r="5" fill="#3a7bd5"/>
+<circle cx="501" cy="111" r="5" fill="#3a7bd5"/>
+<circle cx="520" cy="111" r="5" fill="#3a7bd5"/>
+<circle cx="539" cy="111" r="5" fill="#3a7bd5"/>
+<text x="566" y="106" font-size="13" fill="#3a7bd5">浮栅：</text>
+<text x="566" y="124" font-size="13" fill="#3a7bd5">电子被关住</text>
+<text x="320" y="250" text-anchor="middle" font-size="13" fill="#1d2a25">DRAM 的电容会漏电，要不停刷新；闪存的电子被绝缘层关住，断电也不丢</text>
+</svg>
+
+现在的闪存把电子的多少分成多档，一个单元存好几位：分 8 档存 3 位（TLC），分 16 档存 4 位（QLC），还把存储单元一层层叠起来，叠到两百多层。闪存的缺点是：读一次要几十微秒，比内存慢上千倍；改写前要先整块擦除；每个单元只能擦写几千次，所以固态硬盘里的控制器会把写入平均分散到各处。固态硬盘、手机存储、U 盘都是闪存。
+
+## 为什么越快越贵
+
+| 存储 | 一次访问大约要 | 断电后 |
+|---|---|---|
+| SRAM（处理器内的缓存） | 1 纳秒 | 丢失 |
+| DRAM（内存条） | 几十纳秒 | 丢失 |
+| 闪存（固态硬盘） | 几十微秒 | 保留 |
+| 机械硬盘 | 约 10 毫秒 | 保留 |
+
+越快的存储，每一位要的晶体管越多、占的芯片面积越大，还必须紧挨着处理器，容量做不大，每 GB 自然越贵：按每 GB 算，内存通常是固态硬盘的几十倍，处理器里的 SRAM 则贵得根本不单独卖。所以计算机把它们搭配起来用：手边放少量又快又贵的，远处放大量又慢又便宜的。
+
+<svg viewBox="0 0 620 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<polygon points="170.0,30 210.0,30 245.0,76 135.0,76" fill="#d0453a" fill-opacity="0.18" stroke="#d0453a" stroke-width="2"/>
+<text x="190" y="59" text-anchor="middle" font-weight="bold" fill="#1d2a25">寄存器</text>
+<text x="400" y="52" fill="#d0453a">零点几纳秒</text>
+<text x="520" y="52" fill="#d0453a">几百字节</text>
+<polygon points="135.0,80 245.0,80 280.0,126 100.0,126" fill="#d08a1d" fill-opacity="0.18" stroke="#d08a1d" stroke-width="2"/>
+<text x="190" y="109" text-anchor="middle" font-weight="bold" fill="#1d2a25">SRAM 缓存</text>
+<text x="400" y="102" fill="#d08a1d">1 到 10 纳秒</text>
+<text x="520" y="102" fill="#d08a1d">几十 MB</text>
+<polygon points="100.0,130 280.0,130 315.0,176 65.0,176" fill="#2f8f5b" fill-opacity="0.18" stroke="#2f8f5b" stroke-width="2"/>
+<text x="190" y="159" text-anchor="middle" font-weight="bold" fill="#1d2a25">DRAM 内存</text>
+<text x="400" y="152" fill="#2f8f5b">几十纳秒</text>
+<text x="520" y="152" fill="#2f8f5b">几十 GB</text>
+<polygon points="65.0,180 315.0,180 350.0,226 30.0,226" fill="#3a7bd5" fill-opacity="0.18" stroke="#3a7bd5" stroke-width="2"/>
+<text x="190" y="209" text-anchor="middle" font-weight="bold" fill="#1d2a25">闪存 固态硬盘</text>
+<text x="400" y="202" fill="#3a7bd5">几十微秒</text>
+<text x="520" y="202" fill="#3a7bd5">几 TB</text>
+<text x="400" y="18" font-size="13" font-weight="bold" fill="#1d2a25">访问时间</text>
+<text x="520" y="18" font-size="13" font-weight="bold" fill="#1d2a25">典型容量</text>
+<text x="310" y="246" text-anchor="middle" fill="#1d2a25">越往上越快、越小、每 GB 越贵</text>
+</svg>
+
+## 常见错误
+
+- 把地址当成数据：地址 5 里存的数不一定是 5。
+- 把“内存”和“存储”混为一谈：手机上的“12 GB + 256 GB”，前者是运行内存（DRAM），后者是存文件的闪存。
+- 以为保存在内存里的东西断电后还在：没写进闪存或硬盘的内容会丢失。
+
+### 自测
+
+1. 一块芯片有 20 根地址线、16 根数据线，容量是多少字节？
+2. DRAM 为什么需要刷新？
+3. 闪存为什么断电后还能保存数据？
+
+答案：1. `2^20 × 2` 字节 = 2 MiB。2. 存数据的电容会漏电，必须定期读出再写回。3. 电子被关在四周绝缘的浮栅里，没有电也跑不出来。""",
     },
 }
