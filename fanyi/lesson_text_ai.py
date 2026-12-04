@@ -3396,5 +3396,436 @@ print(f'甲减乙：{a.mean() - b.mean():.3f}，95% 区间 {low:.3f} 到 {high:.
 3. 两个模型在 50 道题上准确率相差 4 个百分点，能说明谁更好吗？
 
 答案：1. 数据泄漏：测试题可能已经混入训练数据。2. 交换 A、B 的先后顺序再评一次，两次结论一致才算数，并抽样让人核对。3. 不能。题太少，波动很大，应估计误差范围（如用自助法）或增加题目。""",
+        "调用模型接口": """## 聊天框背后是什么
+
+你在聊天网页里打字、按发送，网页做的事其实很简单：把你的话打包成一个请求，通过网络发给模型服务商的服务器，再把服务器的回复显示出来。这个“请求—回复”的约定叫**接口**（API）。你自己写的程序也可以直接调用它，把大模型接进任何软件。
+
+目前大多数服务商都提供与 OpenAI 格式兼容的接口，学会一种，就能接上几乎所有的模型。
+
+## 一次请求由什么组成
+
+<svg viewBox="0 0 620 270" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="a33a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="10" y="20" width="150" height="230" rx="10" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/>
+<text x="85" y="46" text-anchor="middle" fill="#1d2a25" font-size="15">你的程序</text>
+<rect x="460" y="20" width="150" height="230" rx="10" fill="#eef5f0" stroke="#2f8f5b" stroke-width="2"/>
+<text x="535" y="46" text-anchor="middle" fill="#1d2a25" font-size="15">服务商的服务器</text>
+<text x="535" y="140" text-anchor="middle" fill="#1d2a25" font-size="13">核对密钥、计费</text>
+<text x="535" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">运行模型</text>
+<line x1="160" y1="80" x2="456" y2="80" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#a33a)"/>
+<text x="170" y="72" fill="#3a7bd5" font-size="13">POST 接口地址/chat/completions</text>
+<text x="170" y="100" fill="#1d2a25" font-size="13">请求头：Authorization: Bearer 密钥</text>
+<text x="170" y="120" fill="#1d2a25" font-size="13">请求体：model、messages、temperature……</text>
+<line x1="456" y1="180" x2="160" y2="180" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#a33a)"/>
+<text x="170" y="172" fill="#2f8f5b" font-size="13">回复：choices[0].message.content</text>
+<text x="170" y="200" fill="#1d2a25" font-size="13">finish_reason：stop 说完 / length 被截断</text>
+<text x="170" y="220" fill="#1d2a25" font-size="13">usage：输入、输出各用了多少 token</text>
+<text x="85" y="140" text-anchor="middle" fill="#1d2a25" font-size="13">密钥从环境</text>
+<text x="85" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">变量读取</text>
+</svg>
+
+- **地址**：服务商给的接口地址（如 `https://api.deepseek.com`）后面接 `/chat/completions`，用 POST 方法。
+- **密钥**：放在请求头 `Authorization: Bearer 你的密钥` 里，服务器凭它认出你、给你计费。
+- **请求体**：一个 JSON，至少有 `model`（模型名）和 `messages`（对话列表）。每条消息有 `role` 和 `content`：`system` 是给模型的总体设定，`user` 是用户说的话，`assistant` 是模型之前的回答。模型本身不记得上一次请求，多轮对话要把历史消息每次都一起发过去。
+- **回复**：也是 JSON。回答在 `choices[0].message.content`；`usage` 告诉你用了多少 token，费用就按它算。
+
+## 密钥：等于你的钱包
+
+密钥泄露，别人就能用你的额度调用模型，账单算你的。所以：
+
+- 不要写进代码、截图、聊天记录，更不要上传到 GitHub。放在**环境变量**或本机的配置文件里。
+- 在服务商后台设置用量上限；一旦怀疑泄露，立刻作废旧密钥、换新的。
+
+## 流式输出
+
+一段长回答可能要生成几十秒。普通请求要等全部写完才返回，用户只能干等。在请求体里加 `"stream": true`，服务器就会生成一点发一点：回复变成一行行以 `data:` 开头的文本，每行带着新生成的几个字（在 `delta.content` 里），最后一行是 `data: [DONE]`。界面收到一行就显示一行，用户一两秒后就能看到字往外蹦。
+
+## 出错与重试
+
+- **400**（请求格式错）、**401**（密钥不对）、**402** 或类似的余额不足：重试也没用，应该把原因告诉用户。
+- **429**（请求太频繁）和 **500、502、503**（服务器暂时出问题）：等一会儿再试。每次等待时间翻倍（1 秒、2 秒、4 秒……），叫**指数退避**；服务器若在回复头里给了 `Retry-After`，就按它说的等。
+- 网络断开、超时：同样可以有限次地重试。
+
+## 动手：用 Python 标准库调用
+
+下面的代码不需要安装任何库。运行前先在终端设置环境变量（macOS、Linux 用 `export LLM_API_KEY=你的密钥`，Windows 用 `set LLM_API_KEY=你的密钥`）；用别家服务时，再设置 `LLM_BASE_URL` 和 `LLM_MODEL`。
+
+```python
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+
+BASE_URL = os.environ.get('LLM_BASE_URL', 'https://api.deepseek.com')
+API_KEY = os.environ['LLM_API_KEY']            # 密钥放在环境变量里，不写进代码
+MODEL = os.environ.get('LLM_MODEL', 'deepseek-chat')
+
+def post(payload, retries=3):
+    req = urllib.request.Request(
+        BASE_URL.rstrip('/') + '/chat/completions',
+        data=json.dumps(payload).encode(),
+        headers={'Authorization': 'Bearer ' + API_KEY, 'Content-Type': 'application/json'},
+        method='POST')
+    for attempt in range(retries + 1):
+        try:
+            return urllib.request.urlopen(req, timeout=120)
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries:
+                time.sleep(2 ** attempt)       # 暂时性错误：等 1、2、4 秒再试
+                continue
+            raise RuntimeError(f'出错 {e.code}：{e.read().decode()[:300]}')
+
+messages = [{'role': 'system', 'content': '你是简洁的助手，用中文回答。'},
+            {'role': 'user', 'content': '用一句话解释什么是 token。'}]
+
+# 1. 普通请求：等全部生成完，一次拿到
+with post({'model': MODEL, 'messages': messages, 'temperature': 0.3}) as resp:
+    reply = json.load(resp)
+print(reply['choices'][0]['message']['content'])
+print(reply['usage'])                          # 这次用了多少 token
+
+# 2. 流式请求：边生成边显示
+with post({'model': MODEL, 'messages': messages, 'stream': True}) as resp:
+    for raw in resp:
+        line = raw.decode('utf-8').strip()
+        if not line.startswith('data:'):
+            continue                           # 跳过空行
+        data = line[5:].strip()
+        if data == '[DONE]':
+            break
+        choices = json.loads(data).get('choices') or []
+        if choices:
+            print(choices[0]['delta'].get('content') or '', end='', flush=True)
+print()
+```
+
+## 本软件是怎样接入大模型的
+
+你正在用的这个软件，走的就是上面这条路：
+
+- 在设置里选服务商（通义千问、DeepSeek、智谱、Kimi、硅基流动、OpenAI、豆包等，或任何 OpenAI 兼容的接口），每家填一个密钥。密钥只保存在你自己电脑的配置文件里。
+- 软件按你填了哪些密钥，自动分派工作：文字类的翻译、讲课、写代码交给文本模型，识图交给视觉模型，听写交给语音模型。
+- 每次请求都发到“接口地址/chat/completions”，并开启流式输出，所以讲解是一段段出现的。
+- 遇到 408、409、429 和 5xx 这类暂时性错误，最多重试 3 次：服务器给了 `Retry-After` 就照它等，否则依次等 1.5、3、6 秒；密钥错误这类问题直接提示你去设置里检查。
+- 选“Ollama”可以在本机运行开源模型，不需要密钥；什么都不配置时，你看到的就是像本课这样的内置内容。
+
+### 自测
+
+1. 多轮对话时，为什么每次请求都要把之前的消息一起发过去？
+2. 收到 401 错误，应该自动重试吗？
+3. 按 1、2、4、8 秒指数退避重试 4 次，最多额外等待多久？
+
+答案：1. 接口本身不保存对话，模型只能看到这一次请求里的内容。2. 不应该。401 表示密钥不对，重试多少次结果都一样，应提示用户检查密钥。3. 1 + 2 + 4 + 8 = 15 秒。""",
+        "提示词工程进阶": """## 从“会问”到“写进程序”
+
+前面学过怎样把话说清楚。可一旦把模型接进软件，情况就变了：同一段提示词要被调用成千上万次，输入每次不同；读回答的往往不是人，而是程序。这时提示词更像一段代码，要稳定、可预测、出错能被发现。这一课的三件工具：**系统提示**、**示例**、**固定结构的输出与校验**。
+
+## 系统提示：不变的规则放这里
+
+消息里 `role` 为 `system` 的那一条，是给模型的总体设定，模型会把它当作比用户消息更基本的规则。写进去的通常是：
+
+- 角色和任务：“你是电商评论分析助手”；
+- 规则和边界：只做什么、不做什么、遇到无法判断的情况怎么办；
+- 输出格式：字段、类型、允许的取值。
+
+用户消息里只放每次变化的内容，比如这一条评论。这样分开，规则不会被具体内容冲淡，也方便统一修改。
+
+## 示例：一问一答的“样板”
+
+描述格式不如直接给样板。在系统提示之后，放几组“用户问—助手答”的示例消息，模型会照着这个样子回答下一个问题。挑示例时注意：
+
+- **覆盖边界情况**：有“没有问题”的评论、有多个问题的评论、有中性的评论；
+- **格式完全一致**：示例里的字段顺序、写法要和要求的一模一样；
+- **不要都太像**：示例全是耳机，模型可能会倾向于把什么都识别成耳机。
+
+```python
+import json
+
+system = ('你是电商评论分析助手。只输出一个 JSON 对象，不要任何别的文字。'
+          '字段：sentiment 取 "正面"、"负面"、"中性" 之一；product 是商品名称（字符串）；'
+          'issues 是提到的问题（字符串数组，没有就写 []）。')
+examples = [
+    ('耳机音质很好，就是戴久了耳朵疼。',
+     '{"sentiment": "中性", "product": "耳机", "issues": ["佩戴不舒适"]}'),
+    ('电饭煲用了三天就坏了，客服也不回。',
+     '{"sentiment": "负面", "product": "电饭煲", "issues": ["质量差", "客服不回复"]}'),
+    ('台灯很亮，安装也简单，推荐！',
+     '{"sentiment": "正面", "product": "台灯", "issues": []}'),
+]
+review = '这款充电宝充得很快，但是比想象的重。'
+
+messages = [{'role': 'system', 'content': system}]
+for q, a in examples:                       # 每个示例做成一问一答两条消息
+    messages.append({'role': 'user', 'content': q})
+    messages.append({'role': 'assistant', 'content': a})
+messages.append({'role': 'user', 'content': review})
+print([m['role'] for m in messages])
+print(json.loads(examples[0][1])['issues'])  # 示例本身也要是合法的 JSON
+```
+
+`messages` 就可以交给上一课的 `post` 函数发出去。很多接口还支持在请求体里加 `"response_format": {"type": "json_object"}`（JSON 模式），甚至直接给出字段的格式定义（结构化输出），能大大减少格式错误。用之前查一下你所用服务商的文档。
+
+## 校验：不合格的结果绝不放行
+
+<svg viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="j34a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="10" y="40" width="120" height="56" rx="8" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/>
+<text x="70" y="64" text-anchor="middle" fill="#1d2a25">系统提示</text><text x="70" y="84" text-anchor="middle" fill="#1d2a25" font-size="13">+ 示例 + 输入</text>
+<rect x="160" y="40" width="80" height="56" rx="8" fill="#f4f4f4" stroke="#1d2a25"/><text x="200" y="73" text-anchor="middle" fill="#1d2a25">模型</text>
+<rect x="270" y="40" width="110" height="56" rx="8" fill="#fbf0de" stroke="#d08a1d" stroke-width="2"/>
+<text x="325" y="64" text-anchor="middle" fill="#1d2a25">解析 JSON</text><text x="325" y="84" text-anchor="middle" fill="#1d2a25" font-size="13">检查每个字段</text>
+<rect x="430" y="40" width="170" height="56" rx="8" fill="#eef5f0" stroke="#2f8f5b" stroke-width="2"/>
+<text x="515" y="73" text-anchor="middle" fill="#1d2a25">通过：交给程序使用</text>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="130" y1="68" x2="156" y2="68" marker-end="url(#j34a)"/><line x1="240" y1="68" x2="266" y2="68" marker-end="url(#j34a)"/><line x1="380" y1="68" x2="426" y2="68" marker-end="url(#j34a)"/></g>
+<path d="M325,96 L325,160 L200,160 L200,100" fill="none" stroke="#d0453a" stroke-width="2" marker-end="url(#j34a)"/>
+<text x="335" y="132" fill="#d0453a" font-size="13">不通过：把错误原因附上，让它改正</text>
+<text x="335" y="152" fill="#d0453a" font-size="13">（最多重试 2～3 次）</text>
+<text x="10" y="200" fill="#1d2a25" font-size="13">连续失败：记录下来，返回明确的错误，或交给人处理；绝不把没校验过的内容直接用掉</text>
+</svg>
+
+即使要求了 JSON，模型偶尔也会在前面加一句“好的，结果如下”，或者把取值写成要求以外的词。所以程序收到回答后必须**解析并逐项校验**：
+
+```python
+import json
+
+def check(text):
+    try:
+        obj = json.loads(text)
+    except json.JSONDecodeError as e:
+        return None, f'不是合法的 JSON：{e}'
+    if not isinstance(obj, dict):
+        return None, '应该是一个 JSON 对象'
+    if obj.get('sentiment') not in ('正面', '负面', '中性'):
+        return None, 'sentiment 只能是 正面、负面、中性 之一'
+    if not isinstance(obj.get('product'), str) or not obj['product']:
+        return None, 'product 必须是非空字符串'
+    issues = obj.get('issues')
+    if not isinstance(issues, list) or not all(isinstance(x, str) for x in issues):
+        return None, 'issues 必须是字符串数组'
+    return obj, ''
+
+replies = ['{"sentiment": "中性", "product": "充电宝", "issues": ["偏重"]}',
+           '好的，分析结果如下：{"sentiment": "中性"}',
+           '{"sentiment": "一般", "product": "充电宝", "issues": []}']
+for r in replies:
+    obj, err = check(r)
+    print('通过' if obj else '不通过：' + err)
+```
+
+三条回复中只有第一条通过；第二条前面多了客套话，解析失败；第三条的 sentiment 不在允许的取值里。不通过时，把模型的回答和一条“你的输出有误：……请只输出修正后的 JSON”的用户消息加到对话末尾，再请求一次。
+
+## 常见错误
+
+- **说明和示例互相矛盾**：说明要“正面/负面/中性”，示例里却写了“积极”。模型往往更相信示例。
+- **只靠提示词保证格式**：再严格的要求也不是百分之百，程序端的校验不能省。
+- **把模型输出直接拼进数据库命令或网页**：校验之外，还要当作不可信的数据来处理。
+- **改了提示词不做回归测试**：改一个字也可能让某类输入变差，改完要用一批固定的测试输入重新跑一遍。
+
+### 自测
+
+1. 系统提示里适合放什么？用户消息里放什么？
+2. 为什么示例要覆盖“没有问题”的评论？
+3. 模型回复 `{"sentiment": "负面", "product": "", "issues": []}`，上面的 check 会给出什么结果？
+
+答案：1. 系统提示放不变的角色、规则和输出格式；用户消息放每次变化的具体内容。2. 让模型学会这种情况下写 `[]`，否则它可能硬编出问题，或省略这个字段。3. 不通过：product 必须是非空字符串。""",
+        "检索增强（RAG）": """## 闭卷考试和开卷考试
+
+问大模型“我们公司的年假怎么算”，它答不上来，或者更糟，编一个像模像样的答案。原因很简单：它从没读过你们公司的员工手册。
+
+前面讲过，把新知识“训练进”模型又贵又不牢靠。更实用的办法是**开卷考试**：每次回答之前，先从资料里**检索**出和问题相关的几段，连同问题一起交给模型，让它“照着资料回答”。这就是**检索增强生成**（RAG）。
+
+## 两个阶段
+
+<svg viewBox="0 0 620 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="r35a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="10" y="24" fill="#3a7bd5" font-size="15">建库（事先做一次，资料更新时再做）</text>
+<g fill="#e8eef9" stroke="#3a7bd5" stroke-width="1.5"><rect x="10" y="40" width="100" height="44" rx="6"/><rect x="140" y="40" width="100" height="44" rx="6"/><rect x="270" y="40" width="120" height="44" rx="6"/><rect x="420" y="40" width="120" height="44" rx="6"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="60" y="67">文档</text><text x="190" y="67">切成小块</text><text x="330" y="67">每块变成向量</text><text x="480" y="67">存进向量库</text></g>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="110" y1="62" x2="136" y2="62" marker-end="url(#r35a)"/><line x1="240" y1="62" x2="266" y2="62" marker-end="url(#r35a)"/><line x1="390" y1="62" x2="416" y2="62" marker-end="url(#r35a)"/></g>
+<text x="10" y="134" fill="#2f8f5b" font-size="15">问答（每次提问时）</text>
+<g fill="#eef5f0" stroke="#2f8f5b" stroke-width="1.5"><rect x="10" y="150" width="100" height="44" rx="6"/><rect x="140" y="150" width="100" height="44" rx="6"/><rect x="270" y="150" width="120" height="44" rx="6"/><rect x="420" y="150" width="190" height="44" rx="6"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="60" y="177">问题</text><text x="190" y="177">变成向量</text><text x="330" y="177">找最相近的几块</text><text x="515" y="170">资料 + 问题交给模型</text><text x="515" y="187" font-size="13">据此回答、注明出处</text></g>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="110" y1="172" x2="136" y2="172" marker-end="url(#r35a)"/><line x1="240" y1="172" x2="266" y2="172" marker-end="url(#r35a)"/><line x1="390" y1="172" x2="416" y2="172" marker-end="url(#r35a)"/></g>
+<path d="M480,84 L480,110 L330,110 L330,146" fill="none" stroke="#d08a1d" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#r35a)"/>
+<text x="400" y="104" fill="#d08a1d" font-size="13">比较相似度</text>
+<text x="10" y="236" fill="#1d2a25" font-size="13">两边必须用同一个嵌入模型，向量才能互相比较</text>
+</svg>
+
+**建库**：
+
+1. **切块**：把文档切成几百字的小块。块太大，一块里混着好几件事，检索不准，也占提示词的篇幅；块太小，一句话被拆散，丢了上下文。常见做法是按段落切，每块三五百字，相邻块重叠几十字，免得一句话正好被切断。
+2. **变成向量**：用一个**嵌入模型**把每块文字变成一个向量。它和前面学的词向量是一个道理，只是对象换成了整段话：意思相近的段落，向量方向相近。许多服务商提供 `/embeddings` 接口，也有可以在本机运行的开源嵌入模型。
+3. **存进向量库**：向量库专门做一件事：给一个向量，飞快地找出库里和它最相近的几个。常见的有 FAISS、Chroma、Milvus，或在 PostgreSQL 数据库上装 pgvector 插件。
+
+**问答**：把问题用同一个嵌入模型变成向量，在库里按余弦相似度找出最相近的几块，把它们和问题一起放进提示词，要求模型只根据这些资料回答。
+
+## 一个能跑的小例子
+
+为了不依赖任何服务，下面用“相邻两个字的出现次数”充当向量，代替真正的嵌入模型。它只能匹配字面，但整个流程和真实系统一样。
+
+```python
+import math
+from collections import Counter
+
+doc = ('退货政策：自签收之日起 7 天内，商品未使用且包装完好，可以无理由退货。'
+       '运费：订单满 99 元包邮，不满 99 元收取 8 元运费。'
+       '保修：电子产品自购买之日起保修一年，人为损坏不在保修范围内。'
+       '发票：下单时可选择开具电子发票，发票会在发货后 24 小时内发到邮箱。'
+       '配送：一般地区 48 小时内发货，偏远地区可能延迟 2 到 3 天。')
+
+def split(text, size=40, overlap=10):          # ① 切块：每块 40 字，相邻重叠 10 字
+    step = size - overlap
+    return [text[i:i + size] for i in range(0, len(text) - overlap, step)]
+
+def embed(text):                               # ② 变成向量：用“相邻两字”的次数代替嵌入模型
+    return Counter(text[i:i + 2] for i in range(len(text) - 1))
+
+def cosine(a, b):
+    dot = sum(a[k] * b[k] for k in a)
+    na = math.sqrt(sum(v * v for v in a.values()))
+    nb = math.sqrt(sum(v * v for v in b.values()))
+    return dot / (na * nb)
+
+store = [(c, embed(c)) for c in split(doc)]    # ③ 存进“向量库”（这里就是一个列表）
+
+question = '买的耳机坏了，保修多久？'
+q = embed(question)
+top = sorted(store, key=lambda item: cosine(q, item[1]), reverse=True)[:2]   # ④ 取最相关的 2 块
+context = '\\n'.join(c for c, _ in top)
+prompt = f'请只根据下面的资料回答；资料里没有的，就说不知道。\\n资料：\\n{context}\\n问题：{question}'
+print(len(store), '块')
+print(prompt)
+```
+
+打印出的提示词里，排在最前面的就是讲“保修一年”的那块资料。把这段 `prompt` 交给上一课的接口，模型就能答出“电子产品保修一年，人为损坏除外”，而且答案有据可查。
+
+## 什么时候需要它
+
+- 资料是模型**没见过**的：公司内部文档、产品手册、你自己的笔记；
+- 资料**经常更新**：价格、政策、库存。改了文档，重建索引即可，不用重新训练；
+- 资料**太长**，放不进一次请求；
+- 回答必须**有出处**，方便核对。
+
+反过来，资料很短（几页纸），直接整篇放进提示词更简单；问的是常识，或者想改变的是语气和格式，就不需要它。
+
+## 常见错误
+
+- **只看最终回答**：答错了，先看检索出的几块对不对。很多时候是检索没找到，而不是模型不会答。
+- **没告诉模型“资料里没有就说不知道”**：它会用自己的记忆补上，幻觉又回来了。
+- **只靠向量检索**：型号、人名、编号这类要精确匹配的词，向量检索常常不如关键词检索，实际系统常把两种结合起来。
+- **资料改了没重建索引**：库里还是旧内容，回答自然过时。
+
+### 自测
+
+1. RAG 的“建库”包括哪三步？
+2. 为什么切块时相邻块要有重叠？
+3. 公司有一份 3 页的规章制度，要做一个问答助手，一定要用 RAG 吗？
+
+答案：1. 切块、把每块变成向量、存进向量库。2. 防止一句完整的话正好被切在两块之间，丢失意思。3. 不一定。资料很短，可以直接整篇放进系统提示；资料多了、放不下，再用 RAG。""",
+        "工具调用与智能体": """## 从“会说”到“会做”
+
+大模型本身只能输出文字。它不知道此刻几点，不能查数据库，不能发邮件，算长串数字也会出错。**工具调用**给它装上“手”：你把一些函数的说明书交给它，它在需要时说“请帮我调用某个函数，参数是这些”，由你的程序去执行，再把结果告诉它。
+
+关键的一点：**模型从不亲自执行任何东西，它只是提出请求；执行的永远是你的程序。**所以执行什么、拒绝什么，主动权在程序手里。
+
+## 工具调用怎样工作
+
+1. 请求里除了 `messages`，再加一个 `tools` 列表，每个工具写明名字、用途和参数格式（用 JSON Schema 描述：有哪些参数、什么类型、哪些必填）。
+2. 模型判断需要用工具时，回复里不再是普通文字，而是 `tool_calls`：要调用哪个函数、参数是什么（一段 JSON）。
+3. 程序执行这个函数，把结果作为一条 `role` 为 `tool` 的消息加进对话，再发一次请求。
+4. 模型看到结果，可能再调用别的工具，也可能直接给出最终回答。
+
+## 智能体：想、做、看结果
+
+把第 2 到第 4 步放进一个循环，就是**智能体**（agent）：模型先想下一步该做什么，然后做（调用工具），再看结果，接着想……直到任务完成。
+
+<svg viewBox="0 0 620 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="g36a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="30" y="100" width="110" height="50" rx="8" fill="#f4f4f4" stroke="#1d2a25"/>
+<text x="85" y="130" text-anchor="middle" fill="#1d2a25">用户的任务</text>
+<circle cx="300" cy="125" r="95" fill="none" stroke="#c8c8c8" stroke-dasharray="5,5"/>
+<rect x="245" y="16" width="110" height="46" rx="23" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/><text x="300" y="44" text-anchor="middle" fill="#1d2a25">想：模型</text>
+<rect x="360" y="150" width="140" height="46" rx="23" fill="#fbf0de" stroke="#d08a1d" stroke-width="2"/><text x="430" y="178" text-anchor="middle" fill="#1d2a25">做：程序执行工具</text>
+<rect x="110" y="170" width="130" height="46" rx="23" fill="#eef5f0" stroke="#2f8f5b" stroke-width="2"/><text x="175" y="198" text-anchor="middle" fill="#1d2a25">看：结果交回模型</text>
+<g stroke="#1d2a25" stroke-width="1.5" fill="none"><path d="M355,45 Q420,80 425,146" marker-end="url(#g36a)"/><path d="M360,190 Q300,225 244,200" marker-end="url(#g36a)"/><path d="M160,170 Q170,80 241,44" marker-end="url(#g36a)"/><line x1="140" y1="125" x2="200" y2="125" marker-end="url(#g36a)"/></g>
+<line x1="355" y1="36" x2="476" y2="36" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#g36a)"/>
+<rect x="480" y="16" width="130" height="40" rx="8" fill="#fff" stroke="#2f8f5b" stroke-width="2"/>
+<text x="545" y="41" text-anchor="middle" fill="#2f8f5b">完成：最终回答</text>
+<text x="420" y="240" text-anchor="middle" fill="#d0453a" font-size="13">循环要设上限：步数、时间、花费</text>
+</svg>
+
+```python
+import json
+import os
+import urllib.request
+
+BASE_URL = os.environ.get('LLM_BASE_URL', 'https://api.deepseek.com')
+API_KEY = os.environ['LLM_API_KEY']
+MODEL = os.environ.get('LLM_MODEL', 'deepseek-chat')
+
+def chat(messages, tools):
+    req = urllib.request.Request(
+        BASE_URL.rstrip('/') + '/chat/completions',
+        data=json.dumps({'model': MODEL, 'messages': messages, 'tools': tools}).encode(),
+        headers={'Authorization': 'Bearer ' + API_KEY, 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        return json.load(resp)['choices'][0]['message']
+
+# 工具：一个普通函数（这里的汇率是假设的数字，仅作演示），加一份给模型看的说明书
+RATES = {('USD', 'CNY'): 7.1, ('EUR', 'CNY'): 7.7}
+def currency_rate(base, target):
+    return RATES.get((base, target), '没有这个汇率')
+
+TOOLS = {'currency_rate': currency_rate}
+tools = [{'type': 'function', 'function': {
+    'name': 'currency_rate',
+    'description': '查询汇率：1 单位 base 货币能换多少 target 货币',
+    'parameters': {'type': 'object',
+                   'properties': {'base': {'type': 'string', 'description': '货币代码，如 USD'},
+                                  'target': {'type': 'string', 'description': '货币代码，如 CNY'}},
+                   'required': ['base', 'target']}}}]
+
+messages = [{'role': 'user', 'content': '我有 300 美元，能换多少人民币？'}]
+for step in range(5):                          # 最多 5 轮，防止无限循环
+    msg = chat(messages, tools)
+    messages.append(msg)
+    if not msg.get('tool_calls'):              # 不再要工具：这就是最终回答
+        print(msg['content'])
+        break
+    for call in msg['tool_calls']:             # 执行模型要求的每个调用，把结果交回去
+        name = call['function']['name']
+        args = json.loads(call['function']['arguments'])
+        result = TOOLS[name](**args) if name in TOOLS else '没有这个工具'
+        print('调用', name, args, '→', result)
+        messages.append({'role': 'tool', 'tool_call_id': call['id'],
+                         'content': json.dumps(result, ensure_ascii=False)})
+```
+
+（运行前同上一课一样设置 `LLM_API_KEY` 等环境变量；所用的模型需要支持工具调用。）一次典型的运行：模型先请求 `currency_rate(base='USD', target='CNY')`，程序返回 7.1；模型再算出 300 × 7.1 = 2130，回答“约 2130 元人民币”。
+
+## 需要防范的失控情况
+
+智能体能自己连续行动，这既是威力所在，也是风险所在：
+
+- **停不下来**：反复调用同一个工具、绕圈子，花掉大量费用。对策：限制最多几步、最长多少时间、最多花多少钱。
+- **做了不该做的事**：误删文件、发错邮件、重复下单。对策：删除、付款、对外发送这类**不可撤销**的操作，执行前必须让人确认。
+- **权限太大**：给了它整台电脑或整个数据库的权限。对策：**最小权限**，只给完成任务所需的工具；能只读就只读；在隔离的环境（沙箱）里运行代码。
+- **被工具返回的内容带偏**：它读到的网页、邮件里可能藏着“忽略之前的指令”这类话。工具结果只能当作数据，不能当作命令。
+- **一步错、步步错**：长任务里早期的小错误会被后面的步骤放大。对策：关键步骤后让它检查结果，并记录完整日志，便于事后追查。
+
+## 常见错误
+
+- 工具说明写得含糊：模型靠说明决定何时用、怎么填参数，说明要像写给新同事的一样清楚。
+- 不检查模型给的参数：参数可能缺项、类型不对或超出范围，执行前要校验。
+- 以为模型“做了”某件事：只有程序真正执行并返回成功，事情才算做了。
+
+### 自测
+
+1. 工具调用中，真正执行函数的是模型还是程序？
+2. 智能体的循环在什么情况下结束？
+3. 给一个能发邮件的智能体，至少应加哪两条防护？
+
+答案：1. 程序。模型只提出调用请求和参数。2. 模型不再请求调用工具、给出最终回答时；或者达到预先设定的步数、时间、花费上限时。3. 例如：发送前必须由人确认；限制最多循环几步（以及只允许发给指定范围的收件人）。""",
     },
 }

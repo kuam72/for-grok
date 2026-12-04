@@ -831,5 +831,447 @@ ZIP、PNG、FLAC 都是无损的，一般能压到原来的一半左右，具体
 3. 要录下最高 10000 Hz 的声音，采样率至少要多高？
 
 答案：1. `800 × 600 × 1 = 480000` 字节，约 469 KiB。2. 8000 字节，即 64 kbps。3. 要大于 20000 Hz。""",
+        "晶体管当开关": """## 用电来按开关
+
+墙上的电灯开关，是你的手在控制电路的通断。如果有一种开关，不用手按，而是用**另一根导线上的电压**来控制，那么一个开关的输出就能去控制下一个开关，一级接一级，电路自己就能“做决定”。
+
+**晶体管**就是这样的开关。它没有会动的零件，每秒能开关几十亿次，而且可以做得极小：一块手机芯片上有上百亿个。前几课说的 0 和 1，在电路里就是靠晶体管的通和断来产生、传递的。
+
+## MOS 晶体管：电压控制的开关
+
+今天芯片里用的是 **MOS 晶体管**，它有三个端子：
+
+- **栅极**：控制端，相当于开关的按钮；
+- **源极**和**漏极**：开关的两头，导通时电流从一头流到另一头。
+
+栅极和下面的通道之间隔着一层极薄的绝缘层，几乎没有电流流进栅极。所以一个晶体管的输出可以同时去控制很多个晶体管的栅极。
+
+晶体管分两种，脾气正好相反：
+
+- **N 型**：栅极接高电压（1）时导通，接低电压（0）时断开。像一个“按下才通”的按钮。
+- **P 型**：栅极接 0 时导通，接 1 时断开。像一个“按下反而断”的按钮。画图时在它的栅极上加一个小圆圈表示“相反”。
+
+## 两个晶体管：反相器
+
+把一个 P 型管放在上面，一头接**电源**（代表 1）；一个 N 型管放在下面，一头接**地**（代表 0）；两管的另一头接在一起作为输出 Y，两个栅极也接在一起作为输入 A。
+
+- A = 0：P 管导通、N 管断开，Y 被接到电源上，Y = 1。
+- A = 1：P 管断开、N 管导通，Y 被接到地上，Y = 0。
+
+输出总是输入的反面，所以叫**反相器**，也叫**非门**。
+
+<svg viewBox="0 0 640 370" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="40" y1="50" x2="250" y2="50" stroke="#d0453a" stroke-width="3"/>
+<line x1="40" y1="290" x2="250" y2="290" stroke="#1d2a25" stroke-width="3"/>
+<line x1="330" y1="50" x2="610" y2="50" stroke="#d0453a" stroke-width="3"/>
+<line x1="330" y1="290" x2="610" y2="290" stroke="#1d2a25" stroke-width="3"/>
+<text x="40" y="40" fill="#d0453a">电源（1）</text>
+<text x="40" y="310" fill="#1d2a25">地（0）</text>
+<text x="330" y="40" fill="#d0453a">电源（1）</text>
+<text x="330" y="310" fill="#1d2a25">地（0）</text>
+<line x1="150" y1="98" x2="136" y2="98" stroke="#1d2a25" stroke-width="2"/>
+<line x1="150" y1="122" x2="136" y2="122" stroke="#1d2a25" stroke-width="2"/>
+<line x1="136" y1="94" x2="136" y2="126" stroke="#1d2a25" stroke-width="3"/>
+<line x1="130" y1="96" x2="130" y2="124" stroke="#3a7bd5" stroke-width="3"/>
+<circle cx="125" cy="110" r="4.5" fill="#ffffff" stroke="#3a7bd5" stroke-width="2"/>
+<line x1="120" y1="110" x2="102" y2="110" stroke="#1d2a25" stroke-width="2"/>
+<text x="158" y="115" fill="#3a7bd5" font-weight="bold">P</text>
+<line x1="150" y1="218" x2="136" y2="218" stroke="#1d2a25" stroke-width="2"/>
+<line x1="150" y1="242" x2="136" y2="242" stroke="#1d2a25" stroke-width="2"/>
+<line x1="136" y1="214" x2="136" y2="246" stroke="#1d2a25" stroke-width="3"/>
+<line x1="130" y1="216" x2="130" y2="244" stroke="#d0453a" stroke-width="3"/>
+<line x1="130" y1="230" x2="102" y2="230" stroke="#1d2a25" stroke-width="2"/>
+<text x="158" y="235" fill="#d0453a" font-weight="bold">N</text>
+<polyline points="150,50 150,98" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="150,122 150,218" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="150,242 150,290" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="102,110 80,110 80,230 102,230" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="50,170 80,170" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="80" cy="170" r="4" fill="#1d2a25"/>
+<text x="44" y="175" text-anchor="end" fill="#1d2a25" font-weight="bold">A</text>
+<polyline points="150,170 220,170" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="150" cy="170" r="4" fill="#1d2a25"/>
+<text x="228" y="175" fill="#1d2a25" font-weight="bold">Y</text>
+<text x="145" y="22" text-anchor="middle" fill="#1d2a25">反相器（2 个管）</text>
+<line x1="420" y1="98" x2="406" y2="98" stroke="#1d2a25" stroke-width="2"/>
+<line x1="420" y1="122" x2="406" y2="122" stroke="#1d2a25" stroke-width="2"/>
+<line x1="406" y1="94" x2="406" y2="126" stroke="#1d2a25" stroke-width="3"/>
+<line x1="400" y1="96" x2="400" y2="124" stroke="#3a7bd5" stroke-width="3"/>
+<circle cx="395" cy="110" r="4.5" fill="#ffffff" stroke="#3a7bd5" stroke-width="2"/>
+<line x1="390" y1="110" x2="372" y2="110" stroke="#1d2a25" stroke-width="2"/>
+<text x="428" y="115" fill="#3a7bd5" font-weight="bold">P</text>
+<text x="366" y="115" text-anchor="end" fill="#1d2a25">A</text>
+<line x1="540" y1="98" x2="526" y2="98" stroke="#1d2a25" stroke-width="2"/>
+<line x1="540" y1="122" x2="526" y2="122" stroke="#1d2a25" stroke-width="2"/>
+<line x1="526" y1="94" x2="526" y2="126" stroke="#1d2a25" stroke-width="3"/>
+<line x1="520" y1="96" x2="520" y2="124" stroke="#3a7bd5" stroke-width="3"/>
+<circle cx="515" cy="110" r="4.5" fill="#ffffff" stroke="#3a7bd5" stroke-width="2"/>
+<line x1="510" y1="110" x2="492" y2="110" stroke="#1d2a25" stroke-width="2"/>
+<text x="548" y="115" fill="#3a7bd5" font-weight="bold">P</text>
+<text x="486" y="115" text-anchor="end" fill="#1d2a25">B</text>
+<line x1="480" y1="188" x2="466" y2="188" stroke="#1d2a25" stroke-width="2"/>
+<line x1="480" y1="212" x2="466" y2="212" stroke="#1d2a25" stroke-width="2"/>
+<line x1="466" y1="184" x2="466" y2="216" stroke="#1d2a25" stroke-width="3"/>
+<line x1="460" y1="186" x2="460" y2="214" stroke="#d0453a" stroke-width="3"/>
+<line x1="460" y1="200" x2="432" y2="200" stroke="#1d2a25" stroke-width="2"/>
+<text x="488" y="205" fill="#d0453a" font-weight="bold">N</text>
+<text x="426" y="205" text-anchor="end" fill="#1d2a25">A</text>
+<line x1="480" y1="238" x2="466" y2="238" stroke="#1d2a25" stroke-width="2"/>
+<line x1="480" y1="262" x2="466" y2="262" stroke="#1d2a25" stroke-width="2"/>
+<line x1="466" y1="234" x2="466" y2="266" stroke="#1d2a25" stroke-width="3"/>
+<line x1="460" y1="236" x2="460" y2="264" stroke="#d0453a" stroke-width="3"/>
+<line x1="460" y1="250" x2="432" y2="250" stroke="#1d2a25" stroke-width="2"/>
+<text x="488" y="255" fill="#d0453a" font-weight="bold">N</text>
+<text x="426" y="255" text-anchor="end" fill="#1d2a25">B</text>
+<polyline points="420,50 420,98" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="540,50 540,98" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="420,122 420,155 540,155 540,122" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="480,155 480,188" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="480,212 480,238" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="480,262 480,290" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="480" cy="155" r="4" fill="#1d2a25"/>
+<polyline points="540,155 600,155" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="540" cy="155" r="4" fill="#1d2a25"/>
+<text x="606" y="160" fill="#1d2a25" font-weight="bold">Y</text>
+<text x="470" y="22" text-anchor="middle" fill="#1d2a25">与非门（4 个管）</text>
+<text x="20" y="340" fill="#1d2a25">A = 0：P 通，Y = 1</text>
+<text x="20" y="362" fill="#1d2a25">A = 1：N 通，Y = 0</text>
+<text x="300" y="340" fill="#3a7bd5">上：两个 P 并联，有一个输入为 0 就 Y = 1</text>
+<text x="300" y="362" fill="#d0453a">下：两个 N 串联，A、B 都为 1 才 Y = 0</text>
+</svg>
+
+注意：任何时候，上下两个管子**恰好一个通、一个断**，电源和地之间从不直接接通。这种 P、N 互相配合的做法叫 **CMOS**（互补 MOS），它在不翻转时几乎不耗电，这正是今天的芯片能装下上百亿个晶体管而不被烧掉的原因。
+
+## 四个晶体管：与非门
+
+再加一个输入 B，就有了上图右边的电路：
+
+- 上面两个 **P 型管并联**：只要 A、B 中**有一个是 0**，对应的 P 管就导通，把 Y 拉到 1。
+- 下面两个 **N 型管串联**：必须 A、B **都是 1**，两个 N 管都导通，Y 才被接到地，变成 0。
+
+两组正好互补：输入都为 1 时 Y = 0，其余情况 Y = 1。这是“与”的反面，叫**与非门**（NAND）。把上下的串、并联方式对调，就得到**或非门**。下面的例题会逐个输入组合检查哪些管子导通。
+
+为什么偏偏是与非门，而不是更直观的“与门”？因为 CMOS 电路天然会把信号反一下：最省事的门是非门和与非门。要做与门，得在与非门后面再接一个反相器，共 6 个晶体管。
+
+## 速度和发热
+
+晶体管翻转一次，要给后面那些栅极充电或放电，这需要时间，今天大约是几个皮秒（1 皮秒 = 10^-12 秒）。每次充放电都会把电能变成热，芯片翻转时的功耗大约正比于 `C × V^2 × f`：C 是要充放电的电容，V 是电源电压，f 是翻转的频率。所以降低电压最有效，这也是芯片的工作电压从早年的 5 伏降到今天 1 伏左右的原因；而手机跑大型游戏时，频率高、翻转多，就会发烫。
+
+## 常见错误
+
+- 把 P 型和 N 型的规则记反。记法：N 型“高通”，P 型“低通”，P 型的栅极画了小圆圈。
+- 以为输出的 1 是晶体管“产生”的。其实是导通的 P 管把输出接到了电源上，晶体管只负责接通或断开。
+- 只画下半部分的 N 管。没有上拉的 P 管，输出在 N 管断开时就悬空了，既不是 0 也不是 1。
+
+### 自测
+
+1. N 型晶体管的栅极接 0 时，它导通还是断开？
+2. 反相器输入为 1 时，哪个管子导通？输出是多少？
+3. 与非门下面的两个 N 型管为什么要串联？
+
+答案：1. 断开。2. N 型管导通，输出被接到地，为 0。3. 串联时两个都导通才能接通，所以只有 A、B 都为 1 时输出才是 0。""",
+        "逻辑门与布尔代数": """## 生活里的“且”“或”“非”
+
+楼道里的声控灯：**天黑**而且**有声音**，灯才亮。汽车仪表盘：**任何一扇**车门没关好，警示灯就亮。冰箱里的灯：门**不是**关着的，灯就亮。楼梯上下各有一个开关控制同一盏灯，**两个开关状态不同**时灯亮，任意拨一个都能改变灯的状态。
+
+这四种情况分别就是与、或、非、异或。上一课用晶体管搭出了非门和与非门，这一课把它们抽象成**逻辑门**，不再关心里面的晶体管，只看输入和输出的关系。
+
+## 四种基本的门
+
+用 1 表示“真”，0 表示“假”。本课的写法：`A·B` 表示与，`A+B` 表示或，`¬A` 表示非，`A⊕B` 表示异或。
+
+- **与**（AND）：全部输入为 1，输出才为 1。
+- **或**（OR）：至少一个输入为 1，输出就为 1。
+- **非**（NOT）：输出与输入相反。
+- **异或**（XOR）：两个输入**不同**时输出 1，相同时输出 0。
+
+把所有输入组合和对应的输出列成表，叫**真值表**。两个输入共有 `2^2 = 4` 种组合：
+
+| A | B | A·B | A+B | A⊕B | ¬A |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 1 |
+| 0 | 1 | 0 | 1 | 1 | 1 |
+| 1 | 0 | 0 | 1 | 1 | 0 |
+| 1 | 1 | 1 | 1 | 0 | 0 |
+
+n 个输入的真值表有 `2^n` 行。画电路图时，每种门有固定的形状：
+
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<path d="M60,50 L85.0,50 A20.0,20.0 0 0 1 85.0,90 L60,90 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="40,60 60,60" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="40,80 60,80" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="36" y="65" text-anchor="end" fill="#1d2a25">A</text>
+<text x="36" y="85" text-anchor="end" fill="#1d2a25">B</text>
+<polyline points="105,70 160,70" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="100" y="130" text-anchor="middle" font-weight="bold" fill="#1d2a25">与 AND</text>
+<text x="100" y="152" text-anchor="middle" fill="#3a7bd5">A·B</text>
+<path d="M215,50 Q230.2,70.0 215,90 Q249.72,90 271.0,70.0 Q249.72,50 215,50 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="195,60 219,60" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="195,80 219,80" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="191" y="65" text-anchor="end" fill="#1d2a25">A</text>
+<text x="191" y="85" text-anchor="end" fill="#1d2a25">B</text>
+<polyline points="271,70 315,70" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="255" y="130" text-anchor="middle" font-weight="bold" fill="#1d2a25">或 OR</text>
+<text x="255" y="152" text-anchor="middle" fill="#3a7bd5">A+B</text>
+<path d="M372,55 L402,70.0 L372,85 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="407" cy="70.0" r="5" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="350,70 372,70" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="346" y="75" text-anchor="end" fill="#1d2a25">A</text>
+<polyline points="412,70 470,70" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="410" y="130" text-anchor="middle" font-weight="bold" fill="#1d2a25">非 NOT</text>
+<text x="410" y="152" text-anchor="middle" fill="#3a7bd5">¬A</text>
+<path d="M529,50 Q544.2,70.0 529,90 Q563.72,90 585.0,70.0 Q563.72,50 529,50 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<path d="M521,50 Q536.2,70.0 521,90" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="505,60 525,60" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="505,80 525,80" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="501" y="65" text-anchor="end" fill="#1d2a25">A</text>
+<text x="501" y="85" text-anchor="end" fill="#1d2a25">B</text>
+<polyline points="585,70 625,70" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="565" y="130" text-anchor="middle" font-weight="bold" fill="#1d2a25">异或 XOR</text>
+<text x="565" y="152" text-anchor="middle" fill="#3a7bd5">A⊕B</text>
+<text x="320" y="26" text-anchor="middle" fill="#1d2a25">四种基本逻辑门的符号（左边是输入，右边是输出）</text>
+</svg>
+
+## 布尔代数：给 0 和 1 列算式
+
+19 世纪数学家布尔把“真假推理”写成了代数，今天叫**布尔代数**。几条常用规则：
+
+- `A·1 = A`，`A·0 = 0`，`A+0 = A`，`A+1 = 1`
+- `A·A = A`，`A+A = A`
+- `A·¬A = 0`，`A+¬A = 1`，`¬¬A = A`
+- 分配律：`A·(B+C) = A·B + A·C`
+
+注意 `1 + 1 = 1`：这里的 + 是“或”，不是算术加法。运算顺序是先非、再与、后或。
+
+## 德摩根定律
+
+两条最有用的化简规则：
+
+- `¬(A·B) = ¬A + ¬B`
+- `¬(A+B) = ¬A · ¬B`
+
+口诀：**整体取反，等于各自取反，再把与、或对调**。用话说：“不是（又下雨又刮风）”就等于“不下雨，或者不刮风”。你可以把四种输入代进去，用真值表验证。
+
+用它来化简 `F = ¬(¬A·¬B) · ¬(A·B)`：
+
+1. 第一项：`¬(¬A·¬B) = ¬¬A + ¬¬B = A + B`。
+2. 第二项：`¬(A·B) = ¬A + ¬B`。
+3. 相乘展开：`(A+B)·(¬A+¬B) = A·¬A + A·¬B + B·¬A + B·¬B`，其中 `A·¬A` 和 `B·¬B` 都是 0。
+4. 结果：`F = A·¬B + ¬A·B`。
+
+这正是异或：恰好一个输入为 1 时输出 1。化简后，电路用的门更少、更快。
+
+## 只用与非门就能搭出一切
+
+与非门（NAND）是“与”再取反：只有两个输入都为 1 时输出 0。用它可以做出：
+
+- **非门**：两个输入接在一起，`¬(A·A) = ¬A`。
+- **与门**：与非门后面再接一个当非门用的与非门。
+- **或门**：先把 A、B 各自取反，再送进与非门：`¬(¬A·¬B) = A + B`，这一步用的正是德摩根定律。
+
+<svg viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<path d="M200,30 L225.0,30 A20.0,20.0 0 0 1 225.0,70 L200,70 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="250" cy="50.0" r="5" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<path d="M200,130 L225.0,130 A20.0,20.0 0 0 1 225.0,170 L200,170 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="250" cy="150.0" r="5" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<path d="M380,80 L405.0,80 A20.0,20.0 0 0 1 405.0,120 L380,120 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="430" cy="100.0" r="5" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="60,50 150,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="150" cy="50" r="3.5" fill="#1d2a25"/>
+<polyline points="150,50 150,40 200,40" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="150,50 150,60 200,60" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="60,170 150,170" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="150" cy="170" r="3.5" fill="#1d2a25"/>
+<polyline points="150,170 150,140 200,140" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="150,170 150,160 200,160" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="255,50 330,50 330,90 380,90" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="255,150 330,150 330,110 380,110" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="435,100 520,100" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="52" y="55" text-anchor="end" font-weight="bold" fill="#1d2a25">A</text>
+<text x="52" y="175" text-anchor="end" font-weight="bold" fill="#1d2a25">B</text>
+<text x="300" y="40" fill="#3a7bd5">¬A</text>
+<text x="300" y="168" fill="#3a7bd5">¬B</text>
+<text x="528" y="105" font-weight="bold" fill="#2f8f5b">A+B</text>
+<text x="310" y="210" text-anchor="middle" fill="#1d2a25">Y = ¬(¬A · ¬B) = A + B（德摩根定律）</text>
+</svg>
+
+而**任何**真值表都能只用与、或、非写出来：把输出为 1 的每一行写成一个“与”项，再把它们“或”起来。比如异或只在 01 和 10 两行输出 1，就写成 `¬A·B + A·¬B`。既然与、或、非都能用与非门搭，那么**一切逻辑电路都可以只用与非门搭出来**。或非门也有同样的本事。工厂只要把一种门做得又小又好，就能拼出任何电路。
+
+## 常见错误
+
+- 把 `¬(A·B)` 写成 `¬A·¬B`：取反时忘了把与换成或。
+- 把或和异或混为一谈：两个输入都为 1 时，或输出 1，异或输出 0。
+- 把布尔代数的 + 当算术加法，写出 `1 + 1 = 2`。
+
+### 自测
+
+1. A = 1，B = 0 时，`A·B`、`A+B`、`A⊕B` 各是多少？
+2. 用德摩根定律化简 `¬(¬A + B)`。
+3. 只用与非门搭一个或门，需要几个？
+
+答案：1. 0、1、1。2. `¬¬A · ¬B = A·¬B`。3. 3 个：两个当非门用，一个做最后的与非。""",
+        "加法器": """## 从列竖式说起
+
+小学列竖式做加法：从最右边一列开始，每列把两个数字和右边送来的进位加起来，写下一位，再把进位送到左边一列。每一列做的事情都一样。
+
+二进制加法也是这样，只是规则更少：
+
+- `0 + 0 = 0`，`0 + 1 = 1`
+- `1 + 1 = 10`：写 0，进 1
+- `1 + 1 + 1 = 11`：写 1，进 1
+
+只要造出“一列”的电路，再复制若干份连起来，就能做任意位数的加法。
+
+## 半加器
+
+先不管右边来的进位，只把两个一位数 A、B 相加，输出**和** S 与**进位** C：
+
+| A | B | C | S |
+|---|---|---|---|
+| 0 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 |
+| 1 | 0 | 0 | 1 |
+| 1 | 1 | 1 | 0 |
+
+对照上一课的真值表一眼就能认出：S 一列正是异或，C 一列正是与。所以：
+
+- `S = A ⊕ B`
+- `C = A · B`
+
+一个异或门加一个与门，就是**半加器**。“半”是因为它没有接收进位的输入，只能用在最低位。
+
+## 全加器
+
+中间的每一列都有三个输入：A、B 和右边来的进位 Cin。输出和 S 与送往左边的进位 Cout。规律是：
+
+- **S**：三个输入中 1 的个数是奇数时为 1，即 `S = A ⊕ B ⊕ Cin`；
+- **Cout**：三个输入中至少有两个 1 时为 1，即 `Cout = A·B + Cin·(A ⊕ B)`。
+
+搭法很直观：先用一个半加器算 A + B，再用第二个半加器把结果和 Cin 相加，两个半加器只要有一个产生了进位，Cout 就是 1，所以用一个或门把两个进位合起来。
+
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="96" y="32" width="128" height="118" fill="none" stroke="#3a7bd5" stroke-dasharray="5,4"/>
+<rect x="290" y="32" width="134" height="118" fill="none" stroke="#3a7bd5" stroke-dasharray="5,4"/>
+<path d="M150,45 Q163.68,63.0 150,81 Q181.248,81 200.4,63.0 Q181.248,45 150,45 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<path d="M142,45 Q155.68,63.0 142,81" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<path d="M150,100 L173.0,100 A18.0,18.0 0 0 1 173.0,136 L150,136 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<path d="M350,45 Q363.68,63.0 350,81 Q381.248,81 400.4,63.0 Q381.248,45 350,45 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<path d="M342,45 Q355.68,63.0 342,81" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<path d="M350,100 L373.0,100 A18.0,18.0 0 0 1 373.0,136 L350,136 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<path d="M470,140 Q485.2,160.0 470,180 Q504.72,180 526.0,160.0 Q504.72,140 470,140 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="40,54 145.6,54" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="115" cy="54" r="3.5" fill="#1d2a25"/>
+<polyline points="115,54 115,109 150,109" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="40,72 145.6,72" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="128" cy="72" r="3.5" fill="#1d2a25"/>
+<polyline points="128,72 128,127 150,127" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="200.4,63 300,63 300,54 345.6,54" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="300" cy="54" r="3.5" fill="#1d2a25"/>
+<polyline points="300,54 300,109 350,109" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="322,18 322,127 350,127" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="322" cy="72" r="3.5" fill="#1d2a25"/>
+<polyline points="322,72 345.6,72" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="400.4,63 600,63" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="391,118 440,118 440,150 474,150" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="191,118 250,118 250,240 455,240 455,170 474,170" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="526,160 600,160" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="32" y="59" text-anchor="end" font-weight="bold" fill="#1d2a25">A</text>
+<text x="32" y="77" text-anchor="end" font-weight="bold" fill="#1d2a25">B</text>
+<text x="330" y="22" font-weight="bold" fill="#1d2a25">Cin</text>
+<text x="252" y="57" fill="#3a7bd5">A⊕B</text>
+<text x="606" y="68" font-weight="bold" fill="#1d2a25">S</text>
+<text x="606" y="165" font-weight="bold" fill="#1d2a25">Cout</text>
+<text x="258" y="232" fill="#d08a1d">进位 1</text>
+<text x="446" y="110" fill="#d08a1d">进位 2</text>
+<text x="160" y="170" text-anchor="middle" fill="#3a7bd5">半加器 1</text>
+<text x="357" y="170" text-anchor="middle" fill="#3a7bd5">半加器 2</text>
+<text x="320" y="268" text-anchor="middle" fill="#1d2a25">S = A⊕B⊕Cin　　Cout = A·B + Cin·(A⊕B)</text>
+</svg>
+
+## 串起来做多位加法
+
+把 4 个全加器排成一排，每一位的 Cout 接到左边一位的 Cin，最低位的 Cin 接 0，就是一个 4 位加法器。进位像波浪一样从右往左传，所以叫**行波进位加法器**。
+
+算 `0111 + 0101`（7 + 5）：
+
+1. 第 0 位：1 + 1 + 0 = 10，写 0，进 1；
+2. 第 1 位：1 + 0 + 1 = 10，写 0，进 1；
+3. 第 2 位：1 + 1 + 1 = 11，写 1，进 1；
+4. 第 3 位：0 + 0 + 1 = 1，写 1，进 0。
+
+结果 1100 = 12，正确。最左边的 Cout 如果是 1，说明结果超出了 4 位，就是第二课讲过的无符号溢出。
+
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c08m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1d"/></marker><marker id="c08k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="70" y="90" width="90" height="56" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="115" y="124" text-anchor="middle" fill="#1d2a25">全加器</text>
+<line x1="95" y1="58" x2="95" y2="88" stroke="#1d2a25" stroke-width="2" marker-end="url(#c08k)"/>
+<line x1="135" y1="58" x2="135" y2="88" stroke="#1d2a25" stroke-width="2" marker-end="url(#c08k)"/>
+<text x="95" y="50" text-anchor="middle" fill="#1d2a25">A3=0</text>
+<text x="135" y="32" text-anchor="middle" fill="#1d2a25">B3=0</text>
+<line x1="115" y1="146" x2="115" y2="176" stroke="#1d2a25" stroke-width="2" marker-end="url(#c08k)"/>
+<text x="115" y="196" text-anchor="middle" font-weight="bold" fill="#2f8f5b">S3=1</text>
+<line x1="200" y1="118" x2="162" y2="118" stroke="#d08a1d" stroke-width="2.5" marker-end="url(#c08m)"/>
+<text x="181" y="110" text-anchor="middle" font-weight="bold" fill="#d08a1d">1</text>
+<rect x="200" y="90" width="90" height="56" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="245" y="124" text-anchor="middle" fill="#1d2a25">全加器</text>
+<line x1="225" y1="58" x2="225" y2="88" stroke="#1d2a25" stroke-width="2" marker-end="url(#c08k)"/>
+<line x1="265" y1="58" x2="265" y2="88" stroke="#1d2a25" stroke-width="2" marker-end="url(#c08k)"/>
+<text x="225" y="50" text-anchor="middle" fill="#1d2a25">A2=1</text>
+<text x="265" y="32" text-anchor="middle" fill="#1d2a25">B2=1</text>
+<line x1="245" y1="146" x2="245" y2="176" stroke="#1d2a25" stroke-width="2" marker-end="url(#c08k)"/>
+<text x="245" y="196" text-anchor="middle" font-weight="bold" fill="#2f8f5b">S2=1</text>
+<line x1="330" y1="118" x2="292" y2="118" stroke="#d08a1d" stroke-width="2.5" marker-end="url(#c08m)"/>
+<text x="311" y="110" text-anchor="middle" font-weight="bold" fill="#d08a1d">1</text>
+<rect x="330" y="90" width="90" height="56" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="375" y="124" text-anchor="middle" fill="#1d2a25">全加器</text>
+<line x1="355" y1="58" x2="355" y2="88" stroke="#1d2a25" stroke-width="2" marker-end="url(#c08k)"/>
+<line x1="395" y1="58" x2="395" y2="88" stroke="#1d2a25" stroke-width="2" marker-end="url(#c08k)"/>
+<text x="355" y="50" text-anchor="middle" fill="#1d2a25">A1=1</text>
+<text x="395" y="32" text-anchor="middle" fill="#1d2a25">B1=0</text>
+<line x1="375" y1="146" x2="375" y2="176" stroke="#1d2a25" stroke-width="2" marker-end="url(#c08k)"/>
+<text x="375" y="196" text-anchor="middle" font-weight="bold" fill="#2f8f5b">S1=0</text>
+<line x1="460" y1="118" x2="422" y2="118" stroke="#d08a1d" stroke-width="2.5" marker-end="url(#c08m)"/>
+<text x="441" y="110" text-anchor="middle" font-weight="bold" fill="#d08a1d">1</text>
+<rect x="460" y="90" width="90" height="56" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="505" y="124" text-anchor="middle" fill="#1d2a25">全加器</text>
+<line x1="485" y1="58" x2="485" y2="88" stroke="#1d2a25" stroke-width="2" marker-end="url(#c08k)"/>
+<line x1="525" y1="58" x2="525" y2="88" stroke="#1d2a25" stroke-width="2" marker-end="url(#c08k)"/>
+<text x="485" y="50" text-anchor="middle" fill="#1d2a25">A0=1</text>
+<text x="525" y="32" text-anchor="middle" fill="#1d2a25">B0=1</text>
+<line x1="505" y1="146" x2="505" y2="176" stroke="#1d2a25" stroke-width="2" marker-end="url(#c08k)"/>
+<text x="505" y="196" text-anchor="middle" font-weight="bold" fill="#2f8f5b">S0=0</text>
+<line x1="590" y1="118" x2="552" y2="118" stroke="#d08a1d" stroke-width="2.5" marker-end="url(#c08m)"/>
+<text x="571" y="110" text-anchor="middle" font-weight="bold" fill="#d08a1d">0</text>
+<line x1="70" y1="118" x2="22" y2="118" stroke="#d08a1d" stroke-width="2.5" marker-end="url(#c08m)"/>
+<text x="44" y="110" text-anchor="middle" font-weight="bold" fill="#d08a1d">0</text>
+<text x="20" y="140" font-size="13" fill="#d08a1d">最高位进位</text>
+<text x="320" y="236" text-anchor="middle" fill="#1d2a25">0111 + 0101 = 1100（7 + 5 = 12），橙色是一位位往左传的进位</text>
+</svg>
+
+## 进位为什么拖慢速度
+
+每个门从输入变化到输出稳定，都要一点时间，叫**门延迟**。第 3 位要算出正确的和，必须等第 2 位的进位；第 2 位又要等第 1 位……最坏的情况，比如 `0111 + 0001`，进位要从最低位一路传到最高位。位数翻倍，等待时间也翻倍，64 位加法器比 32 位的慢一倍。处理器的时钟必须等最慢的这条路走完，所以进位链直接限制了主频。
+
+解决办法是**超前进位**：不等进位一位位传过来，而是直接从输入算出每一位的进位。对每一位定义两个信号：
+
+- **产生** `g = A·B`：这一位自己就会产生进位；
+- **传递** `p = A ⊕ B`：这一位会把右边来的进位传下去。
+
+于是 `C1 = g0 + p0·C0`，`C2 = g1 + p1·g0 + p1·p0·C0`……每个进位都只依赖原始输入，可以同时算出来，只需几级门。代价是门多了很多，所以实际的处理器把位分组，组内超前、组间再超前，在速度和电路面积之间取平衡。
+
+## 常见错误
+
+- 每一位都用半加器：除最低位外，都必须用能接收进位的全加器。
+- 把和写成 `A + B`（或）：两个 1 相加时和位是 0，必须用异或。
+- 丢掉最高位的进位却不检查：结果可能已经溢出。
+
+### 自测
+
+1. 半加器输入 A = 1、B = 1 时，S 和 C 各是多少？
+2. 全加器输入 A = 1、B = 0、Cin = 1 时，S 和 Cout 各是多少？
+3. 用 4 位加法器算 `1001 + 1000`，得到什么？
+
+答案：1. S = 0，C = 1。2. 有两个 1，所以 S = 0、Cout = 1。3. 9 + 8 = 17，4 位只剩 0001，最高位的进位输出为 1，发生了溢出。""",
     },
 }
