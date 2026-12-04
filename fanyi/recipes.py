@@ -19,7 +19,7 @@ from .foodtable import FOOD, OILS, SALT
 
 # The parts of the collection, in the order the page lists their cuisines.
 NAMES = ["diet_cn", "diet_veg", "diet_world", "cn_home", "cn_west", "cn_chuanyu2", "cn_midwest2", "cn_south", "cn_yue2", "cn_east2", "cn_north", "cn_north2", "cn_special", "cn_sweet",
-         "cat_home", "cat_regional", "cat_south", "cat_jpkr", "cat_west", "cat_west2", "jp_kr", "jp_kr2", "asia_south", "sea2", "europe", "west_south"]
+         "cat_home", "cat_regional", "cat_south", "cat_snacks", "cat_jpkr", "cat_west", "cat_west2", "jp_kr", "jp_kr2", "asia_south", "sea2", "europe", "west_south"]
 PARTS, BROKEN = [], []
 for _n in NAMES:                        # a part that cannot be read is left out, not the whole collection; a test requires none
     try:

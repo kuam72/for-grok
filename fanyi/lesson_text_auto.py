@@ -267,7 +267,7 @@ T 用 N·m、ω 用 rad/s，得到的 P 就是 W。合并起来有个常用的�
 </g>
 <line x1="550" y1="28" x2="550" y2="262" stroke="#d0453a" stroke-width="2"/>
 <text x="546" y="24" text-anchor="end" fill="#d0453a">开始量产</text>
-<path d="M300,178 C260,170 250,140 262,114" fill="none" stroke="#d0453a" stroke-width="2" marker-end="url(#a4)"/>
+<path d="M290,190 C205,195 192,160 198,115" fill="none" stroke="#d0453a" stroke-width="2" marker-end="url(#a4)"/>
 <line x1="130" y1="268" x2="560" y2="268" stroke="#1d2a25" stroke-width="1.5"/>
 <g fill="#1d2a25" text-anchor="middle" font-size="13"><text x="130" y="284">0</text><text x="250" y="284">12</text><text x="370" y="284">24</text><text x="490" y="284">36</text></g>
 <text x="345" y="302" text-anchor="middle" fill="#1d2a25" font-size="13">开发时间（月），示意</text>
@@ -402,6 +402,200 @@ T 用 N·m、ω 用 rad/s，得到的 P 就是 W。合并起来有个常用的�
 3. 涡轮增压用来压缩空气的能量从哪里来？
 
 答案：1. 3 × 500 = 1500 cm^3，即 1.5 L。2. 做功冲程。3. 来自本来要排掉的废气的热能和压力能。
+""",
+        "电动机": """## 一脚下去就有劲
+
+坐过电动车的人都有体会：绿灯一亮，轻踩踏板，车就安静而有力地窜出去，不用等发动机“转起来”。电风扇、电钻、洗衣机里也都有电动机，汽车用的驱动电机原理相同，只是功率大得多：一台家用电风扇几十瓦，一台驱动电机一两百千瓦。
+
+## 旋转磁场：让转子“追着跑”
+
+电机的外圈叫**定子**，上面绕着三组线圈；中间能转的部分叫**转子**。
+
+给三组线圈通上**三相交流电**：三组电流大小一样，但先后错开三分之一个周期。于是三组线圈产生的磁场轮流变强，合起来就像一块看不见的磁铁在定子里一圈圈地转，这叫**旋转磁场**。很像体育场里观众轮流起立形成的“人浪”：每个人都只是站起、坐下，波浪却在绕场转动。
+
+转子怎样被它带着转，有两种做法。
+
+### 永磁同步电机
+
+转子里嵌着永磁体（多用钕铁硼）。永磁体被旋转磁场吸着走，转得和磁场**一样快**，所以叫“同步”。转速由电流频率决定：
+
+`n = 60 × f / p`
+
+n 是转速（r/min），f 是电流频率（Hz），p 是极对数（转子上 N、S 磁极的对数）。例如 4 对极、频率 400 Hz，n = 60 × 400 / 4 = 6000 r/min。
+
+优点是效率高、体积小，大多数电动车用它。缺点是稀土磁体贵；温度太高磁体会退磁；高速时转子磁体在线圈里感应出的电压很高，需要控制器专门“削弱磁场”才能继续提速。
+
+### 感应电机（异步电机）
+
+转子里没有磁体，只有一圈首尾短接的铜条或铝条，像个鼠笼。旋转磁场扫过这些导条，在里面**感应出电流**，电流又产生磁场，被旋转磁场拖着走。转子必须比磁场**稍慢一点**（慢百分之几，这叫转差），磁场和导条之间有相对运动，才会感应出电流；如果转得一样快，就没有电流，也就没有扭矩。
+
+优点是不用稀土、结实便宜，不通电时几乎没有拖拽阻力，适合放在只在需要时才出力的那根车轴上。缺点是转子导条里的电流也会发热，效率比永磁电机略低。
+
+## 低速大扭矩，高速恒功率
+
+<svg viewBox="0 0 600 326" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="70" y1="260" x2="560" y2="260" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="70" y1="260" x2="70" y2="50" stroke="#1d2a25" stroke-width="1.5"/>
+<g fill="#1d2a25" font-size="13" text-anchor="end"><text x="64" y="264">0</text><text x="64" y="198">100</text><text x="64" y="131">200</text><text x="64" y="64">300</text></g>
+<g fill="#1d2a25" font-size="13" text-anchor="middle"><text x="70" y="278">0</text><text x="230" y="278">4000</text><text x="390" y="278">8000</text><text x="550" y="278">12000</text></g>
+<text x="20" y="38" fill="#1d2a25">扭矩（N·m）</text>
+<text x="310" y="298" text-anchor="middle" fill="#1d2a25">电机转速（r/min）</text>
+<path d="M120,245 C115,170 170,128 240,125 C290,124 320,155 365,172 C420,192 500,205 530,218 C548,232 525,250 480,250 L160,250 C135,250 122,250 120,245 Z" fill="#e6f2ea" stroke="#2f8f5b" stroke-width="1.5"/>
+<path d="M190,230 C185,180 225,158 280,160 C330,162 370,187 420,200 C470,213 485,226 460,232 L220,234 C200,234 192,233 190,230 Z" fill="#c4e3cf" stroke="#2f8f5b" stroke-width="1.5"/>
+<ellipse cx="315" cy="203" rx="58" ry="17" fill="#8fcaa5" stroke="#2f8f5b" stroke-width="1.5"/>
+<polyline points="70,93.3 253.4,93.3 270,107.2 310,132.7 350,150.9 390,164.5 430,175.1 470,183.6 510,190.5 550,196.3 550,260" fill="none" stroke="#d0453a" stroke-width="3"/>
+<line x1="253.4" y1="93.3" x2="253.4" y2="112" stroke="#d0453a" stroke-dasharray="4,3"/>
+<text x="110" y="85" fill="#d0453a">恒扭矩区</text>
+<text x="240" y="85" fill="#d0453a">基速</text>
+<text x="400" y="150" fill="#d0453a">恒功率区</text>
+<g fill="#1d2a25" font-size="13" text-anchor="middle"><text x="315" y="208">96%</text><text x="222" y="210">94%</text><text x="150" y="215">90%</text></g>
+<circle cx="380" cy="212" r="5" fill="#3a7bd5"/><text x="390" y="217" fill="#3a7bd5" font-size="13">高速巡航</text>
+<circle cx="110" cy="93.3" r="5" fill="#3a7bd5"/><text x="96" y="118" fill="#3a7bd5" font-size="13">起步加速</text>
+<text x="20" y="318" fill="#1d2a25" font-size="13">红线：最大扭矩的外包线；绿色等高线：效率相同的点连成的圈</text>
+</svg>
+
+上图是一台峰值扭矩 250 N·m、峰值功率 120 kW 的驱动电机的特性。红线是它在各个转速下能输出的最大扭矩：
+
+- **恒扭矩区**：从零转速一直到**基速**，最大扭矩不变。这里限制它的是电流：电流越大扭矩越大，但控制器和线圈能承受的电流有上限。
+- **恒功率区**：基速以上，电压已经用到头，扭矩只能随转速升高而下降，`T = P / ω`，功率大致保持不变。
+
+这正好符合汽车的需要：起步时要大扭矩，高速时要大功率。电机从零转速就能出最大扭矩，转速范围又宽（可达一万多转），所以电动车不需要离合器和多挡变速器。
+
+还要注意**峰值**和**持续**的区别：峰值功率和扭矩只能维持几十秒，再长线圈就会过热；能长期输出的持续功率常只有峰值的一半左右。
+
+## 效率图怎么看
+
+图中的绿色圈是**效率等高线**，和地图上的等高线一样：同一条线上效率相同，越往里效率越高。读图的要点：
+
+- 最高效率可达 95% 以上，比发动机的最高效率高一倍多；
+- 高效区通常在中等转速、中等扭矩；
+- 低转速、小扭矩的角落效率较低，例如堵车时慢慢挪动；
+- 设计时会选择合适的减速比，让最常用的行驶工况（比如高速巡航）落在高效区里。
+
+## 常见错误
+
+- 把峰值功率当成能一直输出的功率。
+- 以为电机的扭矩在任何转速都一样大。基速以上扭矩是下降的。
+- 以为电机在任何工况效率都是 95%。只有高效区才有，必须看效率图。
+
+下面的例题会算出一台电机的基速，以及在高转速下还剩多少扭矩。
+
+### 自测
+
+1. 一台 4 对极的永磁同步电机，电流频率 300 Hz，转速是多少？
+2. 感应电机的转子为什么必须比旋转磁场转得慢一点？
+3. 为什么电动车通常不需要多挡变速器？
+
+答案：1. n = 60 × 300 / 4 = 4500 r/min。2. 只有两者之间有相对运动，导条里才会感应出电流、产生扭矩。3. 电机从零转速就有最大扭矩，可用转速范围又很宽，一个固定的减速比就能兼顾起步和高速。
+""",
+        "动力电池": """## 手机电池的大号兄弟
+
+你的手机、充电宝、电动自行车，用的多半都是锂离子电池。电动车的动力电池原理一样，只是规模大得多：手机电池约 0.02 kW·h，一辆电动车的电池包常有 50 到 100 kW·h，重几百公斤，前面第一课说过，它往往占整车质量的五分之一以上。
+
+## 锂离子怎样搬运能量
+
+一个**电芯**（最小的电池单元）里有四样东西：
+
+- **负极**：通常是石墨，充电时把锂离子“存”在层状结构的缝隙里；
+- **正极**：含锂的金属氧化物，常见的有磷酸铁锂和三元材料（镍钴锰）；
+- **电解液**：让锂离子在里面移动；
+- **隔膜**：很薄的多孔塑料膜，锂离子能穿过，电子不能，用来把正负极隔开、防止短路。
+
+**放电**时，锂离子从负极出发，穿过隔膜跑到正极；与此同时，电子不能走电池内部，只能经外部电路从负极流到正极，路上驱动电机做功。**充电**时外部电源把它们“推”回去。锂离子在两极之间来回搬运，所以这种电池也叫“摇椅电池”。
+
+<svg viewBox="0 0 600 290" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs>
+<marker id="m7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1d"/></marker>
+<marker id="m7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a7bd5"/></marker>
+<marker id="m7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker>
+</defs>
+<rect x="100" y="80" width="120" height="140" fill="#e8f1fb"/>
+<rect x="40" y="80" width="60" height="140" fill="#9aa39f" stroke="#1d2a25" stroke-width="2"/>
+<rect x="220" y="80" width="60" height="140" fill="#f6d9b0" stroke="#1d2a25" stroke-width="2"/>
+<line x1="160" y1="80" x2="160" y2="220" stroke="#1d2a25" stroke-width="2" stroke-dasharray="6,4"/>
+<g stroke="#d08a1d" stroke-width="2.5" marker-end="url(#m7a)"><line x1="108" y1="115" x2="212" y2="115"/><line x1="108" y1="150" x2="212" y2="150"/><line x1="108" y1="185" x2="212" y2="185"/></g>
+<g fill="#d08a1d" font-size="13" text-anchor="middle"><text x="130" y="108">Li+</text><text x="130" y="143">Li+</text><text x="130" y="178">Li+</text></g>
+<polyline points="70,80 70,48 135,48" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
+<polyline points="185,48 250,48 250,78" fill="none" stroke="#3a7bd5" stroke-width="2.5" marker-end="url(#m7b)"/>
+<rect x="135" y="36" width="50" height="24" fill="#fff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="160" y="53" text-anchor="middle" fill="#1d2a25" font-size="13">电机</text>
+<text x="160" y="24" text-anchor="middle" fill="#3a7bd5" font-size="13">电子经外电路流动</text>
+<g fill="#1d2a25" text-anchor="middle" font-size="13"><text x="70" y="240">负极</text><text x="70" y="256">（石墨）</text><text x="160" y="240">隔膜</text><text x="250" y="240">正极</text><text x="250" y="256">（含锂氧化物）</text></g>
+<text x="160" y="280" text-anchor="middle" fill="#d08a1d" font-size="13">放电：锂离子从负极穿过隔膜到正极</text>
+<line x1="315" y1="30" x2="315" y2="270" stroke="#1d2a25" stroke-opacity="0.3"/>
+<rect x="335" y="95" width="26" height="50" rx="3" fill="#dbe7f8" stroke="#3a7bd5" stroke-width="2"/>
+<line x1="370" y1="120" x2="392" y2="120" stroke="#1d2a25" stroke-width="2" marker-end="url(#m7c)"/>
+<rect x="398" y="88" width="72" height="64" rx="4" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<g fill="#dbe7f8" stroke="#3a7bd5" stroke-width="1.5"><rect x="404" y="94" width="14" height="24"/><rect x="420" y="94" width="14" height="24"/><rect x="436" y="94" width="14" height="24"/><rect x="452" y="94" width="14" height="24"/><rect x="404" y="122" width="14" height="24"/><rect x="420" y="122" width="14" height="24"/><rect x="436" y="122" width="14" height="24"/><rect x="452" y="122" width="14" height="24"/></g>
+<line x1="476" y1="120" x2="496" y2="120" stroke="#1d2a25" stroke-width="2" marker-end="url(#m7c)"/>
+<rect x="502" y="70" width="86" height="100" rx="6" fill="#f2f4f3" stroke="#1d2a25" stroke-width="2.5"/>
+<g fill="none" stroke="#1d2a25" stroke-width="1.5"><rect x="510" y="78" width="32" height="26"/><rect x="548" y="78" width="32" height="26"/><rect x="510" y="110" width="32" height="26"/><rect x="548" y="110" width="32" height="26"/></g>
+<rect x="510" y="142" width="34" height="20" fill="#fbe1de" stroke="#d0453a" stroke-width="1.5"/>
+<text x="527" y="157" text-anchor="middle" fill="#d0453a" font-size="12">BMS</text>
+<g fill="#1d2a25" text-anchor="middle"><text x="348" y="176">电芯</text><text x="434" y="176">模组</text><text x="545" y="190">电池包</text></g>
+<g fill="#1d2a25" font-size="13"><text x="330" y="220">电芯串联：电压相加</text><text x="330" y="240">电芯并联：容量相加</text><text x="330" y="260">电池包 = 模组 + 箱体 + 冷却 + BMS</text></g>
+</svg>
+
+## 电芯、模组、电池包
+
+一个电芯的电压只有 3 到 4 V：磷酸铁锂约 3.2 V，三元约 3.6 到 3.7 V。要得到几百伏，就要把很多电芯**串联**（电压相加）；要增大容量，就把电芯**并联**（容量相加）。
+
+- **模组**：把十几到几十个电芯固定在一起，装上连接排和温度传感器；
+- **电池包**：把模组装进坚固的箱体，再加上冷却管路、高压接插件、继电器、保险丝和电池管理系统。现在不少电池包省掉了模组这一层，把电芯直接装进箱体，以便多装电芯。
+
+电芯的能量 `E = U × Q`：U 是电压（V），Q 是容量（A·h），E 的单位是 W·h。例如一个 3.2 V、150 A·h 的磷酸铁锂电芯，能量 480 W·h，即 0.48 kW·h；108 个串联，电压 345.6 V，能量约 51.8 kW·h。
+
+## 能量密度
+
+**质量能量密度**是每千克存多少能量，单位 W·h/kg。三元电芯约 250 到 300 W·h/kg，磷酸铁锂约 160 到 200 W·h/kg；装成电池包后，箱体、冷却和线束都有重量，数值要打折扣。汽油约 12 000 W·h/kg，电池差了几十倍，这就是电动车比燃油车重的原因；好在电驱动的效率高得多，弥补了一部分差距。
+
+三元电池能量密度高，适合追求续航；磷酸铁锂便宜、寿命长、热稳定性好，但低温下性能下降更明显。
+
+## 电池管理系统（BMS）做什么
+
+- **测量**：每一串电芯的电压、多处温度、总电流；
+- **估算**：剩余电量（SOC）和健康程度。仪表上的续航数字就由它而来；
+- **均衡**：电芯之间总有差异，串联时电量最少的那个最先放空，像木桶的短板一样决定整包能用多少，BMS 要把各电芯的电量拉齐；
+- **热管理**：太热时开冷却，太冷时加热，电芯最舒服的温度大约在 15 到 35 ℃；
+- **保护**：过充、过放、过温、过流或高压绝缘下降时，限制功率，必要时断开高压继电器。
+
+## 热失控：最大的危险
+
+<svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="m7d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<rect x="20" y="30" width="150" height="70" rx="8" fill="#f2f4f3" stroke="#1d2a25" stroke-width="1.5"/>
+<g fill="#1d2a25" font-size="13" text-anchor="middle"><text x="95" y="52">诱因</text><text x="95" y="72">内部短路、过充、</text><text x="95" y="90">挤压穿刺、外部高温</text></g>
+<line x1="172" y1="65" x2="218" y2="65" stroke="#d0453a" stroke-width="2.5" marker-end="url(#m7d)"/>
+<rect x="222" y="40" width="130" height="50" rx="8" fill="#fbe1de" stroke="#d0453a" stroke-width="2"/>
+<text x="287" y="70" text-anchor="middle" fill="#1d2a25">电芯温度升高</text>
+<rect x="400" y="40" width="180" height="50" rx="8" fill="#fbe1de" stroke="#d0453a" stroke-width="2"/>
+<text x="490" y="62" text-anchor="middle" fill="#1d2a25" font-size="13">隔膜熔化、材料分解</text>
+<text x="490" y="80" text-anchor="middle" fill="#1d2a25" font-size="13">放出更多热和可燃气</text>
+<path d="M354,58 L396,58" stroke="#d0453a" stroke-width="2.5" marker-end="url(#m7d)"/>
+<path d="M490,92 C490,135 300,135 290,94" fill="none" stroke="#d0453a" stroke-width="2.5" marker-end="url(#m7d)"/>
+<text x="390" y="146" text-anchor="middle" fill="#d0453a" font-size="13">越热反应越快，越快越热：失控</text>
+<rect x="20" y="162" width="560" height="48" rx="8" fill="#e6f2ea" stroke="#2f8f5b" stroke-width="1.5"/>
+<text x="34" y="182" fill="#1d2a25" font-size="13">防护：选热稳定的材料，电芯间加隔热层，泄压阀导走烟气，液冷降温，</text>
+<text x="34" y="200" fill="#1d2a25" font-size="13">BMS 早期报警，坚固箱体防碰撞挤压，阻止一个电芯的热失控蔓延到全包</text>
+</svg>
+
+**热失控**是电芯温度升高引发内部放热反应，反应放出的热又让温度更高，形成越来越快的正反馈，最后电芯温度可达几百摄氏度，喷出可燃气体甚至起火，还可能点燃旁边的电芯。诱因包括制造缺陷造成的内部短路、过充、碰撞挤压或穿刺、外部过热。防护的思路分三层：不让它发生（材料、BMS 保护、结构防护），发生了不让它蔓延（隔热、泄压、冷却），蔓延前及时报警，让乘员有时间离开。
+
+## 常见错误和安全提醒
+
+- 把容量 A·h 当成能量。比较电池要看 kW·h，即电压乘容量。
+- 只看电芯能量密度。整车关心的是电池包的能量密度。
+- 电池包的直流电压有几百伏，足以致命。个人不要拆解或改装电池包和高压部件；车辆底部受到严重撞击、闻到异味或看到冒烟时，立即下车远离，并报警求助。
+
+下面的例题会把电芯串并联成电池包，算出电压、容量和能量密度。
+
+### 自测
+
+1. 3.7 V、60 A·h 的电芯，存了多少能量？
+2. 隔膜的作用是什么？
+3. 串联的电芯中有一个电量偏低，会怎样？
+
+答案：1. 3.7 × 60 = 222 W·h。2. 让锂离子通过、挡住电子，把正负极隔开防止短路。3. 放电时它最先放空，整包只好停止放电，可用电量被它拖低，所以需要均衡。
 """,
     },
 }

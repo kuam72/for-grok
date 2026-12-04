@@ -4906,5 +4906,394 @@ retry:
 3. 视频通话为什么常用 UDP 而不是 TCP？
 
 答案：1. 6201。2. `131072 ÷ 0.1 ≈ 1.3` MB 每秒，约 10.5 Mbps。3. 晚到的画面和声音已经没用，TCP 的等待和重传反而造成卡顿。""",
+        "域名与网页": """## 按下回车之后
+
+在浏览器地址栏输入 `https://www.example.com/news/index.html`，按下回车，不到一秒，网页就出现了。这一瞬间里，前面几课学过的东西几乎全都用上了。我们一步步走一遍。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c33k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker><marker id="c33b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a7bd5"/></marker><marker id="c33o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1d"/></marker><marker id="c33g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f5b"/></marker></defs>
+<rect x="20" y="14" width="140" height="32" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="90" y="35" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">浏览器</text>
+<line x1="90" y1="46" x2="90" y2="262" stroke="#1d2a25" stroke-width="1.5" stroke-dasharray="3,3"/>
+<rect x="250" y="14" width="140" height="32" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="320" y="35" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">DNS 解析服务器</text>
+<line x1="320" y1="46" x2="320" y2="262" stroke="#1d2a25" stroke-width="1.5" stroke-dasharray="3,3"/>
+<rect x="470" y="14" width="140" height="32" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="540" y="35" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">网站服务器</text>
+<line x1="540" y1="46" x2="540" y2="262" stroke="#1d2a25" stroke-width="1.5" stroke-dasharray="3,3"/>
+<line x1="90" y1="70" x2="318" y2="84" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c33b)"/>
+<text x="100" y="64" font-size="12" fill="#3a7bd5">① www.example.com 的 IP？</text>
+<line x1="320" y1="100" x2="92" y2="114" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c33b)"/>
+<text x="100" y="94" font-size="12" fill="#3a7bd5">203.0.113.10</text>
+<line x1="90" y1="140" x2="538" y2="154" stroke="#d08a1d" stroke-width="2" marker-end="url(#c33o)"/>
+<text x="100" y="134" font-size="12" fill="#d08a1d">② TCP 握手、TLS 握手</text>
+<line x1="540" y1="168" x2="92" y2="182" stroke="#d08a1d" stroke-width="2" marker-end="url(#c33o)"/>
+<text x="100" y="162" font-size="12" fill="#d08a1d"></text>
+<line x1="90" y1="210" x2="538" y2="224" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c33g)"/>
+<text x="100" y="204" font-size="12" fill="#2f8f5b">③ GET /news/index.html</text>
+<line x1="540" y1="238" x2="92" y2="252" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c33g)"/>
+<text x="100" y="232" font-size="12" fill="#2f8f5b">200 OK + HTML</text>
+<rect x="20" y="272" width="140" height="40" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="90" y="290" text-anchor="middle" font-size="12" fill="#1d2a25">④ 解析、布局、</text>
+<text x="90" y="306" text-anchor="middle" font-size="12" fill="#1d2a25">绘制，再取图片等</text>
+<text x="400" y="296" text-anchor="middle" font-size="12" fill="#5a6660">每一条斜线都要跨越网络，花一段往返时间</text>
+</svg>
+
+## 第一步：读懂网址
+
+浏览器先把网址拆开：
+
+- `https`：用加密的 HTTP 协议，默认端口 443（不加密的 http 默认端口 80）；
+- `www.example.com`：**域名**，也就是要找的服务器的名字；
+- `/news/index.html`：要服务器上的哪个资源。
+
+如果输入的不像网址，浏览器就把它当成搜索词交给搜索引擎。
+
+## 第二步：域名解析
+
+路由器只认 IP 地址，人却记不住一串数字，于是有了**域名系统**（DNS），把名字翻译成 IP 地址。
+
+域名是分层的，从右往左读：最右边的“根”之下有 `com`、`cn`、`org` 等顶级域，`com` 下有 `example.com`，它下面又有 `www.example.com`。每一层由各自的服务器负责，就像一级级的电话总机。
+
+查询过程：
+
+1. 浏览器、操作系统先看自己的**缓存**，最近查过就直接用；
+2. 没有，就去问**递归解析服务器**，一般是运营商提供的，或者 `8.8.8.8` 这类公共服务；
+3. 它如果也没缓存，就替你一层层去问：先问**根服务器**，根说“com 的事去问某某服务器”；再问 com 的服务器，它说“example.com 去问某某”；最后问 example.com 自己的**权威服务器**，拿到 `www.example.com` 的 IP 地址；
+4. 递归服务器把结果告诉你，同时缓存起来，在规定的有效期内，别人再问就直接回答。
+
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c33k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="20" y="120" width="110" height="36" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="75" y="143" text-anchor="middle" font-size="13" fill="#1d2a25">你的电脑</text>
+<rect x="200" y="120" width="150" height="36" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="275" y="143" text-anchor="middle" font-size="13" fill="#1d2a25">递归解析服务器</text>
+<rect x="450" y="20" width="170" height="36" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="535" y="43" text-anchor="middle" font-size="13" fill="#1d2a25">根服务器</text>
+<rect x="450" y="120" width="170" height="36" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="535" y="143" text-anchor="middle" font-size="13" fill="#1d2a25">com 服务器</text>
+<rect x="450" y="220" width="170" height="36" rx="6" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="535" y="243" text-anchor="middle" font-size="13" fill="#1d2a25">example.com 权威服务器</text>
+<line x1="130" y1="132" x2="198" y2="132" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
+<line x1="198" y1="146" x2="132" y2="146" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
+<text x="164" y="110" text-anchor="middle" font-size="12" fill="#1d2a25">①</text>
+<text x="164" y="174" text-anchor="middle" font-size="12" fill="#1d2a25">⑧ IP 地址</text>
+<line x1="330" y1="120" x2="448" y2="44" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
+<line x1="448" y1="54" x2="340" y2="120" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
+<text x="372" y="60" font-size="12" fill="#1d2a25">② 问</text>
+<text x="410" y="96" font-size="12" fill="#1d2a25">③ 去问 com</text>
+<line x1="350" y1="132" x2="448" y2="132" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
+<line x1="448" y1="146" x2="350" y2="146" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
+<text x="399" y="126" text-anchor="middle" font-size="12" fill="#1d2a25">④</text>
+<text x="535" y="202" text-anchor="middle" font-size="12" fill="#1d2a25">⑤ 去问 example.com</text>
+<line x1="330" y1="156" x2="448" y2="228" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
+<line x1="448" y1="248" x2="320" y2="160" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
+<text x="338" y="214" font-size="12" fill="#1d2a25">⑥</text>
+<text x="380" y="270" text-anchor="middle" font-size="12" fill="#1d2a25">⑦ 是 203.0.113.10</text>
+<text x="20" y="220" font-size="12" fill="#2f8f5b">解析服务器会把答案</text>
+<text x="20" y="238" font-size="12" fill="#2f8f5b">缓存起来，下次直接答</text>
+</svg>
+
+DNS 查询通常用 UDP，发往 53 端口，一问一答。由于层层缓存，绝大多数查询几毫秒就有结果，根本不用惊动根服务器。
+
+## 第三步：建立连接
+
+拿到 IP 地址后，浏览器和服务器的 443 端口进行上一课的 **TCP 三次握手**，花一个往返；因为是 https，接着还要做一次 **TLS 握手**，双方商定加密方法和密钥，并验证对方确实是 `www.example.com`（下一课细讲），现在的 TLS 1.3 再花一个往返。如果最近刚连过这个网站，连接还开着，就直接复用，省掉这两步。
+
+## 第四步：发送请求，收到响应
+
+连接建好后，浏览器发出一个 **HTTP 请求**。它其实是几行文字：
+
+```
+GET /news/index.html HTTP/1.1
+Host: www.example.com
+Accept-Language: zh-CN
+Cookie: session=...
+```
+
+第一行说“我要拿（GET）这个路径的资源”，后面几行是附加信息：要哪个网站（一台服务器可能放着很多网站）、想要什么语言、上次登录留下的凭证（Cookie）等。
+
+服务器处理后回一个**响应**：
+
+```
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Content-Length: 5120
+
+（空一行之后，是网页的 HTML 内容）
+```
+
+第一行的三位数叫**状态码**：200 表示成功；301、302 表示“搬家了，去另一个地址”；404 表示服务器上没有这个资源；500 表示服务器内部出错。`charset=utf-8` 告诉浏览器用第四课的 UTF-8 来解读文字。
+
+## 第五步：渲染
+
+浏览器拿到的只是一段 HTML 文本，要变成你看到的画面，还要几步：
+
+1. **解析 HTML**，建成一棵树，每个标题、段落、图片都是树上的一个节点；
+2. 一边解析，一边发现还需要**更多资源**：样式表（CSS）、脚本（JavaScript）、图片、字体，于是再发出许多请求。打开一个普通网页，常常要几十到上百次请求；
+3. 把 CSS 规则对应到每个节点，算出每个元素的颜色、字号、大小和**位置**，这一步叫**布局**；
+4. 把这些方框和文字画成像素，交给显卡合成到屏幕上；
+5. JavaScript 可以随时修改这棵树，比如点击按钮弹出菜单，浏览器就重新布局、重新绘制受影响的部分。
+
+浏览器不会等全部下载完才显示，而是边下载边渲染，所以你常看到文字先出来，图片后出来。
+
+网页快不快，主要取决于来回的次数和距离：DNS 一次、TCP 一次、TLS 一次、请求一次，每次都要跨越网络。所以大网站会把内容复制到离用户近的服务器上（**内容分发网络**），并尽量复用连接、缓存资源。
+
+## 常见错误
+
+- 以为网页就是一个文件：它是 HTML 加上几十个样式、脚本、图片文件拼起来的。
+- 分不清两种失败：“找不到服务器”是域名解析或连接失败，根本没联系上；404 是联系上了服务器，但它说没有这个页面。
+- 以为域名就是服务器本身：域名只是一个名字，改一下 DNS 记录，同一个域名就可以指向另一台服务器。
+
+### 自测
+
+1. 为什么大多数 DNS 查询不需要去问根服务器？
+2. 状态码 404 和“无法访问此网站”有什么区别？
+3. HTML 里引用了 10 张图片，浏览器怎么处理？
+
+答案：1. 解析服务器和你自己的电脑都会缓存查询结果，在有效期内直接使用。2. 404 说明已经连上服务器，只是资源不存在；后者是域名解析或建立连接就失败了。3. 解析到它们时再分别发出请求下载，下载到一张就画出一张。""",
+        "加密与安全": """## 在别人眼皮底下说悄悄话
+
+你在咖啡馆连着公共 Wi-Fi 登录银行。你发出的每个数据包，都要经过咖啡馆的路由器、运营商的设备和一路上十几个路由器，**任何一处都可能有人在偷看，甚至篡改，或者假装成银行**。加密要解决的就是三件事：别人看不懂（保密）、改了能发现（完整）、确认对方是真的（身份）。
+
+## 对称加密：一把钥匙
+
+最古老的办法：双方事先约好一把**密钥**，用它加密，也用它解密。比如把每个字母往后挪 3 位，`HELLO` 变成 `KHOOR`。这种挪字母的密码只有 25 种挪法，一个个试很快就破了。
+
+今天用的对称加密算法叫 **AES**，密钥长 128 位或 256 位。128 位的密钥有 `2^128 ≈ 3.4 × 10^38` 种可能，就算动用全世界的计算机一个个试，宇宙寿命也试不完。AES 很快，处理器有专门的指令，每秒能加密好几 GB。
+
+难题在于：**怎样把这把钥匙安全地交给对方？**你和银行从没见过面，网上说的每句话都可能被偷听。
+
+## 公钥加密：两把钥匙
+
+**公钥加密**给每人一对钥匙：
+
+- **公钥**：公开给所有人；
+- **私钥**：只有自己知道。
+
+用公钥加密的东西，只有对应的私钥能解开。就像把很多把**打开的挂锁**发给大家：谁都能用它锁上箱子，但只有你有钥匙能打开。常用的 RSA 算法，安全性建立在“把一个几百位长的大数分解成两个质数极其困难”上。
+
+公钥算法比 AES 慢上千倍，所以只用来做两件小事：
+
+**交换密钥。**例如**迪菲-赫尔曼交换**，双方在公开场合各说一句话，就能得到一个只有两人知道的共同密钥。用小数字演示：公开约定 p = 23、g = 5。
+
+1. 甲心里选 6，公开说出 `5^6 除以 23 的余数 = 8`；
+2. 乙心里选 15，公开说出 `5^15 除以 23 的余数 = 19`；
+3. 甲算 `19^6 除以 23 的余数 = 2`，乙算 `8^15 除以 23 的余数 = 2`，两人得到了同一个数 2。
+
+偷听者只知道 23、5、8、19，要算出 2，就得从 8 反推出 6。数字小时一试就出来，换成几百位的大数，就实际上做不到了。
+
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c34k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="110" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d2a25">甲</text>
+<text x="530" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d2a25">乙</text>
+<text x="320" y="24" text-anchor="middle" font-weight="bold" fill="#d0453a">公开（谁都能听到）</text>
+<rect x="230" y="34" width="180" height="210" rx="8" fill="#fbe9e6" fill-opacity="0.6" stroke="#d0453a" stroke-dasharray="5,4"/>
+<text x="320" y="60" text-anchor="middle" font-size="13" fill="#1d2a25">p = 23，g = 5</text>
+<rect x="35.0" y="44" width="150" height="32" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="110" y="65" text-anchor="middle" font-size="13" fill="#1d2a25">秘密：6</text>
+<rect x="455.0" y="44" width="150" height="32" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="530" y="65" text-anchor="middle" font-size="13" fill="#1d2a25">秘密：15</text>
+<rect x="25.0" y="100" width="170" height="32" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="110" y="121" text-anchor="middle" font-size="13" fill="#1d2a25">5^6 mod 23 = 8</text>
+<rect x="445.0" y="100" width="170" height="32" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="530" y="121" text-anchor="middle" font-size="13" fill="#1d2a25">5^15 mod 23 = 19</text>
+<line x1="196" y1="116" x2="282" y2="140" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c34k)"/>
+<line x1="444" y1="116" x2="358" y2="140" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c34k)"/>
+<text x="290" y="160" text-anchor="middle" font-size="16" font-weight="bold" fill="#1d2a25">8</text>
+<text x="350" y="160" text-anchor="middle" font-size="16" font-weight="bold" fill="#1d2a25">19</text>
+<line x1="290" y1="168" x2="194" y2="196" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c34k)"/>
+<line x1="350" y1="168" x2="446" y2="196" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c34k)"/>
+<rect x="25.0" y="198" width="170" height="32" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="110" y="219" text-anchor="middle" font-size="13" fill="#1d2a25">19^6 mod 23 = 2</text>
+<rect x="445.0" y="198" width="170" height="32" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="530" y="219" text-anchor="middle" font-size="13" fill="#1d2a25">8^15 mod 23 = 2</text>
+<text x="110" y="254" text-anchor="middle" font-weight="bold" fill="#2f8f5b">共同密钥 2</text>
+<text x="530" y="254" text-anchor="middle" font-weight="bold" fill="#2f8f5b">共同密钥 2</text>
+<text x="320" y="280" text-anchor="middle" font-size="12" fill="#1d2a25">mod 23 表示“除以 23 取余数”；偷听者只看到 23、5、8、19</text>
+</svg>
+
+**数字签名。**反过来用：用**私钥**对一段内容的“指纹”（用哈希函数算出的一个固定长度的数）签名，任何人都能用**公钥**验证。签名对得上，就证明这段内容确实来自私钥的主人，而且一个字都没被改过。
+
+## HTTPS 怎样防止偷看和冒充
+
+HTTPS 就是 HTTP 外面套一层 **TLS**。上一课说过，建立连接后先做一次 TLS 握手：
+
+1. 浏览器发出“你好”，附上自己的密钥交换数据；
+2. 服务器回复它的密钥交换数据，再附上**证书**，并用私钥对握手内容签名；
+3. 浏览器检查证书：证书里写着域名 `bank.com` 和这台服务器的公钥，并由一家**证书机构**签了名。浏览器和操作系统里预装了可信证书机构的公钥，可以验证这个签名；再检查域名是否一致、证书是否过期；最后用证书里的公钥验证服务器的签名，证明对方确实握着私钥；
+4. 双方用交换得来的共同密钥，此后的全部数据都用 AES 加密，每个包还带有校验标签，被改动就会被发现。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c34m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker><marker id="c34g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f5b"/></marker></defs>
+<rect x="20" y="110" width="140" height="60" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="90" y="132" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">浏览器</text>
+<text x="90" y="150" text-anchor="middle" font-size="12" fill="#1d2a25">预装了可信机构的公钥</text>
+<rect x="470" y="110" width="150" height="60" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="545" y="132" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">bank.com 服务器</text>
+<text x="545" y="150" text-anchor="middle" font-size="12" fill="#1d2a25">握着私钥</text>
+<rect x="250" y="14" width="140" height="50" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="320" y="36" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">证书机构</text>
+<text x="320" y="54" text-anchor="middle" font-size="12" fill="#1d2a25">给证书签名</text>
+<rect x="240" y="200" width="170" height="86" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="325" y="222" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">证书</text>
+<text x="325" y="240" text-anchor="middle" font-size="12" fill="#1d2a25">域名：bank.com</text>
+<text x="325" y="258" text-anchor="middle" font-size="12" fill="#1d2a25">公钥：……</text>
+<text x="325" y="276" text-anchor="middle" font-size="12" fill="#1d2a25">证书机构的签名</text>
+<line x1="390" y1="48" x2="500" y2="108" stroke="#1d2a25" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#c34m)"/>
+<text x="470" y="70" font-size="12" fill="#1d2a25">事先签发</text>
+<line x1="470" y1="160" x2="412" y2="210" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c34m)"/>
+<text x="456" y="200" font-size="12" fill="#1d2a25">握手时出示</text>
+<line x1="238" y1="232" x2="110" y2="172" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c34m)"/>
+<text x="60" y="214" font-size="12" fill="#1d2a25">验证签名、域名、</text>
+<text x="60" y="232" font-size="12" fill="#1d2a25">有效期</text>
+<line x1="162" y1="128" x2="468" y2="128" stroke="#2f8f5b" stroke-width="3" marker-end="url(#c34g)"/>
+<line x1="468" y1="150" x2="162" y2="150" stroke="#2f8f5b" stroke-width="3" marker-end="url(#c34g)"/>
+<text x="315" y="120" text-anchor="middle" font-size="12" fill="#2f8f5b">验证通过后：用共同密钥 AES 加密</text>
+</svg>
+
+**防偷看**靠对称加密：偷听者只看到乱码。**防冒充**靠证书：假冒者可以拦截你的连接，但拿不出由证书机构签名、写着 `bank.com` 的证书，浏览器就会弹出醒目的警告。看到这种警告，千万不要点“继续访问”。
+
+## 常见的攻击方式
+
+- **钓鱼**：伪造的短信、邮件或网站，骗你输入密码。域名可能只差一个字母，网站同样有 HTTPS 的小锁。对策：自己输入网址，开启两步验证。
+- **弱密码和撞库**：别人从一个泄露的网站拿到你的密码，去别的网站挨个试。对策：每个网站用不同的长密码，用密码管理器记。网站则不应保存密码原文，只存加了随机数的慢速哈希值。
+- **注入**：网站把用户输入直接拼进数据库查询语句，攻击者在输入框里填上 `' OR '1'='1`，就可能绕过登录。对策：用参数化查询，输入永远只当数据。
+- **缓冲区溢出**：第二十课说过 C 不检查越界。攻击者故意送来超长的数据，覆盖栈上的返回地址，让程序跳去执行他准备的代码。对策：检查长度、使用更安全的语言，系统也会加上各种防护。
+- **拒绝服务**：控制成千上万台被入侵的设备，同时向一个网站发请求，把它压垮。
+
+最简单也最有效的一条：**及时更新系统和软件**，大多数入侵利用的是早已修补过的漏洞。
+
+## 常见错误
+
+- 以为有小锁的网站就可信：小锁只说明连接是加密的、对方确实是这个域名，不说明这个域名的主人是好人。
+- 把编码当加密：Base64 之类的编码谁都能还原，不是加密。
+- 自己发明加密算法：几乎一定有漏洞，要用经过检验的标准算法和库。
+
+### 自测
+
+1. 既然有了公钥加密，为什么还要用 AES 加密网页内容？
+2. 证书解决了什么问题？
+3. 在上面的演示里，偷听者知道 p = 23、g = 5，以及 8 和 19，他为什么不容易算出共同密钥？
+
+答案：1. 公钥算法慢得多，只用来交换密钥和签名，大量数据用快速的 AES。2. 证明“这个公钥确实属于这个域名”，防止有人冒充网站。3. 他要从 8 反推出甲心里的 6，这在数很大时极其困难；演示里的数太小，才容易试出来。""",
+        "分布式系统": """## 一个人干不完的活
+
+一家小店，老板一个人收银、记账就够了。开成全国连锁，就得有成千上万名店员、几百个仓库，彼此靠电话和网络协调：某样货还剩多少？这笔订单谁来发？
+
+大型网站也是这样。一台服务器再强，也撑不住上亿用户；而且它一坏，整个服务就停了。于是把工作分给许多台机器，通过网络合作，这就叫**分布式系统**。它带来了容量和可靠性，也带来了单台电脑上不存在的三大难处。
+
+## 难处一：部分失效
+
+一台电脑要么在正常工作，要么整个死机。而一千台机器组成的系统里，**总有一部分是坏的**，其余还在工作。如果每台服务器平均三年（约 1095 天）坏一次，一个有一万台服务器的数据中心，平均每天就要坏 9 台左右。坏机器是常态，不是意外。
+
+更麻烦的是**分不清是什么坏了**。你给另一台机器发了一个请求，迟迟没有回音，可能是：
+
+- 请求在路上丢了；
+- 对方收到后、处理前就崩溃了；
+- 对方已经处理完，但回复在路上丢了；
+- 对方只是太忙，或者网络很慢，回复还在路上。
+
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c35k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker><marker id="c35r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<rect x="20" y="20" width="110" height="40" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="75" y="45" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">你的机器</text>
+<rect x="510" y="20" width="110" height="40" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="565" y="45" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">另一台机器</text>
+<line x1="75" y1="60" x2="75" y2="236" stroke="#1d2a25" stroke-dasharray="3,3"/>
+<line x1="565" y1="60" x2="565" y2="236" stroke="#1d2a25" stroke-dasharray="3,3"/>
+<line x1="75" y1="85" x2="296" y2="85" stroke="#1d2a25" stroke-width="2"/>
+<text x="301.5" y="90" font-size="14" font-weight="bold" fill="#d0453a">✕</text>
+<text x="150" y="79" font-size="12" fill="#3a7bd5">① 请求丢了</text>
+<line x1="75" y1="130" x2="563" y2="130" stroke="#1d2a25" stroke-width="2" marker-end="url(#c35k)"/>
+<text x="575" y="135" font-size="13" font-weight="bold" fill="#d0453a">✕ 崩溃</text>
+<text x="150" y="124" font-size="12" fill="#3a7bd5">② 对方处理前崩溃</text>
+<line x1="75" y1="175" x2="563" y2="175" stroke="#1d2a25" stroke-width="2" marker-end="url(#c35k)"/>
+<line x1="565" y1="189" x2="330" y2="189" stroke="#d08a1d" stroke-width="2" stroke-dasharray="5,3"/>
+<text x="318" y="194" font-size="14" font-weight="bold" fill="#d0453a">✕</text>
+<text x="575" y="180" font-size="12" fill="#2f8f5b">已处理</text>
+<text x="150" y="169" font-size="12" fill="#3a7bd5">③ 回复丢了</text>
+<line x1="75" y1="220" x2="563" y2="220" stroke="#1d2a25" stroke-width="2" marker-end="url(#c35k)"/>
+<line x1="565" y1="234" x2="420" y2="234" stroke="#d08a1d" stroke-width="2" stroke-dasharray="5,3"/>
+<text x="575" y="225" font-size="12" fill="#d08a1d">还在算</text>
+<text x="150" y="214" font-size="12" fill="#3a7bd5">④ 只是很慢</text>
+<text x="320" y="254" text-anchor="middle" font-size="13" fill="#d0453a">四种情况，在你这边看来都是同一件事：一直没有回音</text>
+</svg>
+
+从你这边看，这几种情况一模一样。只能设一个**超时**，过了时间就当它失败，但这只是猜测。如果请求是“扣款 100 元”，盲目重试可能扣两次。常见的对策是给每个请求一个唯一编号，对方记住处理过的编号，重复的就不再执行，叫**幂等**。
+
+## 难处二：时钟不一致
+
+每台机器的时钟靠一块石英晶体计时，各有快慢。快了百万分之二十，一天就差 `0.00002 × 86400 ≈ 1.7` 秒。机器们会定期通过网络对时（NTP 协议），但也只能对准到几毫秒。
+
+所以**不能靠时间戳判断不同机器上事件的先后**。两台机器在“同一毫秒”分别修改了同一条数据，按时间戳“后写的算数”，可能保留了实际上先发生的那个，另一个修改就悄悄丢了。
+
+一种解决办法是**逻辑时钟**：不管真实时间，只管因果顺序。每台机器维护一个计数器：
+
+1. 每发生一件事，计数器加 1；
+2. 发消息时，把计数器的值带上；
+3. 收到消息时，把自己的计数器设为“自己的值和消息里的值中较大的那个，再加 1”。
+
+这样，如果事件甲导致了事件乙（比如乙是收到甲发出的消息之后发生的），乙的计数一定比甲大。谷歌的 Spanner 数据库则走另一条路：用卫星定位信号和原子钟把误差压到几毫秒，并且明确知道误差有多大，在提交前专门等过这段不确定的时间。
+
+## 难处三：达成共识
+
+重要的数据要在几台机器上各存一份**副本**，坏了一台还有别的。但多份副本必须**一致**：两个用户同时修改同一个数据，所有副本都得按同样的顺序执行这两个修改。在有机器会坏、消息会丢的情况下让大家对一件事达成一致，叫**共识**问题。
+
+常用的办法基于**多数派**：n 台机器里，超过半数同意的决定才算数。任何两个“多数”至少有一台机器是重叠的，所以不可能同时通过两个互相矛盾的决定。
+
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="64" y="86" width="292" height="88" rx="30" fill="#3a7bd5" fill-opacity="0.10" stroke="#3a7bd5" stroke-width="2" stroke-dasharray="6,4"/>
+<rect x="284" y="94" width="292" height="88" rx="30" fill="#d08a1d" fill-opacity="0.10" stroke="#d08a1d" stroke-width="2" stroke-dasharray="6,4"/>
+<circle cx="100" cy="130" r="24" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<text x="100" y="135" text-anchor="middle" font-weight="bold" fill="#1d2a25">A</text>
+<circle cx="210" cy="130" r="24" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<text x="210" y="135" text-anchor="middle" font-weight="bold" fill="#1d2a25">B</text>
+<circle cx="320" cy="130" r="24" fill="#fff6d8" stroke="#1d2a25" stroke-width="2"/>
+<text x="320" y="135" text-anchor="middle" font-weight="bold" fill="#1d2a25">C</text>
+<circle cx="430" cy="130" r="24" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<text x="430" y="135" text-anchor="middle" font-weight="bold" fill="#1d2a25">D</text>
+<circle cx="540" cy="130" r="24" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<text x="540" y="135" text-anchor="middle" font-weight="bold" fill="#1d2a25">E</text>
+<text x="64" y="50" font-size="13" font-weight="bold" fill="#3a7bd5">多数派甲：A、B、C</text>
+<text x="64" y="70" font-size="13" fill="#3a7bd5">同意写入 x = 1</text>
+<text x="576" y="204" text-anchor="end" font-size="13" font-weight="bold" fill="#d08a1d">多数派乙：C、D、E</text>
+<text x="576" y="224" text-anchor="end" font-size="13" fill="#d08a1d">想写入 x = 2</text>
+<text x="320" y="30" text-anchor="middle" font-size="13" fill="#1d2a25">5 台里 3 台就是多数</text>
+<text x="20" y="214" font-size="13" fill="#1d2a25">两个多数至少共用一台（C）：</text>
+<text x="20" y="234" font-size="13" fill="#2f8f5b">C 知道 x = 1 已经通过，</text>
+<text x="20" y="254" font-size="13" fill="#2f8f5b">不会再同意矛盾的决定</text>
+</svg>
+
+- 3 台机器：2 台同意即可，能容忍 1 台故障；
+- 7 台机器：需要 4 台同意，能容忍 3 台故障；
+- 4 台机器：需要 3 台同意，仍然只能容忍 1 台故障，和 3 台一样，所以通常用奇数台。
+
+Raft、Paxos 这类**共识算法**的大致做法是：选出一位**领导者**，所有修改先交给它排好顺序，它再发给其他副本；多数副本确认存好了，这条修改才算提交。领导者一旦失联，剩下的机器重新投票选一个新的。网络断成两半时，只有多数派那一边能继续写入，少数派那边必须拒绝，宁可暂时不能用，也不能写出不一致的数据。
+
+## 云计算
+
+搭建和维护成千上万台服务器又贵又难，于是出现了**云计算**：大公司建好巨大的数据中心，把计算和存储按用量租给别人，像用水用电一样按量付费。
+
+- 租**虚拟机**：一台物理服务器借助虚拟化技术，同时运行许多台互相隔离的“虚拟电脑”，思路和虚拟内存一样：每个人都以为自己独占了一台机器；
+- 租现成的**服务**：数据库、文件存储、消息队列，副本、备份、故障切换都由云服务商在背后做好；
+- 直接用**软件**：网盘、在线文档、企业邮箱。
+
+云最大的好处是**弹性**：购物节流量暴涨十倍，几分钟内多租几百台机器，过后再退掉。云服务商把数据中心分成多个“可用区”，各自独立供电和联网，一个区出了事故，服务可以切换到另一个区。
+
+## 常见错误
+
+- 以为超时就说明对方死机了：它可能只是慢，或者回复丢了。
+- 相信不同机器上的时间戳能精确排出先后。
+- 以为副本越多越好：副本越多，每次写入要等的确认越多，越慢。
+- 以为上了云就不会出故障：云也会出事故，重要服务要跨可用区部署。
+
+### 自测
+
+1. 7 台机器用多数派共识，至少几台同意才能写入？最多能容忍几台故障？
+2. 为什么 4 台机器并不比 3 台更能容忍故障？
+3. 一台机器的时钟每天快 2 秒，10 天不对时，比准确时间快多少？
+
+答案：1. 至少 4 台；最多容忍 3 台。2. 4 台要 3 台同意，坏 2 台就凑不够多数，和 3 台一样只能容忍 1 台故障。3. 快 20 秒。""",
     },
 }
