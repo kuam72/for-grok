@@ -822,5 +822,581 @@ ln 是以 e ≈ 2.718 为底的自然对数。p 在 0 到 1 之间时 ln(p) 是�
 3. 预测明天的最高气温和判断一封邮件是不是垃圾邮件，各该用哪种损失函数？
 
 答案：1. 误差 -1 和 3，平方 1 和 9，平均为 5。2. 约从 0.693 降到 0.105。3. 气温是数值，用均方误差；垃圾邮件判断是分类，用交叉熵。""",
+        "Python 基础": """## 为什么学 Python
+
+做 AI 的人几乎都用 Python：语法接近英语，几行就能做事；更重要的是，做 AI 最常用的工具（NumPy、pandas、PyTorch）都是 Python 的库。这一课学六样最基本的东西：变量、列表、字典、判断、循环、函数。学会它们，就能读懂并写出简单的程序。
+
+下面每段代码都可以单独运行。`#` 后面的内容是注释，写给人看的，计算机会跳过。
+
+## 变量：给数据起个名字
+
+```python
+name = '小林'       # 字符串：一段文字，用引号括起来
+age = 16            # 整数
+height = 1.72       # 小数（叫浮点数）
+age = age + 1       # 用旧值算出新值，再存回去
+print(name, age, height)    # 输出：小林 17 1.72
+```
+
+`=` 不是“等于”，而是“把右边的值存进左边的名字里”。`age = age + 1` 在数学上不成立，在程序里很常见：先算右边，再存进左边。
+
+## 列表和字典：装一组数据
+
+<svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="p11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="20" y="24" fill="#3a7bd5" font-size="15">列表 temps：按位置取</text>
+<g fill="#e8eef9" stroke="#3a7bd5" stroke-width="1.5"><rect x="40" y="52" width="80" height="36"/><rect x="120" y="52" width="80" height="36"/><rect x="200" y="52" width="80" height="36"/><rect x="280" y="52" width="80" height="36"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="80" y="75">21.5</text><text x="160" y="75">23.0</text><text x="240" y="75">19.8</text><text x="320" y="75">25.1</text></g>
+<g fill="#3a7bd5" text-anchor="middle" font-size="13"><text x="80" y="46">0</text><text x="160" y="46">1</text><text x="240" y="46">2</text><text x="320" y="46">3</text></g>
+<g fill="#d0453a" text-anchor="middle" font-size="13"><text x="80" y="106">-4</text><text x="160" y="106">-3</text><text x="240" y="106">-2</text><text x="320" y="106">-1</text></g>
+<text x="380" y="66" fill="#1d2a25" font-size="13">temps[0] 是 21.5</text>
+<text x="380" y="86" fill="#d0453a" font-size="13">temps[-1] 是最后一个 25.1</text>
+<text x="20" y="144" fill="#2f8f5b" font-size="15">字典 price：按名字（键）取</text>
+<g fill="#eef5f0" stroke="#2f8f5b" stroke-width="1.5"><rect x="40" y="158" width="90" height="30"/><rect x="40" y="192" width="90" height="30"/><rect x="40" y="226" width="90" height="30"/></g>
+<g fill="#fbf0de" stroke="#d08a1d" stroke-width="1.5"><rect x="200" y="158" width="80" height="30"/><rect x="200" y="192" width="80" height="30"/><rect x="200" y="226" width="80" height="30"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="85" y="178">'苹果'</text><text x="85" y="212">'香蕉'</text><text x="85" y="246">'牛奶'</text><text x="240" y="178">6.5</text><text x="240" y="212">3.0</text><text x="240" y="246">12.0</text></g>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="130" y1="173" x2="196" y2="173" marker-end="url(#p11a)"/><line x1="130" y1="207" x2="196" y2="207" marker-end="url(#p11a)"/><line x1="130" y1="241" x2="196" y2="241" marker-end="url(#p11a)"/></g>
+<text x="310" y="190" fill="#1d2a25" font-size="13">键（绿）对应值（橙）</text>
+<text x="310" y="212" fill="#1d2a25" font-size="13">price['牛奶'] 是 12.0</text>
+</svg>
+
+**列表**是一排按顺序放好的数据，用方括号写。位置编号从 **0** 开始，-1 表示最后一个：
+
+```python
+temps = [21.5, 23.0, 19.8, 25.1]
+print(temps[0])      # 21.5
+print(temps[-1])     # 25.1
+print(len(temps))    # 4，列表里有几个
+temps.append(22.4)   # 在末尾加一个
+print(temps)         # [21.5, 23.0, 19.8, 25.1, 22.4]
+```
+
+**字典**是一组“键：值”的对应，用花括号写，按名字查，不按位置查：
+
+```python
+price = {'苹果': 6.5, '香蕉': 3.0, '牛奶': 12.0}
+print(price['牛奶'])     # 12.0
+price['面包'] = 8.0      # 添加一项
+print('香蕉' in price)   # True：判断某个键在不在
+```
+
+## 判断和循环：让程序做选择、做重复的事
+
+```python
+t = 26
+if t >= 30:
+    print('很热')
+elif t >= 20:
+    print('舒适')        # 26 落在这里
+else:
+    print('有点冷')
+```
+
+`if` 后面的条件成立，就执行它下面**缩进**的那几行；不成立就看 `elif`（否则如果），都不成立执行 `else`。Python 用缩进（通常 4 个空格）表示“哪些行归它管”，缩进错了程序就会出错或做错事。
+
+`for` 循环把列表里的东西一个一个拿出来处理：
+
+```python
+temps = [21.5, 23.0, 19.8, 25.1]
+total = 0
+for t in temps:
+    total = total + t
+print(total / len(temps))    # 平均值，约 22.35
+```
+
+## 函数：把一段做法打包起来
+
+```python
+def c_to_f(c):
+    return 1.8 * c + 32
+
+print(c_to_f(20))    # 68.0
+print(c_to_f(-10))   # 14.0
+```
+
+`def` 定义函数，括号里是输入（参数），`return` 给出输出。这正是前面数学课里“函数”的意思：给一个输入，算出一个输出。写好一次，处处可用。
+
+## 动手：一个十行左右的结账程序
+
+```python
+price = {'苹果': 6.5, '香蕉': 3.0, '牛奶': 12.0}
+cart = ['苹果', '牛奶', '苹果', '面包']
+
+def checkout(cart, price):
+    total = 0
+    for item in cart:
+        if item in price:
+            total = total + price[item]
+        else:
+            print('没有这个商品：', item)
+    return total
+
+print('应付', checkout(cart, price), '元')
+```
+
+运行结果是两行：`没有这个商品： 面包` 和 `应付 25.0 元`（6.5 + 12.0 + 6.5 = 25.0）。这十几行用上了字典、列表、函数、循环和判断。试着改一改：往 `price` 里加上面包，或者让程序最后打印买了几件商品。
+
+如果你的电脑已经装了 Python，把代码存成 `shop.py`，在终端里输入 `python3 shop.py`（Windows 上是 `python shop.py`）运行；也可以先用网上的在线 Python 环境试。怎样在自己电脑上装好 Python，是下一课的内容。
+
+## 常见错误
+
+- **编号从 0 开始**：4 个元素的列表，最后一个是 `temps[3]`，写 `temps[4]` 会报 IndexError。
+- **缩进不一致**：同一块代码有的缩进 4 格、有的 2 格，会报 IndentationError。
+- **中文标点**：代码里的括号、引号、冒号、逗号必须是英文半角的，`print（'hi'）` 会出错。
+- **字符串和数字混用**：`'3' + 4` 会报错，要写 `int('3') + 4`。
+- 读错误信息：最后一行会说出错的类型，往上能看到出错的行号，先看这两处。
+
+### 自测
+
+1. `a = [3, 8, 5]`，`a[1]` 和 `a[-1]` 各是多少？
+2. 写一个函数 `square(x)`，返回 x 的平方。
+3. 结账程序里，如果购物车换成 `['香蕉', '香蕉', '牛奶']`，会输出什么？
+
+答案：1. `a[1]` 是 8，`a[-1]` 是 5。2. `def square(x):` 下一行缩进写 `return x * x`。3. 输出 `应付 18.0 元`（3.0 + 3.0 + 12.0）。""",
+        "安装与运行环境": """## 先搭好厨房，再做菜
+
+上一课写的程序，要在电脑上真正跑起来，需要三样东西：**Python 本身**（读懂并执行代码的程序，叫解释器），**用到的库**（别人写好的工具包，比如 NumPy），以及**一个运行代码的地方**。这一课把这三样准备好。
+
+## 安装 Python
+
+- **Windows**：到 python.org 下载 3.11 或更新版本的安装包。安装第一屏一定要勾选“Add python.exe to PATH”（把 Python 加入路径），否则命令行里找不到它。
+- **macOS**：可以从 python.org 下载安装包，或用 Homebrew 执行 `brew install python`。
+- **Linux**：大多已经自带，没有的话用系统的包管理器安装，例如 `sudo apt install python3 python3-venv`。
+
+装好后打开终端（Windows 上是“命令提示符”或 PowerShell），检查版本：
+
+```bash
+python3 --version
+```
+
+看到类似 `Python 3.12.4` 的输出就成功了。Windows 上命令通常叫 `python` 而不是 `python3`，下面的命令照此替换。
+
+## 用 pip 装库
+
+Python 自带的功能有限，做 AI 要用大量第三方库。**pip** 是 Python 的“应用商店”，从公共仓库 PyPI 下载并安装库：
+
+```bash
+pip install numpy pandas matplotlib
+```
+
+在国内下载慢时，可以临时换用镜像，例如清华大学的镜像：`pip install numpy -i https://pypi.tuna.tsinghua.edu.cn/simple`。
+
+装完用 `pip list` 查看已装的库和版本。
+
+## 虚拟环境：每个项目一个独立的工具箱
+
+设想你有两个项目：旧项目只能用 NumPy 1.26，新项目需要 NumPy 2 的新功能。如果所有库都装在同一个地方，装了新版旧项目就坏，退回旧版新项目又坏。
+
+**虚拟环境**解决这个问题：它在项目文件夹里建一个独立的小 Python 环境，库装在里面，互不干扰。
+
+<svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="10" y="10" width="580" height="240" rx="10" fill="#f6f6f6" stroke="#1d2a25"/>
+<text x="26" y="36" fill="#1d2a25" font-size="15">你的电脑</text>
+<rect x="26" y="52" width="160" height="70" rx="8" fill="#fff" stroke="#1d2a25"/>
+<text x="106" y="80" text-anchor="middle" fill="#1d2a25">系统里的 Python</text>
+<text x="106" y="102" text-anchor="middle" fill="#1d2a25" font-size="13">尽量不往这里装库</text>
+<rect x="210" y="52" width="170" height="182" rx="8" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/>
+<text x="295" y="78" text-anchor="middle" fill="#3a7bd5">项目 A 文件夹</text>
+<rect x="225" y="92" width="140" height="128" rx="6" fill="#fff" stroke="#3a7bd5"/>
+<text x="295" y="116" text-anchor="middle" fill="#1d2a25">.venv 虚拟环境</text>
+<text x="295" y="146" text-anchor="middle" fill="#1d2a25" font-size="13">numpy 1.26</text>
+<text x="295" y="170" text-anchor="middle" fill="#1d2a25" font-size="13">pandas 2.1</text>
+<text x="295" y="194" text-anchor="middle" fill="#1d2a25" font-size="13">（只给 A 用）</text>
+<rect x="400" y="52" width="170" height="182" rx="8" fill="#eef5f0" stroke="#2f8f5b" stroke-width="2"/>
+<text x="485" y="78" text-anchor="middle" fill="#2f8f5b">项目 B 文件夹</text>
+<rect x="415" y="92" width="140" height="128" rx="6" fill="#fff" stroke="#2f8f5b"/>
+<text x="485" y="116" text-anchor="middle" fill="#1d2a25">.venv 虚拟环境</text>
+<text x="485" y="146" text-anchor="middle" fill="#1d2a25" font-size="13">numpy 2.1</text>
+<text x="485" y="170" text-anchor="middle" fill="#1d2a25" font-size="13">torch 2.5</text>
+<text x="485" y="194" text-anchor="middle" fill="#1d2a25" font-size="13">（只给 B 用）</text>
+<text x="106" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">两个工具箱</text>
+<text x="106" y="180" text-anchor="middle" fill="#1d2a25" font-size="13">版本不同，</text>
+<text x="106" y="200" text-anchor="middle" fill="#1d2a25" font-size="13">互不打架</text>
+</svg>
+
+用法分三步。先在项目文件夹里建环境（`.venv` 是文件夹名，可以自取）：
+
+```bash
+python3 -m venv .venv
+```
+
+再“激活”它。macOS 和 Linux 上：
+
+```bash
+source .venv/bin/activate
+```
+
+Windows 上运行 `.venv\\Scripts\\activate`。激活后，命令行开头会出现 `(.venv)`，这时用的 python 和 pip 都是这个环境里的，`pip install` 装的库也只进这个环境。用完输入 `deactivate` 退出。
+
+还有一个好习惯：把项目用到的库记下来，别人（或换了电脑的你）一条命令就能装齐：
+
+```bash
+pip freeze > requirements.txt
+pip install -r requirements.txt
+```
+
+第一条把当前环境里的库和版本写进文件，第二条按文件安装。
+
+## 两种运行方式：脚本和 Jupyter
+
+**脚本**：把代码存成 `.py` 文件，用 `python3 文件名.py` 从头到尾运行一遍。适合写好后要反复运行的程序，比如每天处理一次数据、训练一个模型。
+
+**Jupyter**：在浏览器里写代码，代码分成一个个“单元格”，每格单独运行（按 Shift + Enter），结果和图表直接显示在格子下方。变量会留在内存里，改了一格不必从头再跑。适合边试边看：探索数据、画图、调试想法。
+
+```bash
+pip install jupyterlab
+jupyter lab
+```
+
+运行后浏览器会打开 Jupyter 的页面，新建一个 Notebook 就能开始写。很多人的习惯是：先在 Jupyter 里试验，想清楚后把代码整理成脚本。
+
+用 VS Code 这类编辑器写代码也很方便，它能直接运行脚本，也能打开 Jupyter 的 `.ipynb` 文件。
+
+## 常见问题
+
+- **提示“找不到 python”**：Windows 安装时没勾选加入 PATH，重装并勾选即可。
+- **装了库却 import 失败**：多半是装进了 A 环境，却在 B 环境里运行。确认命令行前面有 `(.venv)`，或用 `python3 -m pip install 库名` 保证 pip 和 python 是同一套。
+- **Jupyter 里找不到刚装的库**：Jupyter 也要在同一个虚拟环境里安装和启动。
+- 不要把 `.venv` 文件夹拷给别人或传到网上，它和你的电脑绑定；给 `requirements.txt` 就够了。
+
+### 自测
+
+1. 虚拟环境解决的是什么问题？
+2. 激活虚拟环境后，`pip install numpy` 会把 NumPy 装到哪里？
+3. 你要探索一份新数据、边看边画图，用脚本还是 Jupyter 更方便？
+
+答案：1. 不同项目需要同一个库的不同版本时互相冲突的问题；每个项目有自己独立的库。2. 装进这个虚拟环境（项目里的 `.venv` 文件夹），不影响别的项目。3. Jupyter：可以一格一格运行，结果和图就显示在下面。""",
+        "NumPy 数组运算": """## 一次算完一整排
+
+超市收银：三种商品单价 6.5、3.0、12.0 元，分别买了 2、5、1 件。用上一课学的 Python 列表，要写个循环一件件乘再加。NumPy 让你直接写“单价 × 数量”，一整排一起算：
+
+```python
+import numpy as np
+
+prices = np.array([6.5, 3.0, 12.0])
+counts = np.array([2, 5, 1])
+print(prices * counts)          # [13. 15. 12.]
+print((prices * counts).sum())  # 40.0
+print(prices * 0.9)             # 打九折：[ 5.85  2.7  10.8 ]
+```
+
+`np.array` 把列表变成 NumPy 的**数组**。对数组做加减乘除，会**逐个元素**进行，不用写循环，这叫**向量化运算**。
+
+它不只是写起来短。NumPy 的底层是用 C 语言写的，数据在内存里紧密排列，一次处理一大片；同样的计算，往往比 Python 循环快几十到上百倍。神经网络要处理上亿个数，没有这种速度就无法训练。
+
+## 点积和矩阵乘法
+
+前面学过的点积和矩阵乘法，在 NumPy 里各一行。还用电影推荐的例子：
+
+```python
+import numpy as np
+
+u = np.array([5, 1, 0])               # 用户的口味向量
+M = np.array([[0.9, 0.1, 0.0],        # 动作片
+              [0.1, 0.8, 0.3],        # 喜剧片
+              [0.0, 0.2, 0.9]])       # 爱情片
+print(np.dot(M[0], u))   # 第 0 行与 u 的点积：4.6
+print(M @ u)             # 矩阵乘向量：[4.6 1.3 0.2]
+```
+
+`@` 是矩阵乘法的符号，`M[0]` 取出第 0 行。两个用户的口味排成一个矩阵 U，就能一次算出两人对三部电影的分数：
+
+```python
+import numpy as np
+
+M = np.array([[0.9, 0.1, 0.0], [0.1, 0.8, 0.3], [0.0, 0.2, 0.9]])
+U = np.array([[5, 1, 0],
+              [0, 2, 5]])
+print(U @ M.T)
+# [[4.6 1.3 0.2]
+#  [0.2 3.1 4.9]]
+```
+
+`M.T` 是 M 的**转置**：行变成列。第二个用户爱看爱情片，所以第二行里爱情片得分最高（4.9）。
+
+## 形状（shape）
+
+数组的**形状**说明它每一维有多长，用 `.shape` 查看。这是用 NumPy 时最该时刻留意的东西。
+
+<svg viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="n13a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<text x="20" y="26" fill="#1d2a25">一维：形状 (4,)</text>
+<g fill="#e8eef9" stroke="#3a7bd5"><rect x="20" y="38" width="40" height="32"/><rect x="60" y="38" width="40" height="32"/><rect x="100" y="38" width="40" height="32"/><rect x="140" y="38" width="40" height="32"/></g>
+<text x="20" y="112" fill="#1d2a25">二维：形状 (3, 4)，3 行 4 列</text>
+<g fill="#eef5f0" stroke="#2f8f5b">
+<rect x="40" y="128" width="40" height="32"/><rect x="80" y="128" width="40" height="32"/><rect x="120" y="128" width="40" height="32"/><rect x="160" y="128" width="40" height="32"/>
+<rect x="40" y="160" width="40" height="32"/><rect x="80" y="160" width="40" height="32"/><rect x="120" y="160" width="40" height="32"/><rect x="160" y="160" width="40" height="32"/>
+<rect x="40" y="192" width="40" height="32"/><rect x="80" y="192" width="40" height="32"/><rect x="120" y="192" width="40" height="32"/><rect x="160" y="192" width="40" height="32"/></g>
+<line x1="26" y1="130" x2="26" y2="222" stroke="#d0453a" stroke-width="2" marker-end="url(#n13a)"/>
+<text x="208" y="182" fill="#d0453a" font-size="13">axis=0：往下</text>
+<line x1="42" y1="238" x2="198" y2="238" stroke="#d0453a" stroke-width="2" marker-end="url(#n13a)"/>
+<text x="208" y="243" fill="#d0453a" font-size="13">axis=1：往右</text>
+<text x="310" y="40" fill="#1d2a25">矩阵乘法的形状规则</text>
+<rect x="310" y="60" width="54" height="36" fill="#e8eef9" stroke="#3a7bd5"/>
+<text x="337" y="83" text-anchor="middle" fill="#1d2a25">(2, 3)</text>
+<text x="372" y="83" fill="#1d2a25">@</text>
+<rect x="392" y="52" width="54" height="52" fill="#eef5f0" stroke="#2f8f5b"/>
+<text x="419" y="83" text-anchor="middle" fill="#1d2a25">(3, 4)</text>
+<text x="456" y="83" fill="#1d2a25">=</text>
+<rect x="476" y="60" width="72" height="36" fill="#fbf0de" stroke="#d08a1d"/>
+<text x="512" y="83" text-anchor="middle" fill="#1d2a25">(2, 4)</text>
+<text x="310" y="132" fill="#1d2a25" font-size="13">中间两个数（3 和 3）必须相等，</text>
+<text x="310" y="152" fill="#1d2a25" font-size="13">结果取两头：前者的行数、后者的列数</text>
+<text x="310" y="196" fill="#d0453a" font-size="13">(2, 3) @ (4, 3)：中间 3 ≠ 4，报错</text>
+<text x="310" y="236" fill="#1d2a25" font-size="13">逐元素的 + - * / 则要求形状相同</text>
+<text x="310" y="256" fill="#1d2a25" font-size="13">（或能“广播”，见正文）</text>
+</svg>
+
+```python
+import numpy as np
+
+x = np.arange(12)       # 0 到 11 共 12 个数
+print(x.shape)          # (12,)
+X = x.reshape(3, 4)     # 排成 3 行 4 列
+print(X)
+print(X.sum(axis=0))    # 沿行往下加，得每列的和：[12 15 18 21]
+print(X.sum(axis=1))    # 沿列往右加，得每行的和：[ 6 22 38]
+print(X.mean(axis=1))   # 每行的平均：[1.5 5.5 9.5]
+```
+
+`reshape` 改变排列方式，但元素总数必须不变（3 × 4 = 12）。`axis` 指定沿哪一维计算：在 AI 里，数据常排成“每行一个样本、每列一个特征”，`mean(axis=0)` 就是求每个特征的平均。
+
+**广播**：形状不同但“对得上”的数组也能逐元素运算。`prices * 0.9` 里，一个数被自动扩展成和数组一样长；一个 (3, 4) 的矩阵加上一个 (4,) 的向量，会把向量加到每一行上。
+
+## 常见错误
+
+- **`*` 和 `@` 混用**：`*` 是逐元素相乘，`@` 是矩阵乘法，结果完全不同。
+- **形状对不上**：报错信息里有 shapes 字样时，先 `print(a.shape, b.shape)` 看一看，大多数错误一眼可见。
+- **(3,) 和 (3, 1) 不是一回事**：前者是一维向量，后者是 3 行 1 列的二维矩阵，参与运算时结果不同。
+- 忘了 `import numpy as np`，或者在别的虚拟环境里运行，报“找不到 numpy”。
+
+### 自测
+
+1. `np.array([1, 2, 3]) * np.array([4, 5, 6])` 和 `np.array([1, 2, 3]) @ np.array([4, 5, 6])` 各得什么？
+2. 形状为 (5, 3) 的矩阵 @ 形状为 (3, 2) 的矩阵，结果的形状是什么？
+3. 一个形状为 (100, 4) 的数组表示 100 个样本、4 个特征，求每个特征的平均值应写什么？结果形状是什么？
+
+答案：1. 前者逐元素相乘得 `[4 10 18]`；后者是点积，得 32。2. (5, 2)。3. `a.mean(axis=0)`，形状 (4,)。""",
+        "读数据与画图": """## 拿到数据先看一眼
+
+做 AI 之前，先要知道手里的数据是什么样子：有多少行、哪些列、有没有缺失、数值大概在什么范围、两个量之间有没有关系。老手拿到新数据，第一件事往往不是建模，而是**读进来、看一看、画张图**。
+
+这一课用两个库：**pandas** 处理表格，**matplotlib** 画图。没装的话，在虚拟环境里 `pip install pandas matplotlib`。
+
+## 用 pandas 读表格
+
+表格数据最常见的存法是 **CSV 文件**：纯文本，每行一条记录，各列用逗号隔开，第一行是列名。用 Excel 也能打开和另存为 CSV。
+
+下面的例子先造一个小文件（某冷饮店一周的气温和冰淇淋销量），再读进来。平时你会跳过第一步，直接读自己的文件。
+
+```python
+import pandas as pd
+
+# 先造一个小表格存成 CSV 文件；平时这一步换成你手里现成的文件
+pd.DataFrame({
+    'day':   [1, 2, 3, 4, 5, 6, 7],
+    'temp':  [22, 25, 27, 24, 30, 33, 31],
+    'sales': [120, 150, 170, 140, 210, 260, 230],
+}).to_csv('icecream.csv', index=False)
+
+df = pd.read_csv('icecream.csv')
+print(df.head(3))      # 前 3 行
+print(df.shape)        # (7, 3)：7 行 3 列
+print(df.columns)      # 列名
+print(df.describe())   # 每列的个数、平均、标准差、最小、最大……
+```
+
+`read_csv` 读进来的东西叫 **DataFrame**（数据框），就是一张带行号和列名的表。
+
+<svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="130" y="30" width="80" height="28" fill="#eef5f0" stroke="#1d2a25"/><rect x="210" y="30" width="80" height="28" fill="#e8eef9" stroke="#1d2a25"/><rect x="290" y="30" width="80" height="28" fill="#eef5f0" stroke="#1d2a25"/>
+<g fill="#1d2a25" text-anchor="middle"><text x="170" y="49">day</text><text x="250" y="49">temp</text><text x="330" y="49">sales</text></g>
+<rect x="210" y="58" width="80" height="196" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/>
+<rect x="90" y="170" width="280" height="84" fill="#fbf0de" fill-opacity="0.6" stroke="#d08a1d" stroke-width="2"/>
+<g fill="none" stroke="#1d2a25" stroke-width="0.6"><rect x="130" y="58" width="240" height="196"/><line x1="210" y1="58" x2="210" y2="254"/><line x1="290" y1="58" x2="290" y2="254"/></g>
+<g fill="#1d2a25" font-size="13" text-anchor="middle">
+<text x="110" y="77" fill="#3a7bd5">0</text><text x="170" y="77">1</text><text x="250" y="77">22</text><text x="330" y="77">120</text>
+<text x="110" y="105" fill="#3a7bd5">1</text><text x="170" y="105">2</text><text x="250" y="105">25</text><text x="330" y="105">150</text>
+<text x="110" y="133" fill="#3a7bd5">2</text><text x="170" y="133">3</text><text x="250" y="133">27</text><text x="330" y="133">170</text>
+<text x="110" y="161" fill="#3a7bd5">3</text><text x="170" y="161">4</text><text x="250" y="161">24</text><text x="330" y="161">140</text>
+<text x="110" y="189" fill="#3a7bd5">4</text><text x="170" y="189">5</text><text x="250" y="189">30</text><text x="330" y="189">210</text>
+<text x="110" y="217" fill="#3a7bd5">5</text><text x="170" y="217">6</text><text x="250" y="217">33</text><text x="330" y="217">260</text>
+<text x="110" y="245" fill="#3a7bd5">6</text><text x="170" y="245">7</text><text x="250" y="245">31</text><text x="330" y="245">230</text></g>
+<text x="40" y="22" fill="#3a7bd5" font-size="13">行号（索引）</text>
+<text x="230" y="20" fill="#1d2a25" font-size="13">列名</text>
+<text x="390" y="90" fill="#3a7bd5" font-size="13">蓝框：df['temp']</text>
+<text x="390" y="110" fill="#3a7bd5" font-size="13">取出一整列</text>
+<text x="390" y="200" fill="#d08a1d" font-size="13">橙框：df[df['temp'] &gt;= 30]</text>
+<text x="390" y="220" fill="#d08a1d" font-size="13">筛出满足条件的行</text>
+</svg>
+
+## 取列、筛选、统计
+
+```python
+import pandas as pd
+
+df = pd.read_csv('icecream.csv')   # 用上一段代码造出的文件
+print(df['temp'].mean())           # 气温的平均值，约 27.43
+hot = df[df['temp'] >= 30]         # 只留下气温不低于 30 度的行
+print(hot)
+print(len(hot), hot['sales'].mean())   # 3 天，平均销量约 233.3
+```
+
+- `df['temp']` 取出一列，可以接着求 `.mean()`（平均）、`.max()`、`.min()`、`.sum()`。
+- `df['temp'] >= 30` 对每一行判断真假，放进 `df[...]` 里就只留下“真”的那些行。
+- 真实数据常有空格子，`df.isna().sum()` 能数出每列缺了多少个。
+
+## 用 matplotlib 画图
+
+两种最常用的图：
+
+- **折线图**：横轴通常是时间，看一个量怎样随时间变化。
+- **散点图**：每个点是一条记录，横纵轴是两个量，看它们之间有没有关系。
+
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv('icecream.csv')
+
+plt.plot(df['day'], df['temp'], marker='o')    # 折线图：随时间的变化
+plt.xlabel('day')
+plt.ylabel('temperature (C)')
+plt.title('Temperature this week')
+plt.savefig('line.png')                         # 存成图片文件
+plt.show()                                      # 在窗口里显示
+
+plt.figure()                                    # 新开一张图
+plt.scatter(df['temp'], df['sales'])            # 散点图：两个量的关系
+plt.xlabel('temperature (C)')
+plt.ylabel('ice cream sold')
+plt.savefig('scatter.png')
+plt.show()
+```
+
+折线图上能看到第 4 天降温、第 6 天最热；散点图上，七个点大致排成一条向右上方的斜线：气温越高，卖得越多。这种“看起来像一条直线”的关系，正是学习线性回归时要用数学去刻画的。
+
+在 Jupyter 里运行时，图会直接显示在单元格下面；用脚本运行时，`plt.show()` 会弹出窗口，关掉窗口程序才继续。
+
+## 常见错误
+
+- **文件找不到**（FileNotFoundError）：文件不在程序运行的那个文件夹里。把文件放到同一个文件夹，或写出完整路径。
+- **中文变成方框**：matplotlib 默认字体没有中文。可以像上面一样用英文标签；要用中文，Windows 上先加一行 `plt.rcParams['font.sans-serif'] = ['SimHei']`。
+- **列名打错**：`df['Temp']` 和 `df['temp']` 不同，会报 KeyError。先 `print(df.columns)` 核对。
+- 该用散点图时用了折线图：两个量之间的关系，点和点之间并没有先后顺序，连成线会误导。
+
+### 自测
+
+1. `df.shape` 输出 `(500, 8)`，表示什么？
+2. 怎样筛出 `sales` 大于 200 的行？
+3. 想看“身高和体重有没有关系”，用折线图还是散点图？
+
+答案：1. 500 行（条记录）、8 列。2. `df[df['sales'] > 200]`。3. 散点图：每个人是一个点，看点的分布有没有趋势。""",
+        "线性回归": """## 从散点里画出一条线
+
+上一课的散点图里，气温越高冰淇淋卖得越多，点大致排成一条斜线。如果能找到这条线，就能回答“明天 28 度，大概能卖多少”。这就是**线性回归**：用一条直线去拟合数据，再用它来预测。它是最简单的机器学习模型，后面的神经网络都是它的扩展。
+
+这一课用租房的例子：某小区五套房子的面积和月租。
+
+- 面积 x（平方米）：30、45、60、75、90
+- 月租 y（元）：2100、2800、3500、4100、4900
+
+## 预测公式和损失
+
+**预测公式**就是前面学过的直线：
+
+`预测值 = w*x + b`
+
+w 的单位是元/平方米，表示面积每多 1 平方米，月租多多少；b 的单位是元。
+
+**损失**用均方误差：每套房子的（预测值 - 真实值）平方，再求平均。
+
+`MSE = 各点 (w*x + b - y)^2 的平均`
+
+所谓“拟合得最好”，就是**找出让 MSE 最小的 w 和 b**。不同的 w、b 画出不同的线，MSE 也不同：
+
+<svg viewBox="0 0 600 290" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="r15a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<line x1="70" y1="255" x2="460" y2="255" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#r15a)"/>
+<line x1="70" y1="255" x2="70" y2="15" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#r15a)"/>
+<g stroke="#e3e3e3"><line x1="70" y1="237" x2="450" y2="237"/><line x1="70" y1="172" x2="450" y2="172"/><line x1="70" y1="107" x2="450" y2="107"/><line x1="70" y1="42" x2="450" y2="42"/></g>
+<g fill="#1d2a25" font-size="13" text-anchor="end"><text x="64" y="241">2000</text><text x="64" y="176">3000</text><text x="64" y="111">4000</text><text x="64" y="46">5000</text></g>
+<g fill="#1d2a25" font-size="13" text-anchor="middle"><text x="120" y="272">30</text><text x="195" y="272">45</text><text x="270" y="272">60</text><text x="345" y="272">75</text><text x="420" y="272">90</text></g>
+<text x="465" y="272" fill="#1d2a25" font-size="13">面积</text>
+<text x="76" y="20" fill="#1d2a25" font-size="13">月租（元）</text>
+<line x1="95" y1="245" x2="445" y2="36" stroke="#2f8f5b" stroke-width="2.5"/>
+<line x1="95" y1="237" x2="445" y2="55" stroke="#d08a1d" stroke-width="2" stroke-dasharray="7,5"/>
+<line x1="95" y1="221" x2="445" y2="84" stroke="#d0453a" stroke-width="2" stroke-dasharray="3,4"/>
+<g fill="#1d2a25"><circle cx="120" cy="230" r="5"/><circle cx="195" cy="185" r="5"/><circle cx="270" cy="140" r="5"/><circle cx="345" cy="100" r="5"/><circle cx="420" cy="48" r="5"/></g>
+<text x="475" y="60" fill="#2f8f5b" font-size="13">实线 w=46，b=720</text>
+<text x="475" y="78" fill="#2f8f5b" font-size="13">MSE = 1400</text>
+<text x="475" y="118" fill="#d08a1d" font-size="13">虚线 w=40，b=1000</text>
+<text x="475" y="136" fill="#d08a1d" font-size="13">MSE = 24000</text>
+<text x="475" y="176" fill="#d0453a" font-size="13">点线 w=30，b=1500</text>
+<text x="475" y="194" fill="#d0453a" font-size="13">MSE = 149000</text>
+<text x="475" y="234" fill="#1d2a25" font-size="13">MSE 最小的</text>
+<text x="475" y="252" fill="#1d2a25" font-size="13">那条最好</text>
+</svg>
+
+## 怎样找到最好的 w 和 b
+
+对直线这种简单情形，数学上可以直接解出答案（叫**最小二乘法**）：
+
+- `w = Σ(x - x平均)*(y - y平均) ÷ Σ(x - x平均)^2`
+- `b = y平均 - w*x平均`
+
+Σ 读作“西格玛”，表示把每个数据点算出的值加起来。直观理解：w 衡量 x 和 y 是否“同涨同落”，b 保证直线穿过数据的中心点（x平均, y平均）。
+
+## 用 NumPy 实现
+
+```python
+import numpy as np
+
+x = np.array([30, 45, 60, 75, 90])            # 面积，平方米
+y = np.array([2100, 2800, 3500, 4100, 4900])  # 月租，元
+
+# 1. 用最小二乘公式求 w 和 b
+xm, ym = x.mean(), y.mean()
+w = ((x - xm) * (y - ym)).sum() / ((x - xm) ** 2).sum()
+b = ym - w * xm
+print(w, b)                  # 46.0 720.0
+
+# 2. 计算预测值和均方误差
+pred = w * x + b
+print(pred)                  # [2100. 2790. 3480. 4170. 4860.]
+print(((pred - y) ** 2).mean())   # 1400.0
+
+# 3. 预测一套 50 平方米的房子
+print(w * 50 + b)            # 3020.0
+
+# 4. NumPy 自带的拟合函数，结果相同
+print(np.polyfit(x, y, 1))   # [ 46. 720.]
+```
+
+结果：`月租 ≈ 46 × 面积 + 720`。每多 1 平方米，月租约多 46 元；50 平方米的房子预计 3020 元。MSE 为 1400 元²，开平方约 37 元，即预测平均偏差几十元。
+
+注意，这条直线并不经过每一个点（45 平方米的房子实际 2800，预测 2790），它让**总的误差平方最小**。
+
+## 不止一个输入
+
+现实中月租还和楼层、离地铁多远有关。线性回归可以有多个输入：
+
+`预测值 = w1*x1 + w2*x2 + w3*x3 + b`
+
+前面学过，这正是一个点积 `w·x + b`。把所有样本排成矩阵 X（每行一套房、每列一个特征），所有预测就是一次矩阵乘法 `X @ w + b`。NumPy 的 `np.linalg.lstsq` 能直接求出多个输入时的最小二乘解。
+
+## 常见错误
+
+- **拿模型外推太远**：数据里的面积在 30 到 90 之间，用它预测 500 平方米的别墅就不可靠，真实关系未必一直是直线。
+- **以为拟合了就有因果**：冰淇淋销量和溺水人数可能同时随气温上升，二者有关联，却不是谁导致了谁。
+- **只看 w 不看单位**：w = 46 的含义是“每平方米 46 元”，换成以平方英尺为单位，w 就变了。
+
+### 自测
+
+1. 用上面的模型，面积 70 平方米的房子预测月租是多少？
+2. 为什么损失要把误差平方后再平均，而不是直接相加？
+3. 数据点 (1, 3)、(2, 5)、(3, 7)，最好的直线是什么？MSE 是多少？
+
+答案：1. 46 × 70 + 720 = 3940 元。2. 正负误差会互相抵消，平方后都为正，而且大误差受到更重的惩罚。3. 三点恰好在 `y = 2*x + 1` 上，MSE 为 0。""",
     },
 }

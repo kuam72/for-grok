@@ -1017,9 +1017,9 @@ function speaking(){return window.FanyiNative&&FanyiNative.speaking?FanyiNative.
 /* a reply may contain a diagram as inline SVG; showing it as an image means nothing inside it can run */
 /* A model's reply often comes with headings, lists, bold, tables and code written in Markdown. They are shown as what
    they mean, built from text only: nothing in a reply is ever treated as HTML. */
-function mdInline(box,s){const re=/\*\*([^*\n]+)\*\*|`([^`\n]+)`/g;let last=0,m;
+function mdInline(box,s){const re=/\*\*((?:`[^`\n]+`|[^*\n]|\*(?!\*))+?)\*\*|`([^`\n]+)`/g;let last=0,m;   /* bold may hold code, and code may hold a * */
   while((m=re.exec(s))){if(m.index>last)box.append(s.slice(last,m.index));
-    const e=document.createElement(m[1]?"strong":"code");if(!m[1])e.className="ic";e.textContent=m[1]||m[2];box.append(e);last=re.lastIndex}
+    if(m[1]){const e=document.createElement("strong");mdInline(e,m[1]);box.append(e)}else{const e=document.createElement("code");e.className="ic";e.textContent=m[2];box.append(e)}last=re.lastIndex}
   if(last<s.length)box.append(s.slice(last))}
 function mdInto(el,text){const L=text.replace(/\r/g,"").split("\n");let i=0,para=null,list=null,m;const cells=r=>r.trim().replace(/^\||\|$/g,"").split("|").map(x=>x.trim());
   const block=(tag,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;el.append(e);para=list=null;return e};
