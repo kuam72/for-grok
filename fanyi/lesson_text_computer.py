@@ -3707,5 +3707,712 @@ t.join()     # 等它结束
 3. 上下文切换时，操作系统必须保存当前进程的什么？
 
 答案：1. 三个进程，各有自己的内存，互不共享。2. PC、寄存器和栈。3. PC 和全部寄存器的值（包括栈指针），以便以后从断点继续执行。""",
+        "调度": """## 一位老师，一群学生
+
+自习课上只有一位老师，却有二十个学生要问问题。老师可以按举手先后，一个一个从头讲到尾；也可以每人先讲两分钟，没讲完的回去排队；碰到明天就要考试的学生，还可以让他先问。
+
+操作系统面对的是同样的问题：就绪的进程（和线程）很多，核心只有几个。决定“下一个让谁运行、运行多久”的那部分操作系统叫**调度器**，它用的规则叫**调度算法**。好的调度要兼顾几个目标：总的活干得多、你点一下鼠标马上有反应、每个进程都能分到时间、有截止时间的任务（如播放声音）不误时。
+
+衡量一个任务等了多久，常用**周转时间**：从任务到达到它完成，一共经过的时间。
+
+## 先来先服务
+
+最简单的规则：谁先来谁先运行，一直运行到结束。问题是**短任务被长任务堵住**。三个任务同时到达，A 需要 24 毫秒，B、C 各需要 3 毫秒：
+
+- 按 A、B、C 的顺序：完成时刻是 24、27、30，平均周转时间 `(24 + 27 + 30) ÷ 3 = 27` 毫秒；
+- 若让短的先做，按 B、C、A：完成时刻 3、6、30，平均只有 13 毫秒。
+
+可见“短的先做”平均等待最短，但调度器事先往往不知道一个任务要运行多久。
+
+## 时间片轮转
+
+**时间片轮转**规定一个时间片 q，比如 4 毫秒：
+
+1. 就绪的进程排成一队，队头的进程最多运行 q；
+2. 时间片用完还没做完，就回到队尾重新排；做完了或阻塞了，就离开队伍；
+3. 轮到下一个。
+
+同样三个任务，q = 4 毫秒：A 先运行 4 毫秒回去排队；B 运行 3 毫秒完成（第 7 毫秒）；C 运行 3 毫秒完成（第 10 毫秒）；最后 A 独自运行到第 30 毫秒。平均周转时间 `(30 + 7 + 10) ÷ 3 ≈ 15.7` 毫秒，短任务不再被长任务堵住。
+
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="100" y="54" text-anchor="end" font-size="13" font-weight="bold" fill="#1d2a25">先来先服务</text>
+<rect x="110" y="30" width="384" height="36" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="302" y="54" text-anchor="middle" font-weight="bold" fill="#1d2a25">A</text>
+<rect x="494" y="30" width="48" height="36" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="518" y="54" text-anchor="middle" font-weight="bold" fill="#1d2a25">B</text>
+<rect x="542" y="30" width="48" height="36" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="566" y="54" text-anchor="middle" font-weight="bold" fill="#1d2a25">C</text>
+<text x="100" y="144" text-anchor="end" font-size="13" font-weight="bold" fill="#1d2a25">轮转 q=4</text>
+<rect x="110" y="120" width="64" height="36" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="142" y="144" text-anchor="middle" font-weight="bold" fill="#1d2a25">A</text>
+<rect x="174" y="120" width="48" height="36" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="198" y="144" text-anchor="middle" font-weight="bold" fill="#1d2a25">B</text>
+<rect x="222" y="120" width="48" height="36" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="246" y="144" text-anchor="middle" font-weight="bold" fill="#1d2a25">C</text>
+<rect x="270" y="120" width="320" height="36" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="144" text-anchor="middle" font-weight="bold" fill="#1d2a25">A</text>
+<line x1="110" y1="66" x2="110" y2="72" stroke="#1d2a25"/>
+<text x="110" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<line x1="110" y1="156" x2="110" y2="162" stroke="#1d2a25"/>
+<text x="110" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<line x1="174" y1="156" x2="174" y2="162" stroke="#1d2a25"/>
+<text x="174" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">4</text>
+<line x1="222" y1="156" x2="222" y2="162" stroke="#1d2a25"/>
+<text x="222" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">7</text>
+<line x1="270" y1="156" x2="270" y2="162" stroke="#1d2a25"/>
+<text x="270" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">10</text>
+<line x1="494" y1="66" x2="494" y2="72" stroke="#1d2a25"/>
+<text x="494" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">24</text>
+<line x1="542" y1="66" x2="542" y2="72" stroke="#1d2a25"/>
+<text x="542" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">27</text>
+<line x1="590" y1="66" x2="590" y2="72" stroke="#1d2a25"/>
+<text x="590" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">30</text>
+<line x1="590" y1="156" x2="590" y2="162" stroke="#1d2a25"/>
+<text x="590" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">30</text>
+<text x="590" y="102" text-anchor="end" font-size="13" fill="#d0453a">平均周转 27 毫秒</text>
+<text x="590" y="192" text-anchor="end" font-size="13" fill="#2f8f5b">平均周转约 15.7 毫秒</text>
+<text x="320" y="228" text-anchor="middle" font-size="13" fill="#1d2a25">单位：毫秒。轮转让短任务 B、C 不必等 A 做完</text>
+<text x="320" y="250" text-anchor="middle" font-size="12" fill="#5a6660">A 后面那段其实也是一片片时间片，只是没有别人可轮</text>
+</svg>
+
+轮转最大的好处是**响应快**：有 n 个进程时，每个进程最多等 `(n - 1) × q` 就能轮到。
+
+时间片该多长？
+
+- **太长**：退化成先来先服务，按键后要等很久才有反应；
+- **太短**：上下文切换的开销占比变大。若切换一次要 10 微秒，时间片 0.1 毫秒时，约 `10 ÷ 110 ≈ 9%` 的时间浪费在切换上；时间片 10 毫秒时只有约 0.1%。
+
+实际系统的时间片一般在 1 到 10 毫秒之间，并且会动态调整。
+
+## 优先级
+
+进程的轻重缓急不同：播放音乐的进程晚几毫秒就会卡顿，界面要立刻响应点击，而后台备份晚一点没关系。于是给每个进程一个**优先级**：调度器总是先运行优先级最高的就绪进程，同一级里再轮转。
+
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c25k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker><marker id="c25g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f5b"/></marker></defs>
+<text x="42" y="56" font-size="13" font-weight="bold" fill="#1d2a25">高优先级</text>
+<rect x="110" y="30" width="330" height="40" rx="5" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="120" y="36" width="95" height="28" rx="4" fill="#fbe9e6" stroke="#1d2a25"/>
+<text x="167" y="55" text-anchor="middle" font-size="12" fill="#1d2a25">播放音乐</text>
+<rect x="225" y="36" width="95" height="28" rx="4" fill="#fbe9e6" stroke="#1d2a25"/>
+<text x="272" y="55" text-anchor="middle" font-size="12" fill="#1d2a25">界面响应</text>
+<line x1="440" y1="50" x2="500" y2="50" stroke="#1d2a25" stroke-width="2.5" stroke-dasharray="0" marker-end="url(#c25k)"/>
+<text x="42" y="114" font-size="13" font-weight="bold" fill="#1d2a25">中优先级</text>
+<rect x="110" y="88" width="330" height="40" rx="5" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="120" y="94" width="95" height="28" rx="4" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="167" y="113" text-anchor="middle" font-size="12" fill="#1d2a25">浏览器</text>
+<rect x="225" y="94" width="95" height="28" rx="4" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="272" y="113" text-anchor="middle" font-size="12" fill="#1d2a25">编辑器</text>
+<line x1="440" y1="108" x2="500" y2="64" stroke="#1d2a25" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#c25k)"/>
+<text x="42" y="172" font-size="13" font-weight="bold" fill="#1d2a25">低优先级</text>
+<rect x="110" y="146" width="330" height="40" rx="5" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="120" y="152" width="95" height="28" rx="4" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="167" y="171" text-anchor="middle" font-size="12" fill="#1d2a25">后台备份</text>
+<line x1="440" y1="166" x2="500" y2="64" stroke="#1d2a25" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#c25k)"/>
+<rect x="502" y="40" width="100" height="48" rx="6" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<text x="552" y="69" text-anchor="middle" font-weight="bold" fill="#1d2a25">核心</text>
+<text x="552" y="112" text-anchor="middle" font-size="12" fill="#1d2a25">先从最高的</text>
+<text x="552" y="128" text-anchor="middle" font-size="12" fill="#1d2a25">非空队列里取</text>
+<path d="M38,182 C8,182 8,48 38,48" fill="none" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c25g)"/>
+<text x="30" y="212" font-size="13" fill="#2f8f5b">老化：等太久的进程往上升，避免“饿死”</text>
+</svg>
+
+只按优先级会出现**饿死**：高优先级的进程源源不断，低优先级的永远轮不上。办法是“等得越久，优先级越高”，叫**老化**。
+
+很多系统的优先级是动态的：经常因为等键盘、等网络而主动让出核心的进程，多半是交互程序，就提高它的优先级；总是用满时间片的计算型进程，就适当降低。Linux 的调度器记录每个进程已经用了多少处理器时间，总是挑“用得最少”的那个运行，优先级高的进程，记账时按较慢的速度累加。用 `nice` 命令可以调整一个进程的优先级。
+
+## 为什么看起来所有程序在同时运行
+
+人的感觉很迟钝：屏幕每秒刷新 60 次，一帧约 16.7 毫秒，几十毫秒以内的停顿根本察觉不到。如果十个程序每个分到 2 毫秒，每个程序每 20 毫秒就能运行一次，在你看来它们都在一刻不停地运行。
+
+再说，大多数进程大多数时间都处于阻塞状态，在等你按键、等网络数据，真正抢着用处理器的并不多。加上多核心，确实有几个程序是真正同时在跑的。轮流着跑叫**并发**，真正同时跑叫**并行**，一台多核电脑两者都有。
+
+## 常见错误
+
+- 以为轮转能让所有任务更快完成：它让响应更快、更公平，但总时间因为切换反而略长。
+- 以为时间片越短越好：切换开销会吃掉越来越多的时间。
+- 以为高优先级的进程会一直独占处理器：它一阻塞，或时间片用完，别的进程就有机会。
+
+### 自测
+
+1. 三个任务同时到达：A 8 毫秒、B 2 毫秒、C 4 毫秒，按 A、B、C 先来先服务，平均周转时间是多少？
+2. 同样的任务用时间片 2 毫秒轮转（顺序 A、B、C），各在何时完成？
+3. 切换一次要 5 微秒，时间片 1 毫秒，切换开销约占多少？
+
+答案：1. 完成于 8、10、14 毫秒，平均 `32 ÷ 3 ≈ 10.7` 毫秒。2. B 在 4 毫秒、C 在 10 毫秒、A 在 14 毫秒完成，平均约 9.3 毫秒。3. `5 ÷ (1000 + 5) ≈ 0.5%`。""",
+        "虚拟内存": """## 每位客人都以为自己住在 1 号房
+
+一家酒店给每位客人的房卡上都印着“1 号房”。客人刷卡时，前台的系统悄悄把“这位客人的 1 号”换成真实的房间，张三的 1 号是 305，李四的 1 号是 712。客人们互不知道对方住哪，也进不了别人的房间。
+
+进程使用内存也是这样。在一台 64 位电脑上打开两个程序，打印它们各自某个变量的地址，可能都是 `0x55d0c4a2b010`，存的却是不同的数据：**每个进程都以为自己独占了一整片从 0 开始的内存**。
+
+## 虚拟地址和物理地址
+
+程序里用的地址都是**虚拟地址**。处理器每次访问内存，都由内部的**内存管理单元**（MMU）把虚拟地址翻译成内存条上真实的**物理地址**，翻译用的表由操作系统为每个进程分别准备。
+
+这样做的好处：
+
+- **隔离**：一个进程的表里根本没有别人的内存，想访问也没有地址可用；
+- **简单**：每个程序都可以假定自己从同样的地址开始，编译、链接时不必管别的程序；
+- **灵活**：程序看到的是连续的一大片，实际上可以零散地放在物理内存各处，甚至暂时放在硬盘上。
+
+## 分页和页表
+
+逐个字节地记录对应关系，表会比内存还大。办法是把内存切成固定大小的块，叫**页**，通常 4 KiB（`2^12` 字节）。虚拟地址分成两段：
+
+- **页号**：高位，指出在哪一页；
+- **页内偏移**：低 12 位，指出在页里的第几个字节，翻译时**原样保留**。
+
+每个进程有一张**页表**，第 i 项记录“虚拟页 i 放在物理内存的哪个**页框**”，外加几个标志位：这一页在不在内存里、能否写、能否当指令执行、用户程序能不能碰、最近是否被访问过、是否被改过。
+
+例：页大小 4 KiB，虚拟地址 `0x12345` 的页号是 `0x12`，偏移是 `0x345`。页表说虚拟页 `0x12` 在页框 `0x7A`，物理地址就是 `0x7A345`。
+
+<svg viewBox="0 0 640 268" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c26k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="40" y="30" font-weight="bold" fill="#1d2a25">虚拟地址 0x12345</text>
+<rect x="40" y="42" width="150" height="40" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="115" y="67" text-anchor="middle" fill="#1d2a25">页号 0x12</text>
+<rect x="190" y="42" width="150" height="40" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<text x="265" y="67" text-anchor="middle" fill="#1d2a25">偏移 0x345</text>
+<text x="420" y="30" font-size="13" font-weight="bold" fill="#1d2a25">页表（每个进程一张）</text>
+<rect x="420" y="42" width="80" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<text x="460" y="61" text-anchor="middle" font-size="13" fill="#1d2a25">…</text>
+<rect x="500" y="42" width="110" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<text x="555" y="61" text-anchor="middle" font-size="13" fill="#1d2a25">…</text>
+<rect x="420" y="70" width="80" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<text x="460" y="89" text-anchor="middle" font-size="13" fill="#1d2a25">0x11</text>
+<rect x="500" y="70" width="110" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<text x="555" y="89" text-anchor="middle" font-size="13" fill="#1d2a25">0x3C</text>
+<rect x="420" y="98" width="80" height="28" fill="#fff6d8" stroke="#1d2a25"/>
+<text x="460" y="117" text-anchor="middle" font-size="13" fill="#1d2a25">0x12</text>
+<rect x="500" y="98" width="110" height="28" fill="#fff6d8" stroke="#1d2a25"/>
+<text x="555" y="117" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">0x7A</text>
+<rect x="420" y="126" width="80" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<text x="460" y="145" text-anchor="middle" font-size="13" fill="#1d2a25">0x13</text>
+<rect x="500" y="126" width="110" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<text x="555" y="145" text-anchor="middle" font-size="13" fill="#1d2a25">不在内存</text>
+<rect x="420" y="154" width="80" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<text x="460" y="173" text-anchor="middle" font-size="13" fill="#1d2a25">…</text>
+<rect x="500" y="154" width="110" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<text x="555" y="173" text-anchor="middle" font-size="13" fill="#1d2a25">…</text>
+<polyline points="115,82 115,110 418,110" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c26k)"/>
+<text x="250" y="104" text-anchor="middle" font-size="13" fill="#1d2a25">查表</text>
+<polyline points="610,112 628,112 628,232 115,232 115,218" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c26k)"/>
+<line x1="265" y1="82" x2="265" y2="174" stroke="#2f8f5b" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#c26k)"/>
+<text x="275" y="140" font-size="13" fill="#2f8f5b">偏移原样照抄</text>
+<text x="40" y="166" font-weight="bold" fill="#1d2a25">物理地址 0x7A345</text>
+<rect x="40" y="176" width="150" height="40" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="115" y="201" text-anchor="middle" fill="#1d2a25">页框 0x7A</text>
+<rect x="190" y="176" width="150" height="40" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<text x="265" y="201" text-anchor="middle" fill="#1d2a25">偏移 0x345</text>
+<text x="320" y="258" text-anchor="middle" font-size="13" fill="#1d2a25">页大小 4 KiB：低 12 位（3 个十六进制位）是偏移</text>
+</svg>
+
+64 位的地址空间极大，一张平铺的页表放不下，所以页表做成好几层的树，只为真正用到的区域建表。每次访问内存都要先查页表，太慢，处理器里还有一个专门缓存最近翻译结果的小表，叫 **TLB**，绝大多数翻译在这里一步完成。
+
+上下文切换时，操作系统只要把处理器里“当前页表在哪”的寄存器换成新进程的，整个内存视图就跟着换了。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c26a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a7bd5"/></marker><marker id="c26o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1d"/></marker><marker id="c26r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<text x="75" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">进程 A 的虚拟内存</text>
+<rect x="20" y="36" width="110" height="30" fill="#eeeeee" stroke="#1d2a25"/>
+<text x="75" y="56" text-anchor="middle" font-size="12" fill="#1d2a25">页 0（不映射）</text>
+<rect x="20" y="66" width="110" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="75" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">页 1 代码</text>
+<rect x="20" y="96" width="110" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="75" y="116" text-anchor="middle" font-size="12" fill="#1d2a25">页 2 数据</text>
+<rect x="20" y="126" width="110" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="75" y="146" text-anchor="middle" font-size="12" fill="#1d2a25">页 3 堆</text>
+<rect x="20" y="156" width="110" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="75" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">页 4 栈</text>
+<text x="560" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">进程 B 的虚拟内存</text>
+<rect x="500" y="36" width="120" height="30" fill="#eeeeee" stroke="#1d2a25"/>
+<text x="560" y="56" text-anchor="middle" font-size="12" fill="#1d2a25">页 0（不映射）</text>
+<rect x="500" y="66" width="120" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="560" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">页 1 代码</text>
+<rect x="500" y="96" width="120" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="560" y="116" text-anchor="middle" font-size="12" fill="#1d2a25">页 2 数据</text>
+<rect x="500" y="126" width="120" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="560" y="146" text-anchor="middle" font-size="12" fill="#1d2a25">页 3 堆</text>
+<rect x="500" y="156" width="120" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="560" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">页 4 栈</text>
+<text x="330" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">物理内存（页框）</text>
+<rect x="260" y="36" width="140" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="330" y="56" text-anchor="middle" font-size="12" fill="#1d2a25">框 0：A 页 2</text>
+<rect x="260" y="66" width="140" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="330" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">框 1：B 页 1</text>
+<rect x="260" y="96" width="140" height="30" fill="#ffffff" stroke="#1d2a25"/>
+<text x="330" y="116" text-anchor="middle" font-size="12" fill="#1d2a25">框 2：空闲</text>
+<rect x="260" y="126" width="140" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="330" y="146" text-anchor="middle" font-size="12" fill="#1d2a25">框 3：A 页 1</text>
+<rect x="260" y="156" width="140" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="330" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">框 4：B 页 4</text>
+<rect x="260" y="186" width="140" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="330" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">框 5：A 页 4</text>
+<rect x="260" y="216" width="140" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="330" y="236" text-anchor="middle" font-size="12" fill="#1d2a25">框 6：B 页 2</text>
+<rect x="260" y="246" width="140" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="330" y="266" text-anchor="middle" font-size="12" fill="#1d2a25">框 7：A 页 3</text>
+<line x1="130" y1="81" x2="258" y2="141" stroke="#3a7bd5" stroke-width="1.5" marker-end="url(#c26a)"/>
+<line x1="130" y1="111" x2="258" y2="51" stroke="#3a7bd5" stroke-width="1.5" marker-end="url(#c26a)"/>
+<line x1="130" y1="141" x2="258" y2="261" stroke="#3a7bd5" stroke-width="1.5" marker-end="url(#c26a)"/>
+<line x1="130" y1="171" x2="258" y2="201" stroke="#3a7bd5" stroke-width="1.5" marker-end="url(#c26a)"/>
+<line x1="500" y1="81" x2="402" y2="81" stroke="#d08a1d" stroke-width="1.5" marker-end="url(#c26o)"/>
+<line x1="500" y1="111" x2="402" y2="231" stroke="#d08a1d" stroke-width="1.5" marker-end="url(#c26o)"/>
+<line x1="500" y1="171" x2="402" y2="171" stroke="#d08a1d" stroke-width="1.5" marker-end="url(#c26o)"/>
+<rect x="430" y="230" width="160" height="44" rx="6" fill="#eeeeee" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="510" y="257" text-anchor="middle" font-size="12" fill="#1d2a25">硬盘交换区：B 页 3</text>
+<polyline points="620,141 632,141 632,252 592,252" fill="none" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#c26r)"/>
+<text x="20" y="300" font-size="13" fill="#1d2a25">两个进程都有“页 1”“页 2”，却映射到不同的页框；B 的页 3 暂时被换到了硬盘上</text>
+<text x="20" y="322" font-size="13" fill="#5a6660">页 0 谁都不映射：访问空指针立刻缺页，被当作非法访问</text>
+</svg>
+
+## 缺页
+
+如果页表项标着“这一页不在内存里”，处理器就产生一个**缺页异常**，跳进操作系统处理。缺页不一定是错误，分几种情况：
+
+- **还没装进来**：程序启动时，操作系统并不把整个程序读进内存，而是等某一页第一次被用到时才去硬盘读；`malloc` 了一大块内存，也是第一次写入某页时才真正分配页框。操作系统找一个空闲页框，填好内容，更新页表，再让那条指令重新执行，程序完全感觉不到。
+- **被换出到硬盘了**：从硬盘读回来，同样处理（见下）。
+- **非法访问**：地址不属于这个进程的任何区域（比如访问空指针，第 0 页从不映射），或者往只读的页里写。操作系统就终止这个进程，也就是常见的“段错误”。
+
+## 内存不够时发生什么
+
+所有进程要的内存加起来超过了物理内存：
+
+1. 操作系统挑一些**最近很少用**的页，如果它们被改过，先写到硬盘上的**交换区**，然后把页表项标成“不在内存”，腾出页框给急需的进程；
+2. 以后谁再访问这些页，就会缺页，再从硬盘读回来，同时可能把别的页换出去。
+
+硬盘比内存慢上千倍，偶尔换一下还好；如果几个进程经常要用的页加起来远超内存，就会不停地换进换出，硬盘灯狂闪，机器几乎卡死，这叫**抖动**。再不够，Linux 会挑一个占内存最多的进程直接杀掉；手机系统会关掉后台应用，这就是切回某个应用时它要重新加载的原因。
+
+## 常见错误
+
+- 以为虚拟内存就是“把硬盘当内存用”：交换只是它的一个用途，地址翻译和隔离才是核心。
+- 以为两个进程里相同的地址指向同一块内存：它们是各自的虚拟地址，通常对应不同的物理页框。
+- 以为缺页就是出错：大多数缺页是正常的按需装入。
+
+### 自测
+
+1. 页大小 4 KiB，虚拟地址 `0x5ABC` 的页号和偏移各是多少？
+2. 若虚拟页 5 映射到页框 `0x21`，物理地址是多少？
+3. 访问空指针为什么会导致程序被终止？
+
+答案：1. 页号 `0x5`，偏移 `0xABC`。2. `0x21ABC`。3. 第 0 页从不映射，访问它触发缺页，操作系统发现这是非法地址，就终止进程。""",
+        "文件系统": """## 仓库、货架和登记簿
+
+设想一座巨大的仓库，货架格子大小一样，每格有编号。一本厚书要拆成一页页放进空格子里，未必挨在一起；另有一本登记簿，写着“《某某》放在第 17、18、902 格”。找书时先查登记簿，再去对应的格子取。
+
+硬盘和固态硬盘就是这座仓库：它们只会“读第 N 块”“写第 N 块”，块的大小固定，根本不知道什么叫“文件”“文件名”。**文件系统**是操作系统里的一套规矩，负责在一块块的存储上搭出文件和文件夹。Windows 常用 NTFS，Linux 常用 ext4，苹果用 APFS，U 盘常用 FAT32 或 exFAT。
+
+## 文件怎样变成块
+
+文件系统把磁盘分成大小相同的**块**，通常 4 KiB。一个文件的内容放在若干块里，最后一块往往用不满，空着的部分也不能给别人用。所以一个只有 1 个字节的文件，在磁盘上也要占 4 KiB，这就是文件属性里“大小”和“占用空间”不同的原因。
+
+每个文件还有一份**元数据**，在 Linux 的文件系统里叫 **inode**（索引节点），记录：
+
+- 文件有多大、属于谁、谁能读写、什么时候修改过；
+- 内容放在哪些块里。为了省地方，常记成一段段的“从第 5000 块开始，连续 300 块”。
+
+注意：**文件名不在 inode 里**，它在目录里（见下文）。
+
+文件系统还要知道哪些块是空的，常用一张**位图**：每一块对应 1 位，1 表示已用，0 表示空闲。一块 1 TB 的硬盘按 4 KiB 分块，约有 2.44 亿块，位图约 30 MB。
+
+一个文件的块散落在磁盘各处，叫**碎片**。对机械硬盘，磁头要来回移动，读起来很慢，所以文件系统会尽量给文件分配连续的块；固态硬盘没有磁头，碎片的影响小得多。
+
+## 目录
+
+**目录**（文件夹）本身也是一个文件，只是内容很特别：一张“名字 → inode 编号”的表。
+
+打开 `/home/li/notes.txt` 的过程：
+
+1. 根目录 `/` 的 inode 编号是固定的，读出根目录的内容，查到名字 `home` 对应的 inode；
+2. 读 home 目录，查到 `li`；
+3. 读 li 目录，查到 `notes.txt` 对应的 inode；
+4. 从这个 inode 里得知内容在哪些块，读出来。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c27k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker><marker id="c27b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a7bd5"/></marker></defs>
+<text x="85" y="32" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">目录 /</text>
+<rect x="20" y="40" width="130" height="78" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="20" y="40" width="130" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<text x="28" y="58" font-size="12" fill="#1d2a25">bin</text>
+<text x="142" y="58" text-anchor="end" font-size="12" fill="#1d2a25">12</text>
+<rect x="20" y="66" width="130" height="26" fill="#fff6d8" stroke="#1d2a25"/>
+<text x="28" y="84" font-size="12" font-weight="bold" fill="#1d2a25">home</text>
+<text x="142" y="84" text-anchor="end" font-size="12" fill="#1d2a25">40</text>
+<rect x="20" y="92" width="130" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<text x="28" y="110" font-size="12" fill="#1d2a25">etc</text>
+<text x="142" y="110" text-anchor="end" font-size="12" fill="#1d2a25">7</text>
+<text x="240" y="32" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">目录 home（40）</text>
+<rect x="175" y="40" width="130" height="52" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="175" y="40" width="130" height="26" fill="#fff6d8" stroke="#1d2a25"/>
+<text x="183" y="58" font-size="12" font-weight="bold" fill="#1d2a25">li</text>
+<text x="297" y="58" text-anchor="end" font-size="12" fill="#1d2a25">88</text>
+<rect x="175" y="66" width="130" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<text x="183" y="84" font-size="12" fill="#1d2a25">wang</text>
+<text x="297" y="84" text-anchor="end" font-size="12" fill="#1d2a25">91</text>
+<text x="395" y="32" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">目录 li（88）</text>
+<rect x="330" y="40" width="130" height="52" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="330" y="40" width="130" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<text x="338" y="58" font-size="12" fill="#1d2a25">photo.jpg</text>
+<text x="452" y="58" text-anchor="end" font-size="12" fill="#1d2a25">130</text>
+<rect x="330" y="66" width="130" height="26" fill="#fff6d8" stroke="#1d2a25"/>
+<text x="338" y="84" font-size="12" font-weight="bold" fill="#1d2a25">notes.txt</text>
+<text x="452" y="84" text-anchor="end" font-size="12" fill="#1d2a25">205</text>
+<line x1="150" y1="79" x2="173" y2="53" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c27k)"/>
+<line x1="305" y1="53" x2="328" y2="53" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c27k)"/>
+<rect x="490" y="30" width="130" height="100" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="555" y="50" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">inode 205</text>
+<text x="500" y="72" font-size="12" fill="#1d2a25">大小 10 KB</text>
+<text x="500" y="92" font-size="12" fill="#1d2a25">所有者 li</text>
+<text x="500" y="112" font-size="12" font-weight="bold" fill="#3a7bd5">块：3、4、9</text>
+<line x1="460" y1="79" x2="488" y2="79" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c27k)"/>
+<text x="20" y="172" font-size="13" font-weight="bold" fill="#1d2a25">磁盘上的块：</text>
+<rect x="20" y="184" width="35" height="35" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="37.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<rect x="57" y="184" width="35" height="35" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="74.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<rect x="94" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="111.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">2</text>
+<rect x="131" y="184" width="35" height="35" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="148.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">3</text>
+<rect x="168" y="184" width="35" height="35" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="185.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">4</text>
+<rect x="205" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="222.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">5</text>
+<rect x="242" y="184" width="35" height="35" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="259.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">6</text>
+<rect x="279" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="296.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">7</text>
+<rect x="316" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="333.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">8</text>
+<rect x="353" y="184" width="35" height="35" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="370.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">9</text>
+<rect x="390" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="407.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">10</text>
+<rect x="427" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="444.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">11</text>
+<rect x="464" y="184" width="35" height="35" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="481.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">12</text>
+<rect x="501" y="184" width="35" height="35" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="518.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">13</text>
+<rect x="538" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="555.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">14</text>
+<rect x="575" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="592.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">15</text>
+<line x1="555" y1="132" x2="148.5" y2="182" stroke="#3a7bd5" stroke-width="1.2" marker-end="url(#c27b)"/>
+<line x1="555" y1="132" x2="185.5" y2="182" stroke="#3a7bd5" stroke-width="1.2" marker-end="url(#c27b)"/>
+<line x1="555" y1="132" x2="370.5" y2="182" stroke="#3a7bd5" stroke-width="1.2" marker-end="url(#c27b)"/>
+<rect x="20" y="240" width="16" height="16" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="42" y="253" font-size="12" fill="#1d2a25">notes.txt 的块</text>
+<rect x="160" y="240" width="16" height="16" fill="#eeeeee" stroke="#1d2a25"/>
+<text x="182" y="253" font-size="12" fill="#1d2a25">别的文件的块</text>
+<rect x="300" y="240" width="16" height="16" fill="#ffffff" stroke="#1d2a25"/>
+<text x="322" y="253" font-size="12" fill="#1d2a25">空闲</text>
+<text x="320" y="288" text-anchor="middle" font-size="13" fill="#1d2a25">目录把名字对到 inode 编号，inode 再指出内容在哪些块</text>
+</svg>
+
+明白了这一点，很多现象就好解释了：
+
+- 在同一块磁盘上**移动**一个 10 GB 的文件一眨眼就完成，因为只是在两个目录里删掉、添上一行，数据块一动不动；而**复制**要把 10 GB 数据真的写一遍。
+- **删除**文件也只是删掉目录里的一行，并把它的块在位图里标成空闲，数据本身还在磁盘上，直到被新文件覆盖。所以误删的文件常能恢复，而卖旧硬盘前要专门擦除。
+
+## 为什么突然断电会丢数据
+
+**原因一：数据还在内存里。**为了快，程序“写文件”时，操作系统通常只是把数据放进内存里的缓存，就告诉程序“写好了”，过一会儿（Linux 一般在 30 秒以内）才集中写到磁盘上。磁盘自己也有缓存。这时断电，缓存里的数据就没了。程序可以调用 `fsync`，要求操作系统立刻把某个文件真正写到磁盘上，等写完才返回；拔 U 盘前点“安全弹出”，也是为了把缓存写完。
+
+**原因二：一件事要写好几处。**往文件末尾追加一块数据，至少要写三处：数据块本身、位图里把这块标成已用、inode 里加上这一块并改文件大小。三处不可能在同一瞬间写完。如果写完 inode 却还没改位图时断电，这块就被两个地方同时认作“已用”和“空闲”，以后可能分给另一个文件，两个文件就互相覆盖了。
+
+**对策：日志。**现代文件系统大多是**日志文件系统**：
+
+1. 先把这次要做的全部修改，按顺序写进磁盘上一块专门的**日志区**；
+2. 写一条“提交”记录；
+3. 再把修改真正写到各自的位置；
+4. 完成后，把日志里这一条标为作废。
+
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c27k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="20" y="40" width="135" height="56" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="87" y="64" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">① 写日志</text>
+<text x="87" y="84" text-anchor="middle" font-size="12" fill="#1d2a25">要改哪些地方</text>
+<line x1="156" y1="68" x2="173" y2="68" stroke="#1d2a25" stroke-width="2" marker-end="url(#c27k)"/>
+<rect x="175" y="40" width="135" height="56" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="242" y="73" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">② 写提交记录</text>
+<line x1="311" y1="68" x2="328" y2="68" stroke="#1d2a25" stroke-width="2" marker-end="url(#c27k)"/>
+<rect x="330" y="40" width="135" height="56" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="397" y="64" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">③ 写到原位置</text>
+<text x="397" y="84" text-anchor="middle" font-size="12" fill="#1d2a25">数据、位图、inode</text>
+<line x1="466" y1="68" x2="483" y2="68" stroke="#1d2a25" stroke-width="2" marker-end="url(#c27k)"/>
+<rect x="485" y="40" width="135" height="56" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="552" y="73" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">④ 作废这条日志</text>
+<line x1="20" y1="120" x2="173" y2="120" stroke="#d0453a" stroke-width="4"/>
+<text x="96" y="144" text-anchor="middle" font-size="12" fill="#d0453a">在这里断电：</text>
+<text x="96" y="162" text-anchor="middle" font-size="12" fill="#d0453a">没有提交，丢弃</text>
+<text x="96" y="180" text-anchor="middle" font-size="12" fill="#d0453a">= 什么也没发生</text>
+<line x1="190" y1="120" x2="600" y2="120" stroke="#2f8f5b" stroke-width="4"/>
+<text x="395" y="144" text-anchor="middle" font-size="12" fill="#2f8f5b">在这里断电：已经提交，重启时照日志重做一遍</text>
+<text x="395" y="162" text-anchor="middle" font-size="12" fill="#2f8f5b">= 整件事都做完了</text>
+<text x="320" y="214" text-anchor="middle" font-weight="bold" fill="#1d2a25">无论何时断电，一个操作要么全做了，要么全没做</text>
+</svg>
+
+断电重启后，文件系统只需检查日志：有“提交”记录的，照着日志再做一遍（重做一遍结果也一样）；没有提交的，当它没发生过。于是每个操作**要么全做了，要么全没做**，文件系统不会处在半截的、自相矛盾的状态。
+
+日志一般只保证文件系统的结构不乱，最近几秒写进缓存的内容仍可能丢失。所以重要的程序会先把新内容写进一个临时文件，`fsync` 后再改名替换旧文件，改名这一步是一次完成的，任何时候断电，都能留下完整的旧版或新版。
+
+## 常见错误
+
+- 把“大小”当成“占用空间”：许多小文件会浪费不少空间。
+- 以为删除就是抹掉了数据。
+- 以为点了“保存”、程序说写好了，数据就一定在磁盘上了。
+- 以为日志文件系统保证数据一点不丢：它保证的是结构一致。
+
+### 自测
+
+1. 块大小 4 KiB，一个 20000 字节的文件占几块？最后一块用了多少字节？
+2. 为什么在同一块磁盘上移动大文件很快，复制却很慢？
+3. 断电重启后，日志文件系统怎样处理日志里没有“提交”记录的那次操作？
+
+答案：1. `20000 ÷ 4096 ≈ 4.9`，占 5 块；前 4 块共 16384 字节，最后一块用了 `20000 - 16384 = 3616` 字节。2. 移动只改目录里的一行，复制要把全部数据块重写一遍。3. 当它没有发生，直接丢弃，文件系统仍保持操作前的样子。""",
+        "系统调用与驱动": """## 银行柜台
+
+去银行取钱，你不能自己走进金库，而是在柜台填一张单子，柜员核对身份和余额后，替你去金库取。这样每个顾客都只能动自己的钱。
+
+程序和硬件之间也隔着这样一道柜台。前几课说过，进程之间要互相隔离，页表只能由操作系统来管。如果任何程序都能直接改页表、直接读写硬盘，隔离就形同虚设。所以程序想读文件、上网、开新进程，都要**请操作系统代办**，这个“填单子”的动作叫**系统调用**。
+
+## 用户态和内核态
+
+处理器有不同的**特权级别**：
+
+- **用户态**：普通程序在这里运行。一些敏感的指令不许执行，比如修改页表、关闭中断、直接访问设备；一旦执行，处理器就产生异常，交给操作系统处理（通常是终止这个程序）。
+- **内核态**：操作系统的核心部分（**内核**）在这里运行，可以做任何事。
+
+RISC-V 把这两级叫 U 模式和 S 模式（下面还有一个固件用的 M 模式）。正是这道硬件把守的门，让操作系统能管住所有程序。
+
+## 一次系统调用的过程
+
+Python 里的 `print("hi")`，一层层往下，最后会请求操作系统往“标准输出”写 3 个字节（`h`、`i` 和换行符）。在 RISC-V 的 Linux 上，最底层的指令是：
+
+```
+    li   a7, 64          # 系统调用号 64：write
+    li   a0, 1           # 参数 1：文件描述符 1，即标准输出
+    la   a1, msg         # 参数 2：数据所在的地址
+    li   a2, 3           # 参数 3：写 3 个字节
+    ecall                # 进入内核
+```
+
+1. 程序按约定把**系统调用号**放进 a7，参数放进 a0 到 a5；
+2. 执行 `ecall`：处理器切换到内核态，跳到内核事先设定好的**固定入口**。程序不能自己选择跳到内核的哪里，这一点很关键；
+3. 内核保存程序的寄存器，按调用号找到对应的处理函数，并且**检查参数**：这个地址真是该进程自己的内存吗？文件描述符 1 是打开的吗？
+4. 把活干完，可能要交给驱动程序去操作硬件；
+5. 把结果放进 a0（写了多少字节，出错时是负数的错误码），用 `sret` 指令回到用户态，程序从 ecall 的下一条接着执行。
+
+Linux 有三百多个系统调用：打开、读、写、关闭文件，创建进程、运行新程序、退出，申请内存，收发网络数据，读时钟……在 Linux 上用 `strace` 命令运行一个程序，就能看到它发出的每一个系统调用。
+
+一次系统调用要切换特权级、保存恢复寄存器、检查参数，比普通函数调用贵得多，所以读写文件要成块地进行，下面的例题会算一算差多少。
+
+<svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c28k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker><marker id="c28r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<rect x="10" y="10" width="620" height="120" rx="8" fill="#e3f1e8" fill-opacity="0.5" stroke="none"/>
+<text x="20" y="30" font-weight="bold" fill="#2f8f5b">用户态</text>
+<rect x="10" y="146" width="620" height="166" rx="8" fill="#fbe9e6" fill-opacity="0.6" stroke="none"/>
+<text x="20" y="166" font-weight="bold" fill="#d0453a">内核态</text>
+<rect x="200" y="22" width="240" height="36" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="320" y="45" text-anchor="middle" font-size="13" fill="#1d2a25">应用程序：print("hi")</text>
+<rect x="200" y="82" width="240" height="36" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="320" y="105" text-anchor="middle" font-size="13" fill="#1d2a25">C 库：write(1, "hi", 3)</text>
+<line x1="320" y1="58" x2="320" y2="80" stroke="#1d2a25" stroke-width="2" marker-end="url(#c28k)"/>
+<line x1="320" y1="118" x2="320" y2="156" stroke="#1d2a25" stroke-width="2" marker-end="url(#c28k)"/>
+<line x1="10" y1="138" x2="630" y2="138" stroke="#1d2a25" stroke-width="2" stroke-dasharray="7,5"/>
+<text x="312" y="133" text-anchor="end" font-size="12" fill="#1d2a25">ecall：进入内核态的固定入口</text>
+<rect x="200" y="158" width="240" height="34" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="320" y="180" text-anchor="middle" font-size="13" fill="#1d2a25">系统调用入口：查号、检查参数</text>
+<rect x="110" y="212" width="180" height="34" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="200" y="234" text-anchor="middle" font-size="13" fill="#1d2a25">文件系统</text>
+<rect x="350" y="212" width="180" height="34" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="440" y="234" text-anchor="middle" font-size="13" fill="#1d2a25">网络协议</text>
+<rect x="110" y="266" width="180" height="34" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="200" y="288" text-anchor="middle" font-size="13" fill="#1d2a25">磁盘驱动</text>
+<rect x="350" y="266" width="180" height="34" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="440" y="288" text-anchor="middle" font-size="13" fill="#1d2a25">网卡驱动</text>
+<line x1="280" y1="192" x2="220" y2="210" stroke="#1d2a25" stroke-width="2" marker-end="url(#c28k)"/>
+<line x1="360" y1="192" x2="420" y2="210" stroke="#1d2a25" stroke-width="2" marker-end="url(#c28k)"/>
+<line x1="200" y1="246" x2="200" y2="264" stroke="#1d2a25" stroke-width="2" marker-end="url(#c28k)"/>
+<line x1="440" y1="246" x2="440" y2="264" stroke="#1d2a25" stroke-width="2" marker-end="url(#c28k)"/>
+<rect x="110" y="330" width="180" height="36" rx="6" fill="#eeeeee" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="200" y="353" text-anchor="middle" font-size="13" fill="#1d2a25">硬盘</text>
+<rect x="350" y="330" width="180" height="36" rx="6" fill="#eeeeee" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="440" y="353" text-anchor="middle" font-size="13" fill="#1d2a25">网卡</text>
+<line x1="180" y1="300" x2="180" y2="328" stroke="#1d2a25" stroke-width="2" marker-end="url(#c28k)"/>
+<line x1="420" y1="300" x2="420" y2="328" stroke="#1d2a25" stroke-width="2" marker-end="url(#c28k)"/>
+<text x="176" y="318" text-anchor="end" font-size="12" fill="#1d2a25">读写寄存器、DMA</text>
+<line x1="250" y1="328" x2="250" y2="302" stroke="#d0453a" stroke-width="2" marker-end="url(#c28r)"/>
+<line x1="490" y1="328" x2="490" y2="302" stroke="#d0453a" stroke-width="2" marker-end="url(#c28r)"/>
+<text x="540" y="320" font-size="12" fill="#d0453a">中断</text>
+<text x="256" y="320" font-size="12" fill="#d0453a">中断</text>
+<text x="470" y="104" font-size="12" fill="#1d2a25">sret：带着结果</text>
+<text x="470" y="120" font-size="12" fill="#1d2a25">回到用户态</text>
+<polyline points="440,175 460,175 460,74 442,74" fill="none" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c28k)"/>
+</svg>
+
+## 中断：硬件来找操作系统
+
+系统调用是程序找操作系统；反过来，硬件也要找操作系统：你按了一个键、网卡收到一个数据包、硬盘读完了一块。这时设备发出**中断**，处理器放下手头的事，跳进内核的中断处理程序，处理完再回去。
+
+不用中断的话，操作系统只能隔一会儿就去问一遍“好了没有”，叫**轮询**，白白浪费时间。大块数据的搬运还常用 **DMA**：设备自己把数据直接搬进内存，全部搬完才发一次中断，处理器不必一个字节一个字节地经手。
+
+## 驱动程序：会说各种硬件“方言”的翻译
+
+同样是网卡，不同厂家、不同型号的控制方法各不相同。**驱动程序**是内核里专门负责某一种设备的代码：往上，它向内核提供统一的接口，比如“发送这个数据包”“读第 N 块”；往下，它懂得这个设备的具体操作方法。
+
+驱动怎样操作硬件？最常见的是**内存映射输入输出**：设备的控制寄存器被安排在某些物理地址上，读写这些地址，其实是在读写设备。比如在常用的 RISC-V 模拟器 QEMU 里，串口的寄存器从物理地址 `0x10000000` 开始：往这个地址写一个字节，这个字符就从串口发了出去；读 `0x10000005` 处的状态寄存器，看其中一位，就知道串口能不能接收下一个字节。
+
+程序调用 write 写文件，一路要经过：系统调用入口 → 文件系统算出要写哪些块 → 磁盘驱动把命令写进控制器的寄存器，设好 DMA → 硬盘写完发中断 → 驱动通知内核 → 内核唤醒等待的进程。
+
+驱动运行在内核态，一个有错误的驱动能让整个系统崩溃。电脑蓝屏死机，很多就是驱动的问题；安装驱动要管理员权限，也是这个原因。
+
+## 常见错误
+
+- 以为调用任何库函数都是系统调用：`printf` 先把内容格式化好放进缓冲区，攒够了才调用一次 write。
+- 以为程序能直接操作硬件：现代操作系统里，普通程序碰不到设备寄存器，只能请内核代劳。
+- 以为驱动只是个“安装文件”：它是运行在内核里、权限最高的代码。
+
+### 自测
+
+1. 普通程序为什么不能自己修改页表？
+2. 在 RISC-V 的 Linux 上发起系统调用，用哪条指令？调用号和参数放在哪里？
+3. 你按下键盘时，操作系统是怎样知道的？
+
+答案：1. 修改页表是特权操作，用户态执行会产生异常，否则进程之间的隔离就失效了。2. `ecall`；调用号放 a7，参数放 a0 到 a5。3. 键盘控制器发出中断，处理器跳到内核的中断处理程序，再由键盘驱动读出按的是哪个键。""",
+        "并发": """## 两个人同时改一本账
+
+小卖部的记账本上写着“今日卖出 5 瓶”。两位店员几乎同时各卖出一瓶：甲看了一眼本子，记住 5；乙也看了一眼，也记住 5；甲写上 6；乙也写上 6。明明卖了 7 瓶，本子上却是 6，有一瓶“丢了”。
+
+前面说过，同一进程的线程共享内存。几个线程同时读写同一个数据，就会出现这种错误。它最麻烦的地方是**时有时无**：结果取决于线程恰好怎样交错执行，测试一百次都对，第一百零一次才出错。
+
+## 为什么 count++ 会出错
+
+```
+int count = 0;                       // 两个线程共享
+void *work(void *arg) {
+    for (int i = 0; i < 1000000; i++) count++;
+    return NULL;
+}
+```
+
+开两个线程同时运行 work，按理 count 最后是 2000000，实际运行往往只有一百多万，而且每次都不一样。原因是 `count++` 在机器里是**三条**指令：
+
+```
+lw   t0, 0(a0)     # 从内存读出 count
+addi t0, t0, 1     # 在寄存器里加 1
+sw   t0, 0(a0)     # 写回内存
+```
+
+两个线程在不同的核心上同时执行，或者一个线程在中间被切换走，就可能都读到同一个旧值，各加 1 再写回，一次加法被另一次覆盖了，叫**丢失更新**。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c29k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="150" y="26" text-anchor="middle" font-weight="bold" fill="#3a7bd5">线程 1</text>
+<text x="490" y="26" text-anchor="middle" font-weight="bold" fill="#d08a1d">线程 2</text>
+<text x="320" y="26" text-anchor="middle" font-weight="bold" fill="#1d2a25">内存里的 count</text>
+<rect x="60" y="44" width="180" height="28" rx="5" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="150" y="63" text-anchor="middle" font-size="13" fill="#1d2a25">lw：读到 5</text>
+<text x="320" y="63" text-anchor="middle" font-size="14" fill="#1d2a25">5</text>
+<rect x="400" y="80" width="180" height="28" rx="5" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="490" y="99" text-anchor="middle" font-size="13" fill="#1d2a25">lw：读到 5</text>
+<text x="320" y="99" text-anchor="middle" font-size="14" fill="#1d2a25">5</text>
+<rect x="60" y="116" width="180" height="28" rx="5" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="150" y="135" text-anchor="middle" font-size="13" fill="#1d2a25">addi：得 6</text>
+<text x="320" y="135" text-anchor="middle" font-size="14" fill="#1d2a25">5</text>
+<rect x="400" y="152" width="180" height="28" rx="5" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="490" y="171" text-anchor="middle" font-size="13" fill="#1d2a25">addi：得 6</text>
+<text x="320" y="171" text-anchor="middle" font-size="14" fill="#1d2a25">5</text>
+<rect x="60" y="188" width="180" height="28" rx="5" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="150" y="207" text-anchor="middle" font-size="13" fill="#1d2a25">sw：写回 6</text>
+<text x="320" y="207" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d2a25">6</text>
+<rect x="400" y="224" width="180" height="28" rx="5" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="490" y="243" text-anchor="middle" font-size="13" fill="#1d2a25">sw：写回 6</text>
+<text x="320" y="243" text-anchor="middle" font-size="14" font-weight="bold" fill="#d0453a">6</text>
+<line x1="44" y1="44" x2="44" y2="258" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c29k)"/>
+<text x="36" y="150" text-anchor="end" font-size="12" fill="#1d2a25">时间</text>
+<line x1="270" y1="36" x2="270" y2="260" stroke="#c9cfcc"/>
+<line x1="370" y1="36" x2="370" y2="260" stroke="#c9cfcc"/>
+<text x="320" y="290" text-anchor="middle" font-size="13" fill="#d0453a">两次加 1，count 只从 5 变成 6：线程 2 的写回覆盖了线程 1 的结果</text>
+</svg>
+
+多个线程的结果取决于执行先后，叫**竞争条件**。访问共享数据的那一小段代码叫**临界区**，解决办法是保证同一时刻只有一个线程在临界区里。
+
+## 锁
+
+**锁**（互斥锁）就像厕所门上的插销：进去先插上，别人只能在门外等；出来再拔开。
+
+```
+lock(&m);      // 拿到锁才能往下走，否则在这里等
+count++;
+unlock(&m);    // 放开锁，让等着的线程进来
+```
+
+Python 里写成 `with lock:` 加一段缩进的代码，离开这段代码时会自动放锁，即使中间出了异常也不会忘。
+
+加了锁，结果一定正确，但临界区里的代码同一时刻只能有一个线程执行，又变回“排队”了。所以临界区要尽量短，只把真正碰共享数据的几行包进去。
+
+## 原子操作：锁是怎样做出来的
+
+“看看锁开着没有，开着就锁上”本身也是先读后写，也会被打断。所以锁必须依靠硬件提供的**原子操作**：一条指令完成“读、改、写”，执行期间其他核心不能插手这个地址。RISC-V 的 `amoswap.w` 原子地把一个新值换进内存，同时取出旧值。用它做一把最简单的锁：
+
+```
+    li        t0, 1
+retry:
+    amoswap.w t1, t0, (a0)   # 原子地：t1 = 锁的旧值，锁 = 1
+    bnez      t1, retry      # 旧值是 1：别人拿着锁，再试一次
+    # 走到这里，说明我们把锁从 0 改成了 1，拿到了锁
+```
+
+放锁时把它写回 0 即可。这种拿不到就原地反复尝试的锁叫**自旋锁**；操作系统提供的锁在等得久时会让线程睡眠，把核心让给别人。
+
+像计数这样简单的操作，可以直接用原子指令，不用锁：RISC-V 的 `amoadd.w` 能原子地给内存里的数加上一个值，C 语言里对应 `atomic_fetch_add`。
+
+## 死锁
+
+一个线程常常要同时拿到两把锁。设想线程 1 先锁住 A，再去拿 B；线程 2 先锁住 B，再去拿 A。如果它们各拿到了第一把，就会**互相等待对方放手，谁也等不到**，程序永远卡在那里，这叫**死锁**。
+
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c29g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f5b"/></marker><marker id="c29r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<circle cx="90" cy="125" r="46" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="90" y="130" text-anchor="middle" font-weight="bold" fill="#1d2a25">线程 1</text>
+<circle cx="450" cy="125" r="46" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="450" y="130" text-anchor="middle" font-weight="bold" fill="#1d2a25">线程 2</text>
+<rect x="240" y="40" width="80" height="40" rx="6" fill="#eeeeee" stroke="#1d2a25" stroke-width="2"/>
+<text x="280" y="66" text-anchor="middle" font-weight="bold" fill="#1d2a25">锁 A</text>
+<rect x="240" y="190" width="80" height="40" rx="6" fill="#eeeeee" stroke="#1d2a25" stroke-width="2"/>
+<text x="280" y="216" text-anchor="middle" font-weight="bold" fill="#1d2a25">锁 B</text>
+<line x1="238" y1="64" x2="132" y2="104" stroke="#2f8f5b" stroke-width="2.5" marker-end="url(#c29g)"/>
+<text x="160" y="66" font-size="13" fill="#2f8f5b">拿着</text>
+<line x1="134" y1="150" x2="238" y2="204" stroke="#d0453a" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#c29r)"/>
+<text x="150" y="200" font-size="13" fill="#d0453a">等待</text>
+<line x1="322" y1="208" x2="408" y2="148" stroke="#2f8f5b" stroke-width="2.5" marker-end="url(#c29g)"/>
+<text x="380" y="200" font-size="13" fill="#2f8f5b">拿着</text>
+<line x1="408" y1="102" x2="322" y2="58" stroke="#d0453a" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#c29r)"/>
+<text x="380" y="66" font-size="13" fill="#d0453a">等待</text>
+<text x="630" y="110" text-anchor="end" font-size="13" fill="#1d2a25">等待关系</text>
+<text x="630" y="130" text-anchor="end" font-size="13" fill="#1d2a25">绕成了一个圈：</text>
+<text x="630" y="150" text-anchor="end" font-size="13" fill="#d0453a">谁也走不动</text>
+<text x="280" y="244" text-anchor="middle" font-size="13" fill="#2f8f5b">办法：规定都先拿 A 再拿 B，圈就绕不起来</text>
+</svg>
+
+死锁要同时满足四个条件：锁一次只能被一个线程拿着；拿着一把再去等另一把；不能把别人手里的锁抢过来；等待关系绕成了一个圈。破坏任何一个就不会死锁，最实用的办法是破坏“绕成圈”：**所有线程都按同一个固定顺序拿锁**，比如一律先 A 后 B。等待关系就只能单向排队，不可能绕成圈。另一个办法是“拿不到就先放下手里的锁，过一会儿重来”。
+
+## 常见错误
+
+- 测试几次没出错，就以为没有竞争条件：它是随机出现的。
+- 只在写的地方加锁，读的地方不加：可能读到改了一半的数据。
+- 先判断再行动却不加锁：“如果余额够就扣款”，判断完、扣款前，别的线程可能已经扣过了。
+- 一把大锁锁住所有东西：不会出错，但多核心也只能一个一个排队。
+
+### 自测
+
+1. `count++` 为什么不是原子的？
+2. 三个线程都要用锁 A、B、C 中的某两把，怎样避免死锁？
+3. count 原来是 5，两个线程不加锁各执行一次 `count++`，结果可能是多少？
+
+答案：1. 它是读、加、写三条指令，中间可能被别的线程插进来。2. 规定一个全局顺序，比如 A、B、C，每个线程都按这个顺序拿锁。3. 可能是 7（正确），也可能是 6（丢失了一次更新）。""",
     },
 }
