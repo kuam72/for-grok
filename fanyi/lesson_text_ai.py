@@ -2719,5 +2719,370 @@ print(output.shape)                # (6, 3)：每个词得到一个新向量
 3. 注意力里，权重是怎样从打分得到的？权重加起来等于多少？
 
 答案：1. 0。说明独热编码无法表达词与词之间的相似性。2. 远处的信息被逐步冲淡（梯度也难以传回去），以及必须逐词顺序计算、无法并行。3. 用 softmax 把查询与各个键的点积分数变成权重，加起来等于 1。""",
+        "分词与词向量": """## 模型看到的不是字
+
+你在对话框里打下“我爱吃苹果”，大模型拿到的并不是这五个字，而是一串整数，像 `[2769, 4263, 2387, 101853]` 这样（具体是哪些数，取决于模型）。从文字到模型能计算的向量，要经过三步：
+
+<svg viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="k27a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="10" y="60" width="110" height="44" rx="8" fill="#f4f4f4" stroke="#1d2a25"/>
+<text x="65" y="87" text-anchor="middle" fill="#1d2a25">我爱吃苹果</text>
+<line x1="120" y1="82" x2="146" y2="82" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#k27a)"/>
+<text x="132" y="50" text-anchor="middle" fill="#3a7bd5" font-size="13">① 切分</text>
+<g fill="#e8eef9" stroke="#3a7bd5" stroke-width="1.5"><rect x="150" y="64" width="36" height="36" rx="4"/><rect x="190" y="64" width="36" height="36" rx="4"/><rect x="230" y="64" width="36" height="36" rx="4"/><rect x="270" y="64" width="50" height="36" rx="4"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="168" y="87">我</text><text x="208" y="87">爱</text><text x="248" y="87">吃</text><text x="295" y="87">苹果</text></g>
+<line x1="320" y1="82" x2="346" y2="82" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#k27a)"/>
+<text x="334" y="50" text-anchor="middle" fill="#2f8f5b" font-size="13">② 查编号</text>
+<g fill="#eef5f0" stroke="#2f8f5b" stroke-width="1.5"><rect x="350" y="64" width="36" height="36" rx="4"/><rect x="390" y="64" width="36" height="36" rx="4"/><rect x="430" y="64" width="36" height="36" rx="4"/><rect x="470" y="64" width="36" height="36" rx="4"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="13"><text x="368" y="87">0</text><text x="408" y="87">1</text><text x="448" y="87">2</text><text x="488" y="87">3</text></g>
+<line x1="506" y1="82" x2="532" y2="82" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#k27a)"/>
+<text x="520" y="50" text-anchor="middle" fill="#d08a1d" font-size="13">③ 查嵌入表</text>
+<g fill="#fbf0de" stroke="#d08a1d" stroke-width="1.5"><rect x="538" y="40" width="14" height="84"/><rect x="556" y="40" width="14" height="84"/><rect x="574" y="40" width="14" height="84"/><rect x="592" y="40" width="14" height="84"/></g>
+<text x="572" y="144" text-anchor="middle" fill="#1d2a25" font-size="13">4 个向量</text>
+<text x="235" y="130" text-anchor="middle" fill="#1d2a25" font-size="13">token</text>
+<text x="428" y="130" text-anchor="middle" fill="#1d2a25" font-size="13">token 编号（下面代码里的编号）</text>
+<text x="310" y="180" text-anchor="middle" fill="#1d2a25" font-size="13">词表和嵌入表都是模型的一部分：换一个模型，切法和编号都会不同</text>
+</svg>
+
+1. **分词**：把文字切成 token；
+2. **编号**：在词表里查出每个 token 的编号；
+3. **嵌入**：用编号去嵌入表里取出对应的向量。
+
+从此往后，模型只和向量打交道。
+
+## 三种切法
+
+- **按字符切**：每个字或字母是一个 token。词表很小（英文几十个字母，常用汉字几千个），任何文字都能表示；缺点是序列很长，模型要从单个字母里自己拼出词的意思，费力。
+- **按词切**：每个词是一个 token。序列短，但词表要巨大（几十万），新词、错别字、人名都可能不在词表里，只能当作“未知”。中文词与词之间没有空格，还得先用专门的分词工具切开。
+- **按子词切**：常见的词整个当一个 token，少见的词拆成几个常见的片段，比如 unbelievable 拆成 un、believ、able。词表大小适中（几万到十几万），又不会遇到“不认识的词”。今天的大模型几乎都用这种方法。
+
+## BPE：从数据里学出词表
+
+最常用的子词方法叫**字节对编码**（BPE）。它的做法很直白：
+
+1. 先把每个词拆成单个字符，所有字符组成初始词表；
+2. 统计语料里所有**相邻两个 token** 一起出现的次数；
+3. 把出现最多的一对合并成一个新 token，加进词表；
+4. 重复第 2、3 步，直到词表达到想要的大小。
+
+```python
+from collections import Counter
+
+# 语料：词和出现次数；先把每个词拆成单个字母
+corpus = {'low': 5, 'lower': 2, 'newest': 6, 'widest': 3}
+words = {tuple(w): n for w, n in corpus.items()}
+
+for step in range(4):
+    pairs = Counter()
+    for w, n in words.items():                 # 数所有相邻的两个 token
+        for a, b in zip(w, w[1:]):
+            pairs[a, b] += n
+    (a, b), n = pairs.most_common(1)[0]        # 出现最多的一对
+    print(f'第 {step + 1} 次合并：{a} + {b}（{n} 次）')
+    merged = {}
+    for w, cnt in words.items():               # 把这一对在所有词里合成一个 token
+        out, i = [], 0
+        while i < len(w):
+            if i + 1 < len(w) and (w[i], w[i + 1]) == (a, b):
+                out.append(a + b)
+                i += 2
+            else:
+                out.append(w[i])
+                i += 1
+        merged[tuple(out)] = cnt
+    words = merged
+print(list(words))
+```
+
+四次合并依次是 e+s、es+t、l+o、lo+w。最后 low 成了一个 token，newest 被切成 n、e、w、est。常见的片段（如英文后缀 est）自然地成了 token。
+
+真实的分词器通常是**字节级**的：先把文字按 UTF-8 编码成字节（一个汉字占 3 个字节），在字节上做 BPE。这样任何语言、任何符号都能表示，绝不会出现不认识的字符。常用汉字和词经过合并，往往一个字或一个词就是一个 token。
+
+## 嵌入：从编号到向量
+
+编号本身没有意义，5 号和 6 号不代表“相近”。所以每个编号要换成一个向量，这就是**嵌入**。嵌入表是一个“词表大小 × 向量维数”的矩阵，第 i 行就是第 i 号 token 的向量。它是模型参数的一部分，随着训练一起学习，学完之后意思相近的 token 向量也相近，这正是前面讲的词向量。
+
+```python
+import torch
+from torch import nn
+
+torch.manual_seed(0)
+vocab = {'我': 0, '爱': 1, '吃': 2, '苹果': 3, '香蕉': 4}
+ids = torch.tensor([vocab[t] for t in ['我', '爱', '吃', '苹果']])
+print(ids)                        # tensor([0, 1, 2, 3])
+
+emb = nn.Embedding(num_embeddings=5, embedding_dim=4)   # 5 个 token，每个 4 维
+vectors = emb(ids)                # 按编号查表
+print(vectors.shape)              # torch.Size([4, 4])：4 个 token，各一个 4 维向量
+print(torch.equal(vectors[3], emb.weight[3]))   # True：查表就是取出第 3 行
+```
+
+## 几个实际影响
+
+- **费用和长度按 token 算**：同样意思的话，在不同模型里切出的 token 数可能差很多。
+- **数字常被切碎**：123456 可能被切成 123 和 456，模型看不到完整的位值，这是它不擅长精确计算的原因之一。
+- **特殊 token**：词表里还有一些不对应文字的 token，比如“文本开始”“文本结束”“这里是用户在说话”，用来给模型标记结构。
+
+## 常见错误
+
+- 把 token 数当成字数来估算费用和长度。要用对应模型的分词器实际数一数。
+- 换模型时沿用旧的分词器：编号对不上，模型读到的就是一堆乱码。
+- 以为嵌入向量的每一维都有明确含义（比如第 3 维代表“性别”）。意义分散在许多维的组合里。
+
+### 自测
+
+1. 按字符切和按词切各有什么缺点？子词怎样兼顾两者？
+2. 词表有 32000 个 token、向量 4096 维，嵌入表有多少个参数？
+3. BPE 每一步合并的是哪两个 token？
+
+答案：1. 按字符切序列太长、单个字符意义少；按词切词表太大、遇到新词无法表示。子词让常见词成为一个 token、少见词拆成常见片段，词表适中又没有未知词。2. 32000 × 4096 = 131072000，约 1.31 亿个。3. 当前语料里相邻出现次数最多的那一对。""",
+        "Transformer 结构": """## 把注意力搭成一座楼
+
+前面学过：注意力让每个词按相关程度直接参考所有其他的词。2017 年的论文《Attention Is All You Need》把这个想法做成了一个完整的结构，叫 **Transformer**。今天几乎所有大语言模型都是它的变体。
+
+它由很多个结构相同的**块**一层层叠起来。每个块里只有两个主要部件：**多头自注意力**和**前馈层**，各自配上**残差连接**和**层归一化**。块的输入输出形状完全相同，所以想叠多少层都可以。
+
+<svg viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="x28a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="140" y="370" width="180" height="36" rx="6" fill="#f4f4f4" stroke="#1d2a25"/>
+<text x="230" y="393" text-anchor="middle" fill="#1d2a25">token 嵌入 + 位置编码</text>
+<rect x="100" y="86" width="260" height="270" rx="12" fill="none" stroke="#1d2a25" stroke-dasharray="6,4"/>
+<text x="370" y="110" fill="#1d2a25">× N 层</text>
+<rect x="150" y="300" width="160" height="32" rx="6" fill="#f2f2f2" stroke="#1d2a25"/><text x="230" y="321" text-anchor="middle" fill="#1d2a25">层归一化</text>
+<rect x="150" y="250" width="160" height="36" rx="6" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/><text x="230" y="273" text-anchor="middle" fill="#1d2a25">多头自注意力</text>
+<circle cx="230" cy="222" r="12" fill="#fff" stroke="#1d2a25"/><text x="230" y="227" text-anchor="middle" fill="#1d2a25">+</text>
+<rect x="150" y="164" width="160" height="32" rx="6" fill="#f2f2f2" stroke="#1d2a25"/><text x="230" y="185" text-anchor="middle" fill="#1d2a25">层归一化</text>
+<rect x="150" y="114" width="160" height="36" rx="6" fill="#eef5f0" stroke="#2f8f5b" stroke-width="2"/><text x="230" y="137" text-anchor="middle" fill="#1d2a25">前馈层</text>
+<circle cx="230" cy="100" r="12" fill="#fff" stroke="#1d2a25"/><text x="230" y="105" text-anchor="middle" fill="#1d2a25">+</text>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="230" y1="370" x2="230" y2="336" marker-end="url(#x28a)"/><line x1="230" y1="300" x2="230" y2="290" marker-end="url(#x28a)"/><line x1="230" y1="250" x2="230" y2="238" marker-end="url(#x28a)"/><line x1="230" y1="210" x2="230" y2="200" marker-end="url(#x28a)"/><line x1="230" y1="164" x2="230" y2="154" marker-end="url(#x28a)"/><line x1="230" y1="88" x2="230" y2="62" marker-end="url(#x28a)"/></g>
+<path d="M230,346 L120,346 L120,222 L214,222" fill="none" stroke="#d0453a" stroke-width="2" marker-end="url(#x28a)"/>
+<path d="M230,208 L120,208 L120,100 L214,100" fill="none" stroke="#d0453a" stroke-width="2" marker-end="url(#x28a)"/>
+<rect x="150" y="26" width="160" height="34" rx="6" fill="#fbf0de" stroke="#d08a1d" stroke-width="2"/>
+<text x="230" y="48" text-anchor="middle" fill="#1d2a25">输出层：下一个词的分数</text>
+<text x="400" y="200" fill="#d0453a">红线：残差连接</text>
+<text x="400" y="222" fill="#d0453a" font-size="13">输入绕过子层，</text>
+<text x="400" y="240" fill="#d0453a" font-size="13">直接加到输出上</text>
+<text x="400" y="290" fill="#3a7bd5" font-size="13">注意力：词与词交流</text>
+<text x="400" y="140" fill="#2f8f5b" font-size="13">前馈层：每个词</text>
+<text x="400" y="158" fill="#2f8f5b" font-size="13">各自“消化”信息</text>
+</svg>
+
+## 第一步：加上位置
+
+注意力本身不管顺序：把句子打乱，每个词算出的结果不变。可“狗咬人”和“人咬狗”必须区分开。办法是给每个位置也准备一个向量，叫**位置编码**，加到 token 的嵌入向量上。最初的 Transformer 用不同频率的正弦、余弦函数生成位置编码；GPT 系列直接把它当作参数来学；现在的大模型多用一种叫 RoPE 的方法，在算注意力时按位置把向量旋转一个角度。
+
+## 自注意力的计算过程
+
+设一句话有 n 个 token，每个是 d 维向量，排成 n × d 的矩阵 X。
+
+1. **算出查询、键、值**：用三个可学习的 d × d 矩阵相乘，`Q = X Wq`，`K = X Wk`，`V = X Wv`。同一个词扮演三个角色：作为查询去“提问”，作为键被“匹配”，作为值“提供内容”。
+2. **打分**：`S = Q K^T / sqrt(dk)`，得到 n × n 的分数表，第 i 行第 j 列是第 i 个词对第 j 个词的关注分。dk 是键向量的维数，除以它的平方根是为了不让分数太大。
+3. **归一化**：对每一行做 softmax，每行变成加起来为 1 的权重。
+4. **加权求和**：`输出 = softmax(S) V`，每个词得到一个融合了全句相关信息的新向量，仍是 n × d。
+
+所谓“自”注意力，是指 Q、K、V 都来自同一句话自身。
+
+## 多头：同时关注几种关系
+
+一个词可能同时需要几种信息：“它”要找指代的名词，动词要找主语和宾语，还要留意附近的词。**多头注意力**把 d 维平分成 h 份，比如 d = 512、h = 8，每个头 64 维；每个头各有自己的 Wq、Wk、Wv，独立做一遍注意力，学会关注不同的关系。最后把 8 个头的结果拼回 512 维，再乘一个输出矩阵混合一下。
+
+## 残差连接和层归一化
+
+- **残差连接**：子层的输出不直接往上传，而是加上它自己的输入：`x = x + 子层(x)`。这样每一层只需学“在原来的基础上改一点”，而且梯度可以沿着这条“直通道”直接传到底层，几十上百层也能训练。
+- **层归一化**：在进入每个子层之前，把每个 token 的向量标准化（均值 0、方差 1，再乘上可学习的缩放、加上偏移），让各层输入的尺度保持稳定。
+
+## 前馈层
+
+注意力负责词与词之间交换信息，**前馈层**则让每个词各自对收集来的信息做加工。它就是一个两层的全连接网络，先把 d 维放大到 4d，过激活函数（常用 GELU），再缩回 d 维。它对每个位置单独作用，参数却占了一个块的大约三分之二，很多“知识”被认为存在这里。
+
+## 一个块的代码
+
+```python
+import math
+import torch
+from torch import nn
+
+class Block(nn.Module):
+    def __init__(self, d=64, heads=4):
+        super().__init__()
+        self.heads = heads
+        self.qkv = nn.Linear(d, 3 * d)          # 一次算出 Q、K、V
+        self.proj = nn.Linear(d, d)             # 多头拼起来后再混合一次
+        self.ln1 = nn.LayerNorm(d)
+        self.ln2 = nn.LayerNorm(d)
+        self.ffn = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
+
+    def attention(self, x):
+        B, T, d = x.shape                       # 批大小、序列长度、向量维数
+        q, k, v = self.qkv(x).split(d, dim=2)
+        # 拆成多个头：(B, T, d) → (B, 头数, T, 每头维数)
+        q, k, v = [t.view(B, T, self.heads, d // self.heads).transpose(1, 2) for t in (q, k, v)]
+        scores = q @ k.transpose(-2, -1) / math.sqrt(d // self.heads)   # (B, 头数, T, T)
+        weights = scores.softmax(dim=-1)
+        out = (weights @ v).transpose(1, 2).reshape(B, T, d)            # 各头拼回去
+        return self.proj(out)
+
+    def forward(self, x):
+        x = x + self.attention(self.ln1(x))     # 残差连接：输入直接加到输出上
+        x = x + self.ffn(self.ln2(x))
+        return x
+
+x = torch.randn(2, 10, 64)                      # 2 句话，各 10 个 token，每个 64 维
+print(Block()(x).shape)                         # torch.Size([2, 10, 64])：形状不变
+print(sum(p.numel() for p in Block().parameters()))   # 49984 个参数
+```
+
+这里先做层归一化、再进子层，叫“前置归一化”，比原论文的“后置”更容易训练，现在的模型普遍这样做。
+
+## 常见错误
+
+- 忘了位置编码：模型分不清词序。
+- 以为多头会增加很多参数：总维数不变，只是分成几份，Q、K、V 的参数量和单头一样。
+- 把前馈层当成可有可无：去掉它，每个词只能在别的词之间做加权平均，表达能力会大打折扣。
+
+### 自测
+
+1. 一句话有 100 个 token，注意力的分数表有多大？
+2. d = 768、12 个头，每个头多少维？
+3. 残差连接 `x = x + 子层(x)` 解决了什么问题？
+
+答案：1. 100 × 100（每个头各一张）。2. 768 ÷ 12 = 64 维。3. 让每层只需学习对输入的修改量，梯度能沿直通道直接传回底层，使很深的网络也能稳定训练。""",
+        "从零写一个小型 GPT": """## 目标：亲手训练一个会“接着写”的模型
+
+GPT 的全称是“生成式预训练 Transformer”。它的结构是上一课的 Transformer 块，任务是第一阶段就讲过的“预测下一个 token”。这一课用不到 80 行代码，从零训练一个**字符级语言模型**：每个汉字和标点是一个 token，模型学会根据前面的字预测下一个字，然后一个字一个字地写出唐诗。
+
+整个程序分四步：数据准备、模型、训练、采样生成。它在普通电脑的 CPU 上一分钟左右就能跑完（需要已装好 PyTorch）。
+
+<svg viewBox="0 0 620 170" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="24" fill="#1d2a25">一段长 16 的输入，同时产生 16 道“预测下一个字”的练习题</text>
+<g fill="#e8eef9" stroke="#3a7bd5"><rect x="20" y="44" width="34" height="34"/><rect x="54" y="44" width="34" height="34"/><rect x="88" y="44" width="34" height="34"/><rect x="122" y="44" width="34" height="34"/><rect x="156" y="44" width="34" height="34"/><rect x="190" y="44" width="34" height="34"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="37" y="67">床</text><text x="71" y="67">前</text><text x="105" y="67">明</text><text x="139" y="67">月</text><text x="173" y="67">光</text><text x="207" y="67">，</text></g>
+<text x="250" y="67" fill="#1d2a25">……</text>
+<text x="320" y="67" fill="#3a7bd5">输入 x</text>
+<g fill="#eef5f0" stroke="#2f8f5b"><rect x="20" y="100" width="34" height="34"/><rect x="54" y="100" width="34" height="34"/><rect x="88" y="100" width="34" height="34"/><rect x="122" y="100" width="34" height="34"/><rect x="156" y="100" width="34" height="34"/><rect x="190" y="100" width="34" height="34"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="37" y="123">前</text><text x="71" y="123">明</text><text x="105" y="123">月</text><text x="139" y="123">光</text><text x="173" y="123">，</text><text x="207" y="123">疑</text></g>
+<text x="250" y="123" fill="#1d2a25">……</text>
+<text x="320" y="123" fill="#2f8f5b">目标 y：整体右移一位</text>
+<g stroke="#d0453a" stroke-width="1.5"><line x1="37" y1="80" x2="37" y2="98"/><line x1="71" y1="80" x2="71" y2="98"/><line x1="105" y1="80" x2="105" y2="98"/></g>
+<text x="20" y="158" fill="#d0453a" font-size="13">看到“床”猜“前”；看到“床前”猜“明”；看到“床前明”猜“月”……因果遮罩保证每个位置只能看前面</text>
+</svg>
+
+## 完整程序
+
+```python
+import math
+import torch
+from torch import nn
+
+torch.manual_seed(0)
+text = ('床前明月光，疑是地上霜。举头望明月，低头思故乡。'
+        '春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。'
+        '白日依山尽，黄河入海流。欲穷千里目，更上一层楼。'
+        '红豆生南国，春来发几枝。愿君多采撷，此物最相思。'
+        '千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪。'
+        '锄禾日当午，汗滴禾下土。谁知盘中餐，粒粒皆辛苦。'
+        '离离原上草，一岁一枯荣。野火烧不尽，春风吹又生。'
+        '空山不见人，但闻人语响。返景入深林，复照青苔上。')
+
+# ① 数据准备：每个字一个编号
+chars = sorted(set(text))
+stoi = {c: i for i, c in enumerate(chars)}
+data = torch.tensor([stoi[c] for c in text])
+V, T, d = len(chars), 16, 64           # 词表大小、上下文长度、向量维数
+print('字数', len(text), '词表', V)
+
+def get_batch(n=32):
+    i = torch.randint(len(data) - T, (n,))
+    x = torch.stack([data[j:j + T] for j in i])
+    y = torch.stack([data[j + 1:j + T + 1] for j in i])   # 目标：每个位置的下一个字
+    return x, y
+
+# ② 模型：嵌入 + 两个 Transformer 块 + 输出层
+class Block(nn.Module):
+    def __init__(self, heads=4):
+        super().__init__()
+        self.heads = heads
+        self.qkv, self.proj = nn.Linear(d, 3 * d), nn.Linear(d, d)
+        self.ln1, self.ln2 = nn.LayerNorm(d), nn.LayerNorm(d)
+        self.ffn = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
+        self.register_buffer('mask', torch.tril(torch.ones(T, T)).bool())
+
+    def attn(self, x):
+        B, L, _ = x.shape
+        q, k, v = [t.view(B, L, self.heads, -1).transpose(1, 2) for t in self.qkv(x).split(d, 2)]
+        s = q @ k.transpose(-2, -1) / math.sqrt(d // self.heads)
+        s = s.masked_fill(~self.mask[:L, :L], float('-inf'))     # 只许看前面的字
+        return self.proj((s.softmax(-1) @ v).transpose(1, 2).reshape(B, L, d))
+
+    def forward(self, x):
+        x = x + self.attn(self.ln1(x))
+        return x + self.ffn(self.ln2(x))
+
+class GPT(nn.Module):
+    def __init__(self, layers=2):
+        super().__init__()
+        self.tok, self.pos = nn.Embedding(V, d), nn.Embedding(T, d)
+        self.blocks = nn.Sequential(*[Block() for _ in range(layers)])
+        self.ln, self.head = nn.LayerNorm(d), nn.Linear(d, V)
+
+    def forward(self, idx):
+        x = self.tok(idx) + self.pos(torch.arange(idx.shape[1]))
+        return self.head(self.ln(self.blocks(x)))   # 每个位置对“下一个字”的打分
+
+# ③ 训练
+model = GPT()
+opt = torch.optim.AdamW(model.parameters(), lr=3e-3)
+for step in range(1001):
+    x, y = get_batch()
+    loss = nn.functional.cross_entropy(model(x).view(-1, V), y.view(-1))
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+    if step % 250 == 0:
+        print('步数', step, '损失', round(loss.item(), 3))
+
+# ④ 采样生成：给一个开头，一个字一个字往下写
+idx = torch.tensor([[stoi['春']]])
+with torch.no_grad():
+    for _ in range(23):
+        logits = model(idx[:, -T:])[:, -1] / 0.8         # 最后一个位置的打分；温度 0.8
+        nxt = torch.multinomial(logits.softmax(-1), 1)   # 按概率抽一个字
+        idx = torch.cat([idx, nxt], dim=1)
+print(''.join(chars[i] for i in idx[0].tolist()))
+```
+
+## 逐步看懂
+
+**① 数据准备。**192 个字里有 130 个不同的字符，各给一个编号。`get_batch` 随机截取 32 段长 16 的文字作输入，把每段右移一位作目标，如上图。
+
+**② 模型。**和上一课的块相比只多了一处：**因果遮罩**。`torch.tril` 生成一个下三角矩阵，把每个字对“后面的字”的打分设成负无穷，softmax 后权重为 0。训练时整段文字一次送进去，遮罩保证第 5 个位置只能看到前 5 个字，不能偷看答案。位置编码这里直接用一张可学习的表 `self.pos`。
+
+**③ 训练。**损失就是交叉熵。刚开始模型瞎猜，每个字的概率约 1/130，损失约 `ln(130) ≈ 4.87`，第 0 步打印的约 5.06 与之接近；几百步后降到 0.1 以下。
+
+**④ 采样生成。**从“春”开始，每次只取最后一个位置的打分，除以温度 0.8，softmax 后按概率抽一个字接上，再送回模型。输出是：`春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。`
+
+## 它是学会了，还是背下来了？
+
+这么少的文字，模型只能背下来，损失降到接近 0 正是过拟合的信号。但整条流水线和真正的 GPT 完全相同。想让它写出“新”诗：
+
+- 把 `text` 换成大得多的文本，例如 `text = open('poems.txt', encoding='utf-8').read()` 读入几 MB 的诗集；
+- 按 9:1 切出验证集，盯住验证损失；
+- 加大模型：`T` 取 64 或 128，`d` 取 256，层数取 6，训练几千步以上，最好用显卡。
+
+真正的大模型与它的区别，只在于用子词而不是单字、层更多更宽、数据大几百万倍。
+
+## 常见错误
+
+- **忘了遮罩**：训练损失很快降到几乎为 0，生成时却一塌糊涂，因为训练时它一直在偷看下一个字。
+- **生成时上下文超长**：位置表只有 T 个位置，所以生成时要用 `idx[:, -T:]` 只保留最后 T 个字。
+- **把 logits 的形状弄错**：交叉熵要求 (样本数, 类别数)，所以要先 `view(-1, V)` 把批和位置两维合并。
+
+### 自测
+
+1. 词表有 65 个字符时，未训练的模型损失大约是多少？
+2. 上下文长度 T = 16，一段输入能提供多少个“预测下一个字”的训练样本？
+3. 去掉因果遮罩，训练损失会怎样？为什么？
+
+答案：1. ln(65) ≈ 4.17。2. 16 个，每个位置都预测它的下一个字。3. 会迅速降到接近 0，因为每个位置都能直接看到答案；但这样的模型不会真正生成。""",
     },
 }
