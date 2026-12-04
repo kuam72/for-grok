@@ -3082,5 +3082,319 @@ print(''.join(chars[i] for i in idx[0].tolist()))
 3. 去掉因果遮罩，训练损失会怎样？为什么？
 
 答案：1. ln(65) ≈ 4.17。2. 16 个，每个位置都预测它的下一个字。3. 迅速降到接近 0，因为每个位置都能看到答案；这样的模型不会生成。""",
+        "预训练与微调": """## 先读完大学，再学一门手艺
+
+一个医学院毕业生，先花多年读书打下通用的基础：语言、数学、生物、化学；进了医院，再跟着带教老师在某个科室实习几个月，就能独当一面。没有人让新生从第一天起只学“怎样看心电图”，那样既学不会，也不划算。
+
+大模型也分这样两个阶段：**预训练**学通用的本事，**微调**学专门的任务。
+
+<svg viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="f30a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="10" y="40" width="130" height="70" rx="8" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/>
+<text x="75" y="68" text-anchor="middle" fill="#1d2a25">预训练</text>
+<text x="75" y="90" text-anchor="middle" fill="#1d2a25" font-size="13">海量文本，猜下一词</text>
+<line x1="140" y1="75" x2="166" y2="75" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#f30a)"/>
+<rect x="170" y="48" width="100" height="54" rx="27" fill="#f4f4f4" stroke="#1d2a25"/>
+<text x="220" y="80" text-anchor="middle" fill="#1d2a25">基座模型</text>
+<line x1="270" y1="75" x2="296" y2="75" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#f30a)"/>
+<rect x="300" y="40" width="130" height="70" rx="8" fill="#eef5f0" stroke="#2f8f5b" stroke-width="2"/>
+<text x="365" y="68" text-anchor="middle" fill="#1d2a25">指令微调</text>
+<text x="365" y="90" text-anchor="middle" fill="#1d2a25" font-size="13">问题与示范回答</text>
+<line x1="430" y1="75" x2="456" y2="75" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#f30a)"/>
+<rect x="460" y="40" width="150" height="70" rx="8" fill="#fbf0de" stroke="#d08a1d" stroke-width="2"/>
+<text x="535" y="68" text-anchor="middle" fill="#1d2a25">偏好对齐</text>
+<text x="535" y="90" text-anchor="middle" fill="#1d2a25" font-size="13">人比较哪个回答更好</text>
+<text x="75" y="140" text-anchor="middle" fill="#3a7bd5" font-size="13">数万亿 token</text>
+<text x="75" y="160" text-anchor="middle" fill="#3a7bd5" font-size="13">上千块显卡、数月</text>
+<text x="365" y="140" text-anchor="middle" fill="#2f8f5b" font-size="13">几千到几十万条</text>
+<text x="535" y="140" text-anchor="middle" fill="#d08a1d" font-size="13">几万组比较</text>
+<text x="310" y="192" text-anchor="middle" fill="#1d2a25" font-size="13">越往右，数据越少、越精，花费越小；后两步合称“后训练”</text>
+</svg>
+
+## 预训练：学通用的本事
+
+预训练就是用数万亿个 token 的网页、书籍、代码，让模型做“猜下一个词”的练习，也就是上一课小型 GPT 做的事，只是规模大上百万倍。这一步要上千块显卡算几个月，只有少数机构做得起。
+
+得到的叫**基座模型**。它掌握了语言、知识和推理的套路，但只会“接着写”：你问它“北京有哪些景点？”，它可能接着写出另外三个问题，因为网上的问题列表就是这样排的。
+
+## 微调：学专门的任务
+
+**微调**是在预训练好的模型上，用少量专门的数据继续训练。方法和预训练一样（梯度下降、交叉熵），只是数据少得多、学习率小得多。
+
+- **指令微调**：用几千到几十万条“指令 + 示范回答”的数据，教它听懂要求、按助手的口吻回答。
+- **偏好对齐**：让人比较同一个问题的两个回答哪个更好，再训练模型多产生受欢迎的回答、少产生有害或敷衍的回答。常见方法有 RLHF（基于人类反馈的强化学习）和 DPO。
+- **领域或风格微调**：用客服记录、病历摘要、某种公文格式等数据，让模型适应特定的领域、语气和输出格式。
+
+## 全量微调：所有参数都改
+
+**全量微调**更新模型的全部参数，效果上限最高，但非常吃资源。训练时，每个参数除了自身，还要存梯度和 Adam 的两份记录。常见的混合精度训练里，每个参数约占 16 字节，一个 70 亿参数的模型光这些就要约 `7e9 × 16 = 112e9` 字节，即 112 GB，还不算中间结果，得用好几块高端显卡。而且每微调一个任务，就得存一整份新模型。
+
+## LoRA：只训练一个小补丁
+
+LoRA（低秩适配）的想法是：微调时权重的**改动量**其实不需要那么“复杂”。对一个 d × k 的权重矩阵 W，它把 W **冻结**不动，另加两个小矩阵 B（d × r）和 A（r × k），r 很小（常取 8 或 16），用 `W + B A` 代替 W。
+
+<svg viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="f30b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="40" y="95" width="60" height="40" rx="6" fill="#f4f4f4" stroke="#1d2a25"/><text x="70" y="120" text-anchor="middle" fill="#1d2a25">输入 x</text>
+<rect x="190" y="20" width="150" height="90" rx="6" fill="#e3e3e3" stroke="#1d2a25"/>
+<text x="265" y="60" text-anchor="middle" fill="#1d2a25">W（d × k）</text>
+<text x="265" y="82" text-anchor="middle" fill="#1d2a25" font-size="13">冻结，不训练</text>
+<rect x="180" y="150" width="90" height="22" rx="4" fill="#eef5f0" stroke="#2f8f5b" stroke-width="2"/><text x="225" y="166" text-anchor="middle" fill="#1d2a25" font-size="13">A（r × k）</text>
+<rect x="300" y="132" width="22" height="70" rx="4" fill="#eef5f0" stroke="#2f8f5b" stroke-width="2"/><text x="332" y="172" fill="#1d2a25" font-size="13">B（d × r）</text>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="100" y1="110" x2="186" y2="70" marker-end="url(#f30b)"/><line x1="100" y1="120" x2="176" y2="160" marker-end="url(#f30b)"/><line x1="270" y1="161" x2="296" y2="164" marker-end="url(#f30b)"/><line x1="340" y1="65" x2="446" y2="104" marker-end="url(#f30b)"/><line x1="322" y1="167" x2="446" y2="122" marker-end="url(#f30b)"/></g>
+<circle cx="462" cy="113" r="14" fill="#fff" stroke="#1d2a25"/><text x="462" y="118" text-anchor="middle" fill="#1d2a25">+</text>
+<line x1="476" y1="113" x2="526" y2="113" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#f30b)"/><text x="534" y="118" fill="#1d2a25">输出</text>
+<text x="230" y="222" text-anchor="middle" fill="#2f8f5b" font-size="13">只训练绿色的 A 和 B，r 很小，参数少几十到几百倍</text>
+</svg>
+
+要训练的参数从 `d × k` 降到 `r × (d + k)`。用 PyTorch 写出来只有十几行：
+
+```python
+import torch
+from torch import nn
+
+class LoRALinear(nn.Module):
+    def __init__(self, base: nn.Linear, r=8, alpha=16):
+        super().__init__()
+        self.base = base
+        self.base.weight.requires_grad_(False)     # 冻结原来的权重
+        self.base.bias.requires_grad_(False)
+        self.A = nn.Parameter(torch.randn(r, base.in_features) * 0.01)
+        self.B = nn.Parameter(torch.zeros(base.out_features, r))   # B 从 0 开始：一开始不改变原模型
+        self.scale = alpha / r
+
+    def forward(self, x):
+        return self.base(x) + (x @ self.A.T @ self.B.T) * self.scale
+
+layer = LoRALinear(nn.Linear(1024, 1024), r=8)
+total = sum(p.numel() for p in layer.parameters())
+trainable = sum(p.numel() for p in layer.parameters() if p.requires_grad)
+print('总参数', total, '要训练的', trainable, f'占 {trainable / total:.2%}')
+
+x = torch.randn(3, 1024)
+print(torch.allclose(layer(x), layer.base(x)))   # True：刚加上时输出和原模型完全一样
+```
+
+输出：总参数 1065984，要训练的只有 16384，占 1.54%。
+
+LoRA 的好处：
+
+- **省显存**：冻结的参数不需要梯度和优化器记录。再把冻结的基座压缩成 4 位存储（叫 QLoRA），70 亿参数的模型在一块消费级显卡上就能微调。
+- **省存储、好切换**：每个任务只存一个几兆到几十兆的“补丁”，同一个基座可以挂上不同的补丁，换着用。
+- **不拖慢推理**：训练完可以把 `B A` 直接加进 W，合成一个普通的矩阵。
+
+代价是能做的改动有限，任务和预训练差得很远时，效果可能不如全量微调。
+
+## 什么时候该微调
+
+- 先试提示词：很多需求写清楚提示、给几个例子就能解决，不用训练。
+- 需要的是**经常变的知识**（产品价目、最新政策），微调不划算，后面会讲到更合适的办法。
+- 需要稳定的**格式、语气、行为**，或者一项提示词教不会的专门技能，才值得微调。
+- 数据质量比数量重要：几百条干净、一致的高质量样例，常常胜过几万条杂乱的数据。
+
+## 常见错误
+
+- 学习率用得和预训练一样大：会冲掉原有的能力，叫**灾难性遗忘**。微调的学习率通常小一到两个数量级。
+- 只在微调的任务上评估：要同时检查通用能力有没有明显下降。
+- 以为微调能可靠地“灌进”大量新事实：它更擅长改变行为和风格，记事实不牢靠，还可能加重幻觉。
+
+### 自测
+
+1. 基座模型和对话助手模型有什么区别？
+2. 一个 2048 × 2048 的权重矩阵，用 r = 4 的 LoRA，要训练多少个参数？
+3. 为什么 LoRA 的 B 矩阵初始化为 0？
+
+答案：1. 基座模型只经过预训练，会续写文字但不善于听从指令；助手模型又经过指令微调和偏好对齐，会按要求回答。2. 4 × (2048 + 2048) = 16384 个。3. 这样 `B A` 一开始为零矩阵，加上 LoRA 后模型的输出和原来完全一样，训练从原模型出发，平稳地改起。""",
+        "控制生成": """## 同一个问题，回答为什么不一样
+
+你问聊天机器人两次“给我的猫起个名字”，它两次给出的名字很可能不同。这不是出了毛病，而是有意为之。
+
+前面讲过，模型每一步输出的是**下一个 token 的概率分布**，程序再从中**按概率抽一个**。抽样就有随机性：概率 0.5 的那个词多半被选中，但有时会选到概率 0.3 的那个；一旦某一步选得不同，后面的整段话都会跟着变。
+
+如果每一步都只选概率最大的那个（叫**贪心解码**），回答就固定不变，但往往平淡、刻板，长文本里还容易陷入同一句话反复说的循环。所以实际使用时，人们用几个参数来控制“随机到什么程度”。
+
+## 温度：调节分布的尖与平
+
+模型最后输出的是每个 token 的分数（logits），经 softmax 变成概率。**温度** T 就是在 softmax 之前，把所有分数先除以 T：
+
+`p_i = e^(z_i / T) ÷ (所有 e^(z_j / T) 之和)`
+
+- T < 1：分数之间的差距被放大，高的更高，分布变“尖”，几乎总选最可能的词，回答稳定、保守；
+- T = 1：用模型原本的分布；
+- T > 1：差距被缩小，分布变“平”，冷门的词也有机会，回答更多样，也更容易离题、出错；
+- T 趋近 0：相当于贪心解码。
+
+例：“今天天气真”之后，五个候选词的分数是 3.0、2.5、1.5、0.5、-1.0：
+
+<svg viewBox="0 0 620 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="13">
+<g fill="#1d2a25" text-anchor="middle">
+<text x="105" y="22" font-size="15" fill="#3a7bd5">温度 0.5：尖</text><text x="310" y="22" font-size="15" fill="#2f8f5b">温度 1：原样</text><text x="515" y="22" font-size="15" fill="#d08a1d">温度 2：平</text></g>
+<line x1="20" y1="200" x2="190" y2="200" stroke="#1d2a25"/><line x1="225" y1="200" x2="395" y2="200" stroke="#1d2a25"/><line x1="430" y1="200" x2="600" y2="200" stroke="#1d2a25"/>
+<g fill="#3a7bd5"><rect x="26" y="95" width="26" height="105"/><rect x="58" y="161" width="26" height="39"/><rect x="90" y="195" width="26" height="5"/><rect x="122" y="199" width="26" height="1"/><rect x="154" y="200" width="26" height="0"/></g>
+<g fill="#2f8f5b"><rect x="231" y="122" width="26" height="78"/><rect x="263" y="153" width="26" height="47"/><rect x="295" y="183" width="26" height="17"/><rect x="327" y="194" width="26" height="6"/><rect x="359" y="199" width="26" height="1"/></g>
+<g fill="#d08a1d"><rect x="436" y="144" width="26" height="56"/><rect x="468" y="156" width="26" height="44"/><rect x="500" y="173" width="26" height="27"/><rect x="532" y="184" width="26" height="16"/><rect x="564" y="192" width="26" height="8"/></g>
+<g fill="#1d2a25" text-anchor="middle">
+<text x="39" y="89">0.70</text><text x="71" y="155">0.26</text><text x="103" y="189">0.03</text>
+<text x="244" y="116">0.52</text><text x="276" y="147">0.31</text><text x="308" y="177">0.12</text><text x="340" y="188">0.04</text>
+<text x="449" y="138">0.37</text><text x="481" y="150">0.29</text><text x="513" y="167">0.18</text><text x="545" y="178">0.11</text><text x="577" y="186">0.05</text></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="12">
+<text x="39" y="216">好</text><text x="71" y="216">不错</text><text x="103" y="216">晴朗</text><text x="135" y="216">糟糕</text><text x="167" y="216">蓝</text>
+<text x="244" y="216">好</text><text x="276" y="216">不错</text><text x="308" y="216">晴朗</text><text x="340" y="216">糟糕</text><text x="372" y="216">蓝</text>
+<text x="449" y="216">好</text><text x="481" y="216">不错</text><text x="513" y="216">晴朗</text><text x="545" y="216">糟糕</text><text x="577" y="216">蓝</text></g>
+<text x="310" y="244" text-anchor="middle" fill="#1d2a25">同一组分数，温度不同，概率分布的尖平就不同</text>
+</svg>
+
+## top-k 和 top-p：先砍掉长尾
+
+词表有几万个 token，绝大多数概率极小，但加起来不容忽视，偶尔抽中一个就会冒出离谱的词。两个办法先把“尾巴”砍掉，再在剩下的里面按概率抽：
+
+- **top-k**：只保留概率最高的 k 个，其余概率置 0，再重新归一化。上例温度 1、k = 2 时，只剩“好”和“不错”，概率变成 0.622 和 0.378。
+- **top-p**（也叫核采样）：把词按概率从高到低排，依次累加，保留累计概率刚达到 p 的最少几个。上例 p = 0.9：0.518、0.832、0.948，前三个就超过 0.9 了，保留“好、不错、晴朗”。
+
+top-p 比 top-k 更灵活：模型很有把握时（一个词就占 0.95），只留一两个；拿不准时（概率很分散），自动多留一些。
+
+## 用代码试一试
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+tokens = ['好', '不错', '晴朗', '糟糕', '蓝']
+logits = np.array([3.0, 2.5, 1.5, 0.5, -1.0])       # 模型给出的分数
+
+def probs(logits, temperature=1.0, top_k=None, top_p=None):
+    z = logits / temperature
+    p = np.exp(z - z.max())
+    p = p / p.sum()                                  # softmax
+    order = np.argsort(-p)                           # 按概率从大到小排
+    keep = np.zeros(len(p), dtype=bool)
+    if top_k is not None:
+        keep[order[:top_k]] = True
+    elif top_p is not None:
+        cum = np.cumsum(p[order])
+        n = np.searchsorted(cum, top_p) + 1          # 累计概率刚到 top_p 需要几个
+        keep[order[:n]] = True
+    else:
+        keep[:] = True
+    p = np.where(keep, p, 0)
+    return p / p.sum()                               # 剩下的重新归一化
+
+for t in [0.5, 1.0, 2.0]:
+    print(f'温度 {t}：', np.round(probs(logits, t), 3))
+print('top-k = 2：', np.round(probs(logits, top_k=2), 3))
+print('top-p = 0.9：', np.round(probs(logits, top_p=0.9), 3))
+
+p = probs(logits, 1.0)
+draws = rng.choice(len(tokens), size=10, p=p)        # 同一个问题，抽 10 次
+print(' '.join(tokens[i] for i in draws))
+```
+
+最后一行打印出 10 次抽样的结果，“好”“不错”“晴朗”交替出现：这就是同一个问题每次回答不同的原因。
+
+## 怎样设置
+
+- 写代码、算数学、提取信息、要求固定格式：温度低一些（0 到 0.3），要的是稳定和准确。
+- 日常对话、写说明文字：温度 0.7 左右，top-p 0.9 左右。
+- 头脑风暴、写诗、起名字：温度可以到 1 甚至略高。
+- 温度和 top-p 一般只主要调一个，两个都大幅改动，效果难以预料。
+- 其他常用参数：最多生成多少个 token、遇到哪些文字就停止；有的接口还提供随机种子，固定后同样的请求更容易得到同样的结果。
+
+## 常见错误
+
+- 以为温度设成 0 就一定每次一模一样。实际服务中，并行计算的微小数值差异仍可能让结果偶尔不同。
+- 用高温度去“提高创造力”，结果胡言乱语。温度太高时，低概率的错词被频繁选中。
+- 以为温度能让模型更聪明。它只改变怎样从分布里挑词，不改变模型知道什么。
+
+### 自测
+
+1. 温度从 1 调到 0.2，回答会变得怎样？
+2. 四个词的概率依次是 0.6、0.25、0.1、0.05，top-p = 0.8 保留哪几个？
+3. 写一个从发票中提取金额的程序，温度该设高还是低？
+
+答案：1. 分布更尖，几乎总选最可能的词，回答更稳定、更保守，多次回答几乎一样。2. 累计 0.6、0.85，到第二个就超过 0.8，保留前两个。3. 低，接近 0：要的是准确和稳定，不需要多样性。""",
+        "评测模型": """## “好”要看拿来干什么
+
+“这个模型好不好？”问得太笼统。写代码好的模型，未必会写诗；考试分数高的模型，未必是个耐心的客服。评测的第一步，是说清楚**你要它做什么、怎样算做好**，然后据此选方法。方法大致分两类：有标准答案的，和没有标准答案的。
+
+## 有标准答案：测试集与基准
+
+前面讲过，评估必须用模型训练时没见过的测试集。大模型领域有许多公开的测试集，叫**基准**：
+
+- 选择题形式的知识与推理测试，比如 MMLU（英文，57 个学科）、C-Eval 和 CMMLU（中文），按准确率算分；
+- 数学应用题，比如 GSM8K，比对最终答案；
+- 编程题，比如 HumanEval，把模型写的代码交给单元测试去跑，通过才算对。
+
+对语言模型本身，还有一个常用指标叫**困惑度**：`困惑度 = e^(平均交叉熵)`。它表示模型平均每一步在“相当于几个同样可能的选项”之间犹豫。比如模型给四个正确 token 的概率是 0.5、0.25、0.8、0.1，平均交叉熵约 1.151，困惑度约 3.16：每一步像在三个多选项里猜。困惑度越低越好，但它只衡量“猜下一个词”的本事，不直接等于回答有没有用。
+
+## 没有标准答案：人工评测
+
+“这篇摘要写得好不好”“这个回答有没有帮助”，没有唯一的标准答案，要靠人来判断。可靠的做法：
+
+- **盲评、并排比较**：把两个模型对同一问题的回答并排放，不告诉评审哪个是哪个，只问哪个更好。统计**胜率**比打绝对分数更稳定。
+- **写清评分标准**：准确性、完整性、是否切题、语气，每项怎么算，先写下来，并给几个打分示例。
+- **多人评审**：每条至少两三个人评，看大家的意见是否一致。一致性很低，说明标准没写清。
+
+也有人让一个强大的模型充当评审，又快又便宜，但它有已知的偏差：偏爱排在前面（或后面）的回答、偏爱更长的回答、偏爱和自己风格相近的回答。用它时要交换两个回答的先后再评一次，并抽一部分让真人核对。
+
+## 差距是真的吗
+
+测试集只是所有可能问题中的一个样本，成绩有偶然性。题越少，偶然性越大。判断“甲比乙好”之前，要估一估这个差距的波动范围。一个通用的办法叫**自助法**：从测试题里有放回地重新抽题，反复算很多次差值，看它的分布。
+
+```python
+import numpy as np
+
+# 200 道题上两个模型的对错（1 对 0 错）：
+# 两个都对 140 题，只有甲对 16 题，只有乙对 8 题，两个都错 36 题
+a = np.array([1] * 140 + [1] * 16 + [0] * 8 + [0] * 36)
+b = np.array([1] * 140 + [0] * 16 + [1] * 8 + [0] * 36)
+print('甲', a.mean(), '乙', b.mean())          # 0.78 和 0.74
+
+# 自助法：有放回地重抽 200 道题，重复 10000 次，看两者之差怎样波动
+rng = np.random.default_rng(0)
+diffs = []
+for _ in range(10000):
+    i = rng.integers(0, 200, 200)               # 两个模型用同一批抽到的题
+    diffs.append(a[i].mean() - b[i].mean())
+low, high = np.percentile(diffs, [2.5, 97.5])
+print(f'甲减乙：{a.mean() - b.mean():.3f}，95% 区间 {low:.3f} 到 {high:.3f}')
+```
+
+输出：甲 0.78、乙 0.74，差 0.040，95% 区间约为 -0.005 到 0.090。区间包含 0，所以**还不能断定甲比乙好**，需要更多题目。
+
+<svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="40" y1="200" x2="280" y2="200" stroke="#1d2a25"/>
+<rect x="80" y="44" width="60" height="156" fill="#3a7bd5" fill-opacity="0.8"/>
+<rect x="180" y="52" width="60" height="148" fill="#2f8f5b" fill-opacity="0.8"/>
+<g stroke="#1d2a25" stroke-width="2"><line x1="110" y1="32" x2="110" y2="56"/><line x1="100" y1="32" x2="120" y2="32"/><line x1="100" y1="56" x2="120" y2="56"/><line x1="210" y1="40" x2="210" y2="64"/><line x1="200" y1="40" x2="220" y2="40"/><line x1="200" y1="64" x2="220" y2="64"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="110" y="220">甲 78%</text><text x="210" y="220">乙 74%</text></g>
+<text x="160" y="242" text-anchor="middle" fill="#1d2a25" font-size="13">误差线重叠：差距可能只是运气</text>
+<text x="450" y="22" text-anchor="middle" fill="#1d2a25">数据泄漏</text>
+<ellipse cx="400" cy="120" rx="95" ry="70" fill="#3a7bd5" fill-opacity="0.12" stroke="#3a7bd5" stroke-width="2"/>
+<ellipse cx="520" cy="120" rx="65" ry="50" fill="#d08a1d" fill-opacity="0.12" stroke="#d08a1d" stroke-width="2"/>
+<text x="370" y="125" text-anchor="middle" fill="#3a7bd5">训练数据</text>
+<text x="545" y="125" text-anchor="middle" fill="#d08a1d">测试题</text>
+<text x="473" y="114" text-anchor="middle" fill="#d0453a" font-size="13">重叠</text>
+<text x="473" y="132" text-anchor="middle" fill="#d0453a" font-size="13">部分</text>
+<text x="450" y="220" text-anchor="middle" fill="#d0453a" font-size="13">重叠部分模型是“背”出来的，</text>
+<text x="450" y="240" text-anchor="middle" fill="#d0453a" font-size="13">分数虚高</text>
+</svg>
+
+## 常见陷阱
+
+- **数据泄漏**：公开多年的测试题，很可能已经混进了从网上收集的训练数据，模型是背出了答案。对策：用新出的、没公开过的题；检查测试题和训练数据之间有没有大段重复。
+- **对着基准刷分**：反复针对某个测试集调模型，分数越来越高，真实能力却未必提高。一个指标一旦变成追逐的目标，就不再是好指标。
+- **对提示写法敏感**：换一种问法、选项换个顺序，分数就变几个百分点。比较不同模型时，提示和设置要完全一致。
+- **只展示挑过的好例子**：几个精彩的对话截图说明不了平均水平。
+- **测的不是你要用的**：基准分数高，不代表在你的业务上好用。
+
+最实用的做法是**为自己的任务建一个小评测集**：从真实使用场景里收集 50 到 200 个有代表性的问题，写好标准答案或评分标准。每次换模型、改提示词、调参数，都先在它上面跑一遍，有没有变好一目了然。
+
+### 自测
+
+1. 一个模型在某个公开了五年的测试集上分数特别高，最该先怀疑什么？
+2. 让一个模型当评审，比较 A、B 两个回答，怎样减少它偏爱某个位置的影响？
+3. 两个模型在 50 道题上准确率相差 4 个百分点，能说明谁更好吗？
+
+答案：1. 数据泄漏：测试题可能已经混入训练数据。2. 交换 A、B 的先后顺序再评一次，两次结论一致才算数，并抽样让人核对。3. 不能。题太少，波动很大，应估计误差范围（如用自助法）或增加题目。""",
     },
 }
