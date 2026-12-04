@@ -4561,135 +4561,13 @@ retry:
 
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <text x="142" y="56" text-anchor="end" font-size="13" fill="#1d2a25">地址 172.16.5.130</text>
-<rect x="150" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="157" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="164" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="171" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="178" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="185" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="192" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="199" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="206" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="213" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="220" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="227" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="234" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="241" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="248" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="255" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="268" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="275" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="282" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="289" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="296" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="303" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="310" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="317" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="324" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="331" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="338" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="345" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="352" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="359" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="366" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="373" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="386" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="393" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="400" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="407" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="414" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="421" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="428" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="435" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="442" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="449" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="456" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="463" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="470" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="477" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="484" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="491" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="504" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="511" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="518" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="525" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="532" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="539" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="546" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="553" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="560" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="567" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="574" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="581" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="588" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="595" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="602" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="609" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<g fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"><rect x="150" y="40" width="14" height="24"/><rect x="164" y="40" width="14" height="24"/><rect x="178" y="40" width="14" height="24"/><rect x="192" y="40" width="14" height="24"/><rect x="206" y="40" width="14" height="24"/><rect x="220" y="40" width="14" height="24"/><rect x="234" y="40" width="14" height="24"/><rect x="248" y="40" width="14" height="24"/><rect x="268" y="40" width="14" height="24"/><rect x="282" y="40" width="14" height="24"/><rect x="296" y="40" width="14" height="24"/><rect x="310" y="40" width="14" height="24"/><rect x="324" y="40" width="14" height="24"/><rect x="338" y="40" width="14" height="24"/><rect x="352" y="40" width="14" height="24"/><rect x="366" y="40" width="14" height="24"/><rect x="386" y="40" width="14" height="24"/><rect x="400" y="40" width="14" height="24"/><rect x="414" y="40" width="14" height="24"/><rect x="428" y="40" width="14" height="24"/><rect x="442" y="40" width="14" height="24"/><rect x="456" y="40" width="14" height="24"/><rect x="470" y="40" width="14" height="24"/><rect x="484" y="40" width="14" height="24"/><rect x="504" y="40" width="14" height="24"/></g>
+<g fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"><rect x="518" y="40" width="14" height="24"/><rect x="532" y="40" width="14" height="24"/><rect x="546" y="40" width="14" height="24"/><rect x="560" y="40" width="14" height="24"/><rect x="574" y="40" width="14" height="24"/><rect x="588" y="40" width="14" height="24"/><rect x="602" y="40" width="14" height="24"/></g>
+<g text-anchor="middle" font-size="13" fill="#1d2a25"><text x="157" y="57">1</text><text x="171" y="57">0</text><text x="185" y="57">1</text><text x="199" y="57">0</text><text x="213" y="57">1</text><text x="227" y="57">1</text><text x="241" y="57">0</text><text x="255" y="57">0</text><text x="275" y="57">0</text><text x="289" y="57">0</text><text x="303" y="57">0</text><text x="317" y="57">1</text><text x="331" y="57">0</text><text x="345" y="57">0</text><text x="359" y="57">0</text><text x="373" y="57">0</text><text x="393" y="57">0</text><text x="407" y="57">0</text><text x="421" y="57">0</text><text x="435" y="57">0</text><text x="449" y="57">0</text><text x="463" y="57">1</text><text x="477" y="57">0</text><text x="491" y="57">1</text><text x="511" y="57">1</text><text x="525" y="57">0</text><text x="539" y="57">0</text><text x="553" y="57">0</text><text x="567" y="57">0</text><text x="581" y="57">0</text><text x="595" y="57">1</text><text x="609" y="57">0</text></g>
 <text x="142" y="96" text-anchor="end" font-size="13" fill="#1d2a25">掩码 255.255.255.128</text>
-<rect x="150" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="157" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="164" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="171" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="178" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="185" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="192" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="199" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="206" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="213" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="220" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="227" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="234" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="241" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="248" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="255" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="268" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="275" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="282" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="289" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="296" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="303" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="310" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="317" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="324" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="331" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="338" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="345" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="352" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="359" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="366" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="373" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="386" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="393" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="400" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="407" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="414" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="421" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="428" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="435" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="442" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="449" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="456" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="463" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="470" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="477" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="484" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="491" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="504" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="511" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<rect x="518" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="525" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="532" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="539" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="546" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="553" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="560" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="567" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="574" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="581" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="588" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="595" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
-<rect x="602" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="609" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<g fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"><rect x="150" y="80" width="14" height="24"/><rect x="164" y="80" width="14" height="24"/><rect x="178" y="80" width="14" height="24"/><rect x="192" y="80" width="14" height="24"/><rect x="206" y="80" width="14" height="24"/><rect x="220" y="80" width="14" height="24"/><rect x="234" y="80" width="14" height="24"/><rect x="248" y="80" width="14" height="24"/><rect x="268" y="80" width="14" height="24"/><rect x="282" y="80" width="14" height="24"/><rect x="296" y="80" width="14" height="24"/><rect x="310" y="80" width="14" height="24"/><rect x="324" y="80" width="14" height="24"/><rect x="338" y="80" width="14" height="24"/><rect x="352" y="80" width="14" height="24"/><rect x="366" y="80" width="14" height="24"/><rect x="386" y="80" width="14" height="24"/><rect x="400" y="80" width="14" height="24"/><rect x="414" y="80" width="14" height="24"/><rect x="428" y="80" width="14" height="24"/><rect x="442" y="80" width="14" height="24"/><rect x="456" y="80" width="14" height="24"/><rect x="470" y="80" width="14" height="24"/><rect x="484" y="80" width="14" height="24"/><rect x="504" y="80" width="14" height="24"/></g>
+<g fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"><rect x="518" y="80" width="14" height="24"/><rect x="532" y="80" width="14" height="24"/><rect x="546" y="80" width="14" height="24"/><rect x="560" y="80" width="14" height="24"/><rect x="574" y="80" width="14" height="24"/><rect x="588" y="80" width="14" height="24"/><rect x="602" y="80" width="14" height="24"/></g>
+<g text-anchor="middle" font-size="13" fill="#1d2a25"><text x="157" y="97">1</text><text x="171" y="97">1</text><text x="185" y="97">1</text><text x="199" y="97">1</text><text x="213" y="97">1</text><text x="227" y="97">1</text><text x="241" y="97">1</text><text x="255" y="97">1</text><text x="275" y="97">1</text><text x="289" y="97">1</text><text x="303" y="97">1</text><text x="317" y="97">1</text><text x="331" y="97">1</text><text x="345" y="97">1</text><text x="359" y="97">1</text><text x="373" y="97">1</text><text x="393" y="97">1</text><text x="407" y="97">1</text><text x="421" y="97">1</text><text x="435" y="97">1</text><text x="449" y="97">1</text><text x="463" y="97">1</text><text x="477" y="97">1</text><text x="491" y="97">1</text><text x="511" y="97">1</text><text x="525" y="97">0</text><text x="539" y="97">0</text><text x="553" y="97">0</text><text x="567" y="97">0</text><text x="581" y="97">0</text><text x="595" y="97">0</text><text x="609" y="97">0</text></g>
 <line x1="517" y1="30" x2="517" y2="114" stroke="#d0453a" stroke-width="2.5"/>
 <text x="334" y="134" text-anchor="middle" font-size="13" font-weight="bold" fill="#3a7bd5">前 25 位：网络号</text>
 <text x="568" y="134" text-anchor="middle" font-size="13" font-weight="bold" fill="#d08a1d">后 7 位：主机号</text>
@@ -5345,83 +5223,8 @@ GPU 每个线程分到的缓存很少，访问显存同样要等几百个周期�
 <text x="186" y="162" text-anchor="middle" font-size="13" fill="#1d2a25">预测等</text>
 <rect x="30" y="184" width="240" height="42" rx="4" fill="#f3e3f3" stroke="#1d2a25"/>
 <text x="150" y="210" text-anchor="middle" font-size="13" fill="#1d2a25">大缓存</text>
-<rect x="350" y="46" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="378" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="401" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="424" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="447" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="470" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="493" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="516" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="539" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="562" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="585" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="350" y="68" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="378" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="401" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="424" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="447" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="470" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="493" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="516" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="539" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="562" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="585" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="350" y="90" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="378" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="401" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="424" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="447" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="470" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="493" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="516" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="539" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="562" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="585" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="350" y="112" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="378" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="401" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="424" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="447" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="470" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="493" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="516" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="539" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="562" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="585" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="350" y="134" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="378" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="401" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="424" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="447" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="470" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="493" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="516" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="539" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="562" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="585" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="350" y="156" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="378" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="401" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="424" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="447" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="470" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="493" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="516" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="539" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="562" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="585" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="350" y="178" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="378" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="401" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="424" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="447" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="470" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="493" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="516" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="539" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="562" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
-<rect x="585" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<g fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"><rect x="350" y="46" width="22" height="18"/><rect x="350" y="68" width="22" height="18"/><rect x="350" y="90" width="22" height="18"/><rect x="350" y="112" width="22" height="18"/><rect x="350" y="134" width="22" height="18"/><rect x="350" y="156" width="22" height="18"/><rect x="350" y="178" width="22" height="18"/></g>
+<g fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"><rect x="378" y="46" width="19" height="18"/><rect x="401" y="46" width="19" height="18"/><rect x="424" y="46" width="19" height="18"/><rect x="447" y="46" width="19" height="18"/><rect x="470" y="46" width="19" height="18"/><rect x="493" y="46" width="19" height="18"/><rect x="516" y="46" width="19" height="18"/><rect x="539" y="46" width="19" height="18"/><rect x="562" y="46" width="19" height="18"/><rect x="585" y="46" width="19" height="18"/><rect x="378" y="68" width="19" height="18"/><rect x="401" y="68" width="19" height="18"/><rect x="424" y="68" width="19" height="18"/><rect x="447" y="68" width="19" height="18"/><rect x="470" y="68" width="19" height="18"/><rect x="493" y="68" width="19" height="18"/><rect x="516" y="68" width="19" height="18"/><rect x="539" y="68" width="19" height="18"/><rect x="562" y="68" width="19" height="18"/><rect x="585" y="68" width="19" height="18"/><rect x="378" y="90" width="19" height="18"/><rect x="401" y="90" width="19" height="18"/><rect x="424" y="90" width="19" height="18"/><rect x="447" y="90" width="19" height="18"/><rect x="470" y="90" width="19" height="18"/><rect x="493" y="90" width="19" height="18"/><rect x="516" y="90" width="19" height="18"/><rect x="539" y="90" width="19" height="18"/><rect x="562" y="90" width="19" height="18"/><rect x="585" y="90" width="19" height="18"/><rect x="378" y="112" width="19" height="18"/><rect x="401" y="112" width="19" height="18"/><rect x="424" y="112" width="19" height="18"/><rect x="447" y="112" width="19" height="18"/><rect x="470" y="112" width="19" height="18"/><rect x="493" y="112" width="19" height="18"/><rect x="516" y="112" width="19" height="18"/><rect x="539" y="112" width="19" height="18"/><rect x="562" y="112" width="19" height="18"/><rect x="585" y="112" width="19" height="18"/><rect x="378" y="134" width="19" height="18"/><rect x="401" y="134" width="19" height="18"/><rect x="424" y="134" width="19" height="18"/><rect x="447" y="134" width="19" height="18"/><rect x="470" y="134" width="19" height="18"/><rect x="493" y="134" width="19" height="18"/><rect x="516" y="134" width="19" height="18"/><rect x="539" y="134" width="19" height="18"/><rect x="562" y="134" width="19" height="18"/><rect x="585" y="134" width="19" height="18"/><rect x="378" y="156" width="19" height="18"/><rect x="401" y="156" width="19" height="18"/><rect x="424" y="156" width="19" height="18"/><rect x="447" y="156" width="19" height="18"/><rect x="470" y="156" width="19" height="18"/><rect x="493" y="156" width="19" height="18"/><rect x="516" y="156" width="19" height="18"/><rect x="539" y="156" width="19" height="18"/><rect x="562" y="156" width="19" height="18"/><rect x="585" y="156" width="19" height="18"/><rect x="378" y="178" width="19" height="18"/><rect x="401" y="178" width="19" height="18"/><rect x="424" y="178" width="19" height="18"/><rect x="447" y="178" width="19" height="18"/><rect x="470" y="178" width="19" height="18"/><rect x="493" y="178" width="19" height="18"/><rect x="516" y="178" width="19" height="18"/><rect x="539" y="178" width="19" height="18"/><rect x="562" y="178" width="19" height="18"/><rect x="585" y="178" width="19" height="18"/></g>
 <rect x="350" y="224" width="0" height="0"/>
 <text x="480" y="230" text-anchor="middle" font-size="13" fill="#1d2a25">小缓存　每行：一套控制带 10 个运算单元</text>
 <text x="320" y="262" text-anchor="middle" font-size="13" fill="#1d2a25">CPU 把面积花在“让一条指令流跑快”，GPU 花在“同时算很多份”</text>
@@ -5720,5 +5523,474 @@ AI 集群的网络要求更高。同一台机器、同一个机柜里的显卡�
 3. 一个 5000 亿参数的模型，权重用 BF16 存要多少字节？用显存 80 GB 的显卡，至少要几块才放得下？
 
 答案：1. `80 × 1.15 = 92` 兆瓦，额外 12 兆瓦。2. `120 × 24 = 2880` 度（千瓦时）。3. `5 × 10^11 × 2 = 10^12` 字节，即 1 TB；`1000 ÷ 80 = 12.5`，至少 13 块。""",
+        "芯片制造的极限": """## 在指甲盖上建一座城市
+
+一块指甲盖大小的处理器芯片上，有几百亿个晶体管，连接它们的铜线一层叠一层，有十几层。最细的结构只有十几到几十个原子那么宽。人类怎样造出这样的东西？又快要碰到哪些极限？
+
+## 芯片是怎样造出来的
+
+1. **晶圆**：把沙子里的硅提纯到 99.999999999%（11 个 9），拉成一整块单晶硅棒，切成直径 300 毫米、比纸还薄的圆片，叫晶圆。
+2. **一层层地做**：在晶圆上反复进行同一套动作，见下面的列表。最底层做出晶体管，上面再做十几层铜导线。前后上千道工序，在比手术室还干净的无尘车间里要做两三个月。
+3. **切割、测试、封装**：一片晶圆上有几十到几百颗芯片，切开后逐个测试，好的装进外壳，接上引脚。
+
+第 2 步里反复进行的那套动作：
+
+- 铺一层薄膜（绝缘层、金属层等）；
+- 涂上一层对光敏感的**光刻胶**；
+- 用光把电路图案“印”到光刻胶上，这一步叫**光刻**；
+- 洗掉被光照过的部分（显影），露出下面的薄膜；
+- 用化学气体把露出来的薄膜**刻蚀**掉，图案就转移到了薄膜上；
+- 去掉剩下的光刻胶，再做下一层。
+
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="85" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">① 涂光刻胶</text>
+<rect x="15" y="170" width="140" height="34" fill="#d8dcd9" stroke="#1d2a25"/>
+<rect x="15" y="152" width="140" height="18" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="15" y="134" width="140" height="18" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="242" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">② 透过掩模曝光</text>
+<rect x="172" y="170" width="140" height="34" fill="#d8dcd9" stroke="#1d2a25"/>
+<rect x="172" y="152" width="140" height="18" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="172" y="134" width="140" height="18" fill="#fbf0dd" stroke="#1d2a25"/>
+<rect x="172" y="70" width="140" height="10" fill="#1d2a25"/>
+<rect x="222" y="70" width="40" height="10" fill="#ffffff" stroke="#1d2a25"/>
+<line x1="227.0" y1="40" x2="227.0" y2="132" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<line x1="234.5" y1="40" x2="234.5" y2="132" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<line x1="242.0" y1="40" x2="242.0" y2="132" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<line x1="249.5" y1="40" x2="249.5" y2="132" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<line x1="257.0" y1="40" x2="257.0" y2="132" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<rect x="222" y="134" width="40" height="18" fill="#f3c8c2" stroke="#1d2a25"/>
+<text x="312" y="64" text-anchor="end" font-size="13" fill="#1d2a25">掩模</text>
+<text x="399" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">③ 显影</text>
+<rect x="329" y="170" width="140" height="34" fill="#d8dcd9" stroke="#1d2a25"/>
+<rect x="329" y="152" width="140" height="18" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="329" y="134" width="50" height="18" fill="#fbf0dd" stroke="#1d2a25"/>
+<rect x="419" y="134" width="50" height="18" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="556" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">④ 刻蚀、去胶</text>
+<rect x="486" y="170" width="140" height="34" fill="#d8dcd9" stroke="#1d2a25"/>
+<rect x="486" y="152" width="50" height="18" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="576" y="152" width="50" height="18" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="15" y="224" font-size="13" fill="#1d2a25">橙：光刻胶　蓝：要加工的薄膜　灰：晶圆</text>
+<text x="15" y="244" font-size="13" fill="#5a6660">一层图案做完，再铺下一层薄膜，重复几十次</text>
+</svg>
+
+## 光刻：最难的一步
+
+光刻像用幻灯机投影：光穿过（或反射自）刻着电路图案的**掩模**，经过透镜缩小 4 倍，照到晶圆上。能印出多细的线，大致由下式决定：
+
+`最小半间距 ≈ k1 × λ ÷ NA`
+
+- λ：光的波长，越短越好；
+- NA：数值孔径，镜头收光的角度大小，越大越好；
+- k1：与工艺水平有关的系数，物理上不能小于 0.25。
+
+多年来主力是波长 193 纳米的深紫外光，在镜头和晶圆之间灌上一层水，NA 可以做到 1.35。取 k1 = 0.3，最细约 `0.3 × 193 ÷ 1.35 ≈ 43` 纳米。要印更细的图案，只能把一层图案拆成两到四次曝光，成本和出错的机会都成倍增加。
+
+于是有了**极紫外光刻**（EUV），波长只有 13.5 纳米。造它极其困难：
+
+- 极紫外光会被空气和所有玻璃吸收，所以整台机器内部是**真空**，而且不能用透镜，只能用镜子；每面镜子由几十层钼和硅交替镀成，也只能反射约七成的光，经过十来面镜子，到达晶圆的光只剩几个百分点；
+- 光源是每秒几万滴的锡液滴，每一滴被高功率激光击中，变成几十万度的等离子体，发出极紫外光。
+
+一台 EUV 光刻机有公共汽车那么大，售价一亿多欧元，全世界只有荷兰的一家公司能造。下面的例题会算一算 EUV 光刻机能印出多细的线。
+
+## “3 纳米”到底是什么
+
+今天说的 7 纳米、5 纳米、3 纳米，**已经不是芯片上任何一个真实的尺寸**，而是一代代工艺的名称。所谓 3 纳米工艺，晶体管栅极之间的间距约 50 纳米，最密的金属线间距约 20 多纳米。真正有意义的是**密度**：最先进的工艺每平方毫米能放上亿到两亿多个晶体管。
+
+晶体管的形状也在变：早年是平躺的**平面晶体管**；2011 年前后变成竖起来的“鳍”（FinFET），让栅极从三面包住沟道，更好地控制电流；最新的是**环绕栅极**，沟道变成几片叠起来的纳米薄片，栅极从四面包住。
+
+## 摩尔定律放缓
+
+1965 年，戈登·摩尔观察到芯片上的晶体管数量大约每年翻一番，后来修正为约每两年翻一番，这就是**摩尔定律**。它是一个经验规律，也是整个行业为自己定下的目标，几十年里大致应验。
+
+但现在每一代工艺都来得更慢、更贵：一座先进工厂要投资两百亿美元以上；尺寸接近原子级，电子会直接“隧穿”过本该绝缘的薄层，造成漏电；导线越细电阻越大，信号反而变慢；第十九课说过，主频早就不再提高了。
+
+## 摩尔定律之后，性能从哪里来
+
+- **新结构**：环绕栅极之后，还有把 N 型和 P 型晶体管上下叠起来的方案；把供电线挪到晶圆**背面**，正面只走信号线。
+- **三维堆叠**：把缓存芯片直接叠在处理器上；把多层内存芯片叠起来、用穿透硅片的通孔相连，做成高带宽显存（HBM），紧贴在显卡芯片旁边。
+- **芯粒**：不再造一整块巨大的芯片，而是造几块小芯片，在封装里拼起来。小芯片的**良率**高得多：制造中总有随机缺陷，落在哪块芯片上，哪块就报废。按一个简化的模型，良率约为 `e^(-面积 × 缺陷密度)`，缺陷密度 0.1 个每平方厘米时，8 平方厘米的大芯片良率约 45%，2 平方厘米的小芯片约 82%。各块芯粒还能用各自最合适的工艺。
+- **专用加速器**：像第三十六课的 AI 芯片，为一类任务定制，每瓦的性能高出很多。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="160" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">大芯片：每片 9 块</text>
+<circle cx="160" cy="160" r="120" fill="#eeeeee" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="71.0" y="71.0" width="58.0" height="58.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="71.0" y="131.0" width="58.0" height="58.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="71.0" y="191.0" width="58.0" height="58.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="131.0" y="71.0" width="58.0" height="58.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="131.0" y="131.0" width="58.0" height="58.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="131.0" y="191.0" width="58.0" height="58.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="191.0" y="71.0" width="58.0" height="58.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="191.0" y="131.0" width="58.0" height="58.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="191.0" y="191.0" width="58.0" height="58.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<circle cx="100" cy="110" r="4" fill="#d0453a"/>
+<circle cx="200" cy="90" r="4" fill="#d0453a"/>
+<circle cx="235" cy="180" r="4" fill="#d0453a"/>
+<circle cx="130" cy="220" r="4" fill="#d0453a"/>
+<circle cx="170" cy="170" r="4" fill="#d0453a"/>
+<circle cx="75" cy="175" r="4" fill="#d0453a"/>
+<circle cx="215" cy="235" r="4" fill="#d0453a"/>
+<circle cx="105" cy="65" r="4" fill="#d0453a"/>
+<text x="160" y="296" text-anchor="middle" font-size="13" fill="#d0453a">好的 2 块，坏的 7 块</text>
+<text x="480" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">小芯粒：每片 36 块</text>
+<circle cx="480" cy="160" r="120" fill="#eeeeee" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="391.0" y="71.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="391.0" y="101.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="391.0" y="131.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="391.0" y="161.0" width="28.0" height="28.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="391.0" y="191.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="391.0" y="221.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="421.0" y="71.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="421.0" y="101.0" width="28.0" height="28.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="421.0" y="131.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="421.0" y="161.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="421.0" y="191.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="421.0" y="221.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="451.0" y="71.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="451.0" y="101.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="451.0" y="131.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="451.0" y="161.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="451.0" y="191.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="451.0" y="221.0" width="28.0" height="28.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="481.0" y="71.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="481.0" y="101.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="481.0" y="131.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="481.0" y="161.0" width="28.0" height="28.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="481.0" y="191.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="481.0" y="221.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="511.0" y="71.0" width="28.0" height="28.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="511.0" y="101.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="511.0" y="131.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="511.0" y="161.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="511.0" y="191.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="511.0" y="221.0" width="28.0" height="28.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="541.0" y="71.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="541.0" y="101.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="541.0" y="131.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="541.0" y="161.0" width="28.0" height="28.0" fill="#f3c8c2" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="541.0" y="191.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<rect x="541.0" y="221.0" width="28.0" height="28.0" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<circle cx="420" cy="110" r="4" fill="#d0453a"/>
+<circle cx="520" cy="90" r="4" fill="#d0453a"/>
+<circle cx="555" cy="180" r="4" fill="#d0453a"/>
+<circle cx="450" cy="220" r="4" fill="#d0453a"/>
+<circle cx="490" cy="170" r="4" fill="#d0453a"/>
+<circle cx="395" cy="175" r="4" fill="#d0453a"/>
+<circle cx="535" cy="235" r="4" fill="#d0453a"/>
+<circle cx="425" cy="65" r="4" fill="#d0453a"/>
+<text x="480" y="296" text-anchor="middle" font-size="13" fill="#2f8f5b">好的 29 块，坏的 7 块</text>
+</svg>
+
+## 常见错误
+
+- 以为“3 纳米”就是晶体管只有 3 纳米大：它只是工艺代的名字。
+- 以为摩尔定律是物理定律：它是经验规律，现在已经明显放缓。
+- 以为尺寸越小一定越快：导线变细后电阻变大，连线反而成了瓶颈。
+
+### 自测
+
+1. 波长 193 纳米、NA = 1.35，取理论极限 k1 = 0.25，最细能印多细？
+2. 缺陷密度 0.2 个每平方厘米，一块 5 平方厘米的芯片良率约多少？
+3. 为什么要把一块大芯片拆成几块小芯粒？
+
+答案：1. `0.25 × 193 ÷ 1.35 ≈ 36` 纳米。2. `e^(-1) ≈ 37%`。3. 小芯片良率高，坏一块只扔一小块；而且不同部分可以用不同的工艺制造。""",
+        "量子计算": """## 一枚旋转的硬币
+
+普通计算机的一位，像一枚放在桌上的硬币：不是正面（0）就是反面（1）。**量子比特**有点像一枚还在旋转的硬币：在你看它之前，它不是确定的 0 或 1，而是两者按一定比例的“叠加”；一旦去看（**测量**），它就随机地落成 0 或 1。
+
+这个比喻只能帮你起步。准确地说，一个量子比特的状态由两个数描述，记作 `α|0> + β|1>`，α 和 β 叫**振幅**，可以是负数甚至复数，并且 `|α|^2 + |β|^2 = 1`。测量时，得到 0 的概率是 `|α|^2`，得到 1 的概率是 `|β|^2`；测量之后，叠加就消失了，它变成了刚测出的那个值。
+
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c39k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="130" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">普通的位：确定的 0 或 1</text>
+<text x="450" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">量子比特：两个振幅</text>
+<circle cx="80" cy="100" r="34" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="80" y="108" text-anchor="middle" font-size="22" font-weight="bold" fill="#1d2a25">0</text>
+<text x="130" y="108" text-anchor="middle" font-size="14" fill="#1d2a25">或</text>
+<circle cx="180" cy="100" r="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="180" y="108" text-anchor="middle" font-size="22" font-weight="bold" fill="#1d2a25">1</text>
+<text x="130" y="170" text-anchor="middle" font-size="13" fill="#1d2a25">读多少次，都是同一个值</text>
+<line x1="330" y1="150" x2="560" y2="150" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="360" y="90.0" width="50" height="60.0" fill="#3a7bd5" fill-opacity="0.6"/>
+<text x="385" y="170" text-anchor="middle" font-size="13" fill="#1d2a25">α（对应 0）</text>
+<rect x="460" y="70.0" width="50" height="80.0" fill="#d08a1d" fill-opacity="0.6"/>
+<text x="485" y="170" text-anchor="middle" font-size="13" fill="#1d2a25">β（对应 1）</text>
+<text x="385" y="84" text-anchor="middle" font-size="13" fill="#1d2a25">0.6</text>
+<text x="485" y="64" text-anchor="middle" font-size="13" fill="#1d2a25">0.8</text>
+<text x="450" y="200" text-anchor="middle" font-size="13" fill="#d0453a">测量：0.6^2 = 36% 得 0，0.8^2 = 64% 得 1</text>
+<text x="450" y="222" text-anchor="middle" font-size="13" fill="#5a6660">测完后它就变成了测出的那个值</text>
+</svg>
+
+## 叠加：2 的 n 次方个振幅
+
+n 个量子比特的状态，要用 `2^n` 个振幅来描述，每一种 0、1 组合各有一个振幅。3 个量子比特有 8 个振幅；300 个量子比特有 `2^300` 个，约 `2 × 10^90`，比可观测宇宙里的原子还多。这就是普通计算机难以模拟量子计算机的原因。
+
+但这些振幅**读不出来**。测量 n 个量子比特，只能得到 n 位普通的 0 和 1，其余的信息全没了。所以“量子计算机同时尝试所有答案”的说法是误导：如果只是把所有答案叠加起来再测量，你只会随机得到其中一个，和瞎猜一样。
+
+## 干涉：量子算法真正的诀窍
+
+量子算法的关键是**干涉**。振幅可正可负，像水波一样：通向同一个结果的几条路，振幅同号就相加变强，异号就相互抵消。好的量子算法精心安排每一步，让通向错误答案的振幅互相抵消，让正确答案的振幅叠加放大，最后测量时就大概率得到正确答案。
+
+最简单的例子是**阿达马门**（H 门），它对量子比特的作用是：
+
+- `|0>` 变成 `(|0> + |1>) ÷ sqrt(2)`；
+- `|1>` 变成 `(|0> - |1>) ÷ sqrt(2)`。
+
+对 `|0>` 做一次 H，测量得到 0 和 1 的概率各 50%，看起来完全随机。可是如果连做**两次** H 再测量，结果**一定是 0**：通向 1 的两条路，振幅一正一负，正好抵消了。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c39g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f5b"/></marker><marker id="c39r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<rect x="30" y="132" width="80" height="36" rx="18" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="70" y="156" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d2a25">|0&gt;</text>
+<rect x="230" y="62" width="80" height="36" rx="18" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="270" y="86" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d2a25">|0&gt;</text>
+<rect x="230" y="202" width="80" height="36" rx="18" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="270" y="226" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d2a25">|1&gt;</text>
+<rect x="480" y="42" width="80" height="36" rx="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="520" y="66" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d2a25">|0&gt;</text>
+<rect x="480" y="222" width="80" height="36" rx="18" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="520" y="246" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d2a25">|1&gt;</text>
+<line x1="110" y1="140" x2="228" y2="88" stroke="#2f8f5b" stroke-width="2.2" marker-end="url(#c39g)"/>
+<line x1="110" y1="160" x2="228" y2="212" stroke="#2f8f5b" stroke-width="2.2" marker-end="url(#c39g)"/>
+<text x="150" y="100" font-size="16" font-weight="bold" fill="#2f8f5b">+</text>
+<text x="150" y="208" font-size="16" font-weight="bold" fill="#2f8f5b">+</text>
+<line x1="312" y1="74" x2="478" y2="60" stroke="#2f8f5b" stroke-width="2.2" marker-end="url(#c39g)"/>
+<line x1="312" y1="90" x2="478" y2="230" stroke="#2f8f5b" stroke-width="2.2" marker-end="url(#c39g)"/>
+<line x1="312" y1="210" x2="478" y2="72" stroke="#2f8f5b" stroke-width="2.2" marker-end="url(#c39g)"/>
+<line x1="312" y1="228" x2="478" y2="246" stroke="#d0453a" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#c39r)"/>
+<text x="390" y="58" font-size="16" font-weight="bold" fill="#2f8f5b">+</text>
+<text x="350" y="112" font-size="16" font-weight="bold" fill="#2f8f5b">+</text>
+<text x="350" y="196" font-size="16" font-weight="bold" fill="#2f8f5b">+</text>
+<text x="390" y="256" font-size="18" font-weight="bold" fill="#d0453a">−</text>
+<text x="70" y="200" text-anchor="middle" font-size="13" fill="#1d2a25">开始</text>
+<text x="270" y="130" text-anchor="middle" font-size="13" fill="#1d2a25">第一次 H 后</text>
+<text x="270" y="160" text-anchor="middle" font-size="13" fill="#1d2a25">各 50%</text>
+<text x="632" y="34" text-anchor="end" font-size="13" fill="#2f8f5b">两路同号：加强</text>
+<text x="568" y="283" text-anchor="end" font-size="13" fill="#d0453a">一正一负：抵消，概率 0</text>
+<text x="520" y="106" text-anchor="middle" font-size="13" font-weight="bold" fill="#2f8f5b">概率 100%</text>
+<text x="170" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">第一次 H</text>
+<text x="390" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">第二次 H</text>
+</svg>
+
+量子比特之间还能**纠缠**：两个量子比特的状态是 `(|00> + |11>) ÷ sqrt(2)` 时，单独看每一个都是随机的，但测出一个是 0，另一个必定也是 0。纠缠是量子算法的重要资源，但不能用来超光速传递信息。
+
+## 它能加速哪类问题
+
+- **分解大数**：肖尔算法能比已知的经典方法快出指数级。第三十四课的 RSA 等公钥算法，安全性正是建立在这类难题上。为此，各国已经制定了**抗量子密码**标准，浏览器和操作系统正在逐步换用。
+- **模拟分子和材料**：自然界本身是量子的，用量子计算机来模拟化学反应、新材料、药物分子，是最早、也最被看好的用途。
+- **无结构搜索**：格罗弗算法只能把 N 次尝试减少到约 `sqrt(N)` 次，是平方级的加速，没有那么惊人。
+- **优化、机器学习**等：是否有实用的加速，目前仍有争议。
+
+## 它不能做什么
+
+- 它不是一台“更快的通用电脑”。写文档、上网、看视频、绝大多数日常计算，它都帮不上忙，单步操作反而比普通计算机慢得多。
+- 一般认为，它也不能高效解决所有难题，比如各种排班、路线规划之类的组合优化问题，大多仍然很难。
+- 它会作为一种**加速器**，挂在普通计算机旁边，由普通计算机来控制和处理结果，而不是取代普通计算机。
+
+## 目前的实际水平
+
+- **硬件路线**：超导电路（谷歌、IBM、中国的“祖冲之号”）、离子阱、中性原子、光子（中国的“九章”）等。超导量子芯片要冷却到约 0.01 开尔文，比宇宙空间还冷。
+- **规模**：单台机器有几十到上千个物理量子比特。
+- **噪声**：量子态极其脆弱，一点热、一点电磁干扰就会破坏它。两个量子比特之间的操作，出错率通常在千分之一到百分之一之间，所以一个程序只能执行有限的步数，否则错误就淹没了结果。
+- **纠错**：用许多个物理量子比特合起来编码一个更可靠的“逻辑量子比特”，往往要几百到上千个物理比特才能换一个逻辑比特。近几年的实验首次表明，编码规模越大，逻辑错误率越低，这是重要的一步，但离大规模实用还很远。
+- **“量子优越性”**的演示已经出现：在专门设计的任务上，量子计算机几分钟算完的东西，普通超级计算机要算很久。但这些任务本身没有实际用处。
+
+按目前的估计，破解今天常用的 2048 位 RSA，需要约一百万个高质量的物理量子比特连续运行约一周，远超现有机器。大多数专家认为，能解决实际问题的容错量子计算机，还要好几年甚至更久。
+
+## 常见错误
+
+- “量子计算机同时尝试所有答案”：测量只给出一个结果，加速靠的是干涉。
+- “量子计算机将取代电脑和手机”：它只对少数特定问题有优势。
+- “只看量子比特的个数”：比特的质量、出错率和能连续操作的步数同样重要。
+
+### 自测
+
+1. 4 个量子比特的状态要用多少个振幅描述？测量一次能得到多少位信息？
+2. 对 `|0>` 连续做两次 H 门再测量，会得到什么？
+3. 量子计算机对哪两类问题被认为有巨大的加速？
+
+答案：1. `2^4 = 16` 个振幅；只能得到 4 位。2. 一定得到 0，通向 1 的两条路振幅相反，互相抵消。3. 分解大数（会威胁 RSA 等公钥密码）和模拟分子、材料等量子系统。""",
+        "动手：从与非门搭出一台计算机": """## 从一个与非门出发
+
+这门课从“0 和 1”讲起，一路走过晶体管、逻辑门、加法器、存储器、处理器、编译器、操作系统和网络。最后一课，我们亲手把前半程走一遍：**在仿真软件里，只用与非门，搭出一台能运行自己程序的计算机**。
+
+这条路有一门著名的公开课专门走过，叫《计算机系统要素》，人们常称它“从与非门到俄罗斯方块”。下面按它的思路，给出一份路线图。每一站只用上一站做好的零件，一旦做好、测试通过，就把它当成一个“黑盒子”，不必再想里面的门。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c40k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="20" y="280" width="220" height="30" rx="5" fill="#d8dcd9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="130" y="300" text-anchor="middle" font-size="13" fill="#1d2a25">与非门</text>
+<text x="248" y="300" font-size="13" fill="#5a6660">第六课</text>
+<rect x="64" y="244" width="220" height="30" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="174" y="264" text-anchor="middle" font-size="13" fill="#1d2a25">非、与、或、异或、选择器</text>
+<text x="292" y="264" font-size="13" fill="#5a6660">第七、九课</text>
+<rect x="108" y="208" width="220" height="30" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="218" y="228" text-anchor="middle" font-size="13" fill="#1d2a25">加法器、运算器</text>
+<text x="336" y="228" font-size="13" fill="#5a6660">第八、九课</text>
+<rect x="152" y="172" width="220" height="30" rx="5" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="262" y="192" text-anchor="middle" font-size="13" fill="#1d2a25">寄存器、内存、程序计数器</text>
+<text x="380" y="192" font-size="13" fill="#5a6660">第十到十三课</text>
+<rect x="196" y="136" width="220" height="30" rx="5" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="306" y="156" text-anchor="middle" font-size="13" fill="#1d2a25">处理器</text>
+<text x="424" y="156" font-size="13" fill="#5a6660">第十四到十六课</text>
+<rect x="240" y="100" width="220" height="30" rx="5" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="350" y="120" text-anchor="middle" font-size="13" fill="#1d2a25">整台计算机</text>
+<rect x="284" y="64" width="220" height="30" rx="5" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="394" y="84" text-anchor="middle" font-size="13" fill="#1d2a25">汇编器（Python）</text>
+<text x="512" y="84" font-size="13" fill="#5a6660">第十五、二十一课</text>
+<rect x="328" y="28" width="220" height="30" rx="5" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="438" y="48" text-anchor="middle" font-size="13" fill="#1d2a25">你自己的程序</text>
+<text x="20" y="30" font-size="13" font-weight="bold" fill="#1d2a25">每一层只用下面一层做好的零件</text>
+</svg>
+
+## 准备工具
+
+- **图形化的电路仿真器**：如开源的 Logisim Evolution、Digital，用鼠标拖放门和连线，能单步运行、看每根线的值；
+- **硬件描述语言加仿真器**：那门课提供的工具用简单的文本描述每个芯片由哪些零件组成，并附有测试文件，一键比对你的电路和正确答案；
+- 网上也有闯关式的网页游戏，从与非门一关关搭到处理器。
+
+规则只有一条：**最基本的零件只有与非门**，外加一个现成的 D 触发器（也可以按第十课的方法自己用与非门搭）。
+
+## 第一站：逻辑门和运算器
+
+1. 用与非门搭出非、与、或、异或，再搭 2 选 1 选择器和它的反面“分配器”（第七、九课）；
+2. 把它们并排 16 份，做出 16 位版本，一次处理一个 16 位的数；
+3. 半加器、全加器，串成 16 位加法器（第八课）；再做一个“加 1 器”；
+4. 运算器：用几个控制位决定“把 x 清零吗、取反吗”“做加法还是与运算”“结果取反吗”，组合出加、减、与、或、取反等十几种运算，并输出“结果为零”“结果为负”两个标志（第九课）。
+
+每做完一个，都用仿真器把真值表从头到尾测一遍，再往上走。下面的例题会数一数一个 16 位加法器要用多少个与非门。
+
+## 第二站：存储器
+
+1. **1 位寄存器**：D 触发器前面加一个 2 选 1 选择器，由“写入”信号决定存新值还是保持（第十一课）；
+2. **16 位寄存器**：16 个并排，共用时钟和写入信号；
+3. **内存**：8 个寄存器加一个 3 线-8 线译码器（决定写哪个）和一个 8 选 1 选择器（决定读哪个），就是 8 个字的内存；8 块这样的内存再组成 64 个字……一层层叠到 16K 个字（第十三课）；
+4. **程序计数器**：能加 1、能被直接设成某个地址、能清零的寄存器。
+
+## 第三站：处理器和整台计算机
+
+那门课用的是一台 16 位的 **Hack 计算机**，指令集小到只有两种指令：
+
+- **A 指令** `@数`：把一个数放进 A 寄存器，常用作地址。编码为最高位 0，后面 15 位是这个数；
+- **C 指令** `目的=计算;跳转`：用运算器对 D 寄存器、A 寄存器或内存 `M`（地址为 A 的那个字）做一次计算，结果存进目的地，并按条件跳转。编码为 `111` 开头，后面依次是 7 位计算码、3 位目的地、3 位跳转条件。
+
+处理器内部就是第十六课的数据通路：A、D 两个寄存器，一个运算器，一个程序计数器，再加几个选择器。控制信号**直接取自指令的各个位**，例如目的地的 3 位分别控制“写 A”“写 D”“写内存”。把处理器、存放程序的只读存储器、数据内存连起来，就是一台完整的计算机。屏幕和键盘也映射到内存的固定地址上（第二十八课的内存映射）。
+
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c40k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="20" y="70" width="150" height="110" rx="6" fill="#f3e3f3" stroke="#1d2a25" stroke-width="2"/>
+<text x="95" y="110" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">只读存储器</text>
+<text x="95" y="130" text-anchor="middle" font-size="13" fill="#1d2a25">存放程序</text>
+<text x="95" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">（汇编器的输出）</text>
+<rect x="240" y="50" width="170" height="150" rx="6" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<text x="325" y="100" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">处理器</text>
+<text x="325" y="120" text-anchor="middle" font-size="13" fill="#1d2a25">A、D 寄存器</text>
+<text x="325" y="140" text-anchor="middle" font-size="13" fill="#1d2a25">运算器</text>
+<text x="325" y="160" text-anchor="middle" font-size="13" fill="#1d2a25">程序计数器 PC</text>
+<rect x="480" y="50" width="140" height="150" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="550" y="100" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">数据内存</text>
+<text x="550" y="120" text-anchor="middle" font-size="13" fill="#1d2a25">地址 0 起：R0…</text>
+<text x="550" y="140" text-anchor="middle" font-size="13" fill="#1d2a25">16384 起：屏幕</text>
+<text x="550" y="160" text-anchor="middle" font-size="13" fill="#1d2a25">24576：键盘</text>
+<line x1="170" y1="110" x2="238" y2="110" stroke="#1d2a25" stroke-width="2" marker-end="url(#c40k)"/>
+<text x="204" y="100" text-anchor="middle" font-size="13" fill="#1d2a25">指令</text>
+<line x1="238" y1="150" x2="172" y2="150" stroke="#1d2a25" stroke-width="2" marker-end="url(#c40k)"/>
+<text x="204" y="170" text-anchor="middle" font-size="13" fill="#1d2a25">PC</text>
+<line x1="410" y1="80" x2="478" y2="80" stroke="#1d2a25" stroke-width="2" marker-end="url(#c40k)"/>
+<text x="444" y="70" text-anchor="middle" font-size="13" fill="#1d2a25">地址 A</text>
+<line x1="410" y1="125" x2="478" y2="125" stroke="#1d2a25" stroke-width="2" marker-end="url(#c40k)"/>
+<text x="444" y="116" text-anchor="middle" font-size="13" fill="#1d2a25">写入值</text>
+<line x1="478" y1="170" x2="412" y2="170" stroke="#1d2a25" stroke-width="2" marker-end="url(#c40k)"/>
+<text x="444" y="190" text-anchor="middle" font-size="13" fill="#1d2a25">读出 M</text>
+<text x="320" y="236" text-anchor="middle" font-size="13" fill="#1d2a25">C 指令：111 + 7 位计算码 + 3 位目的地 + 3 位跳转条件</text>
+<text x="320" y="260" text-anchor="middle" font-size="13" fill="#1d2a25">A 指令：0 + 15 位的数</text>
+<text x="20" y="30" font-weight="bold" fill="#1d2a25">Hack 计算机的结构</text>
+</svg>
+
+## 第四站：写一个汇编器
+
+一行行手写 16 位的 0 和 1 太痛苦，于是用 Python 写一个**汇编器**，把汇编翻译成机器码。它要扫描两遍：第一遍记下每个标签 `(名字)` 所在的指令地址，因为跳转可能用到后面才出现的标签；第二遍逐行翻译。下面是一个精简版，计算码表只列了常用的几项，完整的有 28 项：
+
+```
+COMP = {"0": "0101010", "1": "0111111", "D": "0001100", "A": "0110000",
+        "D+1": "0011111", "D-1": "0001110", "D+A": "0000010", "D-A": "0010011",
+        "M": "1110000", "M-1": "1110010", "D+M": "1000010", "D-M": "1010011"}
+DEST = {"": "000", "M": "001", "D": "010", "MD": "011",
+        "A": "100", "AM": "101", "AD": "110", "AMD": "111"}
+JUMP = {"": "000", "JGT": "001", "JEQ": "010", "JGE": "011",
+        "JLT": "100", "JNE": "101", "JLE": "110", "JMP": "111"}
+
+def assemble(lines):
+    lines = [l.split("//")[0].strip() for l in lines]
+    lines = [l for l in lines if l]
+    labels = {f"R{i}": i for i in range(16)}
+    pc = 0
+    for l in lines:                    # 第一遍：记下每个标签的地址
+        if l.startswith("("):
+            labels[l[1:-1]] = pc
+        else:
+            pc += 1
+    out, var = [], 16
+    for l in lines:                    # 第二遍：逐行翻译
+        if l.startswith("("):
+            continue
+        if l.startswith("@"):          # A 指令：0 加上 15 位的数
+            s = l[1:]
+            if not s.isdigit():
+                if s not in labels:    # 没见过的名字当变量，从地址 16 起分配
+                    labels[s] = var
+                    var += 1
+                s = labels[s]
+            out.append(format(int(s), "016b"))
+        else:                          # C 指令：dest=comp;jump
+            dest, _, rest = l.rpartition("=") if "=" in l else ("", "", l)
+            comp, _, jump = rest.partition(";")
+            out.append("111" + COMP[comp] + DEST[dest] + JUMP[jump])
+    return out
+```
+
+## 第五站：运行自己的程序
+
+Hack 没有乘法指令，那就用加法来乘：计算 `R2 = R0 × R1`，即把 R0 加 R1 次。
+
+```
+    @R2
+    M=0          // R2 = 0
+(LOOP)
+    @R1
+    D=M
+    @END
+    D;JEQ        // R1 为 0 就结束
+    @R0
+    D=M
+    @R2
+    M=D+M        // R2 = R2 + R0
+    @R1
+    M=M-1        // R1 = R1 - 1
+    @LOOP
+    0;JMP
+(END)
+    @END
+    0;JMP        // 停在这里
+```
+
+用汇编器把它翻译成 16 条机器码，装进只读存储器。在内存的 R0、R1（地址 0 和 1）里放入 6 和 7，启动时钟，单步观察 PC、A、D 和内存的变化，最后 R2 里出现 42。结尾那条“跳到自己”的死循环很重要：没有它，处理器会接着执行后面不知道是什么的内容。
+
+走到这里，你就亲手完成了“与非门 → 计算机 → 运行程序”的全过程。还想继续，那门课的后半部分会带你写虚拟机、编译器和一个小操作系统，最后在自己的计算机上跑起俄罗斯方块。
+
+## 常见错误和建议
+
+- 每个零件做完立刻测试，不要等整台计算机搭好再一起调，那时错误很难定位。
+- 注意数据线的宽度和位的顺序：第 0 位是最低位。
+- 在汇编器里，标签只占名字、不占指令地址；数错一个，所有跳转都会错位。
+- 程序结尾要有死循环，让处理器停在原地。
+
+### 自测
+
+1. 汇编器为什么要扫描两遍？
+2. `@5` 翻译成什么机器码？
+3. 按上面的表，`D=D+A` 翻译成什么？
+
+答案：1. 跳转指令可能用到写在后面的标签，第一遍先把所有标签的地址记下来，第二遍才能翻译。2. `0000000000000101`。3. `111` + `0000010` + `010` + `000`，即 `1110000010010000`。""",
     },
 }
