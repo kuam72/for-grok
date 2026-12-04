@@ -908,3 +908,28 @@ def test_product_block_diagrams(monkeypatch):
         assert {p["name"]: p["diagram"] for p in got["products"]}["智能手机"] is True
     finally:
         httpd.shutdown()
+
+
+def test_built_in_lesson_texts():
+    """Lessons written out to be read without a model: each belongs to its course, is long enough to teach, and any
+    drawing in it is a plain picture (no scripts, no outside links) that the page can show."""
+    import pathlib
+    import re
+    import xml.etree.ElementTree as ET
+
+    from fanyi import courses, lesson_texts
+
+    here = {f.stem[len("lesson_text_"):] for f in pathlib.Path(lesson_texts.__file__).parent.glob("lesson_text_*.py")}
+    assert here <= set(lesson_texts.PARTS), here                     # every part written is loaded
+    for course, items in lesson_texts.raw().items():
+        lessons = {t for st in courses.outline(course) for t in st["topics"]}
+        assert set(items) <= lessons, (course, set(items) - lessons)
+        for lesson, text in items.items():
+            svgs = re.findall(r"<svg[\s\S]*?</svg>", text)
+            words = re.sub(r"\s", "", re.sub(r"<svg[\s\S]*?</svg>", "", text))
+            assert 900 <= len(words) <= 3200 and len(re.findall(r"^#{2,4} ", text, re.M)) >= 3, (course, lesson)
+            for s in svgs:
+                assert not re.search(r"<script|<foreignObject|\son\w+=|<image|<style|href=\"(?!#)", s, re.I), (course, lesson)
+                root = ET.fromstring(s if "xmlns=" in s else s.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1))
+                assert "viewBox" in root.attrib, (course, lesson)
+    assert lesson_texts.get("没有这门课", "x") == ""

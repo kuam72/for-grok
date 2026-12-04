@@ -149,6 +149,8 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .law h3{margin:0 0 6px;font-size:17px}
 .law h3 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
 .pdiagwrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.pdiagwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}.pdiagwrap img{display:block;width:100%;min-width:560px;height:auto;margin:0 auto}
+.ltext{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:4px 14px}.ltext summary{cursor:pointer;font-weight:600;color:var(--accent);padding:8px 0;min-height:28px}
+.ltextbody{background:transparent;border:0;padding:4px 0 10px;max-width:none}.ltextbody img.diagram{display:block;max-width:100%;height:auto;margin:10px auto;background:#fff;border-radius:10px}
 .lsym{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0 0 10px;font-size:14px;line-height:1.6}.lsym dt{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:var(--accent);white-space:nowrap}.lsym dd{margin:0;color:var(--ink)}
 .law code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 12px;margin:0 0 8px;border-radius:10px;font-size:15px}
 .law p{margin:0 0 4px}
@@ -1887,7 +1889,10 @@ function exampleBox(course,lesson,x){const b=el("div","ex"),d=document.createEle
   d.append(su,ol,el("p","ans","答案："+x.a),el("small","",x.checked?"这道题的数字已经由程序重新算过一遍。":"这是一道分析题，答案是示范，你的说法不同但理由站得住也算对。"));
   const q=el("button","ghost","哪一步没看懂，问 AI");q.onclick=()=>openLesson(course,lesson,"这道例题我有地方没看懂，请一步一步重新讲，每一步先问我会怎么做，再告诉我对不对。讲完再出一道同类型但数字不同的题让我做。\n题目："+x.q+"\n解答步骤："+x.steps.join("；")+"\n答案："+x.a);d.append(q);b.append(d);return b}
 async function lessonExample(){const box=$("e-example"),c=picked("e-subject"),l=lessonNow;box.textContent="";box.hidden=true;if(!l)return;
-  try{const j=await(await api("/api/example?"+qs({course:c,lesson:l}))).json();if(j.example&&l===lessonNow&&c===picked("e-subject")){box.textContent="";box.append(exampleBox(c,l,j.example));box.hidden=false}}catch{}}
+  try{const j=await(await api("/api/example?"+qs({course:c,lesson:l}))).json();if((j.example||j.text)&&l===lessonNow&&c===picked("e-subject")){box.textContent="";
+      if(j.text){const d=el("details","ltext"),sm=el("summary","","内置讲义：“"+l+"”（约 "+Math.max(3,Math.round(j.text.replace(/<svg[\s\S]*?<\/svg>/g,"").length/350))+" 分钟读完，不用密钥）"),body=el("div","msg ltextbody");d.id="e-text";
+        d.append(sm,body);d.addEventListener("toggle",()=>{if(d.open&&!body.childNodes.length)renderMsg(body,j.text)},{once:false});box.append(d)}
+      if(j.example)box.append(exampleBox(c,l,j.example));box.hidden=false}}catch{}}
 function lessonExtra(){lessonExample();{const mb=$("e-media");mb.textContent="";if(lessonNow)mb.append(mediaBar(lessonNow,picked("e-subject")))}const box=$("e-extra");box.textContent="";const c=picked("e-subject"),x=STUDY&&lessonNow&&STUDY.links[c]&&STUDY.links[c][lessonNow];box.hidden=!x;if(!x)return;
   box.append(el("span","hint","“"+lessonNow+"”这一节配套："));for(const id of x.labs||[]){const b=el("button","ghost tell","动手实验："+(window.LAB?window.LAB.name(id):id));b.onclick=()=>{go("lab");window.LAB.open(id);window.LAB.render()};box.append(b)}
   for(const n of x.laws||[]){const b=el("button","ghost","更多例题："+n);b.onclick=()=>showLaw(n);box.append(b)}}

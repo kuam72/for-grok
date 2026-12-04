@@ -294,7 +294,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"error": "请填写每天学习的小时数。"})
             return self._json(study.overview())
         if url.path == "/api/example":                    # the worked example of one lesson
-            return self._json({"example": lesson_examples.get((q.get("course") or [""])[0], (q.get("lesson") or [""])[0])})
+            from . import lesson_texts
+
+            course, lesson = (q.get("course") or [""])[0], (q.get("lesson") or [""])[0]
+            return self._json({"example": lesson_examples.get(course, lesson), "text": lesson_texts.get(course, lesson)})
         if url.path == "/api/update":
             return self._json(update.check())
         if url.path == "/api/backup":                     # everything the settings file holds, for the user's own backup
