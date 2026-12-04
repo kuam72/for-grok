@@ -926,7 +926,7 @@ def test_built_in_lesson_texts():
         assert set(items) <= lessons, (course, set(items) - lessons)
         for lesson, text in items.items():
             svgs = re.findall(r"<svg[\s\S]*?</svg>", text)
-            words = re.sub(r"\s", "", re.sub(r"<svg[\s\S]*?</svg>", "", text))
+            words = re.sub(r"\s", "", re.sub(r"```[\s\S]*?```", "", re.sub(r"<svg[\s\S]*?</svg>", "", text)))   # code is not reading
             assert 900 <= len(words) <= 3200 and len(re.findall(r"^#{2,4} ", text, re.M)) >= 3, (course, lesson)
             for s in svgs:
                 assert not re.search(r"<script|<foreignObject|\son\w+=|<image|<style|href=\"(?!#)", s, re.I), (course, lesson)
