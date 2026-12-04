@@ -1460,12 +1460,12 @@ TEXTS = {
 <polygon points="330,88 420,84 440,150 380,170 330,150" fill="#d9ead0" stroke="#2f8f5b"/>
 <polygon points="216,150 330,150 380,170 360,220 300,230 236,200" fill="#e7dcf3" stroke="#8a5cc2"/>
 <polygon points="420,40 620,36 630,200 560,240 500,250 440,200 440,150 420,84" fill="#f6d5d1" stroke="#d0453a"/>
-<g fill="#1d2a25" font-size="14" text-anchor="middle"><text x="240" y="80">金帐汗国</text><text x="384" y="118">察合台汗国</text><text x="320" y="212">伊利汗国</text><text x="540" y="70">元</text></g>
-<g fill="#1d2a25"><circle cx="560" cy="120" r="4"/><circle cx="482" cy="86" r="4"/><circle cx="366" cy="154" r="4"/><circle cx="262" cy="176" r="4"/><circle cx="178" cy="118" r="4"/><circle cx="60" cy="128" r="4"/><circle cx="582" cy="206" r="4"/></g>
-<g fill="#1d2a25"><text x="568" y="124">大都</text><text x="490" y="90">哈拉和林</text><text x="394" y="140" text-anchor="middle">撒马尔罕</text><text x="268" y="172">巴格达</text><text x="172" y="112" text-anchor="end">卡法</text><text x="60" y="146" text-anchor="middle">威尼斯</text><text x="574" y="222" text-anchor="end">泉州</text></g>
+<g fill="#1d2a25" font-size="14" text-anchor="middle"><text x="240" y="80">金帐汗国</text><text x="384" y="108">察合台汗国</text><text x="320" y="212">伊利汗国</text><text x="540" y="70">元</text></g>
+<g fill="#1d2a25"><circle cx="560" cy="120" r="4"/><circle cx="482" cy="86" r="4"/><circle cx="360" cy="134" r="4"/><circle cx="262" cy="176" r="4"/><circle cx="180" cy="120" r="4"/><circle cx="60" cy="128" r="4"/><circle cx="582" cy="206" r="4"/></g>
+<g fill="#1d2a25"><text x="568" y="124">大都</text><text x="490" y="90">哈拉和林</text><text x="368" y="138">撒马尔罕</text><text x="268" y="172">巴格达</text><text x="188" y="114">卡法</text><text x="60" y="146" text-anchor="middle">威尼斯</text><text x="574" y="222" text-anchor="end">泉州</text></g>
 <path d="M360,132 C300,130 230,126 182,122 C140,130 100,150 64,162" fill="none" stroke="#1d2a25" stroke-width="2.5" stroke-dasharray="7,4"/>
 <text x="20" y="312" fill="#1d2a25">粗虚线：黑死病，中亚→卡法（1346）→地中海（1347）</text>
-<path d="M64,124 C150,150 200,200 262,196 C310,190 330,160 366,154 C420,130 500,112 556,118" fill="none" stroke="#3a7bd5" stroke-width="2" stroke-dasharray="2,4"/>
+<path d="M64,124 C150,150 200,200 262,196 C310,190 330,170 380,166 C450,160 500,120 556,118" fill="none" stroke="#3a7bd5" stroke-width="2" stroke-dasharray="2,4"/>
 <path d="M582,212 C540,280 440,300 380,262 C350,246 320,230 300,222" fill="none" stroke="#3a7bd5" stroke-width="2" stroke-dasharray="2,4"/>
 <text x="20" y="328" fill="#3a7bd5">点线：马可·波罗的大致路线（去程陆路，回程海路）</text>
 <text x="20" y="344" fill="#1d2a25">示意图，汗国边界只是大概</text>

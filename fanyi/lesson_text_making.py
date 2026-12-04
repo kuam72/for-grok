@@ -502,5 +502,267 @@ STL 只剩表面的三角形，没有参数，也不记录单位，导入时要�
 3. 一个花盆放在窗台上，什么情况下会翻倒？
 
 答案：1. `40 × 0.25 = 10 N·m`。2. 力臂变成原来的 `0.2/0.8 = 1/4`，力要变成 4 倍。3. 重心的竖直投影跑到底面以外时就会翻倒，比如花盆一边悬空、或者被风推得倾斜过大。""",
+
+        "应力、应变与强度": """## 同样的力，为什么一头扎得进、一头压不坏
+
+用拇指按图钉，钉尖扎进了木板，拇指却没事。两头受的力一样大，约 20 N，区别在面积：钉尖只有约 0.1 mm^2，钉帽约 100 mm^2。决定材料坏不坏的，不是力本身，而是**分摊到每一小块面积上的力**。
+
+## 应力：单位面积上的力
+
+`σ = F / A`
+
+- `σ`（读作 sigma）：应力，单位 Pa；工程上常用 MPa，`1 MPa = 1 N/mm^2`。
+- `F`：力，单位 N。
+- `A`：受力的截面积，单位 mm^2。
+
+图钉：钉尖处 `20 / 0.1 = 200 MPa`，足以压进木头；钉帽对拇指只有 `20 / 100 = 0.2 MPa`。
+
+受力方式不同，应力的名字也不同：被拉长的是**拉应力**，被压短的是**压应力**，两层材料要相对错开滑动的是**剪应力**（剪刀剪纸、螺栓被横向错开）。
+
+## 应变与弹性
+
+材料受力后会变形。**应变**是伸长量占原长的比例：`ε = ΔL / L`，`ΔL` 和 `L` 用同一种单位，所以应变没有单位，常写成百分数。
+
+在弹性范围内，应力与应变成正比：`σ = E × ε`。`E` 叫**弹性模量**，表示材料有多“硬”、多难变形。钢约 200 GPa（200000 MPa），铝合金约 70 GPa，木材顺纹约 10 GPa，PLA 塑料约 3.5 GPa。
+
+例：一根直径 10 mm、长 1 m 的铝棒挂 5000 N 的重物。截面积 `A = 3.14 × 5^2 = 78.5 mm^2`，应力 `σ = 5000 / 78.5 = 63.7 MPa`，应变 `ε = 63.7 / 70000 = 0.00091`，伸长 `ΔL = 0.00091 × 1000 mm = 0.91 mm`。卸下重物，它会恢复原长。
+
+## 从弹性到断裂
+
+把一根钢棒放到试验机上一直拉，记录应力和应变，得到下面这样的曲线：
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker>
+<marker id="s7r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker>
+<marker id="s7d" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d2a25"/></marker></defs>
+<g stroke="#1d2a25" stroke-width="2" marker-end="url(#s7a)"><line x1="60" y1="260" x2="430" y2="260"/><line x1="60" y1="260" x2="60" y2="28"/></g>
+<text x="68" y="34" fill="#1d2a25">应力 σ</text><text x="436" y="265" fill="#1d2a25">应变 ε</text>
+<path d="M60,260 L110,110 L120,113 L140,111 L160,114 C200,85 260,68 300,70 C330,71 360,82 380,100" fill="none" stroke="#3a7bd5" stroke-width="3"/>
+<path d="M373,93 l14,14 M387,93 l-14,14 M163,143 l14,14 M177,143 l-14,14" stroke="#d0453a" stroke-width="2.5"/>
+<line x1="60" y1="260" x2="170" y2="150" stroke="#d0453a" stroke-width="2" stroke-dasharray="6,4"/>
+<circle cx="110" cy="110" r="4" fill="#3a7bd5"/><circle cx="300" cy="70" r="4" fill="#3a7bd5"/>
+<line x1="106" y1="106" x2="98" y2="90" stroke="#3a7bd5" stroke-width="1"/>
+<g fill="#3a7bd5"><text x="70" y="84">屈服强度</text><text x="300" y="58" text-anchor="middle">抗拉强度（最大）</text><text x="390" y="104">断裂</text></g>
+<text x="178" y="154" fill="#d0453a">脆性材料：几乎不变形就断</text>
+<line x1="60" y1="185" x2="420" y2="185" stroke="#2f8f5b" stroke-width="1.5" stroke-dasharray="8,4"/>
+<text x="200" y="178" fill="#2f8f5b">许用应力 = 屈服强度 ÷ 安全系数</text>
+<path d="M60,268v6h50v-6 M112,268v6h268v-6" fill="none" stroke="#1d2a25" stroke-width="1"/>
+<g fill="#1d2a25" text-anchor="middle" font-size="13"><text x="85" y="292">弹性</text><text x="246" y="292">塑性变形（卸载后回不去）</text></g>
+<path d="M470,40h90 M476,40l-8,-8 M490,40l-8,-8 M504,40l-8,-8 M518,40l-8,-8 M532,40l-8,-8 M546,40l-8,-8 M560,40l-8,-8" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="505" y="40" width="20" height="150" fill="#dfe7e3" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="515" y1="192" x2="515" y2="248" stroke="#d0453a" stroke-width="3" marker-end="url(#s7r)"/>
+<text x="525" y="242" fill="#d0453a">F</text>
+<line x1="490" y1="40" x2="490" y2="190" stroke="#1d2a25" stroke-width="1" marker-start="url(#s7d)" marker-end="url(#s7d)"/>
+<text x="482" y="120" text-anchor="end" fill="#1d2a25">L</text>
+<g fill="#1d2a25"><text x="540" y="90">σ = F / A</text><text x="540" y="130">ε = ΔL / L</text><text x="540" y="170">σ = E × ε</text><text x="540" y="190" font-size="13">（弹性范围内）</text></g>
+</svg>
+
+- **弹性阶段**：直线部分。卸载后完全恢复原状。
+- **屈服强度**：超过它，材料开始产生**塑性变形**，卸载后也回不去了。对大多数零件来说，弯了、变形了就已经算坏了，所以设计时常以屈服强度为限。
+- **抗拉强度**：材料能承受的最大应力。之后试样局部变细，很快断裂。
+
+钢、铝、铜这类**塑性材料**断之前会明显变形，给人预警；玻璃、陶瓷、铸铁这类**脆性材料**几乎不变形就突然断裂，更危险。几个参考值：普通结构钢 Q235 的屈服强度约 235 MPa，常用铝合金 6061 约 275 MPa，3D 打印的 PLA 抗拉强度只有约 30～50 MPa，而且沿层与层之间更弱。
+
+## 安全系数为什么要留
+
+`n = 材料强度 / 实际最大应力`，或者反过来，`许用应力 = 材料强度 / n`。上面的铝棒：`275 / 63.7 = 4.3`。
+
+要留余量，是因为算出来的应力从来不是全部真相：
+
+- **载荷估不准**：有人会坐上去、跳上去，突然加上的冲击力可达静止时的 2 倍以上。
+- **材料有离散和缺陷**：同一批材料强度有高有低，里面可能有气孔、裂纹。
+- **加工和使用**：尺寸误差、划痕、孔边的应力集中、腐蚀、磨损、老化都会削弱零件。
+- **疲劳**：反复受力时，远低于强度的应力也能在几万、几百万次之后让零件断掉。来回弯一根铁丝，几十次就断了，就是疲劳。
+
+一般静载、坏了后果不严重时取 1.5～2；有冲击、振动时取 3 以上；吊挂重物、关系到人身安全时常取 5 甚至更大。
+
+**动手体会**：把一根塑料尺慢慢弯到折断，或反复弯折一根细铁丝。做这类实验要**戴护目镜**，断片会弹飞；尺子不要对着人；铁丝折断处会发热，断口锋利，别用手指去摸。
+
+## 常见错误
+
+- 力用 N、面积用 cm^2，却把结果当成 MPa（应先换成 mm^2）。
+- 算圆截面时把直径当半径代进 `π × r^2`。
+- 把“硬”（弹性模量大）和“强”（强度高）当成一回事：钢的弹性模量约是铝的 3 倍，但好的铝合金强度并不比普通钢低。
+- 以为只要没超过强度就绝对安全，忘了冲击和疲劳。
+
+### 自测
+
+1. 一根截面 20 mm × 5 mm 的扁铁受 4000 N 的拉力，应力是多少？
+2. 某材料屈服强度 240 MPa，要求安全系数 3，零件里允许的最大应力是多少？
+3. 为什么吊重物的绳索比书架的安全系数取得大？
+
+答案：1. `A = 100 mm^2`，`σ = 4000 / 100 = 40 MPa`。2. `240 / 3 = 80 MPa`。3. 吊挂时容易有晃动和冲击，绳索会磨损、疲劳，而且一旦断了会砸伤人，后果严重，所以余量要留得更大。""",
+
+        "常见结构": """## 看看身边的骨架
+
+桥、塔吊、自行车架、书架、屋顶，外形千差万别，骨架却都由几种基本的构件组成：**梁、柱、桁架、拱**。设计结构，就是给载荷找一条通到地面的路，并且让这条路上每一段材料都受得住。
+
+<svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="j8r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<path d="M320,10v360 M10,196h620" stroke="#9aa8a1" stroke-dasharray="3,5"/>
+<g fill="#1d2a25" text-anchor="middle"><text x="165" y="30">梁：靠弯曲传力</text><text x="480" y="30">柱：受压，细长的会压弯</text><text x="165" y="222">桁架：杆件只受拉或受压</text><text x="480" y="216">拱：把载荷变成压力</text></g>
+<path d="M50,90 Q165,112 280,90 L280,110 Q165,132 50,110 Z" fill="#f3e3c8" stroke="#1d2a25" stroke-width="2"/>
+<g fill="#9aa8a1" stroke="#1d2a25" stroke-width="1.5"><polygon points="60,112 50,130 70,130"/><polygon points="270,112 260,130 280,130"/></g>
+<line x1="165" y1="50" x2="165" y2="96" stroke="#d0453a" stroke-width="3" marker-end="url(#j8r)"/>
+<text x="172" y="64" fill="#d0453a">载荷</text>
+<text x="60" y="80" fill="#d0453a">上缘受压</text><text x="165" y="150" text-anchor="middle" fill="#3a7bd5">下缘受拉</text>
+<text x="165" y="178" text-anchor="middle" font-size="13" fill="#1d2a25">两个支座各承担一半载荷</text>
+<line x1="350" y1="170" x2="610" y2="170" stroke="#1d2a25" stroke-width="2"/>
+<rect x="405" y="80" width="30" height="90" fill="#dfe7e3" stroke="#1d2a25" stroke-width="2"/>
+<line x1="540" y1="70" x2="540" y2="170" stroke="#9aa8a1" stroke-width="1" stroke-dasharray="4,4"/>
+<path d="M540,70 Q575,120 540,170" fill="none" stroke="#1d2a25" stroke-width="6"/>
+<g stroke="#d0453a" stroke-width="3" marker-end="url(#j8r)"><line x1="420" y1="44" x2="420" y2="76"/><line x1="540" y1="40" x2="540" y2="66"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="13"><text x="408" y="189">粗短：不易压坏</text><text x="556" y="189">细长：先弯出去（失稳）</text></g>
+<line x1="85" y1="262" x2="225" y2="262" stroke="#d0453a" stroke-width="4"/>
+<line x1="50" y1="320" x2="260" y2="320" stroke="#3a7bd5" stroke-width="4"/>
+<polyline points="50,320 85,262 120,320 155,262 190,320 225,262 260,320" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"><circle cx="50" cy="320" r="4"/><circle cx="120" cy="320" r="4"/><circle cx="190" cy="320" r="4"/><circle cx="260" cy="320" r="4"/><circle cx="85" cy="262" r="4"/><circle cx="155" cy="262" r="4"/><circle cx="225" cy="262" r="4"/></g>
+<g fill="#9aa8a1" stroke="#1d2a25" stroke-width="1.5"><polygon points="50,325 40,341 60,341"/><polygon points="260,325 250,341 270,341"/></g>
+<line x1="155" y1="232" x2="155" y2="255" stroke="#d0453a" stroke-width="3" marker-end="url(#j8r)"/>
+<text x="120" y="364" text-anchor="middle" fill="#d0453a">红色杆：受压</text><text x="215" y="364" text-anchor="middle" fill="#3a7bd5">蓝色杆：受拉</text>
+<path d="M385,340 Q480,190 575,340" fill="none" stroke="#9aa8a1" stroke-width="16"/>
+<g fill="#dfe7e3" stroke="#1d2a25" stroke-width="1.5"><rect x="360" y="333" width="40" height="22"/><rect x="560" y="333" width="40" height="22"/></g>
+<line x1="340" y1="355" x2="620" y2="355" stroke="#1d2a25" stroke-width="2"/>
+<line x1="480" y1="224" x2="480" y2="254" stroke="#d0453a" stroke-width="3" marker-end="url(#j8r)"/>
+<g stroke="#d0453a" stroke-width="3" marker-end="url(#j8r)"><line x1="358" y1="326" x2="336" y2="326"/><line x1="602" y1="326" x2="624" y2="326"/></g>
+<text x="480" y="312" text-anchor="middle" fill="#1d2a25">沿拱身受压</text>
+<text x="480" y="374" text-anchor="middle" font-size="13" fill="#d0453a">拱脚向外推，两端要顶住</text>
+</svg>
+
+## 梁：靠弯曲传力
+
+梁是横放的构件，载荷垂直压在它上面：桌面、搁板、桥面、房梁。梁受载后向下弯，**上缘被压短（受压），下缘被拉长（受拉）**，中间有一层既不伸长也不缩短，叫中性层。两端的支座再把力传给柱子或墙；载荷在正中时，两个支座各承担一半。
+
+离中性层越远的材料出力越多，中间那一层几乎不出力。所以钢梁做成“工”字形，管子做成空心的：把材料放到上下两边去。
+
+同一块板，**立着放比平着放难弯得多**。弯曲的刚度与截面高度 `h` 的三次方成正比，与宽度 `b` 只成正比：`I = b × h^3 / 12`。一根 20 mm × 100 mm 的木条，平放时 `I = 100 × 20^3 / 12`，立放时 `I = 20 × 100^3 / 12`，后者是前者的 25 倍。拿一把塑料尺分别平着、立着压一压就能感觉到。
+
+## 柱：受压
+
+柱是竖着承受沿轴线压力的构件：桌腿、楼房的柱子、支架。粗短的柱，坏的方式是被压碎。细长的柱却在远没压碎之前，就会突然向一侧弯出去，这叫**失稳**。用手压一根吸管的两端就能看到。柱越细越长越容易失稳：同样的柱子，长度加倍，能承受的失稳压力只剩约 1/4。对策是加粗、用空心管，或在中间加横撑，缩短它能自由弯曲的长度。
+
+## 桁架：把弯曲变成拉和压
+
+桁架由许多直杆在两端用节点连接，组成一个个三角形。载荷加在节点上时，**每根杆只受拉或只受压，不受弯**，材料用得很充分，所以又轻又强。塔吊的吊臂、铁路桥、输电铁塔、屋架，以及由两个三角形组成的自行车车架，都是桁架的思路。受拉的杆可以做得很细，甚至用钢丝；受压的杆要防失稳，得粗一些。
+
+## 拱：把载荷变成压力
+
+拱是弯成弧形的构件，压在上面的载荷沿着拱身变成压力，传到两端。石头、砖、混凝土抗压很强、抗拉很弱，正适合做拱：河北的赵州桥是石拱桥，已经立了约 1400 年。蛋壳从外面捏不容易碎，也是同样的道理。代价是**拱脚会向外推**，两端必须有坚实的基础顶住，或者用一根拉杆把两个拱脚拉在一起。
+
+## 三角形为什么稳
+
+<svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="j8s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<polygon points="90,30 190,30 160,130 60,130" fill="none" stroke="#d0453a" stroke-width="2" stroke-dasharray="6,4"/>
+<rect x="60" y="30" width="100" height="100" fill="none" stroke="#1d2a25" stroke-width="4"/>
+<rect x="270" y="30" width="100" height="100" fill="none" stroke="#1d2a25" stroke-width="4"/>
+<line x1="270" y1="130" x2="370" y2="30" stroke="#2f8f5b" stroke-width="4"/>
+<polygon points="470,130 590,130 530,30" fill="none" stroke="#1d2a25" stroke-width="4"/>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="2"><circle cx="60" cy="30" r="5"/><circle cx="160" cy="30" r="5"/><circle cx="60" cy="130" r="5"/><circle cx="160" cy="130" r="5"/><circle cx="270" cy="30" r="5"/><circle cx="370" cy="30" r="5"/><circle cx="270" cy="130" r="5"/><circle cx="370" cy="130" r="5"/><circle cx="470" cy="130" r="5"/><circle cx="590" cy="130" r="5"/><circle cx="530" cy="30" r="5"/></g>
+<g stroke="#d0453a" stroke-width="3" marker-end="url(#j8s)"><line x1="20" y1="30" x2="52" y2="30"/><line x1="230" y1="30" x2="262" y2="30"/><line x1="490" y1="30" x2="522" y2="30"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="110" y="162">四边形：一推就变形</text><text x="320" y="162">加斜撑：分成两个三角形</text><text x="530" y="162">三角形：边长定了，形状就定了</text></g>
+</svg>
+
+三根杆的长度一旦确定，三角形的形状就只有一种。要让它变形，只能把杆拉长或压短，而杆沿着自身方向是很硬的。四边形不一样：四条边长度不变，角度却可以随意变，像合页一样一推就歪成平行四边形。所以摇晃的书架、桌子，在背面加一根斜撑，或在角上装三角形的角码，把四边形分成三角形，马上就稳了。
+
+## 常见错误
+
+- 搁板太软，只想着换更厚的板，没想到在下面立着加一根木条做加强筋。
+- 细长的支撑只算了强度，没考虑失稳。
+- 做拱或斜撑时忽略了两端的水平推力，结果底脚滑开。
+- 方框结构的每个角只用一颗螺丝，一推就晃。
+
+### 自测
+
+1. 一根木条平放时太容易弯，不加材料，怎样让它更难弯？
+2. 为什么石头适合做拱，却不适合做长梁？
+3. 一个方框书架左右晃动，最简单的加固方法是什么？
+
+答案：1. 把它立起来放，让截面高的方向顺着受力方向。2. 拱身主要受压，石头抗压强；梁的下缘受拉，石头抗拉弱，容易开裂。3. 加斜撑或三角形角码，把方框变成三角形。""",
+
+        "机构与传动": """## 骑车为什么要换挡
+
+上坡时换到“轻”挡，脚蹬得轻松，车却走得慢；平路换到“重”挡，蹬一圈车走得远，脚上却要用更大的力。变速器没有改变你的力气，只是在**速度**和**力**之间做交换。机器里的齿轮、皮带、连杆、丝杠，做的都是这件事：把运动从一处传到另一处，同时改变它的速度、力或形式。
+
+## 传动比
+
+`i = n1 / n2`，即主动轴转速除以从动轴转速。
+
+- 齿轮：`i = z2 / z1`，`z` 是齿数，下标 1 是主动轮，2 是从动轮。
+- 皮带：`i = D2 / D1`，`D` 是带轮直径。
+- 不计损失时：输出转速 `n2 = n1 / i`，输出力矩 `T2 = T1 × i`。功率 `P = T × ω` 不变，`ω = 2π × n / 60`（单位 rad/s，`n` 的单位是 r/min）。
+- 实际有损失：`T2 = T1 × i × η`，`η` 是效率，一对好齿轮约 0.95～0.98。
+- 几级串联时，总传动比等于各级相乘：一级 10 齿带 30 齿，再一级 10 齿带 40 齿，总传动比 `3 × 4 = 12`。
+
+`i > 1` 是减速、增大力矩；`i < 1` 是增速、减小力矩。
+
+<svg viewBox="0 0 640 305" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="g9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker>
+<marker id="g9r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<text x="170" y="24" text-anchor="middle" fill="#1d2a25">齿轮：两轮转向相反</text>
+<circle cx="110" cy="150" r="44" fill="none" stroke="#2f8f5b" stroke-width="8" stroke-dasharray="11.52,11.52"/>
+<circle cx="110" cy="150" r="40" fill="#eaf4ee" stroke="#2f8f5b" stroke-width="2"/>
+<circle cx="230" cy="150" r="84" fill="none" stroke="#3a7bd5" stroke-width="8" stroke-dasharray="11,11"/>
+<circle cx="230" cy="150" r="80" fill="#eef3fb" stroke="#3a7bd5" stroke-width="2"/>
+<g fill="#1d2a25"><circle cx="110" cy="150" r="6"/><circle cx="230" cy="150" r="6"/></g>
+<g fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#g9a)"><path d="M55.8,140.4 A55,55 0 0 1 137.5,102.4"/><path d="M316.6,100 A100,100 0 0 0 195.8,56"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="108" y="214">主动轮 z1 = 12</text><text x="230" y="258">从动轮 z2 = 24</text></g>
+<text x="170" y="290" text-anchor="middle" fill="#d0453a">i = 24 / 12 = 2：转速减半，力矩加倍</text>
+<line x1="335" y1="15" x2="335" y2="295" stroke="#9aa8a1" stroke-dasharray="3,5"/>
+<text x="490" y="30" text-anchor="middle" fill="#1d2a25">皮带：两轮转向相同</text>
+<g fill="none" stroke="#1d2a25" stroke-width="3"><line x1="396.9" y1="75.2" x2="553" y2="50.5"/><line x1="396.9" y1="114.8" x2="553" y2="139.5"/></g>
+<circle cx="400" cy="95" r="20" fill="#eaf4ee" stroke="#2f8f5b" stroke-width="2"/>
+<circle cx="560" cy="95" r="45" fill="#eef3fb" stroke="#3a7bd5" stroke-width="2"/>
+<g fill="#1d2a25" text-anchor="middle" font-size="13"><text x="400" y="100">D1</text><text x="560" y="100">D2</text></g>
+<text x="490" y="168" text-anchor="middle" fill="#d0453a">i = D2 / D1</text>
+<text x="490" y="200" text-anchor="middle" fill="#1d2a25">丝杠：转一圈，螺母走一个导程</text>
+<rect x="370" y="244" width="245" height="12" fill="#dfe7e3" stroke="#1d2a25" stroke-width="1.5"/>
+<path d="M376,244l6,12 M388,244l6,12 M400,244l6,12 M412,244l6,12 M424,244l6,12 M436,244l6,12 M448,244l6,12 M460,244l6,12 M472,244l6,12 M484,244l6,12 M496,244l6,12 M508,244l6,12 M520,244l6,12 M532,244l6,12 M544,244l6,12 M556,244l6,12 M568,244l6,12 M580,244l6,12 M592,244l6,12 M604,244l6,12" stroke="#1d2a25" stroke-width="1"/>
+<rect x="470" y="230" width="50" height="40" fill="#f3e3c8" stroke="#1d2a25" stroke-width="2"/>
+<path d="M385,232 A8,18 0 0 1 385,268" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#g9a)"/>
+<line x1="470" y1="218" x2="540" y2="218" stroke="#d0453a" stroke-width="3" marker-end="url(#g9r)"/>
+<path d="M568,240v-6h24v6" fill="none" stroke="#3a7bd5" stroke-width="1.5"/>
+<text x="580" y="229" text-anchor="middle" fill="#3a7bd5">L</text>
+<g text-anchor="middle" font-size="13"><text x="385" y="290" fill="#1d2a25">转动</text><text x="520" y="290" fill="#d0453a">螺母移动 v = n × L</text></g>
+</svg>
+
+## 齿轮
+
+两个外啮合的齿轮**转向相反**，齿的大小（模数）必须相同才能啮合。齿轮传动准确、不打滑，能传很大的力矩。
+
+自行车的链传动也按齿数算：前链轮 42 齿，后飞轮 14 齿，传动比 `14 / 42 = 1/3`，脚蹬一圈后轮转 3 圈。车轮周长约 2.1 m，蹬一圈前进 6.3 m；每分钟蹬 60 圈，车速 `6.3 × 60 = 378 m/min`，约 22.7 km/h。上坡换到后面 28 齿，蹬一圈后轮只转 1.5 圈，但同样的脚力在后轮上产生的力矩是原来的 2 倍。
+
+## 皮带和链条
+
+两根轴相距较远时用皮带或链条，两轮**转向相同**。普通皮带靠摩擦传动，过载时会打滑，正好起保护作用，但转速不能精确同步；需要精确同步时用带齿的**同步带**（3D 打印机上就有）或链条。例：电机带轮直径 20 mm，从动轮 60 mm，电机 1500 r/min，从动轮就是 500 r/min，力矩约为电机的 3 倍。
+
+## 连杆
+
+连杆机构把转动变成往复运动，或者反过来。**曲柄滑块**：发动机里，活塞的往复运动经连杆变成曲轴的转动；缝纫机的针、往复锯则是反过来。曲柄转一圈，滑块走一个来回，行程等于曲柄长度的 2 倍。**四连杆**：汽车雨刷的来回摆动、可以折叠的台灯臂。
+
+## 丝杠
+
+螺杆转一圈，螺母沿轴线移动一个**导程** `L`，移动速度 `v = n × L`。导程 8 mm 的丝杠以 300 r/min 转动，螺母每分钟走 `300 × 8 = 2400 mm`，即 40 mm/s。
+
+丝杠能把很小的力矩变成很大的推力，理想情况下 `F = 2π × T / L`。力矩 0.5 N·m、导程 8 mm（0.008 m）时，`F = 2 × 3.14 × 0.5 / 0.008 ≈ 393 N`。实际要乘效率：普通梯形丝杠只有三到五成，滚珠丝杠可达九成左右。梯形丝杠往往还能“自锁”，负载推不动它倒转，所以台钳、千斤顶都用它。
+
+## 安全
+
+传动部件就是“夹手的地方”：齿轮啮合处、皮带与带轮之间、链条，都会把手指、头发、袖口卷进去。外露的传动部分要装防护罩；调试和清理之前先断电，确认停稳再伸手；长发扎起，不穿宽松衣袖，不戴手套去碰转动的轴。
+
+## 常见错误
+
+- 齿数比写反：传动比是从动除以主动。
+- 以为减速能“增加功率”：力矩变大了，转速同比变小。
+- 算推力、力矩时忘了效率，结果电机选小了。
+- 以为两个外啮合齿轮转向相同。
+
+### 自测
+
+1. 电机 900 r/min、0.3 N·m，15 齿的小齿轮带动 45 齿的大齿轮。不计损失，输出转速和力矩各是多少？
+2. 导程 4 mm 的丝杠，要让螺母以 10 mm/s 移动，丝杠要转多快？
+3. 汽车雨刷需要来回摆动，为什么用连杆机构？
+
+答案：1. `i = 45 / 15 = 3`，输出 300 r/min、0.9 N·m。2. `10 / 4 = 2.5 r/s`，即 150 r/min。3. 电机只会一个方向连续转动，连杆机构能把它变成来回的摆动，不需要电机反复换向。""",
     },
 }
