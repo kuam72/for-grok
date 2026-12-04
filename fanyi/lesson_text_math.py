@@ -1057,7 +1057,7 @@ a = -5 < 0，开口向下，顶点是最高点：涨价 5 元、售价 55 元时
 <path d="M30,30 Q100,190 170,30" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
 <path d="M230,30 Q300,170 370,30" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
 <path d="M430,20 Q500,140 570,20" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
-<g fill="#d0453a"><circle cx="73" cy="100" r="5"/><circle cx="127" cy="100" r="5"/><circle cx="300" cy="100" r="5"/></g>
+<g fill="#d0453a"><circle cx="75" cy="100" r="5"/><circle cx="125" cy="100" r="5"/><circle cx="300" cy="100" r="5"/></g>
 <g fill="#1d2a25" text-anchor="middle"><text x="100" y="150">Δ &gt; 0</text><text x="300" y="150">Δ = 0</text><text x="500" y="150">Δ &lt; 0</text>
 <text x="100" y="175">两个交点，两个根</text><text x="300" y="175">相切，一个根</text><text x="500" y="175">没有交点，无实数根</text></g>
 </svg>

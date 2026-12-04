@@ -19,7 +19,7 @@ from .foodtable import FOOD, OILS, SALT
 
 # The parts of the collection, in the order the page lists their cuisines.
 NAMES = ["diet_cn", "diet_veg", "diet_world", "cn_home", "cn_west", "cn_chuanyu2", "cn_midwest2", "cn_south", "cn_yue2", "cn_east2", "cn_north", "cn_north2", "cn_special", "cn_sweet",
-         "jp_kr", "jp_kr2", "asia_south", "sea2", "europe", "west_south"]
+         "cat_regional", "jp_kr", "jp_kr2", "asia_south", "sea2", "europe", "west_south"]
 PARTS = [importlib.import_module(f"{__package__}.recipes_{n}") for n in NAMES]
 for _part in PARTS:                     # a part may bring foods the table does not have yet
     for _name, _v in getattr(_part, "FOODS", {}).items():
