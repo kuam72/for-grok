@@ -282,42 +282,33 @@ TEXTS = {
 
 地球公转时，自转轴并不垂直于公转轨道面，而是倾斜着，并且始终指向同一方向（北极星附近）。赤道面与公转轨道面的夹角叫**黄赤交角**，约 **23.5°**（更精确是 23°26′）。
 
-<svg viewBox="0 0 620 340" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <defs><marker id="o4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
-<ellipse cx="310" cy="170" rx="240" ry="105" fill="none" stroke="#1d2a25" stroke-dasharray="6,4"/>
-<line x1="132" y1="240" x2="166" y2="253" stroke="#1d2a25" stroke-width="2" marker-end="url(#o4)"/>
-<circle cx="310" cy="170" r="30" fill="#f2c14e" stroke="#d08a1d" stroke-width="2"/>
-<text x="310" y="175" text-anchor="middle" fill="#1d2a25">太阳</text>
-<g stroke="#1d2a25" stroke-width="1.5">
-<circle cx="70" cy="170" r="22" fill="#cfe3f7"/>
-<circle cx="550" cy="170" r="22" fill="#cfe3f7"/>
-<circle cx="310" cy="65" r="22" fill="#cfe3f7"/>
-<circle cx="310" cy="275" r="22" fill="#cfe3f7"/>
+<ellipse cx="320" cy="170" rx="200" ry="95" fill="none" stroke="#1d2a25" stroke-dasharray="6,4"/>
+<line x1="165" y1="231" x2="195" y2="245" stroke="#1d2a25" stroke-width="2" marker-end="url(#o4)"/>
+<circle cx="320" cy="170" r="30" fill="#f2c14e" stroke="#d08a1d" stroke-width="2"/>
+<text x="320" y="175" text-anchor="middle" fill="#1d2a25">太阳</text>
+<g stroke="#1d2a25" stroke-width="1.5" fill="#cfe3f7">
+<circle cx="120" cy="170" r="22"/><circle cx="520" cy="170" r="22"/><circle cx="320" cy="75" r="22"/><circle cx="320" cy="265" r="22"/>
 </g>
 <g fill="#1d2a25" fill-opacity="0.35">
-<path d="M70,148 A22,22 0 0 0 70,192 Z"/>
-<path d="M550,148 A22,22 0 0 1 550,192 Z"/>
-<path d="M288,65 A22,22 0 0 1 332,65 Z"/>
-<path d="M288,275 A22,22 0 0 0 332,275 Z"/>
+<path d="M120,148 A22,22 0 0 0 120,192 Z"/>
+<path d="M520,148 A22,22 0 0 1 520,192 Z"/>
+<path d="M298,75 A22,22 0 0 1 342,75 Z"/>
+<path d="M298,265 A22,22 0 0 0 342,265 Z"/>
 </g>
 <g stroke="#d0453a" stroke-width="2.5">
-<line x1="58" y1="140" x2="82" y2="200"/>
-<line x1="538" y1="140" x2="562" y2="200"/>
-<line x1="298" y1="35" x2="322" y2="95"/>
-<line x1="298" y1="245" x2="322" y2="305"/>
+<line x1="108" y1="140" x2="132" y2="200"/><line x1="508" y1="140" x2="532" y2="200"/>
+<line x1="308" y1="45" x2="332" y2="105"/><line x1="308" y1="235" x2="332" y2="295"/>
 </g>
-<text x="56" y="137" fill="#d0453a" font-size="13" text-anchor="end">北</text>
-<text x="536" y="137" fill="#d0453a" font-size="13" text-anchor="end">北</text>
-<text x="18" y="112" fill="#1d2a25">12 月 22 日前后</text>
-<text x="18" y="222" fill="#1d2a25">北半球冬至</text>
-<text x="18" y="240" fill="#1d2a25" font-size="13">直射 23.5°S</text>
-<text x="492" y="112" fill="#1d2a25">6 月 22 日前后</text>
-<text x="500" y="222" fill="#1d2a25">北半球夏至</text>
-<text x="500" y="240" fill="#1d2a25" font-size="13">直射 23.5°N</text>
-<text x="340" y="40" fill="#1d2a25">9 月 23 日前后 秋分</text>
-<text x="340" y="296" fill="#1d2a25">3 月 21 日前后 春分</text>
-<text x="340" y="314" fill="#1d2a25" font-size="13">（二分日直射赤道）</text>
-<text x="40" y="332" fill="#d0453a" font-size="13">红线：地轴，北端始终指向同一方向　灰色：夜半球　箭头：公转方向</text>
+<text x="106" y="137" fill="#d0453a" font-size="13" text-anchor="end">北</text>
+<text x="506" y="137" fill="#d0453a" font-size="13" text-anchor="end">北</text>
+<g fill="#1d2a25"><text x="8" y="158">12 月 22 日</text><text x="8" y="178">北半球冬至</text><text x="8" y="198" font-size="13">直射 23.5°S</text></g>
+<g fill="#1d2a25"><text x="548" y="158">6 月 22 日</text><text x="548" y="178">北半球夏至</text><text x="548" y="198" font-size="13">直射 23.5°N</text></g>
+<text x="350" y="36" fill="#1d2a25">9 月 23 日前后 秋分</text>
+<text x="350" y="298" fill="#1d2a25">3 月 21 日前后 春分</text>
+<text x="350" y="316" fill="#1d2a25" font-size="13">（二分日直射赤道）</text>
+<text x="20" y="334" fill="#d0453a" font-size="13">红线：地轴，北端始终指向同一方向　灰色：夜半球　箭头：公转方向</text>
 </svg>
 
 因为地轴倾斜而且方向不变，一年里太阳光直射的位置在南北纬 23.5° 之间来回移动：
