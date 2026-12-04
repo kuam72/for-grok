@@ -2205,7 +2205,7 @@ end:
 <text x="210" y="43" text-anchor="middle" fill="#1d2a25">s = 0，i = 0</text>
 <line x1="210" y1="56" x2="210" y2="86" stroke="#1d2a25" stroke-width="2" marker-end="url(#c15k)"/>
 <polygon points="210,90 290,125 210,160 130,125" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
-<text x="210" y="130" text-anchor="middle" fill="#1d2a25">i >= n ？</text>
+<text x="210" y="130" text-anchor="middle" fill="#1d2a25">i &gt;= n ？</text>
 <line x1="290" y1="125" x2="380" y2="125" stroke="#1d2a25" stroke-width="2" marker-end="url(#c15k)"/>
 <text x="330" y="116" text-anchor="middle" fill="#d0453a">是</text>
 <rect x="384" y="107" width="100" height="36" rx="6" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
@@ -2377,7 +2377,7 @@ square 不再调用别的函数，ra 不会被改，也没用 s 寄存器，所�
 <text x="304" y="140" font-size="12" fill="#1d2a25">rs1</text>
 <text x="304" y="184" font-size="12" fill="#1d2a25">rs2</text>
 <text x="130" y="100" font-size="13" fill="#1d2a25">操作码</text>
-<line x1="250" y1="58" x2="250" y2="120" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
+<line x1="250" y1="76" x2="250" y2="120" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
 <text x="254" y="102" font-size="12" fill="#d08a1d">写寄存器</text>
 <line x1="333" y1="58" x2="333" y2="172" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
 <text x="337" y="102" font-size="12" fill="#d08a1d">选数</text>
@@ -2442,5 +2442,1270 @@ square 不再调用别的函数，ra 不会被改，也没用 s 寄存器，所�
 3. 单周期处理器的时钟周期由什么决定？
 
 答案：1. x5 的值和立即数 1。2. 访存指令，如 lw 和 sw。3. 由最慢的指令走完五步所需的时间决定，通常是 lw。""",
+        "流水线": """## 洗衣房里的窍门
+
+洗一筐衣服分三步：洗 30 分钟，烘干 30 分钟，叠好 30 分钟。有 4 筐衣服，一筐做完再做下一筐，要 `4 × 90 = 360` 分钟。聪明的做法是：第一筐进烘干机时，第二筐就进洗衣机；第一筐拿去叠时，第二筐进烘干机，第三筐进洗衣机……总共只要 `90 + 3 × 30 = 180` 分钟。
+
+每一筐从头到尾仍要 90 分钟，但**每 30 分钟就有一筐完成**。这就是**流水线**：不让任何一台机器闲着。
+
+## 五级流水线
+
+上一课的五步由不同的部件完成：取指用指令存储器，译码用寄存器堆，执行用运算器……单周期处理器里，一条指令在执行时，取指的部件早就闲着了。流水线让五步**同时处理五条指令**：第 1 条在写回时，第 2 条在访存，第 3 条在执行，第 4 条在译码，第 5 条正在被取出来。
+
+做法是在相邻两步之间加一排寄存器（**流水线寄存器**），保存这条指令走到这一步时的所有中间结果和控制信号。每个时钟上升沿，所有指令一起往前走一步。
+
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="176" y="40" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="228" y="40" text-anchor="middle" font-size="13" fill="#1d2a25">2</text>
+<text x="280" y="40" text-anchor="middle" font-size="13" fill="#1d2a25">3</text>
+<text x="332" y="40" text-anchor="middle" font-size="13" fill="#1d2a25">4</text>
+<text x="384" y="40" text-anchor="middle" font-size="13" fill="#1d2a25">5</text>
+<text x="436" y="40" text-anchor="middle" font-size="13" fill="#1d2a25">6</text>
+<text x="488" y="40" text-anchor="middle" font-size="13" fill="#1d2a25">7</text>
+<text x="540" y="40" text-anchor="middle" font-size="13" fill="#1d2a25">8</text>
+<text x="592" y="40" text-anchor="middle" font-size="13" fill="#1d2a25">9</text>
+<text x="140" y="40" text-anchor="end" font-size="13" font-weight="bold" fill="#1d2a25">周期</text>
+<text x="12" y="71" font-size="13" fill="#1d2a25">add x1, x2, x3</text>
+<rect x="150" y="50" width="52" height="30" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="176" y="70" text-anchor="middle" font-size="13" fill="#1d2a25">取指</text>
+<rect x="202" y="50" width="52" height="30" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="228" y="70" text-anchor="middle" font-size="13" fill="#1d2a25">译码</text>
+<rect x="254" y="50" width="52" height="30" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="280" y="70" text-anchor="middle" font-size="13" fill="#1d2a25">执行</text>
+<rect x="306" y="50" width="52" height="30" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="332" y="70" text-anchor="middle" font-size="13" fill="#1d2a25">访存</text>
+<rect x="358" y="50" width="52" height="30" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="384" y="70" text-anchor="middle" font-size="13" fill="#1d2a25">写回</text>
+<text x="12" y="105" font-size="13" fill="#1d2a25">lw x4, 0(x5)</text>
+<rect x="202" y="84" width="52" height="30" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="228" y="104" text-anchor="middle" font-size="13" fill="#1d2a25">取指</text>
+<rect x="254" y="84" width="52" height="30" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="280" y="104" text-anchor="middle" font-size="13" fill="#1d2a25">译码</text>
+<rect x="306" y="84" width="52" height="30" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="332" y="104" text-anchor="middle" font-size="13" fill="#1d2a25">执行</text>
+<rect x="358" y="84" width="52" height="30" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="384" y="104" text-anchor="middle" font-size="13" fill="#1d2a25">访存</text>
+<rect x="410" y="84" width="52" height="30" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="436" y="104" text-anchor="middle" font-size="13" fill="#1d2a25">写回</text>
+<text x="12" y="139" font-size="13" fill="#1d2a25">sub x6, x7, x8</text>
+<rect x="254" y="118" width="52" height="30" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="280" y="138" text-anchor="middle" font-size="13" fill="#1d2a25">取指</text>
+<rect x="306" y="118" width="52" height="30" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="332" y="138" text-anchor="middle" font-size="13" fill="#1d2a25">译码</text>
+<rect x="358" y="118" width="52" height="30" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="384" y="138" text-anchor="middle" font-size="13" fill="#1d2a25">执行</text>
+<rect x="410" y="118" width="52" height="30" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="436" y="138" text-anchor="middle" font-size="13" fill="#1d2a25">访存</text>
+<rect x="462" y="118" width="52" height="30" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="488" y="138" text-anchor="middle" font-size="13" fill="#1d2a25">写回</text>
+<text x="12" y="173" font-size="13" fill="#1d2a25">or x9, x2, x3</text>
+<rect x="306" y="152" width="52" height="30" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="332" y="172" text-anchor="middle" font-size="13" fill="#1d2a25">取指</text>
+<rect x="358" y="152" width="52" height="30" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="384" y="172" text-anchor="middle" font-size="13" fill="#1d2a25">译码</text>
+<rect x="410" y="152" width="52" height="30" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="436" y="172" text-anchor="middle" font-size="13" fill="#1d2a25">执行</text>
+<rect x="462" y="152" width="52" height="30" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="488" y="172" text-anchor="middle" font-size="13" fill="#1d2a25">访存</text>
+<rect x="514" y="152" width="52" height="30" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="540" y="172" text-anchor="middle" font-size="13" fill="#1d2a25">写回</text>
+<text x="12" y="207" font-size="13" fill="#1d2a25">sw x6, 8(x5)</text>
+<rect x="358" y="186" width="52" height="30" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="384" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">取指</text>
+<rect x="410" y="186" width="52" height="30" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="436" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">译码</text>
+<rect x="462" y="186" width="52" height="30" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="488" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">执行</text>
+<rect x="514" y="186" width="52" height="30" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="540" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">访存</text>
+<rect x="566" y="186" width="52" height="30" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="592" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">写回</text>
+<rect x="358" y="46" width="52" height="174" fill="none" stroke="#d0453a" stroke-width="2.5"/>
+<text x="384" y="246" text-anchor="middle" font-size="13" fill="#d0453a">第 5 个周期：五条指令各在一步</text>
+</svg>
+
+- 时钟周期只需要照顾**最慢的那一步**，而不是五步之和；
+- 流水线装满以后，**每个周期完成一条指令**；
+- k 级流水线执行 n 条指令，不出意外时需要 `k + n - 1` 个周期。
+
+举例：单周期处理器每条指令要 1000 皮秒，五步分别用 250、150、200、250、150 皮秒。改成流水线后，时钟周期取最慢的 250 皮秒，每 250 皮秒完成一条，比原来快 4 倍，而不是 5 倍。各步越均衡，流水线的收益越大。
+
+## 冒险：流水线的麻烦
+
+指令之间有依赖时，流水线就不能一个周期接一个周期地顺畅前进了，这叫**冒险**。
+
+**数据冒险**：
+
+```
+add x1, x2, x3
+sub x4, x1, x5    # 要用上一条刚算出的 x1
+```
+
+sub 在译码时就要读 x1，可是 add 要再过三个周期才把 x1 写回。最笨的办法是让 sub 等着，中间塞进几个什么都不做的“气泡”，这叫**停顿**。更好的办法是**旁路**（也叫转发）：add 在执行阶段一算出结果，就直接从运算器的输出送到 sub 的运算器输入，不必绕道寄存器堆。
+
+旁路也有救不了的时候：
+
+```
+lw  x1, 0(x2)
+add x3, x1, x4    # 紧接着用刚读的数
+```
+
+lw 要到访存阶段结束才拿到数据，而 add 在下一个周期的执行阶段就要用，即使有旁路也必须**停顿 1 个周期**。编译器会尽量在两条之间插入一条无关的指令，把这个空当填上。
+
+<svg viewBox="0 0 640 222" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c17g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f5b"/></marker></defs>
+<text x="176" y="30" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="228" y="30" text-anchor="middle" font-size="13" fill="#1d2a25">2</text>
+<text x="280" y="30" text-anchor="middle" font-size="13" fill="#1d2a25">3</text>
+<text x="332" y="30" text-anchor="middle" font-size="13" fill="#1d2a25">4</text>
+<text x="384" y="30" text-anchor="middle" font-size="13" fill="#1d2a25">5</text>
+<text x="436" y="30" text-anchor="middle" font-size="13" fill="#1d2a25">6</text>
+<text x="488" y="30" text-anchor="middle" font-size="13" fill="#1d2a25">7</text>
+<text x="140" y="30" text-anchor="end" font-size="13" font-weight="bold" fill="#1d2a25">周期</text>
+<text x="12" y="65" font-size="13" fill="#1d2a25">lw  x1, 0(x2)</text>
+<rect x="150" y="44" width="52" height="30" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="176" y="64" text-anchor="middle" font-size="13" fill="#1d2a25">取指</text>
+<rect x="202" y="44" width="52" height="30" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="228" y="64" text-anchor="middle" font-size="13" fill="#1d2a25">译码</text>
+<rect x="254" y="44" width="52" height="30" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="280" y="64" text-anchor="middle" font-size="13" fill="#1d2a25">执行</text>
+<rect x="306" y="44" width="52" height="30" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="332" y="64" text-anchor="middle" font-size="13" fill="#1d2a25">访存</text>
+<rect x="358" y="44" width="52" height="30" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="384" y="64" text-anchor="middle" font-size="13" fill="#1d2a25">写回</text>
+<text x="12" y="115" font-size="13" fill="#1d2a25">add x3, x1, x4</text>
+<rect x="202" y="94" width="52" height="30" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="228" y="114" text-anchor="middle" font-size="13" fill="#1d2a25">取指</text>
+<rect x="254" y="94" width="52" height="30" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="280" y="114" text-anchor="middle" font-size="13" fill="#1d2a25">译码</text>
+<rect x="306" y="94" width="52" height="30" fill="#ffffff" stroke="#1d2a25" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="332" y="114" text-anchor="middle" font-size="13" fill="#8a948f">气泡</text>
+<rect x="358" y="94" width="52" height="30" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="384" y="114" text-anchor="middle" font-size="13" fill="#1d2a25">执行</text>
+<rect x="410" y="94" width="52" height="30" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="436" y="114" text-anchor="middle" font-size="13" fill="#1d2a25">访存</text>
+<rect x="462" y="94" width="52" height="30" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="488" y="114" text-anchor="middle" font-size="13" fill="#1d2a25">写回</text>
+<path d="M354,74 C368,100 372,100 384,92" fill="none" stroke="#2f8f5b" stroke-width="2.5" marker-end="url(#c17g)"/>
+<text x="320" y="150" text-anchor="middle" font-size="13" fill="#2f8f5b">绿色箭头：x1 的值在访存结束时直接送给执行（旁路）</text>
+<text x="332" y="172" text-anchor="middle" font-size="13" fill="#d0453a">虚线格：停顿 1 个周期</text>
+<text x="320" y="208" text-anchor="middle" fill="#1d2a25">lw 的数据要等访存结束才有，紧跟着的 add 只能等一个周期</text>
+</svg>
+
+**控制冒险**：beq 要到执行阶段才知道跳不跳，这时后面两条指令已经被取进来了。如果要跳，它们就是不该执行的，只能作废（清空），白白浪费 2 个周期。
+
+**结构冒险**：两条指令在同一个周期要用同一个部件，比如只有一个存储器，一条在取指、一条在访存。办法是把指令和数据分开存放。
+
+## 分支预测
+
+程序里大约每五六条指令就有一条分支，每次都干等着就太亏了。处理器的办法是**猜**：取指时就预测这条分支跳不跳，按猜的方向接着取指令。猜对了，一点不耽误；猜错了，才把取错的指令清空。
+
+最常见的预测器给每条分支配一个 2 位的计数器，记住它最近的表现：跳一次加 1、不跳减 1，到 3 封顶、到 0 为止，计数为 2 或 3 就预测“跳”。一个执行 100 次的循环，末尾的分支前 99 次都跳，最后一次不跳，2 位计数器只会在最后一次猜错，再进入这个循环时仍猜“跳”。今天处理器的预测器更复杂，准确率普遍在 95% 以上。
+
+这很重要，因为现代处理器的流水线有十几级，猜错一次要损失十几个周期。
+
+## 常见错误
+
+- 以为流水线让每条指令跑得更快：单条指令的时间不变甚至略长，变的是每个周期完成的指令数。
+- 以为 k 级流水线一定快 k 倍：各步不均衡、冒险造成的停顿、流水线寄存器本身的延迟，都会打折扣。
+- 以为有了旁路就不用停顿：lw 之后马上用结果仍要停 1 个周期。
+
+### 自测
+
+1. 五级流水线执行 10 条没有冒险的指令，需要几个周期？
+2. 若 25% 的指令是 lw，其中 40% 紧接着就被使用，每次停顿 1 个周期，平均每条指令几个周期？
+3. 为什么流水线越深，猜错分支的代价越大？
+
+答案：1. `5 + 10 - 1 = 14` 个。2. `1 + 0.25 × 0.4 × 1 = 1.1` 个。3. 分支在越靠后的级才确定，期间取进来的错误指令越多，都要清空。""",
+        "缓存": """## 书桌和图书馆
+
+写一篇论文，要查很多书。全放在图书馆里，每查一次都要跑一趟，太慢；聪明的做法是把最近常用的几本搬到书桌上。而且你去书架拿第 3 卷时，往往会顺手把第 4、5 卷也拿上，因为很可能马上就要用。
+
+处理器面对的正是这个问题。今天的处理器一个时钟周期约 0.3 纳秒，而从内存条读一次数据要七八十纳秒，相当于干等两三百个周期。**缓存**就是处理器的“书桌”：芯片内部一小块又快又贵的 SRAM，存放最近用过的内存内容的副本。
+
+## 局部性原理
+
+缓存之所以有效，是因为程序访问内存有规律，叫**局部性**：
+
+- **时间局部性**：刚用过的数据，很可能很快再用。循环里的计数变量、循环本身的指令，每一圈都要用。
+- **空间局部性**：刚用过的数据，它旁边的数据很可能很快会用。数组元素一个挨一个地访问，指令也是一条接一条地执行。
+
+## 缓存行、命中与失效
+
+缓存不是一个字节一个字节地存，而是一块一块地存，每块叫一个**缓存行**，通常 64 字节。要读某个地址时：
+
+- 数据已经在缓存里，叫**命中**，几个周期就拿到；
+- 不在，叫**失效**（也叫缺失），就要去下一级甚至内存把**整个缓存行**搬进来，同时把这次要的数据交给处理器。搬整行正是为了利用空间局部性。
+
+怎样快速判断在不在？把地址切成三段：
+
+- **偏移**：在缓存行里的第几个字节，64 字节的行要 6 位；
+- **索引**：该放在缓存的第几行；
+- **标签**：剩下的高位，存在缓存行旁边，用来核对“这一行里放的到底是不是我要的那块”。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c18k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="40" y="26" font-weight="bold" fill="#1d2a25">要读的地址：</text>
+<rect x="40" y="38" width="250" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="165" y="60" text-anchor="middle" fill="#1d2a25">标签</text>
+<rect x="290" y="38" width="150" height="34" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="365" y="60" text-anchor="middle" fill="#1d2a25">索引</text>
+<rect x="440" y="38" width="110" height="34" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<text x="495" y="60" text-anchor="middle" fill="#1d2a25">偏移（6 位）</text>
+<text x="60" y="120" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">有效</text>
+<text x="165" y="120" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">标签</text>
+<text x="400" y="120" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">数据（64 字节）</text>
+<rect x="40" y="128" width="40" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="80" y="128" width="170" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="250" y="128" width="300" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<text x="60" y="147" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<rect x="40" y="156" width="40" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="80" y="156" width="170" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="250" y="156" width="300" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<text x="60" y="175" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<rect x="40" y="184" width="40" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="80" y="184" width="170" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="250" y="184" width="300" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<text x="60" y="203" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<rect x="40" y="212" width="40" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="80" y="212" width="170" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="250" y="212" width="300" height="28" fill="#ffffff" stroke="#1d2a25"/>
+<text x="60" y="231" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<rect x="40" y="240" width="40" height="28" fill="#fff6d8" stroke="#1d2a25"/>
+<rect x="80" y="240" width="170" height="28" fill="#fff6d8" stroke="#1d2a25"/>
+<rect x="250" y="240" width="300" height="28" fill="#fff6d8" stroke="#1d2a25"/>
+<text x="60" y="259" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<polyline points="365,72 365,96 590,96 590,254 556,254" fill="none" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c18k)"/>
+<text x="598" y="190" font-size="13" fill="#3a7bd5">索引</text>
+<text x="598" y="208" font-size="13" fill="#3a7bd5">选中</text>
+<text x="598" y="226" font-size="13" fill="#3a7bd5">一行</text>
+<circle cx="165" cy="302" r="16" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<text x="165" y="308" text-anchor="middle" font-size="16" font-weight="bold" fill="#1d2a25">=</text>
+<polyline points="165,268 165,284" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c18k)"/>
+<polyline points="20,55 20,302 147,302" fill="none" stroke="#d08a1d" stroke-width="2" marker-end="url(#c18k)"/>
+<line x1="40" y1="55" x2="20" y2="55" stroke="#d08a1d" stroke-width="2"/>
+<text x="190" y="298" font-size="13" fill="#2f8f5b">标签相同且有效 → 命中，按偏移取出字节</text>
+<text x="190" y="318" font-size="13" fill="#d0453a">否则 → 失效，从内存搬来整行</text>
+</svg>
+
+例如地址 `0x1234`：低 6 位是 `0x34`，即行内第 52 个字节，这一行从 `0x1200` 开始。
+
+缓存满了，新来的行要挤掉一个旧行，一般挤掉**最久没用**的那个。写数据时通常先只改缓存，给这一行做个“改过”的记号，等它被挤出去时再写回内存。
+
+衡量缓存好坏看**平均访问时间**：
+
+`平均访问时间 = 命中时间 + 失效率 × 失效代价`
+
+命中要 1 纳秒、失效要多花 80 纳秒时，失效率从 2% 降到 1%，平均时间就从 2.6 纳秒降到 1.8 纳秒。失效率的一点点变化，影响非常大。
+
+所以处理器有好几级缓存：每个核心有自己的一级缓存（几十 KiB，约 1 纳秒）和二级缓存（约 1 MiB，几纳秒），所有核心共享三级缓存（几十 MiB，十几纳秒）。越靠近核心越小越快。
+
+## 为什么顺着数组访问快得多
+
+C 语言把二维数组 `int a[1024][1024]` **一行接一行**地存放在内存里：`a[0][0]`、`a[0][1]`……`a[0][1023]`，然后才是 `a[1][0]`。
+
+- **按行遍历**（外层循环是行，内层是列）：相邻两次访问的地址只差 4 字节。一个 64 字节的缓存行装 16 个整数，失效一次换来后面 15 次命中。处理器还会发现“地址在稳定地递增”，提前把后面的行搬进来，这叫**预取**，于是几乎次次命中。
+- **按列遍历**（外层是列，内层是行）：相邻两次访问相差一整行，`1024 × 4 = 4096` 字节，每次都落在不同的缓存行上。一列要碰 1024 个缓存行，共 64 KiB，比一级缓存还大，等到访问下一列时，这些行早被挤掉了，于是几乎次次失效。
+
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c18r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<text x="165" y="24" text-anchor="middle" font-weight="bold" fill="#2f8f5b">按行遍历：快</text>
+<rect x="30" y="40" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="64" y="40" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="98" y="40" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="132" y="40" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="166" y="40" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="200" y="40" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="234" y="40" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="268" y="40" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="30" y="40" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="166" y="40" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="30" y="74" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="64" y="74" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="98" y="74" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="132" y="74" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="166" y="74" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="200" y="74" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="234" y="74" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="268" y="74" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="30" y="74" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="166" y="74" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="30" y="108" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="64" y="108" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="98" y="108" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="132" y="108" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="166" y="108" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="200" y="108" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="234" y="108" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="268" y="108" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="30" y="108" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="166" y="108" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="30" y="142" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="64" y="142" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="98" y="142" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="132" y="142" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="166" y="142" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="200" y="142" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="234" y="142" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="268" y="142" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="30" y="142" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="166" y="142" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<line x1="38" y1="57" x2="296" y2="57" stroke="#2f8f5b" stroke-width="2.5" marker-end="url(#c18r)"/>
+<line x1="38" y1="91" x2="296" y2="91" stroke="#2f8f5b" stroke-width="2.5" marker-end="url(#c18r)"/>
+<line x1="38" y1="125" x2="296" y2="125" stroke="#2f8f5b" stroke-width="2.5" marker-end="url(#c18r)"/>
+<line x1="38" y1="159" x2="296" y2="159" stroke="#2f8f5b" stroke-width="2.5" marker-end="url(#c18r)"/>
+<text x="166" y="200" text-anchor="middle" font-size="13" fill="#1d2a25">每 4 次访问才失效 1 次</text>
+<text x="475" y="24" text-anchor="middle" font-weight="bold" fill="#d0453a">按列遍历：慢</text>
+<rect x="340" y="40" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="374" y="40" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="408" y="40" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="442" y="40" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="476" y="40" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="510" y="40" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="544" y="40" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="578" y="40" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="340" y="40" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="476" y="40" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="340" y="74" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="374" y="74" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="408" y="74" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="442" y="74" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="476" y="74" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="510" y="74" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="544" y="74" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="578" y="74" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="340" y="74" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="476" y="74" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="340" y="108" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="374" y="108" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="408" y="108" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="442" y="108" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="476" y="108" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="510" y="108" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="544" y="108" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="578" y="108" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="340" y="108" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="476" y="108" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="340" y="142" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="374" y="142" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="408" y="142" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="442" y="142" width="34" height="34" fill="#e3edf9" stroke="#9aa5a0"/>
+<rect x="476" y="142" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="510" y="142" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="544" y="142" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="578" y="142" width="34" height="34" fill="#fbf0dd" stroke="#9aa5a0"/>
+<rect x="340" y="142" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="476" y="142" width="136" height="34" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<line x1="357" y1="46" x2="357" y2="172" stroke="#d0453a" stroke-width="2.5" marker-end="url(#c18r)"/>
+<line x1="391" y1="46" x2="391" y2="172" stroke="#d0453a" stroke-width="2.5" marker-end="url(#c18r)"/>
+<line x1="425" y1="46" x2="425" y2="172" stroke="#d0453a" stroke-width="2.5" marker-end="url(#c18r)"/>
+<text x="540" y="112" text-anchor="middle" font-size="16" fill="#1d2a25">…</text>
+<text x="476" y="200" text-anchor="middle" font-size="13" fill="#1d2a25">每次访问都换一个缓存行</text>
+<text x="320" y="236" text-anchor="middle" font-size="13" fill="#1d2a25">示意：一行 8 个元素，粗框是一个缓存行（这里画成 4 个元素，实际常是 16 个）</text>
+</svg>
+
+两种写法做的加法次数完全一样，实际运行时间却可能相差好几倍。同样的道理，数组比链表快：链表的节点散落在内存各处，每跳一个节点都可能失效一次。
+
+## 常见错误
+
+- 以为缓存越大越好：缓存越大，查找越慢，所以才分成好几级。
+- 以为只要运算次数一样，速度就一样：访问内存的顺序往往比运算次数更重要。
+- 以为缓存需要程序员手动管理：缓存由硬件自动管理，程序员要做的是让数据的访问顺序“对缓存友好”。
+
+### 自测
+
+1. 循环里每圈都用到的计数变量体现了哪种局部性？
+2. 缓存行 64 字节，地址 `0x2A47` 在缓存行内的偏移是多少？这一行从哪里开始？
+3. 为什么按列遍历一个很大的二维数组慢？
+
+答案：1. 时间局部性。2. 低 6 位是 `0x07`，偏移 7；这一行从 `0x2A40` 开始。3. 每次访问都跳过一整行的距离，落在新的缓存行上，几乎次次失效。""",
+        "现代处理器的加速手段": """## 一位厨师和一个后厨
+
+一位厨师做一桌菜，再麻利也有极限。想更快，有几条路：让他同时用两只手、两个灶（一次干几件事）；等汤炖着的时候先去切菜（不按菜谱顺序，谁准备好了先做谁）；一刀切下去切出八片（一个动作处理一批材料）；再请三位厨师一起做（多人分工）。
+
+今天的处理器把这几招全用上了。先看用什么来衡量“快”。
+
+## 性能方程
+
+程序运行的时间由三个因素相乘：
+
+`时间 = 指令数 × CPI ÷ 主频`
+
+- **指令数**：程序一共要执行多少条指令，取决于算法、编译器和指令集；
+- **CPI**：平均每条指令要几个时钟周期。它的倒数叫 **IPC**，即每个周期完成几条指令；
+- **主频**：每秒多少个时钟周期，单位赫兹。
+
+例如一个程序要执行 2 × 10^9 条指令，CPI 为 0.8，主频 4 GHz，用时 `2 × 10^9 × 0.8 ÷ (4 × 10^9) = 0.4` 秒。
+
+三个因素要一起看，只比主频没有意义。2005 年前后，主频就停在了 3 到 5 GHz 附近：第六课说过，功耗大约正比于 `C × V^2 × f`，再提高频率芯片就热得受不了。此后性能的提升，主要靠降低 CPI 和并行。
+
+## 多发射：一个周期干几件事
+
+流水线让每个周期完成一条指令，CPI 最好也只能是 1。**多发射**（超标量）处理器有好几套译码器和运算器，每个周期同时取出、执行好几条**互不依赖**的指令。今天的高性能核心一个周期能发射 6 到 8 条以上，CPI 可以小于 1，也就是 IPC 大于 1。
+
+## 乱序执行：谁准备好了谁先做
+
+上一课的流水线按程序顺序执行，一条指令卡住，后面全得等：
+
+```
+lw   t0, 0(a0)     # 缓存失效，要等上百个周期
+add  t1, t0, t2    # 需要 t0，只能等
+addi a1, a1, 1     # 和上面两条无关
+mul  t3, a2, a3    # 也无关
+```
+
+**乱序执行**的处理器把取来的指令放进一个等待区，**哪条的操作数准备好了就先执行哪条**：等 lw 的时候，addi 和 mul 早已算完。为了不出错，结果先暂存起来，最后仍**按原来的顺序提交**，所以程序看到的效果和顺序执行完全一样。它还会把指令里的寄存器名换成内部更多的“物理寄存器”，叫**寄存器重命名**，消除只是因为重复使用同一个寄存器名而产生的假依赖。
+
+配合上一课的分支预测，处理器能沿着猜测的方向提前执行几百条指令，猜错了再全部作废。
+
+## 向量指令：一条指令算一批数
+
+**向量指令**（又叫 SIMD，单指令多数据）用很宽的寄存器一次装好几个数：一个 256 位的寄存器能装 8 个 32 位的浮点数，一条向量加法就同时做 8 次加法。x86 的 AVX、ARM 的 NEON、RISC-V 的 V 扩展都是这类指令。图像处理、音视频编解码、矩阵运算，都是“对一大批数据做同样的事”，特别适合它。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c19k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="160" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">普通加法：一次一对</text>
+<text x="480" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">向量加法：一条指令做 8 对</text>
+<rect x="120" y="44" width="34" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="137" y="64" text-anchor="middle" fill="#1d2a25">a</text>
+<text x="170" y="64" text-anchor="middle" fill="#1d2a25">+</text>
+<rect x="186" y="44" width="34" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="203" y="64" text-anchor="middle" fill="#1d2a25">b</text>
+<line x1="170" y1="78" x2="170" y2="104" stroke="#1d2a25" stroke-width="2" marker-end="url(#c19k)"/>
+<rect x="153" y="108" width="34" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<text x="170" y="128" text-anchor="middle" fill="#1d2a25">c</text>
+<rect x="336" y="44" width="34" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="370" y="44" width="34" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="404" y="44" width="34" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="438" y="44" width="34" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="472" y="44" width="34" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="506" y="44" width="34" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="540" y="44" width="34" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="574" y="44" width="34" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="326" y="64" text-anchor="end" font-weight="bold" fill="#1d2a25">A</text>
+<rect x="336" y="88" width="34" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<rect x="370" y="88" width="34" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<rect x="404" y="88" width="34" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<rect x="438" y="88" width="34" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<rect x="472" y="88" width="34" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<rect x="506" y="88" width="34" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<rect x="540" y="88" width="34" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<rect x="574" y="88" width="34" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="326" y="108" text-anchor="end" font-weight="bold" fill="#1d2a25">B</text>
+<rect x="336" y="138" width="34" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<rect x="370" y="138" width="34" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<rect x="404" y="138" width="34" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<rect x="438" y="138" width="34" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<rect x="472" y="138" width="34" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<rect x="506" y="138" width="34" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<rect x="540" y="138" width="34" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<rect x="574" y="138" width="34" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<text x="326" y="158" text-anchor="end" font-weight="bold" fill="#1d2a25">C</text>
+<text x="300" y="88" text-anchor="middle" font-size="18" fill="#1d2a25">+</text>
+<line x1="472" y1="120" x2="472" y2="136" stroke="#1d2a25" stroke-width="2" marker-end="url(#c19k)"/>
+<text x="472" y="186" text-anchor="middle" font-size="13" fill="#1d2a25">256 位寄存器 = 8 个 32 位数</text>
+<rect x="40" y="206" width="560" height="110" rx="8" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<text x="52" y="226" font-size="13" font-weight="bold" fill="#1d2a25">一块多核芯片</text>
+<rect x="60" y="234" width="112" height="40" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="116" y="252" text-anchor="middle" font-size="13" fill="#1d2a25">核心 1</text>
+<text x="116" y="268" text-anchor="middle" font-size="12" fill="#1d2a25">一、二级缓存</text>
+<rect x="192" y="234" width="112" height="40" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="248" y="252" text-anchor="middle" font-size="13" fill="#1d2a25">核心 2</text>
+<text x="248" y="268" text-anchor="middle" font-size="12" fill="#1d2a25">一、二级缓存</text>
+<rect x="324" y="234" width="112" height="40" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="380" y="252" text-anchor="middle" font-size="13" fill="#1d2a25">核心 3</text>
+<text x="380" y="268" text-anchor="middle" font-size="12" fill="#1d2a25">一、二级缓存</text>
+<rect x="456" y="234" width="112" height="40" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="512" y="252" text-anchor="middle" font-size="13" fill="#1d2a25">核心 4</text>
+<text x="512" y="268" text-anchor="middle" font-size="12" fill="#1d2a25">一、二级缓存</text>
+<rect x="60" y="282" width="508" height="26" rx="5" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="314" y="300" text-anchor="middle" font-size="13" fill="#1d2a25">共享的三级缓存 → 内存</text>
+</svg>
+
+## 多核：请更多厨师
+
+一块芯片上放好几个完整的处理器核心，各自执行一段程序，共享三级缓存和内存。手机芯片常有 8 个核，服务器芯片有上百个。
+
+但程序必须能拆成可以同时做的几份。**阿姆达尔定律**说：如果程序中比例为 p 的部分能被 n 个核平分，其余部分只能一个核做，那么
+
+`加速比 = 1 ÷ ((1 - p) + p ÷ n)`
+
+p = 0.9、n = 16 时，加速比 `= 1 ÷ (0.1 + 0.05625) ≈ 6.4`，远不到 16 倍。核再多，也不会超过 `1 ÷ (1 - p) = 10` 倍：**不能并行的那一部分决定了上限**。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="70" y1="250" x2="560" y2="250" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="70" y1="250" x2="70" y2="24" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="70.0" y1="250" x2="70.0" y2="256" stroke="#1d2a25"/>
+<text x="70" y="272" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<line x1="166.0" y1="250" x2="166.0" y2="256" stroke="#1d2a25"/>
+<text x="166" y="272" text-anchor="middle" font-size="13" fill="#1d2a25">4</text>
+<line x1="262.0" y1="250" x2="262.0" y2="256" stroke="#1d2a25"/>
+<text x="262" y="272" text-anchor="middle" font-size="13" fill="#1d2a25">16</text>
+<line x1="358.0" y1="250" x2="358.0" y2="256" stroke="#1d2a25"/>
+<text x="358" y="272" text-anchor="middle" font-size="13" fill="#1d2a25">64</text>
+<line x1="454.0" y1="250" x2="454.0" y2="256" stroke="#1d2a25"/>
+<text x="454" y="272" text-anchor="middle" font-size="13" fill="#1d2a25">256</text>
+<line x1="550.0" y1="250" x2="550.0" y2="256" stroke="#1d2a25"/>
+<text x="550" y="272" text-anchor="middle" font-size="13" fill="#1d2a25">1024</text>
+<line x1="64" y1="250.0" x2="70" y2="250.0" stroke="#1d2a25"/>
+<text x="58" y="255" text-anchor="end" font-size="13" fill="#1d2a25">0</text>
+<line x1="64" y1="195.0" x2="70" y2="195.0" stroke="#1d2a25"/>
+<text x="58" y="200" text-anchor="end" font-size="13" fill="#1d2a25">5</text>
+<line x1="64" y1="140.0" x2="70" y2="140.0" stroke="#1d2a25"/>
+<text x="58" y="145" text-anchor="end" font-size="13" fill="#1d2a25">10</text>
+<line x1="64" y1="85.0" x2="70" y2="85.0" stroke="#1d2a25"/>
+<text x="58" y="90" text-anchor="end" font-size="13" fill="#1d2a25">15</text>
+<line x1="64" y1="30.0" x2="70" y2="30.0" stroke="#1d2a25"/>
+<text x="58" y="35" text-anchor="end" font-size="13" fill="#1d2a25">20</text>
+<polyline points="70.0,239.0 74.8,238.6 79.6,238.2 84.4,237.9 89.2,237.5 94.0,237.1 98.8,236.7 103.6,236.4 108.4,236.0 113.2,235.7 118.0,235.3 122.8,235.0 127.6,234.7 132.4,234.4 137.2,234.0 142.0,233.7 146.8,233.5 151.6,233.2 156.4,232.9 161.2,232.6 166.0,232.4 170.8,232.2 175.6,231.9 180.4,231.7 185.2,231.5 190.0,231.3 194.8,231.1 199.6,230.9 204.4,230.8 209.2,230.6 214.0,230.4 218.8,230.3 223.6,230.2 228.4,230.0 233.2,229.9 238.0,229.8 242.8,229.7 247.6,229.6 252.4,229.5 257.2,229.4 262.0,229.3 266.8,229.2 271.6,229.1 276.4,229.1 281.2,229.0 286.0,228.9 290.8,228.9 295.6,228.8 300.4,228.8 305.2,228.7 310.0,228.7 314.8,228.6 319.6,228.6 324.4,228.5 329.2,228.5 334.0,228.5 338.8,228.4 343.6,228.4 348.4,228.4 353.2,228.4 358.0,228.3 362.8,228.3 367.6,228.3 372.4,228.3 377.2,228.3 382.0,228.2 386.8,228.2 391.6,228.2 396.4,228.2 401.2,228.2 406.0,228.2 410.8,228.2 415.6,228.1 420.4,228.1 425.2,228.1 430.0,228.1 434.8,228.1 439.6,228.1 444.4,228.1 449.2,228.1 454.0,228.1 458.8,228.1 463.6,228.1 468.4,228.1 473.2,228.1 478.0,228.1 482.8,228.1 487.6,228.1 492.4,228.0 497.2,228.0 502.0,228.0 506.8,228.0 511.6,228.0 516.4,228.0 521.2,228.0 526.0,228.0 530.8,228.0 535.6,228.0 540.4,228.0 545.2,228.0 550.0,228.0" fill="none" stroke="#d0453a" stroke-width="2.5"/>
+<line x1="70" y1="228.0" x2="560" y2="228.0" stroke="#d0453a" stroke-dasharray="4,4"/>
+<text x="564" y="233.021" font-size="13" fill="#d0453a">p = 0.5</text>
+<polyline points="70.0,239.0 74.8,238.3 79.6,237.5 84.4,236.8 89.2,235.9 94.0,235.1 98.8,234.1 103.6,233.2 108.4,232.2 113.2,231.1 118.0,230.0 122.8,228.8 127.6,227.6 132.4,226.4 137.2,225.1 142.0,223.7 146.8,222.3 151.6,220.8 156.4,219.3 161.2,217.8 166.0,216.2 170.8,214.5 175.6,212.8 180.4,211.1 185.2,209.3 190.0,207.5 194.8,205.7 199.6,203.9 204.4,202.0 209.2,200.1 214.0,198.2 218.8,196.3 223.6,194.4 228.4,192.5 233.2,190.6 238.0,188.7 242.8,186.9 247.6,185.0 252.4,183.2 257.2,181.4 262.0,179.6 266.8,177.9 271.6,176.2 276.4,174.5 281.2,172.9 286.0,171.3 290.8,169.8 295.6,168.3 300.4,166.9 305.2,165.5 310.0,164.1 314.8,162.9 319.6,161.6 324.4,160.5 329.2,159.3 334.0,158.2 338.8,157.2 343.6,156.2 348.4,155.3 353.2,154.4 358.0,153.6 362.8,152.8 367.6,152.0 372.4,151.3 377.2,150.6 382.0,149.9 386.8,149.3 391.6,148.8 396.4,148.2 401.2,147.7 406.0,147.2 410.8,146.8 415.6,146.3 420.4,145.9 425.2,145.6 430.0,145.2 434.8,144.9 439.6,144.6 444.4,144.3 449.2,144.0 454.0,143.7 458.8,143.5 463.6,143.3 468.4,143.1 473.2,142.9 478.0,142.7 482.8,142.5 487.6,142.3 492.4,142.2 497.2,142.0 502.0,141.9 506.8,141.8 511.6,141.7 516.4,141.5 521.2,141.4 526.0,141.4 530.8,141.3 535.6,141.2 540.4,141.1 545.2,141.0 550.0,141.0" fill="none" stroke="#d08a1d" stroke-width="2.5"/>
+<line x1="70" y1="140.0" x2="560" y2="140.0" stroke="#d08a1d" stroke-dasharray="4,4"/>
+<text x="564" y="145.958" font-size="13" fill="#d08a1d">p = 0.9</text>
+<polyline points="70.0,239.0 74.8,238.3 79.6,237.5 84.4,236.6 89.2,235.7 94.0,234.8 98.8,233.7 103.6,232.7 108.4,231.5 113.2,230.3 118.0,229.0 122.8,227.7 127.6,226.3 132.4,224.8 137.2,223.2 142.0,221.5 146.8,219.7 151.6,217.9 156.4,215.9 161.2,213.9 166.0,211.7 170.8,209.5 175.6,207.2 180.4,204.7 185.2,202.2 190.0,199.5 194.8,196.8 199.6,193.9 204.4,191.0 209.2,187.9 214.0,184.8 218.8,181.6 223.6,178.3 228.4,174.9 233.2,171.4 238.0,167.9 242.8,164.3 247.6,160.6 252.4,156.9 257.2,153.2 262.0,149.4 266.8,145.6 271.6,141.8 276.4,138.0 281.2,134.2 286.0,130.4 290.8,126.6 295.6,122.9 300.4,119.2 305.2,115.6 310.0,112.0 314.8,108.4 319.6,105.0 324.4,101.6 329.2,98.3 334.0,95.1 338.8,91.9 343.6,88.9 348.4,85.9 353.2,83.1 358.0,80.4 362.8,77.7 367.6,75.2 372.4,72.7 377.2,70.4 382.0,68.2 386.8,66.0 391.6,64.0 396.4,62.0 401.2,60.2 406.0,58.4 410.8,56.8 415.6,55.2 420.4,53.7 425.2,52.2 430.0,50.9 434.8,49.6 439.6,48.4 444.4,47.3 449.2,46.2 454.0,45.2 458.8,44.2 463.6,43.4 468.4,42.5 473.2,41.7 478.0,41.0 482.8,40.3 487.6,39.6 492.4,39.0 497.2,38.4 502.0,37.9 506.8,37.4 511.6,36.9 516.4,36.4 521.2,36.0 526.0,35.6 530.8,35.3 535.6,34.9 540.4,34.6 545.2,34.3 550.0,34.0" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
+<line x1="70" y1="30.0" x2="560" y2="30.0" stroke="#3a7bd5" stroke-dasharray="4,4"/>
+<text x="564" y="39.0077" font-size="13" fill="#3a7bd5">p = 0.95</text>
+<text x="315" y="294" text-anchor="middle" font-size="13" fill="#1d2a25">核数（每格乘 4）</text>
+<text x="78" y="20" font-size="13" fill="#1d2a25">加速比</text>
+<text x="330" y="64" text-anchor="middle" font-size="13" fill="#1d2a25">虚线：核再多也碰不到的上限 1 ÷ (1 - p)</text>
+</svg>
+
+## 常见错误
+
+- 只看主频比较处理器：IPC 不同，同样主频的两颗芯片速度可以差几倍。
+- 以为乱序执行会打乱程序的结果：它只改变内部执行的顺序，提交的顺序和结果都不变。
+- 以为核越多，任何程序都越快：只能顺序执行的程序，100 个核也只用得上 1 个。
+- 以为向量指令对什么代码都有用：分支多、每个数据处理方式都不同的代码很难用上。
+
+### 自测
+
+1. 一个程序执行 3 × 10^9 条指令，IPC 为 2，主频 3 GHz，要多久？
+2. 程序只有 50% 能并行，用无限多个核最多快几倍？
+3. 一条 512 位的向量加法，一次能做多少个 32 位整数的加法？
+
+答案：1. CPI 为 0.5，时间 `3 × 10^9 × 0.5 ÷ (3 × 10^9) = 0.5` 秒。2. `1 ÷ 0.5 = 2` 倍。3. `512 ÷ 32 = 16` 个。""",
+        "C 语言与内存": """## 一排带编号的储物柜
+
+车站的储物柜一格挨一格，每格有编号。你存东西时记住的是“我的包在 1024 号”，取的时候也只报编号。第十三课说过，内存就是这样一排按字节编号的格子。这一课看 C 语言怎样直接使用这些格子：C 被称作“离机器最近的高级语言”，学会它，就能看清程序里的数据在内存中的真实样子。
+
+## 变量就是内存里的一段
+
+写下 `int x = 42;`，编译器就在内存里留出 4 个字节，把 42 的二进制放进去。“x”这个名字只是给人看的，到了机器指令里，只剩下这段内存的**地址**。
+
+**类型**决定了占几个字节、怎样解读这些位。在常见的 64 位系统上：
+
+- `char` 1 字节，`short` 2 字节，`int` 4 字节，`long long` 8 字节；
+- `float` 4 字节，`double` 8 字节（第三课的单精度和双精度）。
+
+用 `sizeof(int)` 可以查到大小。多字节的数在内存里怎样排？x86、ARM、RISC-V 都是**小端序**：低位字节放在低地址。`int x = 0x12345678;` 若从地址 0x1000 开始，4 个字节依次是 `78 56 34 12`。
+
+## 指针是地址
+
+**指针**是一种专门存放地址的变量：
+
+```
+int x = 42;
+int *p = &x;    // &x 取 x 的地址，p 里存的就是它
+*p = 7;         // *p 表示“p 指向的那个 int”，这一句把 x 改成了 7
+```
+
+- `&` 取地址，`*` 按地址去访问，两者互为反操作；
+- 指针本身也是变量，在 64 位系统上占 8 个字节；
+- **指针加 1，地址前进一个元素的大小**：`int *` 加 1，地址加 4；`double *` 加 1，地址加 8。
+
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c20k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a7bd5"/></marker></defs>
+<text x="30" y="24" font-size="13" font-weight="bold" fill="#1d2a25">地址</text>
+<text x="30" y="56" font-size="13" fill="#5a6660">0x1000</text>
+<rect x="90" y="36" width="80" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<text x="130" y="56" text-anchor="middle" fill="#1d2a25">78</text>
+<text x="30" y="86" font-size="13" fill="#5a6660">0x1001</text>
+<rect x="90" y="66" width="80" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<text x="130" y="86" text-anchor="middle" fill="#1d2a25">56</text>
+<text x="30" y="116" font-size="13" fill="#5a6660">0x1002</text>
+<rect x="90" y="96" width="80" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<text x="130" y="116" text-anchor="middle" fill="#1d2a25">34</text>
+<text x="30" y="146" font-size="13" fill="#5a6660">0x1003</text>
+<rect x="90" y="126" width="80" height="30" fill="#e3f1e8" stroke="#1d2a25"/>
+<text x="130" y="146" text-anchor="middle" fill="#1d2a25">12</text>
+<text x="30" y="176" font-size="13" fill="#5a6660">0x1004</text>
+<rect x="90" y="156" width="80" height="30" fill="#ffffff" stroke="#1d2a25"/>
+<text x="130" y="176" text-anchor="middle" fill="#1d2a25">…</text>
+<path d="M176,36 L186,36 L186,156 L176,156" fill="none" stroke="#2f8f5b" stroke-width="2"/>
+<text x="194" y="132" font-weight="bold" fill="#2f8f5b">int x</text>
+<text x="194" y="152" font-size="13" fill="#2f8f5b">= 0x12345678</text>
+<text x="330" y="24" font-size="13" font-weight="bold" fill="#1d2a25">地址</text>
+<text x="330" y="56" font-size="13" fill="#5a6660">0x2000</text>
+<rect x="390" y="36" width="130" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="455" y="56" text-anchor="middle" font-size="13" fill="#1d2a25">00 10 00 00</text>
+<text x="330" y="86" font-size="13" fill="#5a6660">0x2004</text>
+<rect x="390" y="66" width="130" height="30" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="455" y="86" text-anchor="middle" font-size="13" fill="#1d2a25">00 00 00 00</text>
+<path d="M526,36 L536,36 L536,96 L526,96" fill="none" stroke="#3a7bd5" stroke-width="2"/>
+<text x="544" y="64" font-weight="bold" fill="#3a7bd5">int *p</text>
+<text x="544" y="84" font-size="13" fill="#3a7bd5">8 字节</text>
+<path d="M420,96 C400,140 250,120 192,48" fill="none" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c20k)"/>
+<text x="470" y="124" text-anchor="middle" font-size="13" fill="#3a7bd5">p 里存的是 0x1000</text>
+<text x="320" y="210" text-anchor="middle" fill="#1d2a25">p = &amp;x：p 存着 x 的地址　　*p：顺着地址找到 x</text>
+<text x="320" y="240" text-anchor="middle" font-size="13" fill="#1d2a25">p + 1 的值是 0x1004：前进一个 int 的大小，不是 1 个字节</text>
+</svg>
+
+指针最常见的用处，是让函数能修改调用者的变量：
+
+```
+void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }
+swap(&x, &y);   // 传进去的是 x、y 的地址
+```
+
+如果参数直接写成 `int a, int b`，函数拿到的只是两个副本，换了也白换。
+
+## 数组和字符串
+
+**数组**是连续存放的一串同类型元素。`a[i]` 就是 `*(a + i)`，第 i 个元素的地址是 `起始地址 + i × 元素大小`。在表达式里，数组名会自动变成指向第 0 个元素的指针。
+
+C **不检查下标是否越界**。对只有 10 个元素的数组写 `a[10] = 1`，程序会默默改掉紧挨着的那块内存，可能是别的变量，甚至是函数的返回地址。许多严重的安全漏洞就是这样来的。
+
+**字符串**是一个 `char` 数组，最后用一个值为 0 的字节标记结尾。`char s[] = "Hi";` 占 3 个字节：`H`、`i`、0。求长度的 `strlen` 就是从头数到这个 0 为止。按第四课的 UTF-8，`"你好"` 要占 `6 + 1 = 7` 个字节。
+
+## 栈和堆
+
+一个运行中的程序，内存大致分为几块：程序代码、全局变量、**堆**和**栈**。
+
+<svg viewBox="0 0 620 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c20b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="150" y="20" width="250" height="60" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="275" y="55" text-anchor="middle" font-size="13" fill="#1d2a25">栈：局部变量、返回地址</text>
+<rect x="150" y="80" width="250" height="90" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="275" y="130" text-anchor="middle" font-size="13" fill="#1d2a25">（空闲，栈和堆往中间长）</text>
+<rect x="150" y="170" width="250" height="60" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="275" y="205" text-anchor="middle" font-size="13" fill="#1d2a25">堆：malloc 借来的内存</text>
+<rect x="150" y="230" width="250" height="36" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="275" y="253" text-anchor="middle" font-size="13" fill="#1d2a25">全局变量</text>
+<rect x="150" y="266" width="250" height="36" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="275" y="289" text-anchor="middle" font-size="13" fill="#1d2a25">程序代码（机器指令）</text>
+<line x1="275" y1="80" x2="275" y2="108" stroke="#1d2a25" stroke-width="2" marker-end="url(#c20b)"/>
+<line x1="275" y1="170" x2="275" y2="142" stroke="#1d2a25" stroke-width="2" marker-end="url(#c20b)"/>
+<text x="140" y="30" text-anchor="end" font-size="13" fill="#5a6660">高地址</text>
+<text x="140" y="296" text-anchor="end" font-size="13" fill="#5a6660">低地址</text>
+<text x="410" y="44" font-size="13" fill="#1d2a25">函数调用时自动分配</text>
+<text x="410" y="64" font-size="13" fill="#1d2a25">返回时自动收回</text>
+<text x="410" y="194" font-size="13" fill="#1d2a25">运行时 malloc 申请</text>
+<text x="410" y="214" font-size="13" fill="#1d2a25">用完要 free 归还</text>
+<text x="310" y="320" text-anchor="middle" fill="#1d2a25">一个程序看到的内存布局（示意）</text>
+</svg>
+
+**栈**：函数里定义的普通局部变量放在栈上。函数被调用时，第十五课那样把 sp 减一下就分到了空间，返回时加回去就收回了，又快又自动。代价是：栈不大，Linux 默认 8 MiB；函数返回后，它的局部变量就不存在了。
+
+**堆**：程序运行时用 `malloc` 向系统“借”一块内存，用完自己 `free` 归还：
+
+```
+int *squares(int n) {
+    int *a = malloc(n * sizeof(int));   // 在堆上要 n 个 int
+    for (int i = 0; i < n; i++) a[i] = i * i;
+    return a;                           // 函数返回后这块内存仍然有效
+}
+```
+
+需要的大小运行时才知道，或者数据要在函数返回后继续使用，就该放在堆上。调用者用完后必须 `free(a)`。Python、Java 这些语言会自动回收不再使用的内存，C 要程序员自己管。
+
+## 常见错误
+
+- 返回局部变量的地址：函数返回后那块栈空间会被别的调用覆盖。
+- 数组越界：C 不报错，只会悄悄地改坏别的数据。
+- 忘了字符串末尾的 0：`strlen` 和 `printf` 会一直读下去，读出一堆乱码。
+- `malloc` 了不 `free`，内存越占越多，叫内存泄漏；`free` 之后还接着用，后果更难预料。
+- 指针没初始化就用 `*p`：它指向一个随机地址，程序可能直接崩溃。
+
+### 自测
+
+1. `double d[5];` 的起始地址是 0x2000，`d[3]` 的地址是多少？
+2. `char s[] = "abc";` 占几个字节？
+3. 函数里写 `int a[100];`，它在栈上还是堆上？函数返回后还能用吗？
+
+答案：1. `0x2000 + 3 × 8 = 0x2018`。2. 4 个，末尾有一个 0。3. 在栈上；函数返回后就失效了，不能再用。""",
+        "编译的过程": """## 从菜谱到动作
+
+你用 C 写下的 `s += a[i]`，处理器并不认识；它只认识第十四课那种 32 位的机器码。把一种语言写的程序整个翻译成机器码的工具，叫**编译器**。我们平常说“用 gcc 编译一下”，其实背后依次做了四件事。
+
+<svg viewBox="0 0 640 256" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c21k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<path d="M20,40 L120,40 L140,58 L140,110 L20,110 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="80" y="72" text-anchor="middle" font-weight="bold" fill="#1d2a25">sum.c</text>
+<text x="80" y="96" text-anchor="middle" font-size="13" fill="#1d2a25">C 源代码</text>
+<line x1="142" y1="75" x2="178" y2="75" stroke="#1d2a25" stroke-width="2" marker-end="url(#c21k)"/>
+<text x="160" y="30" text-anchor="middle" font-weight="bold" fill="#3a7bd5">预处理</text>
+<path d="M180,40 L280,40 L300,58 L300,110 L180,110 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="240" y="72" text-anchor="middle" font-weight="bold" fill="#1d2a25">sum.i</text>
+<text x="240" y="96" text-anchor="middle" font-size="13" fill="#1d2a25">展开后的 C</text>
+<line x1="302" y1="75" x2="338" y2="75" stroke="#1d2a25" stroke-width="2" marker-end="url(#c21k)"/>
+<text x="320" y="30" text-anchor="middle" font-weight="bold" fill="#3a7bd5">编译</text>
+<path d="M340,40 L440,40 L460,58 L460,110 L340,110 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="400" y="72" text-anchor="middle" font-weight="bold" fill="#1d2a25">sum.s</text>
+<text x="400" y="96" text-anchor="middle" font-size="13" fill="#1d2a25">汇编代码</text>
+<line x1="462" y1="75" x2="498" y2="75" stroke="#1d2a25" stroke-width="2" marker-end="url(#c21k)"/>
+<text x="480" y="30" text-anchor="middle" font-weight="bold" fill="#3a7bd5">汇编</text>
+<path d="M500,40 L600,40 L620,58 L620,110 L500,110 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="560" y="72" text-anchor="middle" font-weight="bold" fill="#1d2a25">sum.o</text>
+<text x="560" y="96" text-anchor="middle" font-size="13" fill="#1d2a25">目标文件</text>
+<rect x="250" y="160" width="140" height="50" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="320" y="190" text-anchor="middle" font-weight="bold" fill="#1d2a25">链接</text>
+<polyline points="560,110 560,135 360,135 360,158" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c21k)"/>
+<path d="M470,165 L570,165 L590,181 L590,215 L470,215 Z" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8" stroke-dasharray="4,3"/>
+<text x="530" y="196" text-anchor="middle" font-size="13" fill="#1d2a25">main.o</text>
+<line x1="468" y1="190" x2="394" y2="190" stroke="#1d2a25" stroke-width="2" marker-end="url(#c21k)"/>
+<rect x="60" y="150" width="120" height="30" rx="4" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="120" y="170" text-anchor="middle" font-size="13" fill="#1d2a25">C 标准库</text>
+<line x1="180" y1="168" x2="248" y2="178" stroke="#1d2a25" stroke-width="2" marker-end="url(#c21k)"/>
+<line x1="320" y1="210" x2="320" y2="226" stroke="#1d2a25" stroke-width="2" marker-end="url(#c21k)"/>
+<rect x="200" y="220" width="0" height="0"/>
+<text x="320" y="248" text-anchor="middle" font-weight="bold" fill="#2f8f5b">可执行文件 prog</text>
+</svg>
+
+## 第一步：预处理
+
+处理所有以 `#` 开头的行，输出仍是 C 代码（`.i` 文件）：
+
+- `#include <stdio.h>`：把整个头文件的内容原样复制进来。头文件里主要是函数的**声明**，比如“有个函数叫 printf，参数是什么”，并没有它的实现；
+- `#define N 100`：把后文所有的 N 替换成 100；
+- `#if`、`#ifdef`：按条件保留或删掉一段代码；
+- 顺便删掉注释。
+
+## 第二步：编译
+
+这是最复杂的一步，把 C 代码变成汇编代码（`.s` 文件）：
+
+1. 把字符拆成一个个“词”：关键字、变量名、数字、符号；
+2. 按语法把词组织成一棵**语法树**，`s += a[i]` 就成了“把 s 和 a[i] 相加，再存回 s”这样的结构。少写一个分号这类**语法错误**，就在这里报出来；
+3. 检查类型，比如不能把指针和浮点数相乘；
+4. 转成一种中间形式，进行**优化**：删掉算了也没用的代码、把循环里不变的计算挪到循环外、用移位代替乘 2……
+5. 选出对应的指令，把变量尽量分配到寄存器里，放不下的才放到栈上。
+
+## 第三步：汇编
+
+汇编器把 `.s` 里的每一行翻译成机器码，得到**目标文件**（`.o`）。这时程序里调用的外部函数（比如 printf）在哪里还不知道，汇编器先填个 0 占位，再在一张表里记下“这里要填 printf 的地址”。目标文件里还有一张**符号表**，列出本文件定义了哪些函数和全局变量。
+
+## 第四步：链接
+
+**链接器**把几个目标文件和要用到的库拼成一个可执行文件：给每个函数、每个全局变量定下最终的地址，再把所有占位的地方填上真实地址。printf 的实现就在 C 标准库里，是这一步接上的。
+
+如果某个函数只有声明、哪里都找不到定义，链接器就报 `undefined reference`。很多库并不复制进可执行文件，而是在程序启动时才装入，叫**动态链接**（Linux 上的 `.so`，Windows 上的 `.dll`），这样许多程序可以共用一份。
+
+四步可以分开做，看看每一步的产物：
+
+```
+gcc -E sum.c -o sum.i      # 只预处理
+gcc -S -O2 sum.i           # 编译成汇编 sum.s
+gcc -c sum.s               # 汇编成目标文件 sum.o
+gcc sum.o main.o -o prog   # 链接成可执行文件
+```
+
+## 看一段 C 代码对应的汇编
+
+第十五课我们手写过数组求和。现在看编译器怎么写。C 代码：
+
+```
+int sum(int *a, int n) {
+    int s = 0;
+    for (int i = 0; i < n; i++) s += a[i];
+    return s;
+}
+```
+
+用 RISC-V 的 gcc 开优化（`-O2`）编译，得到的汇编大致如下：
+
+```
+sum:
+    ble  a1, zero, .L4    # n <= 0：直接返回 0
+    slli a1, a1, 2
+    add  a5, a0, a1       # a5 = 数组末尾的地址
+    li   a4, 0            # s = 0
+.L3:
+    lw   a3, 0(a0)        # 取 a[i]
+    addi a0, a0, 4        # 指针前进一个 int
+    add  a4, a4, a3       # s += a[i]
+    bne  a0, a5, .L3      # 没到末尾就继续
+    mv   a0, a4           # 返回值放 a0
+    ret
+.L4:
+    li   a0, 0
+    ret
+```
+
+<svg viewBox="0 0 640 285" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="110" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">C 代码</text>
+<text x="470" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">汇编（循环部分）</text>
+<rect x="20" y="50" width="190" height="34" rx="4" fill="#ffffff" stroke="#d08a1d" stroke-width="2"/>
+<text x="30" y="72" font-size="13" fill="#d08a1d">int s = 0;</text>
+<rect x="20" y="100" width="190" height="34" rx="4" fill="#ffffff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="30" y="122" font-size="13" fill="#3a7bd5">for (… i &lt; n; i++)</text>
+<rect x="20" y="150" width="190" height="34" rx="4" fill="#ffffff" stroke="#2f8f5b" stroke-width="2"/>
+<text x="30" y="172" font-size="13" fill="#2f8f5b">s += a[i];</text>
+<rect x="20" y="200" width="190" height="34" rx="4" fill="#ffffff" stroke="#d0453a" stroke-width="2"/>
+<text x="30" y="222" font-size="13" fill="#d0453a">return s;</text>
+<rect x="350" y="40" width="240" height="26" rx="4" fill="#ffffff" stroke="#d08a1d" stroke-width="2"/>
+<text x="360" y="58" font-size="13" fill="#d08a1d">li   a4, 0</text>
+<line x1="212" y1="67" x2="348" y2="53" stroke="#d08a1d" stroke-width="1.2" stroke-opacity="0.7"/>
+<rect x="350" y="70" width="240" height="26" rx="4" fill="#ffffff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="360" y="88" font-size="13" fill="#3a7bd5">slli、add 算末尾地址</text>
+<line x1="212" y1="117" x2="348" y2="83" stroke="#3a7bd5" stroke-width="1.2" stroke-opacity="0.7"/>
+<rect x="350" y="100" width="240" height="26" rx="4" fill="#ffffff" stroke="#2f8f5b" stroke-width="2"/>
+<text x="360" y="118" font-size="13" fill="#2f8f5b">lw   a3, 0(a0)</text>
+<line x1="212" y1="167" x2="348" y2="113" stroke="#2f8f5b" stroke-width="1.2" stroke-opacity="0.7"/>
+<rect x="350" y="130" width="240" height="26" rx="4" fill="#ffffff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="360" y="148" font-size="13" fill="#3a7bd5">addi a0, a0, 4</text>
+<line x1="212" y1="117" x2="348" y2="143" stroke="#3a7bd5" stroke-width="1.2" stroke-opacity="0.7"/>
+<rect x="350" y="160" width="240" height="26" rx="4" fill="#ffffff" stroke="#2f8f5b" stroke-width="2"/>
+<text x="360" y="178" font-size="13" fill="#2f8f5b">add  a4, a4, a3</text>
+<line x1="212" y1="167" x2="348" y2="173" stroke="#2f8f5b" stroke-width="1.2" stroke-opacity="0.7"/>
+<rect x="350" y="190" width="240" height="26" rx="4" fill="#ffffff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="360" y="208" font-size="13" fill="#3a7bd5">bne  a0, a5, .L3</text>
+<line x1="212" y1="117" x2="348" y2="203" stroke="#3a7bd5" stroke-width="1.2" stroke-opacity="0.7"/>
+<rect x="350" y="220" width="240" height="26" rx="4" fill="#ffffff" stroke="#d0453a" stroke-width="2"/>
+<text x="360" y="238" font-size="13" fill="#d0453a">mv   a0, a4 / ret</text>
+<line x1="212" y1="217" x2="348" y2="233" stroke="#d0453a" stroke-width="1.2" stroke-opacity="0.7"/>
+<text x="320" y="276" text-anchor="middle" font-size="13" fill="#1d2a25">一行 C 可能变成好几条指令，顺序也会被编译器重新安排</text>
+</svg>
+
+对比我们手写的版本，编译器做了几件聪明事：不再维护下标 i，也不再每次计算 `i × 4`，而是让指针本身每次前进 4 字节，和事先算好的末尾地址比较。循环体从 7 条指令减少到 4 条，判断也从开头挪到了末尾。如果不开优化（`-O0`），编译器会把 s 和 i 都放在栈上，每次用都 lw、改完都 sw，慢好几倍，但每一行 C 都能找到对应的指令，便于调试。
+
+想自己试试，可以在网上搜“Compiler Explorer”，左边写 C，右边立刻显示各种处理器的汇编。
+
+## 常见错误
+
+- 以为 `#include` 了头文件就有了函数的实现：头文件只给声明，实现要在链接时由库提供。在 Linux 上用数学函数，还要加 `-lm` 告诉链接器去哪个库找。
+- 分不清编译错误和链接错误：语法、类型错误在编译阶段；“找不到函数定义”在链接阶段。
+- 以为编译好的程序到哪都能跑：为 x86 编译的机器码不能直接在 ARM 处理器上运行。
+
+### 自测
+
+1. 哪一步处理 `#include` 和 `#define`？
+2. 报错“undefined reference to foo”出在哪一步？说明什么？
+3. 上面优化过的循环为什么只有 4 条指令？
+
+答案：1. 预处理。2. 链接；foo 只声明了，没有任何一个目标文件或库给出它的定义。3. 编译器去掉了下标 i 和乘法，改为指针每次加 4，并和末尾地址比较。""",
+        "函数调用与栈帧": """## 夹书签的读书人
+
+你在看书，电话响了，你夹上书签去接电话；电话里朋友让你查个日历，你在通话中又翻开日历；这时门铃响了……每被打断一次，你都记下“刚才做到哪儿了”，然后按**相反的顺序**一件件回去：先关门，再看完日历，挂了电话，最后翻回书签那一页。
+
+函数调用就是这样一层套一层。处理器靠**栈**记住每一层“做到哪儿了”，每一层占用的那一段栈叫**栈帧**。第十五课我们已经手写过保存 ra 的代码，这一课看清栈帧的全貌，以及它怎样让递归成为可能。
+
+## 栈帧里放什么
+
+函数被调用时，在栈上划出自己的一块，常见的内容有：
+
+- **返回地址**：这个函数还要调用别人时，必须把 ra 存起来，否则会被下一次 call 覆盖；
+- **保存的寄存器**：要用的 s 寄存器的旧值，返回前恢复；
+- **局部变量**：寄存器放不下的、数组、或者被取了地址（`&x`）的变量，必须有一个内存地址；
+- **多出来的参数**：前 8 个参数用 a0 到 a7 传，再多的放在栈上；
+- 补齐的空位，让 sp 保持 16 的倍数。
+
+函数开头的几条指令（**序言**）把 sp 减去帧的大小并保存寄存器；结尾的几条（**尾声**）恢复寄存器、把 sp 加回去、ret。帧“释放”后，里面的数据并没有被擦掉，只是这块地方随时会被下一次调用覆盖，这就是第二十课说的“不能返回局部变量的地址”的原因。
+
+## 递归：每一层都有自己的变量
+
+求阶乘：
+
+```
+int fact(int n) {
+    if (n <= 1) return 1;
+    return n * fact(n - 1);
+}
+```
+
+对应的 RISC-V 汇编：
+
+```
+fact:
+    li   t0, 1
+    ble  a0, t0, base     # n <= 1 就直接返回 1
+    addi sp, sp, -16      # 序言：开一个 16 字节的栈帧
+    sw   ra, 12(sp)       # 保存返回地址
+    sw   a0, 8(sp)        # 保存 n，调用回来还要用
+    addi a0, a0, -1
+    call fact             # a0 = fact(n - 1)
+    lw   t1, 8(sp)        # 取回这一层自己的 n
+    mul  a0, a0, t1       # a0 = n * fact(n - 1)
+    lw   ra, 12(sp)       # 尾声：恢复 ra，归还栈帧
+    addi sp, sp, 16
+    ret
+base:
+    li   a0, 1
+    ret
+```
+
+调用 `fact(4)` 时，fact(4)、fact(3)、fact(2) 各开一个栈帧，**各存各的 n 和返回地址**；fact(1) 直接返回 1，不开栈帧。然后一层层往回算：`2 × 1 = 2`，`3 × 2 = 6`，`4 × 6 = 24`。正因为每一层的 n 存在自己的栈帧里，内层调用才不会把外层的 n 冲掉。
+
+<svg viewBox="0 0 640 345" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c22k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a7bd5"/></marker><marker id="c22g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f5b"/></marker></defs>
+<text x="170" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">调用 fact(4) 最深时的栈</text>
+<rect x="60" y="36" width="220" height="34" fill="#eeeeee" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="170" y="58" text-anchor="middle" font-size="13" fill="#1d2a25">main 的栈帧</text>
+<rect x="60" y="70" width="220" height="72" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="60" y1="106" x2="280" y2="106" stroke="#1d2a25" stroke-dasharray="3,3"/>
+<text x="70" y="93" font-size="13" fill="#1d2a25">ra：返回到 main</text>
+<text x="70" y="129" font-size="13" fill="#1d2a25">保存的 n = 4</text>
+<text x="290" y="112" font-size="13" font-weight="bold" fill="#1d2a25">fact(4) 的栈帧</text>
+<text x="290" y="130" font-size="12" fill="#5a6660">16 字节</text>
+<rect x="60" y="142" width="220" height="72" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="60" y1="178" x2="280" y2="178" stroke="#1d2a25" stroke-dasharray="3,3"/>
+<text x="70" y="165" font-size="13" fill="#1d2a25">ra：返回到 fact(4)</text>
+<text x="70" y="201" font-size="13" fill="#1d2a25">保存的 n = 3</text>
+<text x="290" y="184" font-size="13" font-weight="bold" fill="#1d2a25">fact(3) 的栈帧</text>
+<text x="290" y="202" font-size="12" fill="#5a6660">16 字节</text>
+<rect x="60" y="214" width="220" height="72" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="60" y1="250" x2="280" y2="250" stroke="#1d2a25" stroke-dasharray="3,3"/>
+<text x="70" y="237" font-size="13" fill="#1d2a25">ra：返回到 fact(3)</text>
+<text x="70" y="273" font-size="13" fill="#1d2a25">保存的 n = 2</text>
+<text x="290" y="256" font-size="13" font-weight="bold" fill="#1d2a25">fact(2) 的栈帧</text>
+<text x="290" y="274" font-size="12" fill="#5a6660">16 字节</text>
+<line x1="20" y1="286" x2="58" y2="286" stroke="#3a7bd5" stroke-width="2.5" marker-end="url(#c22k)"/>
+<text x="18" y="280" font-weight="bold" fill="#3a7bd5">sp</text>
+<text x="70" y="312" font-size="13" fill="#5a6660">fact(1) 直接返回 1，不开栈帧</text>
+<text x="70" y="334" font-size="13" fill="#5a6660">栈向低地址（图的下方）增长</text>
+<text x="510" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">返回时一层层算出结果</text>
+<rect x="430" y="258" width="170" height="40" rx="6" fill="#ffffff" stroke="#2f8f5b" stroke-width="2"/>
+<text x="515" y="276" text-anchor="middle" font-size="13" fill="#1d2a25">fact(1) 返回</text>
+<text x="515" y="293" text-anchor="middle" font-size="13" font-weight="bold" fill="#2f8f5b">1</text>
+<line x1="515" y1="256" x2="515" y2="238" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c22g)"/>
+<rect x="430" y="192" width="170" height="40" rx="6" fill="#ffffff" stroke="#2f8f5b" stroke-width="2"/>
+<text x="515" y="210" text-anchor="middle" font-size="13" fill="#1d2a25">fact(2) 返回</text>
+<text x="515" y="227" text-anchor="middle" font-size="13" font-weight="bold" fill="#2f8f5b">2 × 1 = 2</text>
+<line x1="515" y1="190" x2="515" y2="172" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c22g)"/>
+<rect x="430" y="126" width="170" height="40" rx="6" fill="#ffffff" stroke="#2f8f5b" stroke-width="2"/>
+<text x="515" y="144" text-anchor="middle" font-size="13" fill="#1d2a25">fact(3) 返回</text>
+<text x="515" y="161" text-anchor="middle" font-size="13" font-weight="bold" fill="#2f8f5b">3 × 2 = 6</text>
+<line x1="515" y1="124" x2="515" y2="106" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c22g)"/>
+<rect x="430" y="60" width="170" height="40" rx="6" fill="#ffffff" stroke="#2f8f5b" stroke-width="2"/>
+<text x="515" y="78" text-anchor="middle" font-size="13" fill="#1d2a25">fact(4) 返回</text>
+<text x="515" y="95" text-anchor="middle" font-size="13" font-weight="bold" fill="#2f8f5b">4 × 6 = 24</text>
+</svg>
+
+## 递归为什么会栈溢出
+
+栈的大小是有限的：Linux 上主线程默认 8 MiB，Windows 默认只有 1 MiB，其他线程常常更小。每递归一层就多占一个栈帧，**层数 × 每帧大小**一旦超过栈的大小，sp 就越过了栈的边界。操作系统在栈底下面专门留了一块不许访问的区域，一碰到就终止程序，Linux 上显示“Segmentation fault”（段错误）。
+
+例如每层栈帧 32 字节，在 1 MiB 的栈上，大约递归 `1048576 ÷ 32 = 32768` 层就会溢出。
+
+常见的原因：
+
+- **忘了写终止条件**，或者条件永远达不到，递归无穷无尽；
+- **递归太深**：比如用递归遍历一个有一千万个节点的链表；
+- **栈上开了大数组**：函数里写 `int buf[3000000];` 就要约 12 MB，一层就超过 8 MiB。
+
+解决办法：改成循环；把大数组放到堆上（`malloc`）；需要时调大栈的上限。Python 为了保护自己，默认只允许递归约 1000 层，超过就报 RecursionError。
+
+<svg viewBox="0 0 620 210" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c22r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<rect x="200" y="20" width="200" height="130" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<rect x="200" y="20" width="200" height="26" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1"/>
+<text x="300" y="38" text-anchor="middle" font-size="13" fill="#1d2a25">第 1 层的栈帧</text>
+<rect x="200" y="46" width="200" height="26" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1"/>
+<text x="300" y="64" text-anchor="middle" font-size="13" fill="#1d2a25">第 2 层的栈帧</text>
+<rect x="200" y="72" width="200" height="26" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1"/>
+<text x="300" y="90" text-anchor="middle" font-size="13" fill="#1d2a25">第 3 层的栈帧</text>
+<rect x="200" y="98" width="200" height="26" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1"/>
+<text x="300" y="116" text-anchor="middle" font-size="13" fill="#1d2a25">第 4 层的栈帧</text>
+<rect x="200" y="124" width="200" height="26" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1"/>
+<text x="300" y="142" text-anchor="middle" font-size="13" fill="#1d2a25">……</text>
+<rect x="200" y="150" width="200" height="34" fill="#d0453a" fill-opacity="0.25" stroke="#d0453a" stroke-width="2" stroke-dasharray="5,3"/>
+<text x="300" y="172" text-anchor="middle" font-size="13" fill="#d0453a">禁止访问的保护区</text>
+<line x1="150" y1="40" x2="150" y2="166" stroke="#d0453a" stroke-width="2.5" marker-end="url(#c22r)"/>
+<text x="140" y="100" text-anchor="end" font-size="13" fill="#d0453a">越递归越深</text>
+<text x="410" y="46" font-size="13" fill="#1d2a25">栈的上限：</text>
+<text x="410" y="66" font-size="13" fill="#1d2a25">Linux 8 MiB</text>
+<text x="410" y="86" font-size="13" fill="#1d2a25">Windows 1 MiB</text>
+<text x="410" y="172" font-size="13" fill="#d0453a">sp 一碰到这里 →</text>
+<text x="410" y="192" font-size="13" fill="#d0453a">程序被终止</text>
+</svg>
+
+有些编译器会做**尾调用优化**：如果递归调用是函数的最后一步，就直接复用当前的栈帧，不再开新的，递归就和循环一样省栈。但 C 标准不保证这一点，不能依赖它。
+
+## 常见错误
+
+- 返回局部变量的地址，帧释放后数据随时被覆盖。
+- 以为递归的各层共用同一个变量：每一层的局部变量都在自己的栈帧里。
+- 以为只有无穷递归才会栈溢出：有限但很深的递归、栈上的大数组也会。
+
+### 自测
+
+1. 按上面的汇编调用 fact(5)，最深时栈上有几个 fact 的栈帧？共多少字节？
+2. 每层栈帧 64 字节，栈 1 MiB，大约能递归多少层？
+3. 在函数里定义 `double big[2000000];`，在 Linux 默认设置下会怎样？
+
+答案：1. fact(5)、fact(4)、fact(3)、fact(2) 各一个，共 4 个，64 字节。2. `1048576 ÷ 64 = 16384` 层。3. 需要 `2000000 × 8 = 16000000` 字节，约 15.3 MiB，超过 8 MiB，栈溢出，程序崩溃。""",
+        "解释器与虚拟机": """## 翻译整本书，还是同声传译
+
+把一本外文书交给译者，他把整本书翻译好印出来，读者以后直接读译本，这就是上一课的**编译**：C 程序事先变成机器码，运行时不再需要编译器。
+
+另一种办法是**同声传译**：讲话人说一句，译员当场翻一句。每次开会都得请译员，而且比直接听母语慢，但讲话人随时可以改稿，换个国家开会也只需换个译员。Python 走的就是这条路，执行它的程序叫**解释器**。
+
+## Python 怎样运行
+
+我们平常用的 Python 解释器本身是一个用 C 写成、编译好的程序。运行 `python3 hello.py` 时：
+
+1. **先编译成字节码**。Python 并非逐行读源代码，而是先把整个文件编译成**字节码**：一种为虚拟机设计的、很紧凑的指令。编译结果会缓存在 `__pycache__` 目录下的 `.pyc` 文件里。
+2. **虚拟机一条条执行字节码**。解释器的核心是一个大循环：取出下一条字节码，看它是什么操作，跳到对应的一段 C 代码去执行，然后取下一条。这和第十六课处理器的“取指、译码、执行”一模一样，只是用软件来做。
+
+用标准库的 `dis` 模块能看到字节码。函数 `def f(a, b): return a * b + 1` 的字节码大致是：
+
+```
+LOAD_FAST   a        # 把 a 压进栈
+LOAD_FAST   b        # 把 b 压进栈
+BINARY_OP   *        # 弹出两个，相乘，结果压回
+LOAD_CONST  1
+BINARY_OP   +
+RETURN_VALUE         # 弹出栈顶作为返回值
+```
+
+不同版本的 Python，指令名字和数目略有不同。这种虚拟机不用寄存器，所有运算都在一个**操作数栈**上进行，叫**栈式虚拟机**。
+
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="66" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">LOAD_FAST a</text>
+<path d="M38,50 L38,170 L94,170 L94,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="42" y="140" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
+<text x="66" y="159" text-anchor="middle" font-size="13" fill="#1d2a25">6</text>
+<text x="168" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">LOAD_FAST b</text>
+<path d="M140,50 L140,170 L196,170 L196,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="144" y="140" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
+<text x="168" y="159" text-anchor="middle" font-size="13" fill="#1d2a25">6</text>
+<rect x="144" y="108" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
+<text x="168" y="127" text-anchor="middle" font-size="13" fill="#1d2a25">7</text>
+<text x="270" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">BINARY_OP *</text>
+<path d="M242,50 L242,170 L298,170 L298,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="246" y="140" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
+<text x="270" y="159" text-anchor="middle" font-size="13" fill="#1d2a25">42</text>
+<text x="372" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">LOAD_CONST 1</text>
+<path d="M344,50 L344,170 L400,170 L400,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="348" y="140" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
+<text x="372" y="159" text-anchor="middle" font-size="13" fill="#1d2a25">42</text>
+<rect x="348" y="108" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
+<text x="372" y="127" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
+<text x="474" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">BINARY_OP +</text>
+<path d="M446,50 L446,170 L502,170 L502,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<rect x="450" y="140" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
+<text x="474" y="159" text-anchor="middle" font-size="13" fill="#1d2a25">43</text>
+<text x="576" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">RETURN_VALUE</text>
+<path d="M548,50 L548,170 L604,170 L604,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="576" y="120" text-anchor="middle" font-size="13" font-weight="bold" fill="#2f8f5b">返回 43</text>
+<text x="320" y="200" text-anchor="middle" font-size="13" fill="#1d2a25">a = 6，b = 7 时操作数栈的变化：运算从栈顶取数，结果压回栈顶</text>
+<text x="320" y="222" text-anchor="middle" font-size="13" fill="#5a6660">每执行一条字节码，解释器都要跑几十条以上的机器指令</text>
+</svg>
+
+**为什么慢？**C 里的 `a * b` 是一条 mul 指令。Python 里的一条 BINARY_OP，要先判断 a、b 是什么类型（整数、浮点数、字符串还是列表都能用 `*`），整数还是放在堆上的对象，算完要新建一个对象存结果，再更新引用计数……加起来要执行几十上百条机器指令。所以纯 Python 写的循环，往往比 C 慢几十倍。实际中的对策，是把繁重的计算交给用 C 写好的库，比如 NumPy。
+
+## Java：字节码加虚拟机
+
+Java 也先编译：`javac` 把 `.java` 编译成 `.class` 文件，里面是 **Java 字节码**，而不是哪种处理器的机器码。运行时由 **Java 虚拟机**（JVM）执行。
+
+好处是**可移植**：Windows、Linux、手机上各有各的 JVM，同一个 `.class` 文件哪里都能运行，这就是“一次编写，到处运行”。Android 应用、C# 程序走的也是类似的路。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c23k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="20" y="65" font-weight="bold" fill="#1d2a25">C</text>
+<rect x="90" y="40" width="150" height="40" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="165" y="65" text-anchor="middle" font-size="13" fill="#1d2a25">C 源代码</text>
+<rect x="260" y="40" width="150" height="40" rx="6" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="335" y="65" text-anchor="middle" font-size="13" fill="#1d2a25">机器码</text>
+<line x1="240" y1="60" x2="258" y2="60" stroke="#1d2a25" stroke-width="2" marker-end="url(#c23k)"/>
+<text x="20" y="155" font-weight="bold" fill="#1d2a25">Python</text>
+<rect x="90" y="130" width="150" height="40" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="165" y="155" text-anchor="middle" font-size="13" fill="#1d2a25">源代码</text>
+<rect x="260" y="130" width="150" height="40" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="335" y="155" text-anchor="middle" font-size="13" fill="#1d2a25">字节码 .pyc</text>
+<line x1="240" y1="150" x2="258" y2="150" stroke="#1d2a25" stroke-width="2" marker-end="url(#c23k)"/>
+<rect x="450" y="130" width="170" height="40" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="535" y="155" text-anchor="middle" font-size="13" fill="#1d2a25">解释器一条条执行</text>
+<line x1="410" y1="150" x2="448" y2="150" stroke="#1d2a25" stroke-width="2" marker-end="url(#c23k)"/>
+<text x="20" y="245" font-weight="bold" fill="#1d2a25">Java</text>
+<rect x="90" y="220" width="150" height="40" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="165" y="245" text-anchor="middle" font-size="13" fill="#1d2a25">源代码</text>
+<rect x="260" y="220" width="150" height="40" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="335" y="245" text-anchor="middle" font-size="13" fill="#1d2a25">字节码 .class</text>
+<line x1="240" y1="240" x2="258" y2="240" stroke="#1d2a25" stroke-width="2" marker-end="url(#c23k)"/>
+<rect x="450" y="220" width="170" height="40" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="535" y="245" text-anchor="middle" font-size="13" fill="#1d2a25">JVM：解释 + JIT</text>
+<line x1="410" y1="240" x2="448" y2="240" stroke="#1d2a25" stroke-width="2" marker-end="url(#c23k)"/>
+<text x="250" y="34" text-anchor="middle" font-size="12" fill="#3a7bd5">编译器（事先）</text>
+<text x="250" y="124" text-anchor="middle" font-size="12" fill="#3a7bd5">编译</text>
+<text x="250" y="214" text-anchor="middle" font-size="12" fill="#3a7bd5">javac</text>
+<path d="M500,262 C500,282 580,282 580,262" fill="none" stroke="#2f8f5b" stroke-width="2"/>
+<text x="535" y="296" text-anchor="middle" font-size="12" fill="#2f8f5b">热点代码 → 机器码</text>
+</svg>
+
+## 即时编译
+
+既然解释慢，能不能在运行时把字节码编译成真正的机器码？这就是**即时编译**（JIT）：
+
+1. 程序先在解释器里跑，虚拟机同时**数**每个函数、每个循环执行了多少次；
+2. 执行次数很多的“热点”代码，被交给 JIT 编译器翻译成本机的机器码，以后直接运行机器码；
+3. 只跑一两次的代码不值得编译，继续解释执行。
+
+JIT 还有一个提前编译做不到的优势：它**看得到程序实际运行的情况**。比如发现某个函数一万次调用里参数都是整数，就生成只处理整数的快速代码，并加一道检查；哪天来了个字符串，检查失败，就退回解释器，以后再重新编译。
+
+Java 的 HotSpot 虚拟机、浏览器里执行 JavaScript 的 V8 都靠 JIT，热点代码的速度能接近 C。Python 也有用 JIT 的实现（如 PyPy），新版本的 CPython 也在试验 JIT。代价是：程序刚启动时还没编译，要“预热”一会儿才快；编译器本身也占内存和时间。
+
+| 方式 | 代表 | 启动 | 运行速度 | 换平台 |
+|---|---|---|---|---|
+| 提前编译 | C、Rust、Go | 快 | 最快 | 每种平台重新编译 |
+| 解释字节码 | CPython | 快 | 慢 | 不用改 |
+| 字节码加 JIT | Java、JavaScript | 要预热 | 热点接近编译 | 不用改 |
+
+## 常见错误
+
+- 说“Python 不编译”：它会先编译成字节码，只是不编译成机器码。
+- 说“Java 是解释执行，所以很慢”：热点代码早已被 JIT 编译成机器码。
+- 以为字节码能直接在处理器上运行：它是给虚拟机看的，处理器不认识。
+
+### 自测
+
+1. `__pycache__` 里的 `.pyc` 文件装的是什么？
+2. 同一个 `.class` 文件为什么能在 Windows 和 Linux 上运行？
+3. 一个只调用一次的函数，JIT 通常会编译它吗？为什么？
+
+答案：1. Python 编译好的字节码。2. 两个系统上各有自己的 JVM，由它来执行这份与平台无关的字节码。3. 通常不会，编译的花费比省下的时间还多，JIT 只编译反复执行的热点。""",
+        "进程与线程": """## 菜谱和做菜
+
+一本菜谱放在书架上，它只是一些字；照着它在厨房里真的做起来，才有了灶上的锅、案板上的菜和“已经做到第几步”。**程序**就像菜谱，是存在硬盘上的一个文件；把它运行起来，才成为一个**进程**。
+
+同一个程序可以同时运行好几次：开两个终端各运行一次 `python3`，就是两个进程，它们互不干扰。在 Windows 的任务管理器里，或者 Linux 上用 `ps` 命令，就能看到此刻机器上的几百个进程，每个都有一个编号，叫**进程号**（PID）。
+
+## 一个进程有什么
+
+- **自己的一份内存**：第二十课画过的代码、全局变量、堆和栈；
+- **处理器的状态**：程序计数器 PC 和全部寄存器的值，也就是“做到哪一步了”；
+- **操作系统的记录**：进程号、属于哪个用户、打开了哪些文件、现在处于什么状态。操作系统为每个进程维护一张这样的表，叫**进程控制块**。
+
+进程之间是**隔离**的：一个进程不能直接读写另一个进程的内存。一个程序崩溃了，其他程序照常运行。后面讲虚拟内存时会看到这是怎样做到的。
+
+进程在一生中会在几种状态之间转换，这又是一个状态机：
+
+- **运行**：正在某个核心上执行；
+- **就绪**：随时可以运行，在排队等核心；
+- **阻塞**：在等某件事，比如等硬盘读完、等网络数据、等用户按键，这时给它核心也没用。
+
+## 上下文切换
+
+一个核心一次只能执行一条指令流。机器上有几百个进程，却只有几个核心，操作系统就让它们**轮流**使用核心：
+
+1. 硬件定时器每隔几毫秒发出一次**中断**，处理器暂停当前进程，跳进操作系统的代码；
+2. 操作系统把当前进程的 PC、全部寄存器保存到它的进程控制块里；
+3. 选出下一个要运行的进程；
+4. 从那个进程的控制块里恢复它的寄存器和 PC，跳回去继续执行。
+
+这个过程叫**上下文切换**。进程因为等硬盘、等网络而阻塞时，操作系统也会立刻切换到别的进程，不让核心闲着。
+
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c24k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="80" y="70" width="150" height="40" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="155" y="95" text-anchor="middle" font-size="13" fill="#1d2a25">进程 A 运行</text>
+<rect x="230" y="70" width="60" height="40" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="260" y="95" text-anchor="middle" font-size="13" fill="#1d2a25">系统</text>
+<rect x="290" y="70" width="160" height="40" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="370" y="95" text-anchor="middle" font-size="13" fill="#1d2a25">进程 B 运行</text>
+<rect x="450" y="70" width="60" height="40" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="480" y="95" text-anchor="middle" font-size="13" fill="#1d2a25">系统</text>
+<rect x="510" y="70" width="110" height="40" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="565" y="95" text-anchor="middle" font-size="13" fill="#1d2a25">A 继续</text>
+<text x="70" y="95" text-anchor="end" font-weight="bold" fill="#1d2a25">核心</text>
+<line x1="80" y1="130" x2="625" y2="130" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c24k)"/>
+<text x="625" y="150" text-anchor="end" font-size="13" fill="#1d2a25">时间</text>
+<line x1="230" y1="40" x2="230" y2="68" stroke="#d0453a" stroke-width="2" marker-end="url(#c24k)"/>
+<text x="230" y="32" text-anchor="middle" font-size="13" fill="#d0453a">定时器中断</text>
+<line x1="450" y1="40" x2="450" y2="68" stroke="#d0453a" stroke-width="2" marker-end="url(#c24k)"/>
+<text x="450" y="32" text-anchor="middle" font-size="13" fill="#d0453a">定时器中断</text>
+<text x="260" y="170" text-anchor="middle" font-size="13" fill="#d08a1d">保存 A 的寄存器和 PC</text>
+<text x="260" y="190" text-anchor="middle" font-size="13" fill="#d08a1d">恢复 B 的</text>
+<text x="480" y="170" text-anchor="middle" font-size="13" fill="#d08a1d">保存 B 的</text>
+<text x="480" y="190" text-anchor="middle" font-size="13" fill="#d08a1d">恢复 A 的</text>
+</svg>
+
+切换本身要花几微秒，还有一笔看不见的开销：新进程用的数据不在缓存里，要重新从内存搬进来。所以切换不能太频繁。
+
+## 线程：同一个进程里的多条执行路线
+
+**线程**是进程里的一条执行路线。一个进程可以有好几个线程，比如文字处理软件：一个线程响应你的打字，一个在后台检查拼写，一个定时自动保存。
+
+- 每个线程**各有一份**：PC、寄存器、自己的栈（所以局部变量是各自的）；
+- 同一进程的线程**共享**：代码、全局变量、堆、打开的文件。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="20" y="20" width="290" height="250" rx="8" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<text x="165" y="42" text-anchor="middle" font-weight="bold" fill="#1d2a25">进程 A</text>
+<rect x="34" y="54" width="262" height="60" rx="5" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="165" y="78" text-anchor="middle" font-size="13" fill="#1d2a25">共享：代码、全局变量、堆</text>
+<text x="165" y="100" text-anchor="middle" font-size="13" fill="#1d2a25">打开的文件</text>
+<rect x="34.0" y="128" width="126.0" height="128" rx="5" fill="#e3edf9" stroke="#3a7bd5" stroke-width="1.5"/>
+<text x="97" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">线程 1</text>
+<text x="97" y="178" text-anchor="middle" font-size="12" fill="#1d2a25">自己的栈</text>
+<text x="97" y="200" text-anchor="middle" font-size="12" fill="#1d2a25">自己的</text>
+<text x="97" y="218" text-anchor="middle" font-size="12" fill="#1d2a25">PC 和寄存器</text>
+<rect x="170.0" y="128" width="126.0" height="128" rx="5" fill="#e3edf9" stroke="#3a7bd5" stroke-width="1.5"/>
+<text x="233" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">线程 2</text>
+<text x="233" y="178" text-anchor="middle" font-size="12" fill="#1d2a25">自己的栈</text>
+<text x="233" y="200" text-anchor="middle" font-size="12" fill="#1d2a25">自己的</text>
+<text x="233" y="218" text-anchor="middle" font-size="12" fill="#1d2a25">PC 和寄存器</text>
+<rect x="330" y="20" width="290" height="250" rx="8" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<text x="475" y="42" text-anchor="middle" font-weight="bold" fill="#1d2a25">进程 B</text>
+<rect x="344" y="54" width="262" height="60" rx="5" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="475" y="78" text-anchor="middle" font-size="13" fill="#1d2a25">共享：代码、全局变量、堆</text>
+<text x="475" y="100" text-anchor="middle" font-size="13" fill="#1d2a25">打开的文件</text>
+<rect x="344.0" y="128" width="80.7" height="128" rx="5" fill="#e3edf9" stroke="#3a7bd5" stroke-width="1.5"/>
+<text x="384.333" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">线程 1</text>
+<text x="384.333" y="178" text-anchor="middle" font-size="12" fill="#1d2a25">自己的栈</text>
+<text x="384.333" y="200" text-anchor="middle" font-size="12" fill="#1d2a25">自己的</text>
+<text x="384.333" y="218" text-anchor="middle" font-size="12" fill="#1d2a25">PC 和寄存器</text>
+<rect x="434.7" y="128" width="80.7" height="128" rx="5" fill="#e3edf9" stroke="#3a7bd5" stroke-width="1.5"/>
+<text x="475" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">线程 2</text>
+<text x="475" y="178" text-anchor="middle" font-size="12" fill="#1d2a25">自己的栈</text>
+<text x="475" y="200" text-anchor="middle" font-size="12" fill="#1d2a25">自己的</text>
+<text x="475" y="218" text-anchor="middle" font-size="12" fill="#1d2a25">PC 和寄存器</text>
+<rect x="525.3" y="128" width="80.7" height="128" rx="5" fill="#e3edf9" stroke="#3a7bd5" stroke-width="1.5"/>
+<text x="565.667" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">线程 3</text>
+<text x="565.667" y="178" text-anchor="middle" font-size="12" fill="#1d2a25">自己的栈</text>
+<text x="565.667" y="200" text-anchor="middle" font-size="12" fill="#1d2a25">自己的</text>
+<text x="565.667" y="218" text-anchor="middle" font-size="12" fill="#1d2a25">PC 和寄存器</text>
+<text x="320" y="292" text-anchor="middle" font-size="13" fill="#1d2a25">进程之间互相隔离；同一进程里的线程共享内存，但各有自己的栈</text>
+</svg>
+
+共享内存带来了好处：线程之间传数据，只要传一个指针；创建和切换线程比进程便宜得多，因为不用换一整套内存；多个线程还能同时跑在不同的核心上。
+
+代价也来自共享：一个线程写坏了内存，整个进程一起崩溃；几个线程同时修改同一个数据，还可能出错，后面会专门讲。
+
+在 Python 里开一个线程：
+
+```
+import threading
+def work(name):
+    print(name, "开始干活")
+t = threading.Thread(target=work, args=("线程1",))
+t.start()    # 新线程开始运行 work
+t.join()     # 等它结束
+```
+
+常用的 CPython 有一把“全局解释器锁”，同一时刻只让一个线程执行 Python 字节码，所以纯 Python 计算开多个线程并不会更快；要用满多个核心，常改用多个进程。
+
+| | 进程 | 线程 |
+|---|---|---|
+| 内存 | 各自一份，互相隔离 | 共享所在进程的内存 |
+| 创建和切换 | 较慢 | 较快 |
+| 一个出错 | 不影响别的进程 | 整个进程一起崩溃 |
+| 交换数据 | 要经过操作系统 | 直接读写共享变量 |
+
+浏览器给每个标签页开一个进程，就是看中了隔离：一个网页崩溃，不会带垮整个浏览器。
+
+## 常见错误
+
+- 把程序和进程混为一谈：程序是文件，进程是正在运行的实例。
+- 以为同一进程的线程连局部变量也共享：局部变量在各自的栈上，共享的是全局变量和堆。
+- 以为线程开得越多越快：超过核心数以后，多出来的线程只能轮流跑，还增加切换开销。
+
+### 自测
+
+1. 同一个程序运行了三次，有几个进程？它们共享内存吗？
+2. 同一进程的两个线程，哪些东西是各自一份？
+3. 上下文切换时，操作系统必须保存当前进程的什么？
+
+答案：1. 三个进程，各有自己的内存，互不共享。2. PC、寄存器和栈。3. PC 和全部寄存器的值（包括栈指针），以便以后从断点继续执行。""",
     },
 }
