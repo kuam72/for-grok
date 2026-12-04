@@ -19,19 +19,21 @@ BOX_W, BOX_H, LANE, GAP_X, GAP_Y, PAD = 150, 54, 26, 26, 62, 16
 
 
 def _lines(text: str, width: int = 8) -> list[str]:
-    """A Chinese label broken into lines of about `width` characters (a Latin letter counts half), at most three."""
-    out, cur, w = [], "", 0.0
-    for ch in text:
-        cur += ch
-        w += 0.55 if ord(ch) < 0x2E80 else 1
-        if w >= width:
+    """A Chinese label broken into lines of about `width` characters (a Latin letter counts half), at most three, the
+    lines as even as possible: 电子电气与智能驾驶 becomes 电子电气与 / 智能驾驶, not eight characters and one."""
+    w = [0.55 if ord(ch) < 0x2E80 else 1.0 for ch in text]
+    total = sum(w)
+    n = min(3, max(1, -int(-total // width)))
+    out, cur, acc, k = [], "", 0.0, 1
+    for ch, cw in zip(text, w):
+        if acc + cw / 2 > total * k / n and cur and k < n:
             out.append(cur)
-            cur, w = "", 0.0
-    if cur:
-        out.append(cur)
-    if len(out) > 3:
-        out = out[:3]
-        out[-1] = out[-1][:-1] + "…"
+            cur, k = "", k + 1
+        cur += ch
+        acc += cw
+    out.append(cur)
+    if n == 3 and total > 3 * width:
+        out[-1] = out[-1][:max(1, int(width) - 1)] + "…"
     return out
 
 

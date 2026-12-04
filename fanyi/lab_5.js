@@ -77,7 +77,11 @@ Object.assign(LABMATH, {
 
 /* which experiments belong to each entry of the product maps */
 const LAB_PRODUCTS = { "智能手机": ["phone", "charge"], "外骨骼": ["exosuit", "elbow"], "电动汽车": ["ev", "vehicle", "pack"], "四旋翼无人机": ["drone"], "机械臂": ["arm"], "AI 应用": ["llm", "neuron", "softmax"], "计算机": ["pc", "cpu", "amdahl"], "芯片": ["chip", "mosfet", "logic"],
-  "锂离子电池": ["charge", "pack"], "运载火箭": ["launch", "rocket"], "人造卫星": ["satellite", "orbit"], "飞机": ["aircraft", "lift"], "3D 打印机": ["printer"], "太阳能发电系统": ["solarsys", "solar"], "人形机器人": ["humanoid", "arm"] };
+  "锂离子电池": ["charge", "pack"], "运载火箭": ["launch", "rocket"], "人造卫星": ["satellite", "orbit"], "飞机": ["aircraft", "lift"], "3D 打印机": ["printer"], "太阳能发电系统": ["solarsys", "solar"], "人形机器人": ["humanoid", "arm"],
+  "电动自行车": ["vehicle", "pack", "charge"], "空调": ["engine", "gas", "pid"], "洗衣机": ["resonance", "gears", "pid"], "扫地机器人": ["pid", "sort", "pack"],
+  "智能手表": ["heart", "charge", "sampling"], "无线耳机": ["beats", "sampling", "charge"], "无线路由器": ["sampling", "logic", "cpu"], "数码相机": ["lens", "sampling", "fringe"],
+  "电视": ["led", "sampling", "mosfet"], "燃油汽车": ["engine", "gears", "vehicle"], "高铁": ["vehicle", "gears", "lift"], "电梯": ["pid", "lever", "gears"],
+  "风力发电机": ["lift", "gears", "pid"], "家用储能与充电桩": ["pack", "charge", "solarsys"], "微波炉": ["resonance", "gas", "circuit"] };
 function bars(c, K, W, H, items, unit) { const n = items.length, rh = Math.min(46, (H - 24) / n), x0 = Math.min(150, W * 0.36), bw = W - x0 - 86, max = Math.max(...items.map(i => Math.max(i[1], i[2] || 0)), 1e-9);
   items.forEach(([label, v, lim, col], i) => { const y = 14 + i * rh; txt(c, label, x0 - 8, y + rh * 0.55, K.ink, "right", W < 480 ? 11 : 13); box(c, x0, y + 6, bw, rh - 16, 5, K.soft); box(c, x0, y + 6, clampv(v / max, 0, 1) * bw, rh - 16, 5, col || K.accent);
     if (lim) seg(c, x0 + clampv(lim / max, 0, 1) * bw, y + 2, x0 + clampv(lim / max, 0, 1) * bw, y + rh - 6, K.ink, 2, [3, 3]); txt(c, num(v) + (unit ? " " + unit : ""), x0 + bw + 6, y + rh * 0.55, K.ink, "left", 12); }); }
