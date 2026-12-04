@@ -3519,7 +3519,7 @@ T 细胞身上有“刹车”，防止它攻击正常组织，最有名的是 **
 <text x="72" y="150" text-anchor="middle" fill="#1d2a25" font-size="13">患者的皮肤细胞</text>
 <text x="250" y="150" text-anchor="middle" fill="#2f8f5b" font-size="13">诱导多能干细胞</text>
 <text x="250" y="168" text-anchor="middle" fill="#2f8f5b" font-size="13">可无限扩增</text>
-<g fill="#1d2a25" font-size="13"><text x="400" y="36">分化成神经元、心肌细胞、胰岛细胞……</text><text x="400" y="96">培养成类器官：研究疾病、试药</text><text x="400" y="156">移植修复组织（临床研究中）</text></g>
+<g fill="#1d2a25" font-size="13"><text x="400" y="36">分化成神经元、心肌细胞等</text><text x="400" y="96">培养成类器官：研究疾病、试药</text><text x="400" y="156">移植修复组织（临床研究中）</text></g>
 <text x="320" y="200" text-anchor="middle" fill="#1d2a25" font-size="13">细胞带着患者本人的基因</text>
 </svg>
 
@@ -3560,16 +3560,15 @@ T 细胞身上有“刹车”，防止它攻击正常组织，最有名的是 **
 
 能在动物和人之间传播的疾病叫**人畜共患病**。在已知的人类传染病中，约六成是人畜共患的；在新发传染病中，这个比例约为四分之三。
 
-<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <defs><marker id="ze" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
 <g stroke-width="2"><rect x="20" y="60" width="130" height="64" rx="10" fill="#eef1f0" stroke="#1d2a25"/><rect x="200" y="60" width="130" height="64" rx="10" fill="#fbe6cf" stroke="#d08a1d"/><rect x="380" y="60" width="110" height="64" rx="10" fill="#f6d6d2" stroke="#d0453a"/><rect x="530" y="60" width="100" height="64" rx="10" fill="#f6d6d2" stroke="#d0453a"/></g>
 <g text-anchor="middle" fill="#1d2a25"><text x="85" y="86">自然宿主</text><text x="85" y="106" font-size="13">蝙蝠、啮齿类、鸟</text><text x="265" y="86">中间宿主</text><text x="265" y="106" font-size="13">家畜、野生动物</text><text x="435" y="86">第一位</text><text x="435" y="106">感染者</text><text x="580" y="86">人传人</text><text x="580" y="106" font-size="13">决定能否流行</text></g>
 <g stroke="#1d2a25" stroke-width="2" marker-end="url(#ze)"><line x1="150" y1="92" x2="196" y2="92"/><line x1="330" y1="92" x2="376" y2="92"/><line x1="490" y1="92" x2="526" y2="92"/></g>
-<text x="410" y="42" text-anchor="middle" fill="#d0453a" font-size="13">“溢出”：病原体跨过物种屏障</text>
-<line x1="150" y1="72" x2="376" y2="72" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="4,4"/>
+<text x="260" y="40" text-anchor="middle" fill="#d0453a" font-size="13">“溢出”：病原体跨过物种屏障，有时不经中间宿主</text>
+<polyline points="85,60 85,50 435,50 435,60" fill="none" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="4,4"/>
 <text x="320" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">推高风险的因素：砍伐森林和土地开发、野生动物贸易、</text>
 <text x="320" y="180" text-anchor="middle" fill="#1d2a25" font-size="13">高密度养殖、城市化与国际旅行、气候变化扩大蚊虫分布</text>
-<text x="320" y="212" text-anchor="middle" fill="#2f8f5b" font-size="13">自然宿主有时可直接传给人，不一定经过中间宿主</text>
 </svg>
 
 病原体从动物传到人，叫**溢出**。例如 SARS 冠状病毒的祖先很可能来自蝙蝠，经果子狸等动物传给人；中东呼吸综合征病毒通过骆驼传人；艾滋病病毒源自非洲的黑猩猩；禽流感病毒来自鸟类。新冠病毒的确切起源至今仍在研究和争论中。

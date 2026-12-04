@@ -2374,19 +2374,19 @@ square 不再调用别的函数，ra 不会被改，也没用 s 寄存器，所�
 <polyline points="40,200 40,238" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
 <polyline points="20,253 10,253 10,175 18,175" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
 <polyline points="125,120 125,58 168,58" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
-<text x="304" y="140" font-size="12" fill="#1d2a25">rs1</text>
-<text x="304" y="184" font-size="12" fill="#1d2a25">rs2</text>
+<text x="304" y="140" font-size="13" fill="#1d2a25">rs1</text>
+<text x="304" y="184" font-size="13" fill="#1d2a25">rs2</text>
 <text x="130" y="100" font-size="13" fill="#1d2a25">操作码</text>
 <line x1="250" y1="76" x2="250" y2="120" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text x="254" y="102" font-size="12" fill="#d08a1d">写寄存器</text>
+<text x="254" y="102" font-size="13" fill="#d08a1d">写寄存器</text>
 <line x1="333" y1="58" x2="333" y2="172" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text x="337" y="102" font-size="12" fill="#d08a1d">选数</text>
+<text x="337" y="102" font-size="13" fill="#d08a1d">选数</text>
 <line x1="380" y1="58" x2="380" y2="140" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text x="384" y="102" font-size="12" fill="#d08a1d">运算</text>
+<text x="384" y="102" font-size="13" fill="#d08a1d">运算</text>
 <line x1="485" y1="58" x2="485" y2="120" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text x="489" y="102" font-size="12" fill="#d08a1d">读写内存</text>
+<text x="489" y="102" font-size="13" fill="#d08a1d">读写内存</text>
 <line x1="569" y1="58" x2="569" y2="150" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text x="573" y="102" font-size="12" fill="#d08a1d">写回选择</text>
+<text x="573" y="102" font-size="13" fill="#d08a1d">写回选择</text>
 <line x1="290" y1="58" x2="569" y2="58" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
 <text x="400" y="308" text-anchor="middle" font-size="13" fill="#2f8f5b">写回寄存器 rd</text>
 <text x="320" y="334" text-anchor="middle" font-size="13" fill="#1d2a25">实线：数据　　橙色虚线：控制器发出的控制信号</text>
@@ -2862,7 +2862,7 @@ mul  t3, a2, a3    # 也无关
 
 **向量指令**（又叫 SIMD，单指令多数据）用很宽的寄存器一次装好几个数：一个 256 位的寄存器能装 8 个 32 位的浮点数，一条向量加法就同时做 8 次加法。x86 的 AVX、ARM 的 NEON、RISC-V 的 V 扩展都是这类指令。图像处理、音视频编解码、矩阵运算，都是“对一大批数据做同样的事”，特别适合它。
 
-<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<svg viewBox="0 0 640 342" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <defs><marker id="c19k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
 <text x="160" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">普通加法：一次一对</text>
 <text x="480" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">向量加法：一条指令做 8 对</text>
@@ -2904,22 +2904,22 @@ mul  t3, a2, a3    # 也无关
 <text x="300" y="88" text-anchor="middle" font-size="18" fill="#1d2a25">+</text>
 <line x1="472" y1="120" x2="472" y2="136" stroke="#1d2a25" stroke-width="2" marker-end="url(#c19k)"/>
 <text x="472" y="186" text-anchor="middle" font-size="13" fill="#1d2a25">256 位寄存器 = 8 个 32 位数</text>
-<rect x="40" y="206" width="560" height="110" rx="8" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<rect x="40" y="206" width="560" height="124" rx="8" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
 <text x="52" y="226" font-size="13" font-weight="bold" fill="#1d2a25">一块多核芯片</text>
-<rect x="60" y="234" width="112" height="40" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="116" y="252" text-anchor="middle" font-size="13" fill="#1d2a25">核心 1</text>
-<text x="116" y="268" text-anchor="middle" font-size="12" fill="#1d2a25">一、二级缓存</text>
-<rect x="192" y="234" width="112" height="40" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="248" y="252" text-anchor="middle" font-size="13" fill="#1d2a25">核心 2</text>
-<text x="248" y="268" text-anchor="middle" font-size="12" fill="#1d2a25">一、二级缓存</text>
-<rect x="324" y="234" width="112" height="40" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="380" y="252" text-anchor="middle" font-size="13" fill="#1d2a25">核心 3</text>
-<text x="380" y="268" text-anchor="middle" font-size="12" fill="#1d2a25">一、二级缓存</text>
-<rect x="456" y="234" width="112" height="40" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="512" y="252" text-anchor="middle" font-size="13" fill="#1d2a25">核心 4</text>
-<text x="512" y="268" text-anchor="middle" font-size="12" fill="#1d2a25">一、二级缓存</text>
-<rect x="60" y="282" width="508" height="26" rx="5" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="314" y="300" text-anchor="middle" font-size="13" fill="#1d2a25">共享的三级缓存 → 内存</text>
+<rect x="60" y="234" width="112" height="48" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="116" y="254" text-anchor="middle" font-size="13" fill="#1d2a25">核心 1</text>
+<text x="116" y="274" text-anchor="middle" font-size="13" fill="#1d2a25">一、二级缓存</text>
+<rect x="192" y="234" width="112" height="48" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="248" y="254" text-anchor="middle" font-size="13" fill="#1d2a25">核心 2</text>
+<text x="248" y="274" text-anchor="middle" font-size="13" fill="#1d2a25">一、二级缓存</text>
+<rect x="324" y="234" width="112" height="48" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="380" y="254" text-anchor="middle" font-size="13" fill="#1d2a25">核心 3</text>
+<text x="380" y="274" text-anchor="middle" font-size="13" fill="#1d2a25">一、二级缓存</text>
+<rect x="456" y="234" width="112" height="48" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="512" y="254" text-anchor="middle" font-size="13" fill="#1d2a25">核心 4</text>
+<text x="512" y="274" text-anchor="middle" font-size="13" fill="#1d2a25">一、二级缓存</text>
+<rect x="60" y="292" width="508" height="28" rx="5" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="314" y="311" text-anchor="middle" font-size="13" fill="#1d2a25">共享的三级缓存 → 内存</text>
 </svg>
 
 ## 多核：请更多厨师
@@ -3346,19 +3346,19 @@ base:
 <text x="70" y="93" font-size="13" fill="#1d2a25">ra：返回到 main</text>
 <text x="70" y="129" font-size="13" fill="#1d2a25">保存的 n = 4</text>
 <text x="290" y="112" font-size="13" font-weight="bold" fill="#1d2a25">fact(4) 的栈帧</text>
-<text x="290" y="130" font-size="12" fill="#5a6660">16 字节</text>
+<text x="290" y="130" font-size="13" fill="#5a6660">16 字节</text>
 <rect x="60" y="142" width="220" height="72" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
 <line x1="60" y1="178" x2="280" y2="178" stroke="#1d2a25" stroke-dasharray="3,3"/>
 <text x="70" y="165" font-size="13" fill="#1d2a25">ra：返回到 fact(4)</text>
 <text x="70" y="201" font-size="13" fill="#1d2a25">保存的 n = 3</text>
 <text x="290" y="184" font-size="13" font-weight="bold" fill="#1d2a25">fact(3) 的栈帧</text>
-<text x="290" y="202" font-size="12" fill="#5a6660">16 字节</text>
+<text x="290" y="202" font-size="13" fill="#5a6660">16 字节</text>
 <rect x="60" y="214" width="220" height="72" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
 <line x1="60" y1="250" x2="280" y2="250" stroke="#1d2a25" stroke-dasharray="3,3"/>
 <text x="70" y="237" font-size="13" fill="#1d2a25">ra：返回到 fact(3)</text>
 <text x="70" y="273" font-size="13" fill="#1d2a25">保存的 n = 2</text>
 <text x="290" y="256" font-size="13" font-weight="bold" fill="#1d2a25">fact(2) 的栈帧</text>
-<text x="290" y="274" font-size="12" fill="#5a6660">16 字节</text>
+<text x="290" y="274" font-size="13" fill="#5a6660">16 字节</text>
 <line x1="20" y1="286" x2="58" y2="286" stroke="#3a7bd5" stroke-width="2.5" marker-end="url(#c22k)"/>
 <text x="18" y="280" font-weight="bold" fill="#3a7bd5">sp</text>
 <text x="70" y="312" font-size="13" fill="#5a6660">fact(1) 直接返回 1，不开栈帧</text>
@@ -3461,31 +3461,31 @@ RETURN_VALUE         # 弹出栈顶作为返回值
 不同版本的 Python，指令名字和数目略有不同。这种虚拟机不用寄存器，所有运算都在一个**操作数栈**上进行，叫**栈式虚拟机**。
 
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
-<text x="66" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">LOAD_FAST a</text>
+<text x="66" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">LOAD_FAST a</text>
 <path d="M38,50 L38,170 L94,170 L94,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
 <rect x="42" y="140" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
 <text x="66" y="159" text-anchor="middle" font-size="13" fill="#1d2a25">6</text>
-<text x="168" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">LOAD_FAST b</text>
+<text x="168" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">LOAD_FAST b</text>
 <path d="M140,50 L140,170 L196,170 L196,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
 <rect x="144" y="140" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
 <text x="168" y="159" text-anchor="middle" font-size="13" fill="#1d2a25">6</text>
 <rect x="144" y="108" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
 <text x="168" y="127" text-anchor="middle" font-size="13" fill="#1d2a25">7</text>
-<text x="270" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">BINARY_OP *</text>
+<text x="270" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">BINARY_OP *</text>
 <path d="M242,50 L242,170 L298,170 L298,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
 <rect x="246" y="140" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
 <text x="270" y="159" text-anchor="middle" font-size="13" fill="#1d2a25">42</text>
-<text x="372" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">LOAD_CONST 1</text>
+<text x="372" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">LOAD_CONST 1</text>
 <path d="M344,50 L344,170 L400,170 L400,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
 <rect x="348" y="140" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
 <text x="372" y="159" text-anchor="middle" font-size="13" fill="#1d2a25">42</text>
 <rect x="348" y="108" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
 <text x="372" y="127" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
-<text x="474" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">BINARY_OP +</text>
+<text x="474" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">BINARY_OP +</text>
 <path d="M446,50 L446,170 L502,170 L502,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
 <rect x="450" y="140" width="48" height="28" rx="3" fill="#e3edf9" stroke="#3a7bd5"/>
 <text x="474" y="159" text-anchor="middle" font-size="13" fill="#1d2a25">43</text>
-<text x="576" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">RETURN_VALUE</text>
+<text x="576" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">RETURN_VALUE</text>
 <path d="M548,50 L548,170 L604,170 L604,50" fill="none" stroke="#1d2a25" stroke-width="2"/>
 <text x="576" y="120" text-anchor="middle" font-size="13" font-weight="bold" fill="#2f8f5b">返回 43</text>
 <text x="320" y="200" text-anchor="middle" font-size="13" fill="#1d2a25">a = 6，b = 7 时操作数栈的变化：运算从栈顶取数，结果压回栈顶</text>
@@ -3526,11 +3526,11 @@ Java 也先编译：`javac` 把 `.java` 编译成 `.class` 文件，里面是 **
 <rect x="450" y="220" width="170" height="40" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
 <text x="535" y="245" text-anchor="middle" font-size="13" fill="#1d2a25">JVM：解释 + JIT</text>
 <line x1="410" y1="240" x2="448" y2="240" stroke="#1d2a25" stroke-width="2" marker-end="url(#c23k)"/>
-<text x="250" y="34" text-anchor="middle" font-size="12" fill="#3a7bd5">编译器（事先）</text>
-<text x="250" y="124" text-anchor="middle" font-size="12" fill="#3a7bd5">编译</text>
-<text x="250" y="214" text-anchor="middle" font-size="12" fill="#3a7bd5">javac</text>
+<text x="250" y="34" text-anchor="middle" font-size="13" fill="#3a7bd5">编译器（事先）</text>
+<text x="250" y="124" text-anchor="middle" font-size="13" fill="#3a7bd5">编译</text>
+<text x="250" y="214" text-anchor="middle" font-size="13" fill="#3a7bd5">javac</text>
 <path d="M500,262 C500,282 580,282 580,262" fill="none" stroke="#2f8f5b" stroke-width="2"/>
-<text x="535" y="296" text-anchor="middle" font-size="12" fill="#2f8f5b">热点代码 → 机器码</text>
+<text x="535" y="296" text-anchor="middle" font-size="13" fill="#2f8f5b">热点代码 → 机器码</text>
 </svg>
 
 ## 即时编译
@@ -3637,14 +3637,14 @@ Java 的 HotSpot 虚拟机、浏览器里执行 JavaScript 的 V8 都靠 JIT，�
 <text x="165" y="100" text-anchor="middle" font-size="13" fill="#1d2a25">打开的文件</text>
 <rect x="34.0" y="128" width="126.0" height="128" rx="5" fill="#e3edf9" stroke="#3a7bd5" stroke-width="1.5"/>
 <text x="97" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">线程 1</text>
-<text x="97" y="178" text-anchor="middle" font-size="12" fill="#1d2a25">自己的栈</text>
-<text x="97" y="200" text-anchor="middle" font-size="12" fill="#1d2a25">自己的</text>
-<text x="97" y="218" text-anchor="middle" font-size="12" fill="#1d2a25">PC 和寄存器</text>
+<text x="97" y="178" text-anchor="middle" font-size="13" fill="#1d2a25">自己的栈</text>
+<text x="97" y="200" text-anchor="middle" font-size="13" fill="#1d2a25">自己的</text>
+<text x="97" y="218" text-anchor="middle" font-size="13" fill="#1d2a25">PC 和寄存器</text>
 <rect x="170.0" y="128" width="126.0" height="128" rx="5" fill="#e3edf9" stroke="#3a7bd5" stroke-width="1.5"/>
 <text x="233" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">线程 2</text>
-<text x="233" y="178" text-anchor="middle" font-size="12" fill="#1d2a25">自己的栈</text>
-<text x="233" y="200" text-anchor="middle" font-size="12" fill="#1d2a25">自己的</text>
-<text x="233" y="218" text-anchor="middle" font-size="12" fill="#1d2a25">PC 和寄存器</text>
+<text x="233" y="178" text-anchor="middle" font-size="13" fill="#1d2a25">自己的栈</text>
+<text x="233" y="200" text-anchor="middle" font-size="13" fill="#1d2a25">自己的</text>
+<text x="233" y="218" text-anchor="middle" font-size="13" fill="#1d2a25">PC 和寄存器</text>
 <rect x="330" y="20" width="290" height="250" rx="8" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
 <text x="475" y="42" text-anchor="middle" font-weight="bold" fill="#1d2a25">进程 B</text>
 <rect x="344" y="54" width="262" height="60" rx="5" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
@@ -3652,19 +3652,19 @@ Java 的 HotSpot 虚拟机、浏览器里执行 JavaScript 的 V8 都靠 JIT，�
 <text x="475" y="100" text-anchor="middle" font-size="13" fill="#1d2a25">打开的文件</text>
 <rect x="344.0" y="128" width="80.7" height="128" rx="5" fill="#e3edf9" stroke="#3a7bd5" stroke-width="1.5"/>
 <text x="384.333" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">线程 1</text>
-<text x="384.333" y="178" text-anchor="middle" font-size="12" fill="#1d2a25">自己的栈</text>
-<text x="384.333" y="200" text-anchor="middle" font-size="12" fill="#1d2a25">自己的</text>
-<text x="384.333" y="218" text-anchor="middle" font-size="12" fill="#1d2a25">PC 和寄存器</text>
+<text x="384.333" y="178" text-anchor="middle" font-size="13" fill="#1d2a25">自己的栈</text>
+<text x="384.333" y="200" text-anchor="middle" font-size="13" fill="#1d2a25">自己的</text>
+<text x="384.333" y="218" text-anchor="middle" font-size="13" fill="#1d2a25">PC 和寄存器</text>
 <rect x="434.7" y="128" width="80.7" height="128" rx="5" fill="#e3edf9" stroke="#3a7bd5" stroke-width="1.5"/>
 <text x="475" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">线程 2</text>
-<text x="475" y="178" text-anchor="middle" font-size="12" fill="#1d2a25">自己的栈</text>
-<text x="475" y="200" text-anchor="middle" font-size="12" fill="#1d2a25">自己的</text>
-<text x="475" y="218" text-anchor="middle" font-size="12" fill="#1d2a25">PC 和寄存器</text>
+<text x="475" y="178" text-anchor="middle" font-size="13" fill="#1d2a25">自己的栈</text>
+<text x="475" y="200" text-anchor="middle" font-size="13" fill="#1d2a25">自己的</text>
+<text x="475" y="218" text-anchor="middle" font-size="13" fill="#1d2a25">PC 和寄存器</text>
 <rect x="525.3" y="128" width="80.7" height="128" rx="5" fill="#e3edf9" stroke="#3a7bd5" stroke-width="1.5"/>
 <text x="565.667" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">线程 3</text>
-<text x="565.667" y="178" text-anchor="middle" font-size="12" fill="#1d2a25">自己的栈</text>
-<text x="565.667" y="200" text-anchor="middle" font-size="12" fill="#1d2a25">自己的</text>
-<text x="565.667" y="218" text-anchor="middle" font-size="12" fill="#1d2a25">PC 和寄存器</text>
+<text x="565.667" y="178" text-anchor="middle" font-size="13" fill="#1d2a25">自己的栈</text>
+<text x="565.667" y="200" text-anchor="middle" font-size="13" fill="#1d2a25">自己的</text>
+<text x="565.667" y="218" text-anchor="middle" font-size="13" fill="#1d2a25">PC 和寄存器</text>
 <text x="320" y="292" text-anchor="middle" font-size="13" fill="#1d2a25">进程之间互相隔离；同一进程里的线程共享内存，但各有自己的栈</text>
 </svg>
 
@@ -3752,27 +3752,27 @@ t.join()     # 等它结束
 <rect x="270" y="120" width="320" height="36" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
 <text x="430" y="144" text-anchor="middle" font-weight="bold" fill="#1d2a25">A</text>
 <line x1="110" y1="66" x2="110" y2="72" stroke="#1d2a25"/>
-<text x="110" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="110" y="86" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <line x1="110" y1="156" x2="110" y2="162" stroke="#1d2a25"/>
-<text x="110" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="110" y="176" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <line x1="174" y1="156" x2="174" y2="162" stroke="#1d2a25"/>
-<text x="174" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">4</text>
+<text x="174" y="176" text-anchor="middle" font-size="13" fill="#1d2a25">4</text>
 <line x1="222" y1="156" x2="222" y2="162" stroke="#1d2a25"/>
-<text x="222" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">7</text>
+<text x="222" y="176" text-anchor="middle" font-size="13" fill="#1d2a25">7</text>
 <line x1="270" y1="156" x2="270" y2="162" stroke="#1d2a25"/>
-<text x="270" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">10</text>
+<text x="270" y="176" text-anchor="middle" font-size="13" fill="#1d2a25">10</text>
 <line x1="494" y1="66" x2="494" y2="72" stroke="#1d2a25"/>
-<text x="494" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">24</text>
+<text x="494" y="86" text-anchor="middle" font-size="13" fill="#1d2a25">24</text>
 <line x1="542" y1="66" x2="542" y2="72" stroke="#1d2a25"/>
-<text x="542" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">27</text>
+<text x="542" y="86" text-anchor="middle" font-size="13" fill="#1d2a25">27</text>
 <line x1="590" y1="66" x2="590" y2="72" stroke="#1d2a25"/>
-<text x="590" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">30</text>
+<text x="590" y="86" text-anchor="middle" font-size="13" fill="#1d2a25">30</text>
 <line x1="590" y1="156" x2="590" y2="162" stroke="#1d2a25"/>
-<text x="590" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">30</text>
+<text x="590" y="176" text-anchor="middle" font-size="13" fill="#1d2a25">30</text>
 <text x="590" y="102" text-anchor="end" font-size="13" fill="#d0453a">平均周转 27 毫秒</text>
 <text x="590" y="192" text-anchor="end" font-size="13" fill="#2f8f5b">平均周转约 15.7 毫秒</text>
 <text x="320" y="228" text-anchor="middle" font-size="13" fill="#1d2a25">单位：毫秒。轮转让短任务 B、C 不必等 A 做完</text>
-<text x="320" y="250" text-anchor="middle" font-size="12" fill="#5a6660">A 后面那段其实也是一片片时间片，只是没有别人可轮</text>
+<text x="320" y="250" text-anchor="middle" font-size="13" fill="#5a6660">A 后面那段其实也是一片片时间片，只是没有别人可轮</text>
 </svg>
 
 轮转最大的好处是**响应快**：有 n 个进程时，每个进程最多等 `(n - 1) × q` 就能轮到。
@@ -3793,26 +3793,26 @@ t.join()     # 等它结束
 <text x="42" y="56" font-size="13" font-weight="bold" fill="#1d2a25">高优先级</text>
 <rect x="110" y="30" width="330" height="40" rx="5" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
 <rect x="120" y="36" width="95" height="28" rx="4" fill="#fbe9e6" stroke="#1d2a25"/>
-<text x="167" y="55" text-anchor="middle" font-size="12" fill="#1d2a25">播放音乐</text>
+<text x="167" y="55" text-anchor="middle" font-size="13" fill="#1d2a25">播放音乐</text>
 <rect x="225" y="36" width="95" height="28" rx="4" fill="#fbe9e6" stroke="#1d2a25"/>
-<text x="272" y="55" text-anchor="middle" font-size="12" fill="#1d2a25">界面响应</text>
+<text x="272" y="55" text-anchor="middle" font-size="13" fill="#1d2a25">界面响应</text>
 <line x1="440" y1="50" x2="500" y2="50" stroke="#1d2a25" stroke-width="2.5" stroke-dasharray="0" marker-end="url(#c25k)"/>
 <text x="42" y="114" font-size="13" font-weight="bold" fill="#1d2a25">中优先级</text>
 <rect x="110" y="88" width="330" height="40" rx="5" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
 <rect x="120" y="94" width="95" height="28" rx="4" fill="#fbf0dd" stroke="#1d2a25"/>
-<text x="167" y="113" text-anchor="middle" font-size="12" fill="#1d2a25">浏览器</text>
+<text x="167" y="113" text-anchor="middle" font-size="13" fill="#1d2a25">浏览器</text>
 <rect x="225" y="94" width="95" height="28" rx="4" fill="#fbf0dd" stroke="#1d2a25"/>
-<text x="272" y="113" text-anchor="middle" font-size="12" fill="#1d2a25">编辑器</text>
+<text x="272" y="113" text-anchor="middle" font-size="13" fill="#1d2a25">编辑器</text>
 <line x1="440" y1="108" x2="500" y2="64" stroke="#1d2a25" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#c25k)"/>
 <text x="42" y="172" font-size="13" font-weight="bold" fill="#1d2a25">低优先级</text>
 <rect x="110" y="146" width="330" height="40" rx="5" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
 <rect x="120" y="152" width="95" height="28" rx="4" fill="#e3edf9" stroke="#1d2a25"/>
-<text x="167" y="171" text-anchor="middle" font-size="12" fill="#1d2a25">后台备份</text>
+<text x="167" y="171" text-anchor="middle" font-size="13" fill="#1d2a25">后台备份</text>
 <line x1="440" y1="166" x2="500" y2="64" stroke="#1d2a25" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#c25k)"/>
 <rect x="502" y="40" width="100" height="48" rx="6" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
 <text x="552" y="69" text-anchor="middle" font-weight="bold" fill="#1d2a25">核心</text>
-<text x="552" y="112" text-anchor="middle" font-size="12" fill="#1d2a25">先从最高的</text>
-<text x="552" y="128" text-anchor="middle" font-size="12" fill="#1d2a25">非空队列里取</text>
+<text x="552" y="112" text-anchor="middle" font-size="13" fill="#1d2a25">先从最高的</text>
+<text x="552" y="128" text-anchor="middle" font-size="13" fill="#1d2a25">非空队列里取</text>
 <path d="M38,182 C8,182 8,48 38,48" fill="none" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c25g)"/>
 <text x="30" y="212" font-size="13" fill="#2f8f5b">老化：等太久的进程往上升，避免“饿死”</text>
 </svg>
@@ -3916,43 +3916,43 @@ t.join()     # 等它结束
 <defs><marker id="c26a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a7bd5"/></marker><marker id="c26o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1d"/></marker><marker id="c26r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
 <text x="75" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">进程 A 的虚拟内存</text>
 <rect x="20" y="36" width="110" height="30" fill="#eeeeee" stroke="#1d2a25"/>
-<text x="75" y="56" text-anchor="middle" font-size="12" fill="#1d2a25">页 0（不映射）</text>
+<text x="75" y="56" text-anchor="middle" font-size="13" fill="#1d2a25">页 0（不映射）</text>
 <rect x="20" y="66" width="110" height="30" fill="#e3edf9" stroke="#1d2a25"/>
-<text x="75" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">页 1 代码</text>
+<text x="75" y="86" text-anchor="middle" font-size="13" fill="#1d2a25">页 1 代码</text>
 <rect x="20" y="96" width="110" height="30" fill="#e3edf9" stroke="#1d2a25"/>
-<text x="75" y="116" text-anchor="middle" font-size="12" fill="#1d2a25">页 2 数据</text>
+<text x="75" y="116" text-anchor="middle" font-size="13" fill="#1d2a25">页 2 数据</text>
 <rect x="20" y="126" width="110" height="30" fill="#e3edf9" stroke="#1d2a25"/>
-<text x="75" y="146" text-anchor="middle" font-size="12" fill="#1d2a25">页 3 堆</text>
+<text x="75" y="146" text-anchor="middle" font-size="13" fill="#1d2a25">页 3 堆</text>
 <rect x="20" y="156" width="110" height="30" fill="#e3edf9" stroke="#1d2a25"/>
-<text x="75" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">页 4 栈</text>
+<text x="75" y="176" text-anchor="middle" font-size="13" fill="#1d2a25">页 4 栈</text>
 <text x="560" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">进程 B 的虚拟内存</text>
 <rect x="500" y="36" width="120" height="30" fill="#eeeeee" stroke="#1d2a25"/>
-<text x="560" y="56" text-anchor="middle" font-size="12" fill="#1d2a25">页 0（不映射）</text>
+<text x="560" y="56" text-anchor="middle" font-size="13" fill="#1d2a25">页 0（不映射）</text>
 <rect x="500" y="66" width="120" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
-<text x="560" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">页 1 代码</text>
+<text x="560" y="86" text-anchor="middle" font-size="13" fill="#1d2a25">页 1 代码</text>
 <rect x="500" y="96" width="120" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
-<text x="560" y="116" text-anchor="middle" font-size="12" fill="#1d2a25">页 2 数据</text>
+<text x="560" y="116" text-anchor="middle" font-size="13" fill="#1d2a25">页 2 数据</text>
 <rect x="500" y="126" width="120" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
-<text x="560" y="146" text-anchor="middle" font-size="12" fill="#1d2a25">页 3 堆</text>
+<text x="560" y="146" text-anchor="middle" font-size="13" fill="#1d2a25">页 3 堆</text>
 <rect x="500" y="156" width="120" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
-<text x="560" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">页 4 栈</text>
+<text x="560" y="176" text-anchor="middle" font-size="13" fill="#1d2a25">页 4 栈</text>
 <text x="330" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">物理内存（页框）</text>
 <rect x="260" y="36" width="140" height="30" fill="#e3edf9" stroke="#1d2a25"/>
-<text x="330" y="56" text-anchor="middle" font-size="12" fill="#1d2a25">框 0：A 页 2</text>
+<text x="330" y="56" text-anchor="middle" font-size="13" fill="#1d2a25">框 0：A 页 2</text>
 <rect x="260" y="66" width="140" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
-<text x="330" y="86" text-anchor="middle" font-size="12" fill="#1d2a25">框 1：B 页 1</text>
+<text x="330" y="86" text-anchor="middle" font-size="13" fill="#1d2a25">框 1：B 页 1</text>
 <rect x="260" y="96" width="140" height="30" fill="#ffffff" stroke="#1d2a25"/>
-<text x="330" y="116" text-anchor="middle" font-size="12" fill="#1d2a25">框 2：空闲</text>
+<text x="330" y="116" text-anchor="middle" font-size="13" fill="#1d2a25">框 2：空闲</text>
 <rect x="260" y="126" width="140" height="30" fill="#e3edf9" stroke="#1d2a25"/>
-<text x="330" y="146" text-anchor="middle" font-size="12" fill="#1d2a25">框 3：A 页 1</text>
+<text x="330" y="146" text-anchor="middle" font-size="13" fill="#1d2a25">框 3：A 页 1</text>
 <rect x="260" y="156" width="140" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
-<text x="330" y="176" text-anchor="middle" font-size="12" fill="#1d2a25">框 4：B 页 4</text>
+<text x="330" y="176" text-anchor="middle" font-size="13" fill="#1d2a25">框 4：B 页 4</text>
 <rect x="260" y="186" width="140" height="30" fill="#e3edf9" stroke="#1d2a25"/>
-<text x="330" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">框 5：A 页 4</text>
+<text x="330" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">框 5：A 页 4</text>
 <rect x="260" y="216" width="140" height="30" fill="#fbf0dd" stroke="#1d2a25"/>
-<text x="330" y="236" text-anchor="middle" font-size="12" fill="#1d2a25">框 6：B 页 2</text>
+<text x="330" y="236" text-anchor="middle" font-size="13" fill="#1d2a25">框 6：B 页 2</text>
 <rect x="260" y="246" width="140" height="30" fill="#e3edf9" stroke="#1d2a25"/>
-<text x="330" y="266" text-anchor="middle" font-size="12" fill="#1d2a25">框 7：A 页 3</text>
+<text x="330" y="266" text-anchor="middle" font-size="13" fill="#1d2a25">框 7：A 页 3</text>
 <line x1="130" y1="81" x2="258" y2="141" stroke="#3a7bd5" stroke-width="1.5" marker-end="url(#c26a)"/>
 <line x1="130" y1="111" x2="258" y2="51" stroke="#3a7bd5" stroke-width="1.5" marker-end="url(#c26a)"/>
 <line x1="130" y1="141" x2="258" y2="261" stroke="#3a7bd5" stroke-width="1.5" marker-end="url(#c26a)"/>
@@ -3961,7 +3961,7 @@ t.join()     # 等它结束
 <line x1="500" y1="111" x2="402" y2="231" stroke="#d08a1d" stroke-width="1.5" marker-end="url(#c26o)"/>
 <line x1="500" y1="171" x2="402" y2="171" stroke="#d08a1d" stroke-width="1.5" marker-end="url(#c26o)"/>
 <rect x="430" y="230" width="160" height="44" rx="6" fill="#eeeeee" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="510" y="257" text-anchor="middle" font-size="12" fill="#1d2a25">硬盘交换区：B 页 3</text>
+<text x="510" y="257" text-anchor="middle" font-size="13" fill="#1d2a25">硬盘交换区：B 页 3</text>
 <polyline points="620,141 632,141 632,252 592,252" fill="none" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#c26r)"/>
 <text x="20" y="300" font-size="13" fill="#1d2a25">两个进程都有“页 1”“页 2”，却映射到不同的页框；B 的页 3 暂时被换到了硬盘上</text>
 <text x="20" y="322" font-size="13" fill="#5a6660">页 0 谁都不映射：访问空指针立刻缺页，被当作非法访问</text>
@@ -4034,80 +4034,80 @@ t.join()     # 等它结束
 <text x="85" y="32" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">目录 /</text>
 <rect x="20" y="40" width="130" height="78" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
 <rect x="20" y="40" width="130" height="26" fill="#ffffff" stroke="#1d2a25"/>
-<text x="28" y="58" font-size="12" fill="#1d2a25">bin</text>
-<text x="142" y="58" text-anchor="end" font-size="12" fill="#1d2a25">12</text>
+<text x="28" y="58" font-size="13" fill="#1d2a25">bin</text>
+<text x="142" y="58" text-anchor="end" font-size="13" fill="#1d2a25">12</text>
 <rect x="20" y="66" width="130" height="26" fill="#fff6d8" stroke="#1d2a25"/>
-<text x="28" y="84" font-size="12" font-weight="bold" fill="#1d2a25">home</text>
-<text x="142" y="84" text-anchor="end" font-size="12" fill="#1d2a25">40</text>
+<text x="28" y="84" font-size="13" font-weight="bold" fill="#1d2a25">home</text>
+<text x="142" y="84" text-anchor="end" font-size="13" fill="#1d2a25">40</text>
 <rect x="20" y="92" width="130" height="26" fill="#ffffff" stroke="#1d2a25"/>
-<text x="28" y="110" font-size="12" fill="#1d2a25">etc</text>
-<text x="142" y="110" text-anchor="end" font-size="12" fill="#1d2a25">7</text>
+<text x="28" y="110" font-size="13" fill="#1d2a25">etc</text>
+<text x="142" y="110" text-anchor="end" font-size="13" fill="#1d2a25">7</text>
 <text x="240" y="32" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">目录 home（40）</text>
 <rect x="175" y="40" width="130" height="52" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
 <rect x="175" y="40" width="130" height="26" fill="#fff6d8" stroke="#1d2a25"/>
-<text x="183" y="58" font-size="12" font-weight="bold" fill="#1d2a25">li</text>
-<text x="297" y="58" text-anchor="end" font-size="12" fill="#1d2a25">88</text>
+<text x="183" y="58" font-size="13" font-weight="bold" fill="#1d2a25">li</text>
+<text x="297" y="58" text-anchor="end" font-size="13" fill="#1d2a25">88</text>
 <rect x="175" y="66" width="130" height="26" fill="#ffffff" stroke="#1d2a25"/>
-<text x="183" y="84" font-size="12" fill="#1d2a25">wang</text>
-<text x="297" y="84" text-anchor="end" font-size="12" fill="#1d2a25">91</text>
+<text x="183" y="84" font-size="13" fill="#1d2a25">wang</text>
+<text x="297" y="84" text-anchor="end" font-size="13" fill="#1d2a25">91</text>
 <text x="395" y="32" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">目录 li（88）</text>
 <rect x="330" y="40" width="130" height="52" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
 <rect x="330" y="40" width="130" height="26" fill="#ffffff" stroke="#1d2a25"/>
-<text x="338" y="58" font-size="12" fill="#1d2a25">photo.jpg</text>
-<text x="452" y="58" text-anchor="end" font-size="12" fill="#1d2a25">130</text>
+<text x="338" y="58" font-size="13" fill="#1d2a25">photo.jpg</text>
+<text x="452" y="58" text-anchor="end" font-size="13" fill="#1d2a25">130</text>
 <rect x="330" y="66" width="130" height="26" fill="#fff6d8" stroke="#1d2a25"/>
-<text x="338" y="84" font-size="12" font-weight="bold" fill="#1d2a25">notes.txt</text>
-<text x="452" y="84" text-anchor="end" font-size="12" fill="#1d2a25">205</text>
+<text x="338" y="84" font-size="13" font-weight="bold" fill="#1d2a25">notes.txt</text>
+<text x="452" y="84" text-anchor="end" font-size="13" fill="#1d2a25">205</text>
 <line x1="150" y1="79" x2="173" y2="53" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c27k)"/>
 <line x1="305" y1="53" x2="328" y2="53" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c27k)"/>
 <rect x="490" y="30" width="130" height="100" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
 <text x="555" y="50" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">inode 205</text>
-<text x="500" y="72" font-size="12" fill="#1d2a25">大小 10 KB</text>
-<text x="500" y="92" font-size="12" fill="#1d2a25">所有者 li</text>
-<text x="500" y="112" font-size="12" font-weight="bold" fill="#3a7bd5">块：3、4、9</text>
+<text x="500" y="72" font-size="13" fill="#1d2a25">大小 10 KB</text>
+<text x="500" y="92" font-size="13" fill="#1d2a25">所有者 li</text>
+<text x="500" y="112" font-size="13" font-weight="bold" fill="#3a7bd5">块：3、4、9</text>
 <line x1="460" y1="79" x2="488" y2="79" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c27k)"/>
 <text x="20" y="172" font-size="13" font-weight="bold" fill="#1d2a25">磁盘上的块：</text>
 <rect x="20" y="184" width="35" height="35" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
-<text x="37.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="37.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="57" y="184" width="35" height="35" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
-<text x="74.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="74.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="94" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
-<text x="111.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">2</text>
+<text x="111.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">2</text>
 <rect x="131" y="184" width="35" height="35" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
-<text x="148.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">3</text>
+<text x="148.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">3</text>
 <rect x="168" y="184" width="35" height="35" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
-<text x="185.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">4</text>
+<text x="185.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">4</text>
 <rect x="205" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
-<text x="222.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">5</text>
+<text x="222.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">5</text>
 <rect x="242" y="184" width="35" height="35" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
-<text x="259.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">6</text>
+<text x="259.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">6</text>
 <rect x="279" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
-<text x="296.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">7</text>
+<text x="296.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">7</text>
 <rect x="316" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
-<text x="333.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">8</text>
+<text x="333.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">8</text>
 <rect x="353" y="184" width="35" height="35" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
-<text x="370.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">9</text>
+<text x="370.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">9</text>
 <rect x="390" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
-<text x="407.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">10</text>
+<text x="407.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">10</text>
 <rect x="427" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
-<text x="444.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">11</text>
+<text x="444.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">11</text>
 <rect x="464" y="184" width="35" height="35" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
-<text x="481.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">12</text>
+<text x="481.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">12</text>
 <rect x="501" y="184" width="35" height="35" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
-<text x="518.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">13</text>
+<text x="518.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">13</text>
 <rect x="538" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
-<text x="555.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">14</text>
+<text x="555.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">14</text>
 <rect x="575" y="184" width="35" height="35" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
-<text x="592.5" y="206" text-anchor="middle" font-size="12" fill="#1d2a25">15</text>
+<text x="592.5" y="206" text-anchor="middle" font-size="13" fill="#1d2a25">15</text>
 <line x1="555" y1="132" x2="148.5" y2="182" stroke="#3a7bd5" stroke-width="1.2" marker-end="url(#c27b)"/>
 <line x1="555" y1="132" x2="185.5" y2="182" stroke="#3a7bd5" stroke-width="1.2" marker-end="url(#c27b)"/>
 <line x1="555" y1="132" x2="370.5" y2="182" stroke="#3a7bd5" stroke-width="1.2" marker-end="url(#c27b)"/>
 <rect x="20" y="240" width="16" height="16" fill="#e3edf9" stroke="#1d2a25"/>
-<text x="42" y="253" font-size="12" fill="#1d2a25">notes.txt 的块</text>
+<text x="42" y="253" font-size="13" fill="#1d2a25">notes.txt 的块</text>
 <rect x="160" y="240" width="16" height="16" fill="#eeeeee" stroke="#1d2a25"/>
-<text x="182" y="253" font-size="12" fill="#1d2a25">别的文件的块</text>
+<text x="182" y="253" font-size="13" fill="#1d2a25">别的文件的块</text>
 <rect x="300" y="240" width="16" height="16" fill="#ffffff" stroke="#1d2a25"/>
-<text x="322" y="253" font-size="12" fill="#1d2a25">空闲</text>
+<text x="322" y="253" font-size="13" fill="#1d2a25">空闲</text>
 <text x="320" y="288" text-anchor="middle" font-size="13" fill="#1d2a25">目录把名字对到 inode 编号，inode 再指出内容在哪些块</text>
 </svg>
 
@@ -4133,24 +4133,24 @@ t.join()     # 等它结束
 <defs><marker id="c27k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
 <rect x="20" y="40" width="135" height="56" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
 <text x="87" y="64" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">① 写日志</text>
-<text x="87" y="84" text-anchor="middle" font-size="12" fill="#1d2a25">要改哪些地方</text>
+<text x="87" y="84" text-anchor="middle" font-size="13" fill="#1d2a25">要改哪些地方</text>
 <line x1="156" y1="68" x2="173" y2="68" stroke="#1d2a25" stroke-width="2" marker-end="url(#c27k)"/>
 <rect x="175" y="40" width="135" height="56" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.8"/>
 <text x="242" y="73" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">② 写提交记录</text>
 <line x1="311" y1="68" x2="328" y2="68" stroke="#1d2a25" stroke-width="2" marker-end="url(#c27k)"/>
 <rect x="330" y="40" width="135" height="56" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
 <text x="397" y="64" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">③ 写到原位置</text>
-<text x="397" y="84" text-anchor="middle" font-size="12" fill="#1d2a25">数据、位图、inode</text>
+<text x="397" y="84" text-anchor="middle" font-size="13" fill="#1d2a25">数据、位图、inode</text>
 <line x1="466" y1="68" x2="483" y2="68" stroke="#1d2a25" stroke-width="2" marker-end="url(#c27k)"/>
 <rect x="485" y="40" width="135" height="56" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
 <text x="552" y="73" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">④ 作废这条日志</text>
 <line x1="20" y1="120" x2="173" y2="120" stroke="#d0453a" stroke-width="4"/>
-<text x="96" y="144" text-anchor="middle" font-size="12" fill="#d0453a">在这里断电：</text>
-<text x="96" y="162" text-anchor="middle" font-size="12" fill="#d0453a">没有提交，丢弃</text>
-<text x="96" y="180" text-anchor="middle" font-size="12" fill="#d0453a">= 什么也没发生</text>
+<text x="96" y="144" text-anchor="middle" font-size="13" fill="#d0453a">在这里断电：</text>
+<text x="96" y="162" text-anchor="middle" font-size="13" fill="#d0453a">没有提交，丢弃</text>
+<text x="96" y="180" text-anchor="middle" font-size="13" fill="#d0453a">= 什么也没发生</text>
 <line x1="190" y1="120" x2="600" y2="120" stroke="#2f8f5b" stroke-width="4"/>
-<text x="395" y="144" text-anchor="middle" font-size="12" fill="#2f8f5b">在这里断电：已经提交，重启时照日志重做一遍</text>
-<text x="395" y="162" text-anchor="middle" font-size="12" fill="#2f8f5b">= 整件事都做完了</text>
+<text x="395" y="144" text-anchor="middle" font-size="13" fill="#2f8f5b">在这里断电：已经提交，重启时照日志重做一遍</text>
+<text x="395" y="162" text-anchor="middle" font-size="13" fill="#2f8f5b">= 整件事都做完了</text>
 <text x="320" y="214" text-anchor="middle" font-weight="bold" fill="#1d2a25">无论何时断电，一个操作要么全做了，要么全没做</text>
 </svg>
 
@@ -4222,7 +4222,7 @@ Linux 有三百多个系统调用：打开、读、写、关闭文件，创建�
 <line x1="320" y1="58" x2="320" y2="80" stroke="#1d2a25" stroke-width="2" marker-end="url(#c28k)"/>
 <line x1="320" y1="118" x2="320" y2="156" stroke="#1d2a25" stroke-width="2" marker-end="url(#c28k)"/>
 <line x1="10" y1="138" x2="630" y2="138" stroke="#1d2a25" stroke-width="2" stroke-dasharray="7,5"/>
-<text x="312" y="133" text-anchor="end" font-size="12" fill="#1d2a25">ecall：进入内核态的固定入口</text>
+<text x="312" y="133" text-anchor="end" font-size="13" fill="#1d2a25">ecall：进入内核态的固定入口</text>
 <rect x="200" y="158" width="240" height="34" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
 <text x="320" y="180" text-anchor="middle" font-size="13" fill="#1d2a25">系统调用入口：查号、检查参数</text>
 <rect x="110" y="212" width="180" height="34" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
@@ -4243,13 +4243,13 @@ Linux 有三百多个系统调用：打开、读、写、关闭文件，创建�
 <text x="440" y="353" text-anchor="middle" font-size="13" fill="#1d2a25">网卡</text>
 <line x1="180" y1="300" x2="180" y2="328" stroke="#1d2a25" stroke-width="2" marker-end="url(#c28k)"/>
 <line x1="420" y1="300" x2="420" y2="328" stroke="#1d2a25" stroke-width="2" marker-end="url(#c28k)"/>
-<text x="176" y="318" text-anchor="end" font-size="12" fill="#1d2a25">读写寄存器、DMA</text>
+<text x="176" y="318" text-anchor="end" font-size="13" fill="#1d2a25">读写寄存器、DMA</text>
 <line x1="250" y1="328" x2="250" y2="302" stroke="#d0453a" stroke-width="2" marker-end="url(#c28r)"/>
 <line x1="490" y1="328" x2="490" y2="302" stroke="#d0453a" stroke-width="2" marker-end="url(#c28r)"/>
-<text x="540" y="320" font-size="12" fill="#d0453a">中断</text>
-<text x="256" y="320" font-size="12" fill="#d0453a">中断</text>
-<text x="470" y="104" font-size="12" fill="#1d2a25">sret：带着结果</text>
-<text x="470" y="120" font-size="12" fill="#1d2a25">回到用户态</text>
+<text x="540" y="320" font-size="13" fill="#d0453a">中断</text>
+<text x="256" y="320" font-size="13" fill="#d0453a">中断</text>
+<text x="470" y="104" font-size="13" fill="#1d2a25">sret：带着结果</text>
+<text x="470" y="120" font-size="13" fill="#1d2a25">回到用户态</text>
 <polyline points="440,175 460,175 460,74 442,74" fill="none" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c28k)"/>
 </svg>
 
@@ -4332,7 +4332,7 @@ sw   t0, 0(a0)     # 写回内存
 <text x="490" y="243" text-anchor="middle" font-size="13" fill="#1d2a25">sw：写回 6</text>
 <text x="320" y="243" text-anchor="middle" font-size="14" font-weight="bold" fill="#d0453a">6</text>
 <line x1="44" y1="44" x2="44" y2="258" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c29k)"/>
-<text x="36" y="150" text-anchor="end" font-size="12" fill="#1d2a25">时间</text>
+<text x="36" y="150" text-anchor="end" font-size="13" fill="#1d2a25">时间</text>
 <line x1="270" y1="36" x2="270" y2="260" stroke="#c9cfcc"/>
 <line x1="370" y1="36" x2="370" y2="260" stroke="#c9cfcc"/>
 <text x="320" y="290" text-anchor="middle" font-size="13" fill="#d0453a">两次加 1，count 只从 5 变成 6：线程 2 的写回覆盖了线程 1 的结果</text>
@@ -4449,34 +4449,34 @@ retry:
 <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <text x="14" y="52" font-size="13" font-weight="bold" fill="#1d2a25">应用层</text>
 <rect x="290" y="30" width="230" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="405" y="52" text-anchor="middle" font-size="12" fill="#1d2a25">HTTP 请求（数据）</text>
-<text x="528" y="52" font-size="12" fill="#3a7bd5">数据</text>
+<text x="405" y="52" text-anchor="middle" font-size="13" fill="#1d2a25">HTTP 请求（数据）</text>
+<text x="528" y="52" font-size="13" fill="#3a7bd5">数据</text>
 <text x="14" y="104" font-size="13" font-weight="bold" fill="#1d2a25">传输层</text>
 <rect x="226" y="82" width="64" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="258" y="104" text-anchor="middle" font-size="12" fill="#1d2a25">TCP 头</text>
+<text x="258" y="104" text-anchor="middle" font-size="13" fill="#1d2a25">TCP 头</text>
 <rect x="290" y="82" width="230" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="405" y="104" text-anchor="middle" font-size="12" fill="#1d2a25">HTTP 请求（数据）</text>
-<text x="528" y="104" font-size="12" fill="#3a7bd5">报文段</text>
+<text x="405" y="104" text-anchor="middle" font-size="13" fill="#1d2a25">HTTP 请求（数据）</text>
+<text x="528" y="104" font-size="13" fill="#3a7bd5">报文段</text>
 <text x="14" y="156" font-size="13" font-weight="bold" fill="#1d2a25">网络层</text>
 <rect x="170" y="134" width="56" height="34" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="198" y="156" text-anchor="middle" font-size="12" fill="#1d2a25">IP 头</text>
+<text x="198" y="156" text-anchor="middle" font-size="13" fill="#1d2a25">IP 头</text>
 <rect x="226" y="134" width="64" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="258" y="156" text-anchor="middle" font-size="12" fill="#1d2a25">TCP 头</text>
+<text x="258" y="156" text-anchor="middle" font-size="13" fill="#1d2a25">TCP 头</text>
 <rect x="290" y="134" width="230" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="405" y="156" text-anchor="middle" font-size="12" fill="#1d2a25">HTTP 请求（数据）</text>
-<text x="528" y="156" font-size="12" fill="#3a7bd5">数据包</text>
+<text x="405" y="156" text-anchor="middle" font-size="13" fill="#1d2a25">HTTP 请求（数据）</text>
+<text x="528" y="156" font-size="13" fill="#3a7bd5">数据包</text>
 <text x="14" y="208" font-size="13" font-weight="bold" fill="#1d2a25">链路层</text>
 <rect x="96" y="186" width="74" height="34" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="133" y="208" text-anchor="middle" font-size="12" fill="#1d2a25">以太网头</text>
+<text x="133" y="208" text-anchor="middle" font-size="13" fill="#1d2a25">以太网头</text>
 <rect x="170" y="186" width="56" height="34" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="198" y="208" text-anchor="middle" font-size="12" fill="#1d2a25">IP 头</text>
+<text x="198" y="208" text-anchor="middle" font-size="13" fill="#1d2a25">IP 头</text>
 <rect x="226" y="186" width="64" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="258" y="208" text-anchor="middle" font-size="12" fill="#1d2a25">TCP 头</text>
+<text x="258" y="208" text-anchor="middle" font-size="13" fill="#1d2a25">TCP 头</text>
 <rect x="290" y="186" width="230" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="405" y="208" text-anchor="middle" font-size="12" fill="#1d2a25">HTTP 请求（数据）</text>
+<text x="405" y="208" text-anchor="middle" font-size="13" fill="#1d2a25">HTTP 请求（数据）</text>
 <rect x="520" y="186" width="46" height="34" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="543" y="208" text-anchor="middle" font-size="12" fill="#1d2a25">校验</text>
-<text x="574" y="208" font-size="12" fill="#3a7bd5">帧</text>
+<text x="543" y="208" text-anchor="middle" font-size="13" fill="#1d2a25">校验</text>
+<text x="574" y="208" font-size="13" fill="#3a7bd5">帧</text>
 <text x="320" y="262" text-anchor="middle" font-size="13" fill="#1d2a25">发送时从上往下，每一层在前面加自己的头；接收时从下往上一层层拆掉</text>
 </svg>
 
@@ -4520,8 +4520,8 @@ retry:
 <text x="570" y="175" text-anchor="middle" font-size="13" fill="#1d2a25">链路层</text>
 <polyline points="106,60 106,202 282,202 282,120" fill="none" stroke="#3a7bd5" stroke-width="2.5" marker-end="url(#c30k)"/>
 <polyline points="358,120 358,202 534,202 534,62" fill="none" stroke="#3a7bd5" stroke-width="2.5" marker-end="url(#c30k)"/>
-<text x="195" y="222" text-anchor="middle" font-size="12" fill="#1d2a25">以太网：MAC 甲 → MAC 乙</text>
-<text x="445" y="222" text-anchor="middle" font-size="12" fill="#1d2a25">换成：MAC 丙 → MAC 丁</text>
+<text x="195" y="222" text-anchor="middle" font-size="13" fill="#1d2a25">以太网：MAC 甲 → MAC 乙</text>
+<text x="445" y="222" text-anchor="middle" font-size="13" fill="#1d2a25">换成：MAC 丙 → MAC 丁</text>
 <text x="320" y="250" text-anchor="middle" font-size="13" fill="#1d2a25">IP 地址一路不变；链路层的头每过一个路由器换一次</text>
 </svg>
 
@@ -4560,136 +4560,136 @@ retry:
 一个 IP 地址分成两部分：前面是**网络号**，指出在哪个网络；后面是**主机号**，指出是网络里的哪台机器。写法 `172.16.5.130/25` 里的 25 表示前 25 位是网络号，剩下 7 位是主机号。也可以用**子网掩码**表示：前 25 位全是 1、后 7 位全是 0，写作 `255.255.255.128`。
 
 <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
-<text x="142" y="56" text-anchor="end" font-size="12" fill="#1d2a25">地址 172.16.5.130</text>
+<text x="142" y="56" text-anchor="end" font-size="13" fill="#1d2a25">地址 172.16.5.130</text>
 <rect x="150" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="157" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="157" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="164" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="171" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="171" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="178" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="185" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="185" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="192" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="199" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="199" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="206" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="213" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="213" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="220" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="227" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="227" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="234" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="241" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="241" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="248" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="255" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="255" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="268" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="275" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="275" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="282" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="289" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="289" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="296" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="303" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="303" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="310" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="317" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="317" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="324" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="331" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="331" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="338" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="345" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="345" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="352" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="359" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="359" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="366" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="373" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="373" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="386" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="393" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="393" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="400" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="407" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="407" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="414" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="421" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="421" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="428" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="435" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="435" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="442" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="449" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="449" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="456" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="463" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="463" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="470" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="477" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="477" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="484" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="491" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="491" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="504" y="40" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="511" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="511" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="518" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="525" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="525" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="532" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="539" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="539" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="546" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="553" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="553" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="560" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="567" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="567" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="574" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="581" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="581" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="588" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="595" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="595" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="602" y="40" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="609" y="57" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
-<text x="142" y="96" text-anchor="end" font-size="12" fill="#1d2a25">掩码 255.255.255.128</text>
+<text x="609" y="57" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<text x="142" y="96" text-anchor="end" font-size="13" fill="#1d2a25">掩码 255.255.255.128</text>
 <rect x="150" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="157" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="157" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="164" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="171" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="171" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="178" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="185" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="185" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="192" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="199" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="199" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="206" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="213" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="213" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="220" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="227" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="227" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="234" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="241" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="241" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="248" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="255" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="255" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="268" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="275" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="275" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="282" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="289" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="289" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="296" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="303" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="303" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="310" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="317" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="317" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="324" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="331" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="331" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="338" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="345" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="345" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="352" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="359" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="359" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="366" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="373" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="373" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="386" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="393" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="393" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="400" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="407" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="407" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="414" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="421" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="421" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="428" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="435" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="435" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="442" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="449" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="449" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="456" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="463" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="463" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="470" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="477" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="477" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="484" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="491" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="491" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="504" y="80" width="14" height="24" fill="#e3edf9" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="511" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">1</text>
+<text x="511" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">1</text>
 <rect x="518" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="525" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="525" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="532" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="539" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="539" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="546" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="553" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="553" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="560" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="567" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="567" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="574" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="581" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="581" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="588" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="595" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="595" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <rect x="602" y="80" width="14" height="24" fill="#fbf0dd" stroke="#9aa5a0" stroke-width="0.8"/>
-<text x="609" y="97" text-anchor="middle" font-size="12" fill="#1d2a25">0</text>
+<text x="609" y="97" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
 <line x1="517" y1="30" x2="517" y2="114" stroke="#d0453a" stroke-width="2.5"/>
 <text x="334" y="134" text-anchor="middle" font-size="13" font-weight="bold" fill="#3a7bd5">前 25 位：网络号</text>
 <text x="568" y="134" text-anchor="middle" font-size="13" font-weight="bold" fill="#d08a1d">后 7 位：主机号</text>
@@ -4754,10 +4754,10 @@ retry:
 <rect x="300" y="236" width="160" height="34" rx="6" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.5"/>
 <text x="380" y="258" text-anchor="middle" font-size="13" fill="#1d2a25">10.20.0.0/16 网络</text>
 <line x1="380" y1="218" x2="380" y2="236" stroke="#9aa5a0" stroke-width="2.5"/>
-<text x="160" y="40" text-anchor="middle" font-size="12" fill="#2f8f5b">① 交给网关</text>
-<text x="305" y="40" text-anchor="middle" font-size="12" fill="#2f8f5b">② A 查表：去 B</text>
-<text x="392" y="130" font-size="12" fill="#2f8f5b">③ B 查表：</text>
-<text x="392" y="148" font-size="12" fill="#2f8f5b">10.20.0.0/16 → C</text>
+<text x="160" y="40" text-anchor="middle" font-size="13" fill="#2f8f5b">① 交给网关</text>
+<text x="305" y="40" text-anchor="middle" font-size="13" fill="#2f8f5b">② A 查表：去 B</text>
+<text x="392" y="130" font-size="13" fill="#2f8f5b">③ B 查表：</text>
+<text x="392" y="148" font-size="13" fill="#2f8f5b">10.20.0.0/16 → C</text>
 <text x="20" y="290" font-size="13" fill="#1d2a25">发往 10.20.3.4 的包：每个路由器只决定下一跳，绿色箭头就是它走过的路</text>
 </svg>
 
@@ -4817,32 +4817,32 @@ retry:
 <line x1="140" y1="34" x2="140" y2="356" stroke="#1d2a25" stroke-width="2"/>
 <line x1="500" y1="34" x2="500" y2="356" stroke="#1d2a25" stroke-width="2"/>
 <line x1="140" y1="50" x2="498" y2="90" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c32b)"/>
-<text x="132" y="55" text-anchor="end" font-size="12" fill="#3a7bd5">序号 1</text>
+<text x="132" y="55" text-anchor="end" font-size="13" fill="#3a7bd5">序号 1</text>
 <line x1="140" y1="70" x2="338" y2="92" stroke="#3a7bd5" stroke-width="2"/>
 <text x="342" y="97" font-size="13" font-weight="bold" fill="#d0453a">✕ 丢失</text>
-<text x="132" y="75" text-anchor="end" font-size="12" fill="#3a7bd5">序号 1001</text>
+<text x="132" y="75" text-anchor="end" font-size="13" fill="#3a7bd5">序号 1001</text>
 <line x1="140" y1="90" x2="498" y2="130" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c32b)"/>
-<text x="132" y="95" text-anchor="end" font-size="12" fill="#3a7bd5">序号 2001</text>
+<text x="132" y="95" text-anchor="end" font-size="13" fill="#3a7bd5">序号 2001</text>
 <line x1="140" y1="110" x2="498" y2="150" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c32b)"/>
-<text x="132" y="115" text-anchor="end" font-size="12" fill="#3a7bd5">序号 3001</text>
+<text x="132" y="115" text-anchor="end" font-size="13" fill="#3a7bd5">序号 3001</text>
 <line x1="140" y1="130" x2="498" y2="170" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c32b)"/>
-<text x="132" y="135" text-anchor="end" font-size="12" fill="#3a7bd5">序号 4001</text>
+<text x="132" y="135" text-anchor="end" font-size="13" fill="#3a7bd5">序号 4001</text>
 <line x1="500" y1="90" x2="142" y2="130" stroke="#d08a1d" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#c32o)"/>
-<text x="508" y="95" font-size="12" fill="#d08a1d">确认 1001</text>
+<text x="508" y="95" font-size="13" fill="#d08a1d">确认 1001</text>
 <line x1="500" y1="130" x2="142" y2="170" stroke="#d08a1d" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#c32o)"/>
-<text x="508" y="135" font-size="12" fill="#d08a1d">确认 1001（重复）</text>
+<text x="508" y="135" font-size="13" fill="#d08a1d">确认 1001（重复）</text>
 <line x1="500" y1="150" x2="142" y2="190" stroke="#d08a1d" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#c32o)"/>
-<text x="508" y="155" font-size="12" fill="#d08a1d">确认 1001（重复）</text>
+<text x="508" y="155" font-size="13" fill="#d08a1d">确认 1001（重复）</text>
 <line x1="500" y1="170" x2="142" y2="210" stroke="#d08a1d" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#c32o)"/>
-<text x="508" y="175" font-size="12" fill="#d08a1d">确认 1001（重复）</text>
-<text x="132" y="230" text-anchor="end" font-size="12" fill="#d0453a">三个重复确认</text>
-<text x="132" y="248" text-anchor="end" font-size="12" fill="#d0453a">→ 立刻重发</text>
+<text x="508" y="175" font-size="13" fill="#d08a1d">确认 1001（重复）</text>
+<text x="132" y="230" text-anchor="end" font-size="13" fill="#d0453a">三个重复确认</text>
+<text x="132" y="248" text-anchor="end" font-size="13" fill="#d0453a">→ 立刻重发</text>
 <line x1="140" y1="270" x2="498" y2="310" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c32b)"/>
-<text x="132" y="275" text-anchor="end" font-size="12" fill="#3a7bd5">重发 1001</text>
+<text x="132" y="275" text-anchor="end" font-size="13" fill="#3a7bd5">重发 1001</text>
 <line x1="500" y1="310" x2="142" y2="350" stroke="#2f8f5b" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#c32o)"/>
-<text x="508" y="315" font-size="12" font-weight="bold" fill="#2f8f5b">确认 5001</text>
-<text x="508" y="333" font-size="12" fill="#2f8f5b">（2001 到 4001 早已</text>
-<text x="508" y="351" font-size="12" fill="#2f8f5b">收好，一次全确认）</text>
+<text x="508" y="315" font-size="13" font-weight="bold" fill="#2f8f5b">确认 5001</text>
+<text x="508" y="333" font-size="13" fill="#2f8f5b">（2001 到 4001 早已</text>
+<text x="508" y="351" font-size="13" fill="#2f8f5b">收好，一次全确认）</text>
 <text x="320" y="384" text-anchor="middle" font-size="13" fill="#1d2a25">每段 1000 字节；确认号 = 下一个期望收到的字节</text>
 </svg>
 
@@ -4866,23 +4866,23 @@ retry:
 <text x="78" y="24" font-size="13" fill="#1d2a25">拥塞窗口（段）</text>
 <text x="610" y="262" text-anchor="end" font-size="13" fill="#1d2a25">时间（往返次数）</text>
 <line x1="64" y1="240.0" x2="70" y2="240.0" stroke="#1d2a25"/>
-<text x="58" y="245" text-anchor="end" font-size="12" fill="#1d2a25">0</text>
+<text x="58" y="245" text-anchor="end" font-size="13" fill="#1d2a25">0</text>
 <line x1="64" y1="185.0" x2="70" y2="185.0" stroke="#1d2a25"/>
-<text x="58" y="190" text-anchor="end" font-size="12" fill="#1d2a25">10</text>
+<text x="58" y="190" text-anchor="end" font-size="13" fill="#1d2a25">10</text>
 <line x1="64" y1="130.0" x2="70" y2="130.0" stroke="#1d2a25"/>
-<text x="58" y="135" text-anchor="end" font-size="12" fill="#1d2a25">20</text>
+<text x="58" y="135" text-anchor="end" font-size="13" fill="#1d2a25">20</text>
 <line x1="64" y1="75.0" x2="70" y2="75.0" stroke="#1d2a25"/>
-<text x="58" y="80" text-anchor="end" font-size="12" fill="#1d2a25">30</text>
+<text x="58" y="80" text-anchor="end" font-size="13" fill="#1d2a25">30</text>
 <line x1="64" y1="20.0" x2="70" y2="20.0" stroke="#1d2a25"/>
-<text x="58" y="25" text-anchor="end" font-size="12" fill="#1d2a25">40</text>
+<text x="58" y="25" text-anchor="end" font-size="13" fill="#1d2a25">40</text>
 <polyline points="70.0,234.5 89.5,229.0 109.0,218.0 128.5,196.0 148.0,152.0 167.5,64.0 187.0,58.5 206.5,53.0 226.0,47.5 245.5,42.0 265.0,36.5 284.5,31.0 304.0,25.5 323.5,132.8 343.0,127.2 362.5,121.8 382.0,116.2 401.5,110.8 421.0,105.2 440.5,99.8 460.0,94.2 479.5,88.8 499.0,164.4 518.5,158.9 538.0,153.4 557.5,147.9 577.0,142.4 596.5,136.9" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
 <circle cx="304.0" cy="25.5" r="5" fill="#d0453a"/>
 <circle cx="479.5" cy="88.8" r="5" fill="#d0453a"/>
-<text x="304" y="13.5" text-anchor="middle" font-size="12" fill="#d0453a">丢包：减半</text>
-<text x="479.5" y="76.75" text-anchor="middle" font-size="12" fill="#d0453a">丢包：减半</text>
-<text x="181.5" y="113.5" font-size="12" fill="#3a7bd5">慢启动：</text>
-<text x="181.5" y="131.5" font-size="12" fill="#3a7bd5">每轮翻倍</text>
-<text x="332.5" y="185" font-size="12" fill="#3a7bd5">拥塞避免：每轮 +1</text>
+<text x="304" y="13.5" text-anchor="middle" font-size="13" fill="#d0453a">丢包：减半</text>
+<text x="479.5" y="76.75" text-anchor="middle" font-size="13" fill="#d0453a">丢包：减半</text>
+<text x="181.5" y="113.5" font-size="13" fill="#3a7bd5">慢启动：</text>
+<text x="181.5" y="131.5" font-size="13" fill="#3a7bd5">每轮翻倍</text>
+<text x="332.5" y="185" font-size="13" fill="#3a7bd5">拥塞避免：每轮 +1</text>
 </svg>
 
 | | TCP | UDP |
@@ -4922,21 +4922,21 @@ retry:
 <text x="540" y="35" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">网站服务器</text>
 <line x1="540" y1="46" x2="540" y2="262" stroke="#1d2a25" stroke-width="1.5" stroke-dasharray="3,3"/>
 <line x1="90" y1="70" x2="318" y2="84" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c33b)"/>
-<text x="100" y="64" font-size="12" fill="#3a7bd5">① www.example.com 的 IP？</text>
+<text x="100" y="64" font-size="13" fill="#3a7bd5">① www.example.com 的 IP？</text>
 <line x1="320" y1="100" x2="92" y2="114" stroke="#3a7bd5" stroke-width="2" marker-end="url(#c33b)"/>
-<text x="100" y="94" font-size="12" fill="#3a7bd5">203.0.113.10</text>
+<text x="100" y="94" font-size="13" fill="#3a7bd5">203.0.113.10</text>
 <line x1="90" y1="140" x2="538" y2="154" stroke="#d08a1d" stroke-width="2" marker-end="url(#c33o)"/>
-<text x="100" y="134" font-size="12" fill="#d08a1d">② TCP 握手、TLS 握手</text>
+<text x="100" y="134" font-size="13" fill="#d08a1d">② TCP 握手、TLS 握手</text>
 <line x1="540" y1="168" x2="92" y2="182" stroke="#d08a1d" stroke-width="2" marker-end="url(#c33o)"/>
-<text x="100" y="162" font-size="12" fill="#d08a1d"></text>
+<text x="100" y="162" font-size="13" fill="#d08a1d"></text>
 <line x1="90" y1="210" x2="538" y2="224" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c33g)"/>
-<text x="100" y="204" font-size="12" fill="#2f8f5b">③ GET /news/index.html</text>
+<text x="100" y="204" font-size="13" fill="#2f8f5b">③ GET /news/index.html</text>
 <line x1="540" y1="238" x2="92" y2="252" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c33g)"/>
-<text x="100" y="232" font-size="12" fill="#2f8f5b">200 OK + HTML</text>
+<text x="100" y="232" font-size="13" fill="#2f8f5b">200 OK + HTML</text>
 <rect x="20" y="272" width="140" height="40" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
-<text x="90" y="290" text-anchor="middle" font-size="12" fill="#1d2a25">④ 解析、布局、</text>
-<text x="90" y="306" text-anchor="middle" font-size="12" fill="#1d2a25">绘制，再取图片等</text>
-<text x="400" y="296" text-anchor="middle" font-size="12" fill="#5a6660">每一条斜线都要跨越网络，花一段往返时间</text>
+<text x="90" y="290" text-anchor="middle" font-size="13" fill="#1d2a25">④ 解析、布局、</text>
+<text x="90" y="306" text-anchor="middle" font-size="13" fill="#1d2a25">绘制，再取图片等</text>
+<text x="400" y="296" text-anchor="middle" font-size="13" fill="#5a6660">每一条斜线都要跨越网络，花一段往返时间</text>
 </svg>
 
 ## 第一步：读懂网址
@@ -4976,22 +4976,22 @@ retry:
 <text x="535" y="243" text-anchor="middle" font-size="13" fill="#1d2a25">example.com 权威服务器</text>
 <line x1="130" y1="132" x2="198" y2="132" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
 <line x1="198" y1="146" x2="132" y2="146" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
-<text x="164" y="110" text-anchor="middle" font-size="12" fill="#1d2a25">①</text>
-<text x="164" y="174" text-anchor="middle" font-size="12" fill="#1d2a25">⑧ IP 地址</text>
+<text x="164" y="110" text-anchor="middle" font-size="13" fill="#1d2a25">①</text>
+<text x="164" y="174" text-anchor="middle" font-size="13" fill="#1d2a25">⑧ IP 地址</text>
 <line x1="330" y1="120" x2="448" y2="44" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
 <line x1="448" y1="54" x2="340" y2="120" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
-<text x="372" y="60" font-size="12" fill="#1d2a25">② 问</text>
-<text x="410" y="96" font-size="12" fill="#1d2a25">③ 去问 com</text>
+<text x="372" y="60" font-size="13" fill="#1d2a25">② 问</text>
+<text x="410" y="96" font-size="13" fill="#1d2a25">③ 去问 com</text>
 <line x1="350" y1="132" x2="448" y2="132" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
 <line x1="448" y1="146" x2="350" y2="146" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
-<text x="399" y="126" text-anchor="middle" font-size="12" fill="#1d2a25">④</text>
-<text x="535" y="202" text-anchor="middle" font-size="12" fill="#1d2a25">⑤ 去问 example.com</text>
+<text x="399" y="126" text-anchor="middle" font-size="13" fill="#1d2a25">④</text>
+<text x="535" y="202" text-anchor="middle" font-size="13" fill="#1d2a25">⑤ 去问 example.com</text>
 <line x1="330" y1="156" x2="448" y2="228" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
 <line x1="448" y1="248" x2="320" y2="160" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c33k)"/>
-<text x="338" y="214" font-size="12" fill="#1d2a25">⑥</text>
-<text x="380" y="270" text-anchor="middle" font-size="12" fill="#1d2a25">⑦ 是 203.0.113.10</text>
-<text x="20" y="220" font-size="12" fill="#2f8f5b">解析服务器会把答案</text>
-<text x="20" y="238" font-size="12" fill="#2f8f5b">缓存起来，下次直接答</text>
+<text x="338" y="214" font-size="13" fill="#1d2a25">⑥</text>
+<text x="380" y="270" text-anchor="middle" font-size="13" fill="#1d2a25">⑦ 是 203.0.113.10</text>
+<text x="20" y="220" font-size="13" fill="#2f8f5b">解析服务器会把答案</text>
+<text x="20" y="238" font-size="13" fill="#2f8f5b">缓存起来，下次直接答</text>
 </svg>
 
 DNS 查询通常用 UDP，发往 53 端口，一问一答。由于层层缓存，绝大多数查询几毫秒就有结果，根本不用惊动根服务器。
@@ -5110,7 +5110,7 @@ Content-Length: 5120
 <text x="530" y="219" text-anchor="middle" font-size="13" fill="#1d2a25">8^15 mod 23 = 2</text>
 <text x="110" y="254" text-anchor="middle" font-weight="bold" fill="#2f8f5b">共同密钥 2</text>
 <text x="530" y="254" text-anchor="middle" font-weight="bold" fill="#2f8f5b">共同密钥 2</text>
-<text x="320" y="280" text-anchor="middle" font-size="12" fill="#1d2a25">mod 23 表示“除以 23 取余数”；偷听者只看到 23、5、8、19</text>
+<text x="320" y="280" text-anchor="middle" font-size="13" fill="#1d2a25">mod 23 表示“除以 23 取余数”；偷听者只看到 23、5、8、19</text>
 </svg>
 
 **数字签名。**反过来用：用**私钥**对一段内容的“指纹”（用哈希函数算出的一个固定长度的数）签名，任何人都能用**公钥**验证。签名对得上，就证明这段内容确实来自私钥的主人，而且一个字都没被改过。
@@ -5127,29 +5127,29 @@ HTTPS 就是 HTTP 外面套一层 **TLS**。上一课说过，建立连接后先
 <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <defs><marker id="c34m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker><marker id="c34g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f5b"/></marker></defs>
 <rect x="20" y="110" width="140" height="60" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
-<text x="90" y="132" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">浏览器</text>
-<text x="90" y="150" text-anchor="middle" font-size="12" fill="#1d2a25">预装了可信机构的公钥</text>
+<text x="90" y="132" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">浏览器</text>
+<text x="90" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">预装了可信机构的公钥</text>
 <rect x="470" y="110" width="150" height="60" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.8"/>
-<text x="545" y="132" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">bank.com 服务器</text>
-<text x="545" y="150" text-anchor="middle" font-size="12" fill="#1d2a25">握着私钥</text>
+<text x="545" y="132" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">bank.com 服务器</text>
+<text x="545" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">握着私钥</text>
 <rect x="250" y="14" width="140" height="50" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.8"/>
-<text x="320" y="36" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">证书机构</text>
-<text x="320" y="54" text-anchor="middle" font-size="12" fill="#1d2a25">给证书签名</text>
+<text x="320" y="36" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">证书机构</text>
+<text x="320" y="54" text-anchor="middle" font-size="13" fill="#1d2a25">给证书签名</text>
 <rect x="240" y="200" width="170" height="86" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
-<text x="325" y="222" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d2a25">证书</text>
-<text x="325" y="240" text-anchor="middle" font-size="12" fill="#1d2a25">域名：bank.com</text>
-<text x="325" y="258" text-anchor="middle" font-size="12" fill="#1d2a25">公钥：……</text>
-<text x="325" y="276" text-anchor="middle" font-size="12" fill="#1d2a25">证书机构的签名</text>
+<text x="325" y="222" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">证书</text>
+<text x="325" y="240" text-anchor="middle" font-size="13" fill="#1d2a25">域名：bank.com</text>
+<text x="325" y="258" text-anchor="middle" font-size="13" fill="#1d2a25">公钥：……</text>
+<text x="325" y="276" text-anchor="middle" font-size="13" fill="#1d2a25">证书机构的签名</text>
 <line x1="390" y1="48" x2="500" y2="108" stroke="#1d2a25" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#c34m)"/>
-<text x="470" y="70" font-size="12" fill="#1d2a25">事先签发</text>
+<text x="470" y="70" font-size="13" fill="#1d2a25">事先签发</text>
 <line x1="470" y1="160" x2="412" y2="210" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c34m)"/>
-<text x="456" y="200" font-size="12" fill="#1d2a25">握手时出示</text>
+<text x="456" y="200" font-size="13" fill="#1d2a25">握手时出示</text>
 <line x1="238" y1="232" x2="110" y2="172" stroke="#1d2a25" stroke-width="1.8" marker-end="url(#c34m)"/>
-<text x="60" y="214" font-size="12" fill="#1d2a25">验证签名、域名、</text>
-<text x="60" y="232" font-size="12" fill="#1d2a25">有效期</text>
+<text x="60" y="214" font-size="13" fill="#1d2a25">验证签名、域名、</text>
+<text x="60" y="232" font-size="13" fill="#1d2a25">有效期</text>
 <line x1="162" y1="128" x2="468" y2="128" stroke="#2f8f5b" stroke-width="3" marker-end="url(#c34g)"/>
 <line x1="468" y1="150" x2="162" y2="150" stroke="#2f8f5b" stroke-width="3" marker-end="url(#c34g)"/>
-<text x="315" y="120" text-anchor="middle" font-size="12" fill="#2f8f5b">验证通过后：用共同密钥 AES 加密</text>
+<text x="315" y="120" text-anchor="middle" font-size="13" fill="#2f8f5b">验证通过后：用共同密钥 AES 加密</text>
 </svg>
 
 **防偷看**靠对称加密：偷听者只看到乱码。**防冒充**靠证书：假冒者可以拦截你的连接，但拿不出由证书机构签名、写着 `bank.com` 的证书，浏览器就会弹出醒目的警告。看到这种警告，千万不要点“继续访问”。
@@ -5204,19 +5204,19 @@ HTTPS 就是 HTTP 外面套一层 **TLS**。上一课说过，建立连接后先
 <line x1="565" y1="60" x2="565" y2="236" stroke="#1d2a25" stroke-dasharray="3,3"/>
 <line x1="75" y1="85" x2="296" y2="85" stroke="#1d2a25" stroke-width="2"/>
 <text x="301.5" y="90" font-size="14" font-weight="bold" fill="#d0453a">✕</text>
-<text x="150" y="79" font-size="12" fill="#3a7bd5">① 请求丢了</text>
+<text x="150" y="79" font-size="13" fill="#3a7bd5">① 请求丢了</text>
 <line x1="75" y1="130" x2="563" y2="130" stroke="#1d2a25" stroke-width="2" marker-end="url(#c35k)"/>
 <text x="575" y="135" font-size="13" font-weight="bold" fill="#d0453a">✕ 崩溃</text>
-<text x="150" y="124" font-size="12" fill="#3a7bd5">② 对方处理前崩溃</text>
+<text x="150" y="124" font-size="13" fill="#3a7bd5">② 对方处理前崩溃</text>
 <line x1="75" y1="175" x2="563" y2="175" stroke="#1d2a25" stroke-width="2" marker-end="url(#c35k)"/>
 <line x1="565" y1="189" x2="330" y2="189" stroke="#d08a1d" stroke-width="2" stroke-dasharray="5,3"/>
 <text x="318" y="194" font-size="14" font-weight="bold" fill="#d0453a">✕</text>
-<text x="575" y="180" font-size="12" fill="#2f8f5b">已处理</text>
-<text x="150" y="169" font-size="12" fill="#3a7bd5">③ 回复丢了</text>
+<text x="575" y="180" font-size="13" fill="#2f8f5b">已处理</text>
+<text x="150" y="169" font-size="13" fill="#3a7bd5">③ 回复丢了</text>
 <line x1="75" y1="220" x2="563" y2="220" stroke="#1d2a25" stroke-width="2" marker-end="url(#c35k)"/>
 <line x1="565" y1="234" x2="420" y2="234" stroke="#d08a1d" stroke-width="2" stroke-dasharray="5,3"/>
-<text x="575" y="225" font-size="12" fill="#d08a1d">还在算</text>
-<text x="150" y="214" font-size="12" fill="#3a7bd5">④ 只是很慢</text>
+<text x="575" y="225" font-size="13" fill="#d08a1d">还在算</text>
+<text x="150" y="214" font-size="13" fill="#3a7bd5">④ 只是很慢</text>
 <text x="320" y="254" text-anchor="middle" font-size="13" fill="#d0453a">四种情况，在你这边看来都是同一件事：一直没有回音</text>
 </svg>
 
@@ -5295,5 +5295,430 @@ Raft、Paxos 这类**共识算法**的大致做法是：选出一位**领导者*
 3. 一台机器的时钟每天快 2 秒，10 天不对时，比准确时间快多少？
 
 答案：1. 至少 4 台；最多容忍 3 台。2. 4 台要 3 台同意，坏 2 台就凑不够多数，和 3 台一样只能容忍 1 台故障。3. 快 20 秒。""",
+        "图形处理器与 AI 加速器": """## 一位教授和一千个小学生
+
+出一道很难的题，一位数学教授比一千个小学生强得多。可如果任务是“算一百万道两位数乘法”，一千个小学生一人一份同时算，会远远快过教授一个人。
+
+处理器（CPU）像教授：核心不多，但每个都聪明，能应付复杂多变的程序。显卡上的**图形处理器**（GPU）像那一千个小学生：每个核心很简单，但数量成千上万，最擅长**大量、互不相关、步骤相同**的计算。训练神经网络，恰好就是这种活。
+
+## 显卡原本是干什么的
+
+显卡的本职是画画面。一个 1920 × 1080 的屏幕有 2073600 个像素，每秒画 60 帧，就要算一亿多个像素，每个像素的颜色都由同一段小程序算出，彼此独立。为此，GPU 从一开始就被设计成“同时算很多份同样的东西”。
+
+## CPU 和 GPU 的不同取舍
+
+芯片面积有限，两者把它花在了不同的地方：
+
+- **CPU**：几个到几十个大核心，大量面积用在缓存、分支预测、乱序执行上（第十七到十九课），目标是让**一条**指令流尽快跑完；
+- **GPU**：成千上万个简单的运算单元。线程以 32 个为一组，同一时刻执行**同一条指令**，各算各的数据，相当于第十九课向量指令的超大规模版本。
+
+GPU 每个线程分到的缓存很少，访问显存同样要等几百个周期，它的办法是同时挂着成千上万个线程：一组线程在等数据，就立刻换另一组来算，用“人多”掩盖等待。显卡还配有带宽极高的显存，每秒能读写几 TB，而 CPU 的内存一般每秒一两百 GB。
+
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="150" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">CPU：少量大核心</text>
+<text x="470" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">GPU：大量小核心</text>
+<rect x="20" y="36" width="260" height="200" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<rect x="340" y="36" width="280" height="200" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<rect x="30" y="46" width="115" height="60" rx="4" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="36" y="52" width="50" height="22" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="61" y="68" text-anchor="middle" font-size="13" fill="#1d2a25">控制</text>
+<rect x="92" y="52" width="46" height="48" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="115" y="80" text-anchor="middle" font-size="13" fill="#1d2a25">运算</text>
+<text x="61" y="94" text-anchor="middle" font-size="13" fill="#1d2a25">预测等</text>
+<rect x="155" y="46" width="115" height="60" rx="4" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="161" y="52" width="50" height="22" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="186" y="68" text-anchor="middle" font-size="13" fill="#1d2a25">控制</text>
+<rect x="217" y="52" width="46" height="48" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="240" y="80" text-anchor="middle" font-size="13" fill="#1d2a25">运算</text>
+<text x="186" y="94" text-anchor="middle" font-size="13" fill="#1d2a25">预测等</text>
+<rect x="30" y="114" width="115" height="60" rx="4" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="36" y="120" width="50" height="22" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="61" y="136" text-anchor="middle" font-size="13" fill="#1d2a25">控制</text>
+<rect x="92" y="120" width="46" height="48" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="115" y="148" text-anchor="middle" font-size="13" fill="#1d2a25">运算</text>
+<text x="61" y="162" text-anchor="middle" font-size="13" fill="#1d2a25">预测等</text>
+<rect x="155" y="114" width="115" height="60" rx="4" fill="#e3edf9" stroke="#1d2a25"/>
+<rect x="161" y="120" width="50" height="22" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="186" y="136" text-anchor="middle" font-size="13" fill="#1d2a25">控制</text>
+<rect x="217" y="120" width="46" height="48" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="240" y="148" text-anchor="middle" font-size="13" fill="#1d2a25">运算</text>
+<text x="186" y="162" text-anchor="middle" font-size="13" fill="#1d2a25">预测等</text>
+<rect x="30" y="184" width="240" height="42" rx="4" fill="#f3e3f3" stroke="#1d2a25"/>
+<text x="150" y="210" text-anchor="middle" font-size="13" fill="#1d2a25">大缓存</text>
+<rect x="350" y="46" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="378" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="401" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="424" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="447" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="470" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="493" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="516" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="539" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="562" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="585" y="46" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="350" y="68" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="378" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="401" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="424" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="447" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="470" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="493" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="516" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="539" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="562" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="585" y="68" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="350" y="90" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="378" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="401" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="424" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="447" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="470" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="493" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="516" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="539" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="562" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="585" y="90" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="350" y="112" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="378" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="401" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="424" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="447" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="470" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="493" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="516" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="539" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="562" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="585" y="112" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="350" y="134" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="378" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="401" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="424" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="447" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="470" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="493" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="516" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="539" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="562" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="585" y="134" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="350" y="156" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="378" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="401" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="424" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="447" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="470" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="493" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="516" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="539" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="562" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="585" y="156" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="350" y="178" width="22" height="18" fill="#fbf0dd" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="378" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="401" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="424" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="447" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="470" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="493" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="516" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="539" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="562" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="585" y="178" width="19" height="18" fill="#e3f1e8" stroke="#1d2a25" stroke-width="0.6"/>
+<rect x="350" y="224" width="0" height="0"/>
+<text x="480" y="230" text-anchor="middle" font-size="13" fill="#1d2a25">小缓存　每行：一套控制带 10 个运算单元</text>
+<text x="320" y="262" text-anchor="middle" font-size="13" fill="#1d2a25">CPU 把面积花在“让一条指令流跑快”，GPU 花在“同时算很多份”</text>
+</svg>
+
+## 神经网络就是大量的矩阵乘法
+
+神经网络的一层，主要的计算是 `y = W × x`：x 是输入的一串数，W 是一个权重矩阵，y 是输出。若输入 4096 个数、输出 4096 个数，W 就有 `4096 × 4096 ≈ 1678` 万个权重，每个输出都是 4096 对数相乘再相加。
+
+关键在于：**每个输出的计算互不依赖**，每一对乘法也互不依赖。一次处理一批输入，就成了矩阵乘矩阵，可以拆成数以百万计的小任务同时做。
+
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="26" font-size="13" fill="#1d2a25">y = W × x：每个输出 yi 是 W 的第 i 行和 x 逐个相乘再相加</text>
+<rect x="40" y="50" width="34" height="34" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<rect x="74" y="50" width="34" height="34" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<rect x="108" y="50" width="34" height="34" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<rect x="142" y="50" width="34" height="34" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<rect x="176" y="50" width="34" height="34" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<rect x="210" y="50" width="34" height="34" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<text x="250" y="72" font-size="13" fill="#1d2a25"></text>
+<rect x="40" y="84" width="34" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<rect x="74" y="84" width="34" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<rect x="108" y="84" width="34" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<rect x="142" y="84" width="34" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<rect x="176" y="84" width="34" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<rect x="210" y="84" width="34" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="250" y="106" font-size="13" fill="#1d2a25"></text>
+<rect x="40" y="118" width="34" height="34" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<rect x="74" y="118" width="34" height="34" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<rect x="108" y="118" width="34" height="34" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<rect x="142" y="118" width="34" height="34" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<rect x="176" y="118" width="34" height="34" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<rect x="210" y="118" width="34" height="34" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="250" y="140" font-size="13" fill="#1d2a25"></text>
+<rect x="40" y="152" width="34" height="34" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1"/>
+<rect x="74" y="152" width="34" height="34" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1"/>
+<rect x="108" y="152" width="34" height="34" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1"/>
+<rect x="142" y="152" width="34" height="34" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1"/>
+<rect x="176" y="152" width="34" height="34" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1"/>
+<rect x="210" y="152" width="34" height="34" fill="#f3e3f3" stroke="#1d2a25" stroke-width="1"/>
+<text x="250" y="174" font-size="13" fill="#1d2a25"></text>
+<text x="142" y="202" text-anchor="middle" font-size="13" fill="#1d2a25">W（4 行 × 6 列）</text>
+<text x="270" y="120" text-anchor="middle" font-size="20" fill="#1d2a25">×</text>
+<rect x="290" y="38" width="34" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="290" y="64" width="34" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="290" y="90" width="34" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="290" y="116" width="34" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="290" y="142" width="34" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="290" y="168" width="34" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<text x="307" y="214" text-anchor="middle" font-size="13" fill="#1d2a25">x</text>
+<text x="350" y="120" text-anchor="middle" font-size="20" fill="#1d2a25">=</text>
+<rect x="374" y="50" width="40" height="34" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="394" y="72" text-anchor="middle" font-size="13" fill="#1d2a25">y1</text>
+<line x1="416" y1="67" x2="450" y2="67" stroke="#1d2a25" stroke-dasharray="3,3"/>
+<rect x="452" y="54" width="150" height="26" rx="4" fill="#e3edf9" stroke="#1d2a25"/>
+<text x="527" y="72" text-anchor="middle" font-size="13" fill="#1d2a25">核心 1 算这一行</text>
+<rect x="374" y="84" width="40" height="34" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="394" y="106" text-anchor="middle" font-size="13" fill="#1d2a25">y2</text>
+<line x1="416" y1="101" x2="450" y2="101" stroke="#1d2a25" stroke-dasharray="3,3"/>
+<rect x="452" y="88" width="150" height="26" rx="4" fill="#fbf0dd" stroke="#1d2a25"/>
+<text x="527" y="106" text-anchor="middle" font-size="13" fill="#1d2a25">核心 2 算这一行</text>
+<rect x="374" y="118" width="40" height="34" fill="#e3f1e8" stroke="#1d2a25"/>
+<text x="394" y="140" text-anchor="middle" font-size="13" fill="#1d2a25">y3</text>
+<line x1="416" y1="135" x2="450" y2="135" stroke="#1d2a25" stroke-dasharray="3,3"/>
+<rect x="452" y="122" width="150" height="26" rx="4" fill="#e3f1e8" stroke="#1d2a25"/>
+<text x="527" y="140" text-anchor="middle" font-size="13" fill="#1d2a25">核心 3 算这一行</text>
+<rect x="374" y="152" width="40" height="34" fill="#f3e3f3" stroke="#1d2a25"/>
+<text x="394" y="174" text-anchor="middle" font-size="13" fill="#1d2a25">y4</text>
+<line x1="416" y1="169" x2="450" y2="169" stroke="#1d2a25" stroke-dasharray="3,3"/>
+<rect x="452" y="156" width="150" height="26" rx="4" fill="#f3e3f3" stroke="#1d2a25"/>
+<text x="527" y="174" text-anchor="middle" font-size="13" fill="#1d2a25">核心 4 算这一行</text>
+<text x="320" y="236" text-anchor="middle" font-size="13" fill="#1d2a25">4 个输出互不依赖，可以同时算；真实网络里是几千行，同时动用几千个核心</text>
+</svg>
+
+训练一个大模型的计算量大得惊人。粗略地说，总运算次数约为 `6 × 参数个数 × 训练用的文字量（词元数）`。一个 70 亿参数的模型、训练 2 万亿个词元，约 `6 × 7 × 10^9 × 2 × 10^12 ≈ 8.4 × 10^22` 次运算。一千块显卡、每块实际每秒做 4 × 10^14 次，约需 `8.4 × 10^22 ÷ (4 × 10^17) = 2.1 × 10^5` 秒，两天多；换成一颗每秒 10^12 次的 CPU，要两千多年。
+
+## 张量核心和低精度
+
+新的 GPU 里还有专做矩阵乘法的**张量核心**：一条指令就完成一小块矩阵（比如 4 × 4）的乘加，比一个个数地算省掉大量取指和调度的开销。
+
+神经网络对舍入误差很宽容，于是改用更短的浮点数。第三课的单精度是 32 位；AI 常用的 **BF16** 只有 16 位：1 位符号、8 位指数（范围和单精度一样）、7 位尾数（精度低得多）。还有 8 位甚至 4 位的格式。位数减半，同样的芯片面积能多放一倍乘法器，要搬运的数据也少一半，而搬运数据往往比计算更耗时、更耗电。
+
+## 专用 AI 芯片
+
+既然主要就是矩阵乘法，干脆造只为它服务的芯片。谷歌的 **TPU** 核心是一个**脉动阵列**：比如 128 × 128 个乘加单元排成方阵，数据像心跳一样一拍一拍地从一个单元流到相邻的单元，每个权重读进来一次，就被许多个输入反复使用，很少需要回内存去取。
+
+手机里的 **NPU**（神经网络处理器）则追求省电，用来做人脸解锁、拍照美化、语音识别。专用芯片更快、更省电，代价是不够灵活，算法一变可能就不合用了。今天限制 AI 芯片的，往往不是乘法器的数量，而是显存带宽和芯片之间的连接速度。
+
+## 常见错误
+
+- 以为 GPU 的“核心”和 CPU 的核心是一回事：GPU 的一个核心只是一个简单的运算单元，几千个核心不等于几千台 CPU。
+- 以为 GPU 什么都比 CPU 快：分支多、一步依赖一步的程序，在 GPU 上反而很慢。
+- 以为算力只看每秒多少次运算：数据喂不上，乘法器只能空等。
+
+### 自测
+
+1. 一层网络输入 1000 个数、输出 500 个数，处理一个输入要做多少次乘加？
+2. GPU 为什么不需要像 CPU 那样大的缓存和乱序执行？
+3. 一个 BF16 数占几个字节？10 亿个参数用 BF16 存要多少字节？
+
+答案：1. `1000 × 500 = 500000` 次。2. 它同时挂着大量线程，一组在等数据时就切换到另一组，用并行掩盖等待。3. 2 个字节；约 `2 × 10^9` 字节，即 2 GB。""",
+        "数据中心": """## 一座“计算工厂”
+
+你在手机上问 AI 一个问题、刷一段视频、付一笔款，请求最后都落到某个**数据中心**里。它往往是几座比足球场还大的厂房，里面一排排两米高的**机柜**，每个机柜叠着几十台服务器，整座数据中心有几万到几十万台。前面讲的处理器、内存、操作系统、网络、分布式系统，在这里汇聚成一座“计算工厂”。让它日夜运转，要解决三件事：供电、散热、联网。
+
+## 供电
+
+电从电网进来，要经过好几道关：
+
+1. **高压进线**：从变电站接入几万伏到十几万伏的高压电，降压后送进机房；
+2. **不间断电源（UPS）**：一大排电池，电网一闪断，它立刻顶上，撑几分钟；
+3. **柴油发电机**：停电超过十几秒就自动启动，接替电池长时间供电；
+4. **配电单元**：把电分到每个机柜，再进每台服务器的电源。
+
+重要的环节都有两套，任何一路坏了，另一路照样供电。
+
+功率有多大？普通机柜每个几千瓦到十千瓦；装满 AI 显卡的机柜每个要几十千瓦，最新的超过 100 千瓦，相当于几十户人家同时用电。一座大型 AI 数据中心要几百兆瓦，最大的规划超过 1000 兆瓦，接近一座中等城市的用电。所以数据中心常建在电力充足、电价便宜、气候凉爽的地方，我国的“东数西算”工程，就是把算力布局到能源丰富的西部。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c37r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker><marker id="c37b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a7bd5"/></marker><marker id="c37o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1d"/></marker></defs>
+<rect x="10" y="40" width="90" height="50" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="55" y="61" text-anchor="middle" font-size="13" fill="#1d2a25">电网</text>
+<text x="55" y="79" text-anchor="middle" font-size="13" fill="#1d2a25">高压进线</text>
+<rect x="130" y="40" width="90" height="50" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="175" y="70" text-anchor="middle" font-size="13" fill="#1d2a25">变压器</text>
+<rect x="250" y="40" width="100" height="50" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="300" y="70" text-anchor="middle" font-size="13" fill="#1d2a25">UPS 电池</text>
+<rect x="250" y="120" width="100" height="50" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="300" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">柴油发电机</text>
+<rect x="380" y="40" width="90" height="50" rx="6" fill="#ffffff" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="425" y="70" text-anchor="middle" font-size="13" fill="#1d2a25">配电单元</text>
+<line x1="100" y1="65" x2="128" y2="65" stroke="#d0453a" stroke-width="2.5" marker-end="url(#c37r)"/>
+<line x1="220" y1="65" x2="248" y2="65" stroke="#d0453a" stroke-width="2.5" marker-end="url(#c37r)"/>
+<line x1="350" y1="65" x2="378" y2="65" stroke="#d0453a" stroke-width="2.5" marker-end="url(#c37r)"/>
+<line x1="300" y1="120" x2="300" y2="92" stroke="#d0453a" stroke-width="2.5" marker-end="url(#c37r)"/>
+<text x="310" y="112" font-size="13" fill="#d0453a">停电时</text>
+<rect x="500" y="20" width="34" height="150" rx="3" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="504" y1="30" x2="530" y2="30" stroke="#1d2a25" stroke-width="1"/>
+<line x1="504" y1="47" x2="530" y2="47" stroke="#1d2a25" stroke-width="1"/>
+<line x1="504" y1="64" x2="530" y2="64" stroke="#1d2a25" stroke-width="1"/>
+<line x1="504" y1="81" x2="530" y2="81" stroke="#1d2a25" stroke-width="1"/>
+<line x1="504" y1="98" x2="530" y2="98" stroke="#1d2a25" stroke-width="1"/>
+<line x1="504" y1="115" x2="530" y2="115" stroke="#1d2a25" stroke-width="1"/>
+<line x1="504" y1="132" x2="530" y2="132" stroke="#1d2a25" stroke-width="1"/>
+<line x1="504" y1="149" x2="530" y2="149" stroke="#1d2a25" stroke-width="1"/>
+<rect x="542" y="20" width="34" height="150" rx="3" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="546" y1="30" x2="572" y2="30" stroke="#1d2a25" stroke-width="1"/>
+<line x1="546" y1="47" x2="572" y2="47" stroke="#1d2a25" stroke-width="1"/>
+<line x1="546" y1="64" x2="572" y2="64" stroke="#1d2a25" stroke-width="1"/>
+<line x1="546" y1="81" x2="572" y2="81" stroke="#1d2a25" stroke-width="1"/>
+<line x1="546" y1="98" x2="572" y2="98" stroke="#1d2a25" stroke-width="1"/>
+<line x1="546" y1="115" x2="572" y2="115" stroke="#1d2a25" stroke-width="1"/>
+<line x1="546" y1="132" x2="572" y2="132" stroke="#1d2a25" stroke-width="1"/>
+<line x1="546" y1="149" x2="572" y2="149" stroke="#1d2a25" stroke-width="1"/>
+<rect x="584" y="20" width="34" height="150" rx="3" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="588" y1="30" x2="614" y2="30" stroke="#1d2a25" stroke-width="1"/>
+<line x1="588" y1="47" x2="614" y2="47" stroke="#1d2a25" stroke-width="1"/>
+<line x1="588" y1="64" x2="614" y2="64" stroke="#1d2a25" stroke-width="1"/>
+<line x1="588" y1="81" x2="614" y2="81" stroke="#1d2a25" stroke-width="1"/>
+<line x1="588" y1="98" x2="614" y2="98" stroke="#1d2a25" stroke-width="1"/>
+<line x1="588" y1="115" x2="614" y2="115" stroke="#1d2a25" stroke-width="1"/>
+<line x1="588" y1="132" x2="614" y2="132" stroke="#1d2a25" stroke-width="1"/>
+<line x1="588" y1="149" x2="614" y2="149" stroke="#1d2a25" stroke-width="1"/>
+<line x1="470" y1="65" x2="498" y2="65" stroke="#d0453a" stroke-width="2.5" marker-end="url(#c37r)"/>
+<text x="563" y="12" text-anchor="middle" font-size="13" fill="#1d2a25"></text>
+<text x="492" y="120" text-anchor="end" font-size="13" fill="#1d2a25">机柜</text>
+<rect x="380" y="222" width="140" height="50" rx="6" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1.8"/>
+<text x="450" y="243" text-anchor="middle" font-size="13" fill="#1d2a25">冷却：空调、</text>
+<text x="450" y="261" text-anchor="middle" font-size="13" fill="#1d2a25">冷水或液冷</text>
+<polyline points="604,174 604,247 524,247" fill="none" stroke="#d08a1d" stroke-width="2.5" marker-end="url(#c37o)"/>
+<text x="596" y="228" text-anchor="end" font-size="13" font-weight="bold" fill="#d08a1d">热</text>
+<polyline points="450,220 450,196 515,196 515,176" fill="none" stroke="#3a7bd5" stroke-width="2.5" marker-end="url(#c37b)"/>
+<text x="442" y="200" text-anchor="end" font-size="13" fill="#3a7bd5">冷风或冷却液</text>
+<text x="20" y="24" font-size="13" fill="#1d2a25">红：电　橙：热　蓝：冷</text>
+<text x="320" y="294" text-anchor="middle" font-size="13" fill="#1d2a25">PUE = 总用电 ÷ IT 设备用电，散热和配电用得越少越接近 1</text>
+</svg>
+
+## 散热
+
+服务器用掉的电，几乎全部变成热。散热的办法：
+
+- **风冷**：服务器从“冷通道”吸入冷风，向“热通道”吹出热风，两种通道隔开，热风被空调抽走冷却后再送回来。在气候寒冷的地方，可以直接用室外的冷空气或冷水，省掉大量空调用电；
+- **液冷**：AI 芯片一颗就要上千瓦，风吹不过来了。于是在芯片上贴一块通着冷却液的**冷板**，把热直接带走。同样的体积，水能带走的热量约是空气的三千多倍。还有把整台服务器泡进不导电液体里的**浸没式**冷却。
+
+衡量一座数据中心的能耗效率，用 **PUE**：
+
+`PUE = 数据中心总用电 ÷ IT 设备用电`
+
+IT 设备指服务器、存储和网络设备。PUE 越接近 1 越好，多出来的部分就是散热、配电损耗和照明。老机房的 PUE 常在 2 左右；新建的大型数据中心能做到 1.1 到 1.2。
+
+例：IT 设备满载 50 兆瓦，PUE 为 1.25，总用电 `50 × 1.25 = 62.5` 兆瓦，其中 12.5 兆瓦花在散热和配电上。一年满载用电 `62.5 兆瓦 × 8760 小时 = 547500` 兆瓦时，约 5.5 亿度。
+
+## 联网
+
+每个机柜顶上有一台交换机，连着柜里所有服务器；所有机柜交换机再连到上一层的骨干交换机。常用的结构是**叶脊网络**：每台“叶”交换机都连到每一台“脊”交换机，任意两台服务器之间只隔几跳，而且有许多条并行的路，一条断了还有别的，流量也能均匀分摊。机柜之间用光纤，每条链路每秒 100 到 800 吉比特。
+
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="160" y1="62" x2="70" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="160" y1="62" x2="190" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="160" y1="62" x2="310" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="160" y1="62" x2="430" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="160" y1="62" x2="550" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="280" y1="62" x2="70" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="280" y1="62" x2="190" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="280" y1="62" x2="310" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="280" y1="62" x2="430" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="280" y1="62" x2="550" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="400" y1="62" x2="70" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="400" y1="62" x2="190" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="400" y1="62" x2="310" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="400" y1="62" x2="430" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="400" y1="62" x2="550" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="520" y1="62" x2="70" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="520" y1="62" x2="190" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="520" y1="62" x2="310" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="520" y1="62" x2="430" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<line x1="520" y1="62" x2="550" y2="130" stroke="#9aa5a0" stroke-width="1.3"/>
+<rect x="115" y="32" width="90" height="30" rx="5" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="160" y="52" text-anchor="middle" font-size="13" fill="#1d2a25">脊交换机</text>
+<rect x="235" y="32" width="90" height="30" rx="5" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="280" y="52" text-anchor="middle" font-size="13" fill="#1d2a25">脊交换机</text>
+<rect x="355" y="32" width="90" height="30" rx="5" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="400" y="52" text-anchor="middle" font-size="13" fill="#1d2a25">脊交换机</text>
+<rect x="475" y="32" width="90" height="30" rx="5" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="520" y="52" text-anchor="middle" font-size="13" fill="#1d2a25">脊交换机</text>
+<rect x="25" y="130" width="90" height="30" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="70" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">叶交换机</text>
+<line x1="70" y1="160" x2="40" y2="186" stroke="#9aa5a0"/>
+<rect x="30" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<line x1="70" y1="160" x2="70" y2="186" stroke="#9aa5a0"/>
+<rect x="60" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<line x1="70" y1="160" x2="100" y2="186" stroke="#9aa5a0"/>
+<rect x="90" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="145" y="130" width="90" height="30" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="190" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">叶交换机</text>
+<line x1="190" y1="160" x2="160" y2="186" stroke="#9aa5a0"/>
+<rect x="150" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<line x1="190" y1="160" x2="190" y2="186" stroke="#9aa5a0"/>
+<rect x="180" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<line x1="190" y1="160" x2="220" y2="186" stroke="#9aa5a0"/>
+<rect x="210" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="265" y="130" width="90" height="30" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="310" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">叶交换机</text>
+<line x1="310" y1="160" x2="280" y2="186" stroke="#9aa5a0"/>
+<rect x="270" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<line x1="310" y1="160" x2="310" y2="186" stroke="#9aa5a0"/>
+<rect x="300" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<line x1="310" y1="160" x2="340" y2="186" stroke="#9aa5a0"/>
+<rect x="330" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="385" y="130" width="90" height="30" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">叶交换机</text>
+<line x1="430" y1="160" x2="400" y2="186" stroke="#9aa5a0"/>
+<rect x="390" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<line x1="430" y1="160" x2="430" y2="186" stroke="#9aa5a0"/>
+<rect x="420" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<line x1="430" y1="160" x2="460" y2="186" stroke="#9aa5a0"/>
+<rect x="450" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="505" y="130" width="90" height="30" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="550" y="150" text-anchor="middle" font-size="13" fill="#1d2a25">叶交换机</text>
+<line x1="550" y1="160" x2="520" y2="186" stroke="#9aa5a0"/>
+<rect x="510" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<line x1="550" y1="160" x2="550" y2="186" stroke="#9aa5a0"/>
+<rect x="540" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<line x1="550" y1="160" x2="580" y2="186" stroke="#9aa5a0"/>
+<rect x="570" y="186" width="20" height="26" fill="#ffffff" stroke="#1d2a25"/>
+<polyline points="70,160 70,130 160,62 520,62 550,130" fill="none" stroke="none"/>
+<line x1="70" y1="130" x2="280" y2="62" stroke="#2f8f5b" stroke-width="3"/>
+<line x1="280" y1="62" x2="550" y2="130" stroke="#2f8f5b" stroke-width="3"/>
+<text x="320" y="236" text-anchor="middle" font-size="13" fill="#1d2a25">每台叶交换机连到每台脊交换机：任意两台服务器之间只隔 3 跳，</text>
+<text x="320" y="254" text-anchor="middle" font-size="13" fill="#1d2a25">而且有 4 条路可选（绿色是其中一条）</text>
+<text x="20" y="22" font-size="13" fill="#1d2a25">小方块：服务器</text>
+</svg>
+
+AI 集群的网络要求更高。同一台机器、同一个机柜里的显卡之间，有专用的高速互连，每块显卡每秒能交换上 TB 的数据；跨机柜再走一套专门的高速网络，每块显卡配一张每秒几百吉比特的网卡。
+
+## 为什么大模型需要数据中心
+
+**装得下。**一个 1 万亿参数的模型，每个参数用 BF16 存 2 字节，光权重就要 2 TB；训练时还要存梯度和优化器的状态，总共要好几倍。一块显卡的显存只有几十到两百 GB 左右，光是“放得下”就要上百块显卡。
+
+**算得完。**上一课估算过，训练一个大模型要 10^23 次以上的运算，最大的模型还要再多一两个数量级。2024 年发布的一个 4050 亿参数的开源模型，用了约 1.6 万块显卡，训练了约两个月。
+
+**连得紧。**训练时每一步都要在所有显卡之间汇总一次计算结果，然后才能走下一步。网络慢一点，几万块显卡就一起干等。第三十五课的“部分失效”在这里天天发生：几万块显卡，每隔几个小时就可能坏一块，所以训练程序要定期把进度存盘，出了故障就从最近的存档接着训练。
+
+模型训练好以后，要同时回答成百上千万人的提问，同样需要成千上万块显卡日夜运行。
+
+## 常见错误
+
+- 以为 PUE 衡量的是计算效率：它只说明电有多少用在了 IT 设备上，不管这些设备算得快不快。
+- 以为显卡数量翻倍，训练速度就翻倍：通信和等待会吃掉一部分，第十九课的阿姆达尔定律在这里同样适用。
+- 以为“云”是虚的：它是实实在在的厂房、电线、水管和成千上万台机器。
+
+### 自测
+
+1. IT 设备用电 80 兆瓦，PUE 为 1.15，总用电是多少？额外的用电是多少？
+2. 一个 120 千瓦的 AI 机柜满载运行一天，用电多少度？
+3. 一个 5000 亿参数的模型，权重用 BF16 存要多少字节？用显存 80 GB 的显卡，至少要几块才放得下？
+
+答案：1. `80 × 1.15 = 92` 兆瓦，额外 12 兆瓦。2. `120 × 24 = 2880` 度（千瓦时）。3. `5 × 10^11 × 2 = 10^12` 字节，即 1 TB；`1000 ÷ 80 = 12.5`，至少 13 块。""",
     },
 }
