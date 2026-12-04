@@ -148,6 +148,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .law{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
 .law h3{margin:0 0 6px;font-size:17px}
 .law h3 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
+.lsym{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0 0 10px;font-size:14px;line-height:1.6}.lsym dt{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:var(--accent);white-space:nowrap}.lsym dd{margin:0;color:var(--ink)}
 .law code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 12px;margin:0 0 8px;border-radius:10px;font-size:15px}
 .law p{margin:0 0 4px}
 .law .cond{color:var(--muted);font-size:14px}
@@ -999,7 +1000,7 @@ function go(id,fromHistory){if(!document.getElementById(id)||document.getElement
   const was=(document.querySelector("section.on")||{}).id;
   if(was=="scan"&&id!="scan"&&typeof scan!="undefined"&&scan){const s0=scan;scan=null;s0.stop(false);scanUi(false)}   /* the camera and its paid requests stop when you leave */
   document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==id));
-  document.querySelectorAll("nav button").forEach(b=>b.dataset.go==id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));save("tab",id);if(go.ready)document.querySelector("main").scrollTop=0;   /* not during start-up: measuring forces a layout, the slowest step on a cold phone */
+  document.querySelectorAll("nav button").forEach(b=>b.dataset.go==id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));save("tab",id);if(go.ready){const m=document.querySelector("main");go.at=go.at||{};if(was&&was!=id)go.at[was]=m.scrollTop;m.scrollTop=was==id?m.scrollTop:(go.at[id]||0)}   /* each page keeps its place */   /* not during start-up: measuring forces a layout, the slowest step on a cold phone */
   if(go.ready&&id=="learn")setTimeout(()=>{const o=$("e-out");o.scrollTop=o.scrollHeight},0);if(go.ready&&id=="lab"&&window.LAB)setTimeout(window.LAB.render,0);
   if(!fromHistory&&was!=id){try{history[was?"pushState":"replaceState"]({tab:id},"","#"+id)}catch(e){}}}
 addEventListener("popstate",e=>{go((e.state&&e.state.tab)||location.hash.slice(1)||"home",true)});
@@ -1522,6 +1523,12 @@ function recWords(box,text,seen,note){let i=0;
     if(at>i)box.append(text.slice(i,at));seen.add(hit);const w=hit,s=el("span","term",w);s.setAttribute("role","button");s.tabIndex=0;s.setAttribute("aria-expanded","false");s.title="点一下看“"+w+"”是什么意思";
     const show=()=>{const on=!note.hidden&&note.dataset.word==w;note.hidden=on;note.dataset.word=w;note.textContent=w+"："+RC.terms[w];s.setAttribute("aria-expanded",String(!on))};
     s.onclick=show;s.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();show()}};box.append(s);i=at+w.length}}
+/* back from a dish to the list: the same place in it, with as many names shown as before */
+function recMark(){RC.back={top:document.querySelector("main").scrollTop,names:document.querySelectorAll("#rc-names .rname").length,all:RC.all}}
+async function recReturn(){const b=RC.back;RC.back=null;if(!b)return;const m=document.querySelector("main");
+  for(let i=0;i<60;i++){const sec=$("rc-names"),n=sec?sec.querySelectorAll(".rname").length:0,more=sec&&sec.querySelector(".rnames-more");
+    if(!sec||n>=b.names||(!more&&n))break;if(more&&n&&!more.dataset.asked){more.dataset.asked="1";more.click()}await new Promise(r=>setTimeout(r,60))}
+  m.scrollTop=b.top}
 function recOpen(id,want){RC.open={id,want:want||null,r:null,f:1,done:new Set,timers:{}};fitTab("recipes");$("h-tabs").scrollIntoView({block:"start"})}
 const recKind=k=>k=="小食"?"小吃":k=="甜点"?"甜点饮品":k;   /* the words people use for these two kinds */
 function recChips(id,label,values,now,pick){const box=el("div","chips bar strip");box.id=id;box.setAttribute("role","radiogroup");box.setAttribute("aria-label",label);
@@ -1566,7 +1573,7 @@ function recList(box){box.textContent="";const words=RC.q.trim().split(/\s+/).fi
     w.onclick=()=>{RC.makeDish=RC.q.trim().slice(0,40);RC.makeOpen=true;const d=$("rc-make"),i=$("rc-dish");d.open=true;i.value=RC.makeDish;d.scrollIntoView({block:"nearest"});i.focus()};box.append(w)}
   for(const r of hit.slice(0,RC.all?hit.length:48)){const b=el("button","rcard");b.type="button";b.dataset.id=r.id;
     b.append(el("b","",r.name),el("small","",(words.length&&r.set=="减脂"?"减脂期 · ":"")+(r.set=="我的"?"模型写的"+(r.origin?" · "+r.origin.replace("中国·",""):""):r.cuisine.replace("中国·","").replace("减脂·",""))+" · "+recKind(r.kind)+" · "+r.minutes+" 分钟"),el("span","",r.serves+" 人份　每人约 "+r.kcal+" 千卡　蛋白质 "+Math.round(r.protein)+" 克"));
-    b.onclick=()=>recOpen(r.id);box.append(b)}
+    b.onclick=()=>{recMark();recOpen(r.id)};box.append(b)}
   if(hit.length>48&&!RC.all){const m=el("button","ghost","再显示 "+(hit.length-48)+" 道");m.type="button";m.onclick=()=>{RC.all=true;recList(box)};box.append(m)}
   if((RC.catalog||[]).length&&(words.length||RC.set=="日常")){const sec=el("div","rnames");sec.id="rc-names";box.append(sec);recNames(sec,0)}}
 /* names from the catalogue: dishes known by name only; a tap hands the name to the form that has the model write it */
@@ -1577,7 +1584,7 @@ async function recNames(sec,offset){const mark=RC.namesMark=(RC.namesMark||0)+1,
   const more=sec.querySelector(".rnames-more");if(more)more.remove();
   for(const d of j.dishes){const b=el("button","rname");b.type="button";b.dataset.name=d.name;
     b.append(el("b","",d.name),el("small","",d.note),el("span","",(d.id?"已写好 · ":"")+d.cuisine.replace("中国·","")+" · "+recKind(d.kind)));
-    b.onclick=()=>{if(d.id)return recOpen(d.id);RC.makeDish=d.name;RC.makeCuisine=d.cuisine;RC.makeOpen=true;const f=$("rc-make"),i=$("rc-dish");f.open=true;i.value=d.name;
+    b.onclick=()=>{if(d.id){recMark();return recOpen(d.id)}RC.makeDish=d.name;RC.makeCuisine=d.cuisine;RC.makeOpen=true;const f=$("rc-make"),i=$("rc-dish");f.open=true;i.value=d.name;
       $("rc-make-note").textContent="目录里的介绍："+d.note+"。点“现写这道菜”开始。";f.scrollIntoView({block:"start"});$("rc-go").focus()};sec.append(b)}
   const shown=offset+j.dishes.length;if(shown<j.total){const m=el("button","ghost rnames-more","再显示 "+Math.min(60,j.total-shown)+" 个菜名");m.type="button";m.onclick=()=>recNames(sec,shown);sec.append(m)}}
 function recDetail(out){const st=RC.open;
@@ -1586,7 +1593,7 @@ function recDetail(out){const st=RC.open;
       if(!st.from){const p=+load("rec.people."+r.id);if(p>0)st.f=p/r.serves}
       if(FIT.tab=="recipes"&&RC.open===st)fitTab("recipes")}).catch(e=>{out.textContent="没能打开这道菜："+plain(e)});return}
   const r=st.r,slow=r.slow,people=Math.round(r.serves*st.f*2)/2,amount=it=>recScale(it,st.f,slow),again=()=>{save("rec.people."+r.id,String(Math.round(r.serves*st.f*100)/100));fitTab("recipes")};
-  const back=el("button","ghost","回到食谱列表");back.type="button";back.id="rc-back";back.onclick=()=>{RC.open=null;fitTab("recipes")};out.append(back);
+  const back=el("button","ghost","回到食谱列表");back.type="button";back.id="rc-back";back.onclick=()=>{RC.open=null;if(RC.back)RC.all=RC.back.all;fitTab("recipes");recReturn()};out.append(back);
   const c=el("div","pcard recipe");c.id="rc-detail";out.append(c);
   c.append(el("h3","",r.name),el("p","hint",(r.mine?"模型写的"+(r.origin?" · "+r.origin.replace("中国·",""):"")+(r.diet?" · 减脂做法":""):r.cuisine.replace("中国·",""))+" · "+recKind(r.kind)+" · 约 "+r.minutes+" 分钟 · 每人约 "+r.nutrition.kcal+" 千卡，蛋白质 "+r.nutrition.protein+" 克，脂肪 "+r.nutrition.fat+" 克，碳水 "+r.nutrition.carb+" 克，盐约 "+r.nutrition.salt+" 克"));
   if(r.mine){const w=el("p","rnote warn","这道菜是模型"+(r.model?"（"+r.model+"）":"")+(r.made?"在 "+r.made+" ":"")+"现写的，不是库里核对过的菜谱。程序只检查了格式：每样东西都有克数、步骤里用到的量加得起来、开火的步骤写了火候和时间；味道和火候对不对没有人照着做过。第一次做请少放盐和辣，边做边尝，按下面“味道怎么调”修正。");w.id="rc-mine-note";c.append(w);
@@ -1761,7 +1768,9 @@ function lawsShow(){const raw=$("w-q").value.trim(),f=picked("w-field"),box=$("w
     const m=document.createElement("p");m.textContent=l.meaning;const k=document.createElement("p");k.className="cond";k.textContent="适用条件："+l.holds;
     const b=document.createElement("button");b.className="tellme";b.type="button";b.textContent="讲给我听";
     b.onclick=()=>{ask("请从头给我讲明白“"+l.name+"”："+l.formula+"。它说的是什么、每个符号的含义、怎么来的、怎么用（带一道例题）、什么情况下不成立。"+(l.level=="进阶"?"这是进阶内容：先告诉我学懂它需要哪些前置知识，我没学过的先补上，再讲它本身。":""))};
-    const bar=mediaBar(l.name,l.field);bar.prepend(b);d.append(h,c,m,k);
+    const bar=mediaBar(l.name,l.field);bar.prepend(b);d.append(h,c);
+    if(l.symbols&&l.symbols.length){const dl=el("dl","lsym");for(const x of l.symbols){dl.append(el("dt","",x.s),el("dd","",x.is+(x.unit?"（单位："+x.unit+"）":"")))}d.append(dl)}
+    d.append(m,k);
     if(l.example){const det=document.createElement("details"),su=document.createElement("summary");su.textContent="例题";det.append(su);
       const qq=document.createElement("p");qq.textContent=l.example.q;det.append(qq);const ol=document.createElement("ol");
       for(const st of l.example.steps){const li=document.createElement("li");li.textContent=st;ol.append(li)}det.append(ol);

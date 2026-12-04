@@ -841,3 +841,21 @@ def test_the_computer_app_keeps_its_page_token_to_this_user(monkeypatch, tmp_pat
         assert desktop.running() == f"http://127.0.0.1:{httpd.server_address[1]}/"
     finally:
         httpd.shutdown()
+
+
+def test_symbol_legends_name_what_is_in_the_formula():
+    """Each letter of a formula is explained: the symbol as written in the formula, what it is, its unit."""
+    import pathlib
+
+    from fanyi import laws, laws_symbols
+
+    rows = {r[1]: r for r in laws.LAWS}
+    here = {f.stem[len("laws_symbols_"):] for f in pathlib.Path(laws.__file__).parent.glob("laws_symbols_*.py")}
+    assert here <= set(laws_symbols.PARTS), here                     # every part written is loaded
+    for name, legend in laws_symbols.SYMBOLS.items():
+        assert name in rows, name
+        assert legend and len({s for s, _, _ in legend}) == len(legend), name
+        for s, what, unit in legend:
+            assert s and s in rows[name][2] and 2 <= len(what) <= 40 and len(unit) <= 30, (name, s)
+    shown = {r["name"]: r for r in laws.as_dicts()}
+    assert all(shown[n]["symbols"] for n in laws_symbols.SYMBOLS)

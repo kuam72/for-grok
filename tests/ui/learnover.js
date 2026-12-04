@@ -26,7 +26,11 @@ const { chromium } = require('playwright');
     await p.$eval('#e-courses summary', e => e.click()); await p.evaluate(() => { const r = document.querySelector('#e-subject input[value="化学"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); });
     await p.$eval('#e-courses', e => { e.open = true; }); await p.click('#e-courses .ecourse'); await p.waitForFunction(() => picked('e-subject') === '物理');
     say(name + ' a course in the list opens that course', (await p.$$eval('#e-road .stage .ghost.done', e => e.length)) === 1 && !(await wide()));
+    // each page keeps its place: away to another page and back
+    await p.$eval('#e-road', e => e.scrollIntoView({ block: 'start' })); const at = await p.evaluate(() => document.querySelector('main').scrollTop);
+    await p.evaluate(() => go('laws')); const other = await p.evaluate(() => document.querySelector('main').scrollTop); await p.evaluate(() => go('learn'));
+    say(name + ' a page keeps its place when you come back', at > 100 && other === 0 && Math.abs((await p.evaluate(() => document.querySelector('main').scrollTop)) - at) < 5, { at, other });
     await p.screenshot({ path: `learnover-${name}.png` });
     await cx.close(); }
-  console.log('learning overview:', good, 'of', all, 'right'); if (good === all && all === 10) console.log('learn overview ok');
+  console.log('learning overview:', good, 'of', all, 'right'); if (good === all && all === 12) console.log('learn overview ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });

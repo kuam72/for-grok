@@ -195,3 +195,13 @@ EXAMPLES.update(MORE_EXAMPLES)
 from .laws_examples3 import EXAMPLES3  # noqa: E402
 
 EXAMPLES.update(EXAMPLES3)
+
+# Later batches, one per group of fields: each part holds EXAMPLES in the same form. Listed by name, because inside the
+# packaged apps the modules are not files on disk; a part not written yet is skipped.
+import importlib as _importlib  # noqa: E402
+
+for _p in ("a", "b", "c", "d"):
+    try:
+        EXAMPLES.update(_importlib.import_module(f"{__package__}.laws_examples_{_p}").EXAMPLES)
+    except ModuleNotFoundError:
+        pass

@@ -70,6 +70,12 @@ const { chromium } = require('playwright');
     await p.click('#rc-kind label:has-text("汤")'); await p.waitForFunction(() => picked('rc-kind') === '汤' && [...document.querySelectorAll('#rc-names .rname span')].length > 0 && [...document.querySelectorAll('#rc-names .rname span')].every(x => /· 汤$/.test(x.textContent)));
     say(name + ' a kind narrows the written dishes and the names alike', (await p.$$eval('#rc-names .rname b', e => e.map(x => x.textContent))).includes('连锅汤') && (await p.$$eval('#rc-list .rcard small', e => e.every(x => / · 汤 · /.test(x.textContent)))));
     await p.click('#rc-kind label:first-child'); await p.waitForSelector('#rc-names .rname[data-name="开水白菜"]');
+    // back from a dish: the same place in the list, with the names shown as before
+    await p.$eval('#rc-names .rnames-more', e => e.click()); await p.waitForFunction(() => document.querySelectorAll('#rc-names .rname').length > 60);
+    const names = await p.$$eval('#rc-names .rname', e => e.length); await p.$eval('#rc-list .rcard:nth-of-type(5)', e => e.scrollIntoView({ block: 'center' }));
+    const top = await p.evaluate(() => document.querySelector('main').scrollTop); await p.click('#rc-list .rcard:nth-of-type(5)'); await p.waitForSelector('#rc-detail .rsteps li');
+    await p.click('#rc-back'); await p.waitForFunction(n => document.querySelectorAll('#rc-names .rname').length >= n, names); await p.waitForTimeout(300);
+    say(name + ' back from a dish to the same place in the list', Math.abs((await p.evaluate(() => document.querySelector('main').scrollTop)) - top) < 30 && top > 200, { top, now: await p.evaluate(() => document.querySelector('main').scrollTop) });
     await p.click('#rc-names .rname[data-name="开水白菜"]');
     say(name + ' a name goes to the form', (await p.$eval('#rc-dish', e => e.value)) === '开水白菜' && (await p.$eval('#rc-make', e => e.open)) && /目录里的介绍：白菜心/.test(await p.$eval('#rc-make-note', e => e.textContent)));
     await p.click('#rc-go'); await p.waitForSelector('#rc-mine-note');
@@ -77,5 +83,5 @@ const { chromium } = require('playwright');
     say(name + ' once written, the name opens the dish', /已写好/.test(await p.$eval('#rc-names .rname[data-name="开水白菜"] span', e => e.textContent)) && (await count()) === 1);
     await p.click('#rc-names .rname[data-name="开水白菜"]'); await p.waitForSelector('#rc-remove'); await p.click('#rc-remove'); await p.waitForFunction(() => /确认删除/.test(document.getElementById('rc-remove').textContent)); await p.click('#rc-remove'); await p.waitForSelector('#rc-count');
     await cx.close(); }
-  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 54) console.log('recipes ok');
+  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 56) console.log('recipes ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });
