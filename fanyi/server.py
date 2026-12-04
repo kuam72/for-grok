@@ -264,6 +264,19 @@ class Handler(BaseHTTPRequestHandler):
             })
         if url.path == "/api/products":
             return self._json({"products": products.as_dicts()})
+        if url.path == "/api/product/diagram":            # the block diagram of a product, drawn by the app
+            from . import diagram
+
+            name = (q.get("name") or [""])[0]
+            if name not in products.LINKS:
+                return self.send_error(404)
+            body = diagram.svg([x[0] for x in products.PRODUCTS[name]["parts"]], products.LINKS[name]).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "max-age=3600")
+            self.end_headers()
+            return self.wfile.write(body)
         if url.path == "/api/fitness":
             from . import figures, standards, training
 

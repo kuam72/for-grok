@@ -107,9 +107,22 @@ from .products_more import MORE_PRODUCTS  # noqa: E402
 
 PRODUCTS.update(MORE_PRODUCTS)
 
+# What flows between the parts of each product, for its block diagram (diagram.py): {product: [(from, to, kind)]}.
+# Further products, and the links of all of them, come from the parts listed here; a part not written yet is skipped.
+import importlib as _importlib  # noqa: E402
+
+LINKS: dict[str, list] = {}
+for _p in ("products_links", "products_more2"):
+    try:
+        _m = _importlib.import_module(f"{__package__}.{_p}")
+    except ModuleNotFoundError:
+        continue
+    PRODUCTS.update(getattr(_m, "PRODUCTS", {}))
+    LINKS.update({k: [tuple(x) for x in v] for k, v in getattr(_m, "LINKS", {}).items()})
+
 
 def as_dicts() -> list[dict]:
     return [{"name": name, "summary": p["summary"],
              "parts": [{"name": n, "about": a, "laws": laws} for n, a, laws in p["parts"]],
-             "numbers": p["numbers"], "hard": p["hard"], "courses": p["courses"], "first": p["first"]}
+             "numbers": p["numbers"], "hard": p["hard"], "courses": p["courses"], "first": p["first"], "diagram": name in LINKS}
             for name, p in PRODUCTS.items()]

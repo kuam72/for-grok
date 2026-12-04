@@ -148,6 +148,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .law{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
 .law h3{margin:0 0 6px;font-size:17px}
 .law h3 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
+.pdiagwrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.pdiagwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}.pdiagwrap img{display:block;width:100%;min-width:560px;height:auto;margin:0 auto}
 .lsym{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0 0 10px;font-size:14px;line-height:1.6}.lsym dt{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:var(--accent);white-space:nowrap}.lsym dd{margin:0;color:var(--ink)}
 .law code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 12px;margin:0 0 8px;border-radius:10px;font-size:15px}
 .law p{margin:0 0 4px}
@@ -1445,6 +1446,8 @@ mark("call");
     top.append(plan);
     for(const[id,nm]of(window.LAB?window.LAB.forProduct(p.name):[])){const lb=el("button","ghost tell","去实验室动手："+nm);lb.style.marginLeft="8px";lb.onclick=()=>{go("lab");window.LAB.open(id);window.LAB.render()};top.append(lb)}
     top.append(mediaBar(p.name,"结构 原理"));b.append(top);
+    if(p.diagram){const g=el("div","pcard pdiag"),w=el("div","pdiagwrap"),im=el("img");w.tabIndex=0;w.setAttribute("role","region");w.setAttribute("aria-label",p.name+"的结构图，可左右滚动");im.alt=p.name+"的结构图：各部件之间传送什么";im.decoding="async";
+      im.onload=()=>{im.style.minWidth=Math.round(im.naturalWidth*0.85)+"px";im.style.maxWidth=im.naturalWidth+"px"};im.src="/api/product/diagram?"+qs({name:p.name,k:TOKEN});w.append(im);g.append(el("h3","","结构图"),el("p","hint","方框是部件，箭头是部件之间传送的东西：电、信号、数据、力、热、光、流体，颜色见图下方。虚线框是产品以外的东西。手机上可以左右滑动看全图。"),w);b.append(g)}
     for(const part of p.parts){const c=el("div","pcard");c.append(el("h3","",part.name),el("p","",part.about),mediaBar(part.name,p.name));
       for(const law of part.laws){const g=el("button","ghost",law);g.onclick=()=>{go("laws");document.querySelector('#w-fields input[value=""]').checked=true;document.querySelector('#w-level input[value=""]').checked=true;$("w-q").value=law;lawsShow()};c.append(g)}
       const tell=el("button","tellme","讲给我听");tell.type="button";tell.onclick=()=>ask("请从头给我讲明白"+p.name+"里的“"+part.name+"”这一部分：它做什么、工作原理、关键的公式和典型数值、常见的设计取舍。我是初学者。");c.querySelector(".media").prepend(tell);b.append(c)}

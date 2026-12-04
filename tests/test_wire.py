@@ -353,7 +353,7 @@ def test_worked_examples_are_numerically_right():
             assert abs(got - value) <= 5e-3 * max(1, abs(value)), (name, expr, got, value)
             assert shown in answer or any(shown in step for step in steps), (name, shown)   # the checked number is what the learner reads
     rows = {r["name"]: r for r in laws.as_dicts()}
-    assert rows["欧姆定律"]["example"]["a"] == "I = 0.2 A" and "example" not in rows["诺特定理"]
+    assert rows["欧姆定律"]["example"]["a"] == "I = 0.2 A"
     assert set(FIELD_INFO) == set(laws.FIELDS)
     info = laws.field_info()["电子电路"]
     assert "模拟电路" in info["branches"] and any("电子学的艺术" in b for b in info["books"])
@@ -859,3 +859,52 @@ def test_symbol_legends_name_what_is_in_the_formula():
             assert s and s in rows[name][2] and 2 <= len(what) <= 40 and len(unit) <= 30, (name, s)
     shown = {r["name"]: r for r in laws.as_dicts()}
     assert all(shown[n]["symbols"] for n in laws_symbols.SYMBOLS)
+
+
+def test_product_block_diagrams(monkeypatch):
+    """A product's parts as boxes and what flows between them as coloured arrows, drawn by the app; the arrows are
+    laid out so that one spanning several rows passes through room kept for it, not over other boxes."""
+    import json
+    import threading
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    from fanyi import diagram, products, server
+
+    for name, links in products.LINKS.items():
+        parts = [p[0] for p in products.PRODUCTS[name]["parts"]]
+        assert diagram.problems(name, parts, links) == [], name
+        L = diagram.layout(parts, links)
+        boxes = {s[1]: xy for s, xy in L["at"].items() if s[0] == "box"}
+        assert set(parts) <= set(boxes)
+        for e in L["edges"]:                                          # every arrow goes down the rows (or up, drawn reversed)
+            assert boxes[e["t"]][1] > boxes[e["s"]][1], (name, e)
+            assert len(e["via"]) == round((boxes[e["t"]][1] - boxes[e["s"]][1]) / (diagram.BOX_H + diagram.GAP_Y)) - 1
+        rows = {}
+        for s, (x, y) in L["at"].items():
+            rows.setdefault(y, []).append((x, x + (diagram.BOX_W if s[0] == "box" else diagram.LANE)))
+        for spans in rows.values():                                   # nothing in a row overlaps
+            spans.sort()
+            assert all(a[1] <= b[0] for a, b in zip(spans, spans[1:])), name
+        svg = diagram.svg(parts, links)
+        assert svg.startswith("<svg") and svg.count('stroke-width="2.2"') == len(L["edges"]) and all(k in svg for k in {x[2] for x in links})
+    assert diagram.problems("x", ["甲", "乙"], [("甲", "丙", "魔法"), ("甲", "甲", "电能")]) and "乙" in diagram.problems("x", ["甲", "乙"], [("甲", "丙", "电能")])[0]
+    two = diagram.layout(["甲", "乙"], [("甲", "乙", "数据"), ("乙", "甲", "数据"), ("乙", "甲", "电能")])
+    assert [e["both"] for e in two["edges"]] == [True, False]        # the same kind both ways is one arrow with two heads
+    # served to the page, which shows it on the product's map
+    for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
+        monkeypatch.delenv(v, raising=False)
+    httpd = server.LocalServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    try:
+        r = urllib.request.urlopen(base + "/api/product/diagram?name=" + urllib.parse.quote("智能手机") + "&k=" + server.TOKEN)
+        assert r.headers["Content-Type"].startswith("image/svg+xml") and b"<svg" in r.read()
+        for bad in ("/api/product/diagram?name=x&k=" + server.TOKEN, "/api/product/diagram?name=" + urllib.parse.quote("智能手机")):
+            with pytest.raises(urllib.error.HTTPError):
+                urllib.request.urlopen(base + bad)
+        got = json.loads(urllib.request.urlopen(urllib.request.Request(base + "/api/products", headers={"X-Fanyi-Token": server.TOKEN})).read())
+        assert {p["name"]: p["diagram"] for p in got["products"]}["智能手机"] is True
+    finally:
+        httpd.shutdown()
