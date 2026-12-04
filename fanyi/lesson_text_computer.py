@@ -353,7 +353,7 @@ TEXTS = {
 <text x="599" y="91" text-anchor="middle" fill="#1d2a25" font-size="13">0</text>
 <text x="41" y="58" text-anchor="middle" fill="#d0453a">s</text>
 <path d="M51,52 L51,60 L193,60 L193,52" fill="none" stroke="#3a7bd5" stroke-width="2"/>
-<text x="122" y="44" text-anchor="middle" fill="#3a7bd5">指数 8 位：129 = 2 + 127</text>
+<text x="130" y="44" text-anchor="middle" fill="#3a7bd5">指数 8 位：129 = 2 + 127</text>
 <path d="M196,52 L196,60 L607,60 L607,52" fill="none" stroke="#2f8f5b" stroke-width="2"/>
 <text x="400" y="44" text-anchor="middle" fill="#2f8f5b">尾数 23 位：0111 后面全是 0</text>
 <text x="32" y="122" fill="#1d2a25" font-size="13">第 31 位</text>
@@ -449,5 +449,387 @@ TEXTS = {
 3. 单精度大约有几位十进制有效数字？为什么？
 
 答案：1. `2 + 1/4 + 1/8 = 2.375`。2. 0.5 和 0.75，它们的分母是 2 的幂。3. 约 7 位，因为 24 位二进制有效数字 `2^24 ≈ 1.7 × 10^7`。""",
+        "文字的编码": """## 文字也要先变成数字
+
+以前发中文电报，要先查一本“电码本”，把每个汉字换成四位数字再发出去，对方收到数字再查回汉字。计算机存文字是同一个思路，分两步：
+
+1. **编号**：给每个字符一个号码；
+2. **编码**：规定这个号码怎样存成字节。
+
+只要写的人和读的人用同一张表、同一种存法，文字就能完整地传过去。
+
+## ASCII：128 个字符
+
+1960 年代美国制定的 **ASCII** 码只用 7 位，编了 128 个号码（0 到 127）：英文字母、数字、标点和一些控制符号。
+
+- `A` = 65 = `0x41`，`a` = 97 = `0x61`，大小写正好差 32；
+- 数字 `0` = 48 = `0x30`，空格 = 32，换行 = 10。
+
+一个 ASCII 字符占 1 个字节，最高位是 0。英文够用了，但装不下汉字。于是各国各自扩展：中国大陆制定了 GB2312，后来扩充为 **GBK**，一个汉字用 2 个字节，每个字节都大于等于 `0x80`，以便和 ASCII 区分。例如“汉”在 GBK 里是 `BA BA`。台湾用 Big5，日本用 Shift_JIS……同样的两个字节，在不同的表里是不同的字。
+
+## Unicode：全世界统一编号
+
+**Unicode** 给世界上所有文字的每个字符一个唯一的号码，叫**码点**，写成 `U+` 加十六进制：
+
+- `A` 是 U+0041，欧元符号 `€` 是 U+20AC；
+- “汉”是 U+6C49，常用汉字大多在 U+4E00 到 U+9FFF 之间；
+- 笑脸表情 😀 是 U+1F600。
+
+码点最大到 U+10FFFF，可容纳一百多万个字符，目前已收录约 15 万个。注意：Unicode 只管**编号**，至于号码怎样变成字节，还有几种不同的存法，最常用的就是 UTF-8。
+
+## UTF-8：变长的存法
+
+UTF-8 按码点大小用 1 到 4 个字节：
+
+- U+0000 到 U+007F：1 字节，`0xxxxxxx`，和 ASCII 完全一样；
+- U+0080 到 U+07FF：2 字节，`110xxxxx 10xxxxxx`；
+- U+0800 到 U+FFFF：3 字节，`1110xxxx 10xxxxxx 10xxxxxx`；
+- U+10000 到 U+10FFFF：4 字节，`11110xxx` 后跟三个 `10xxxxxx`。
+
+把码点的二进制位从右往左依次填进 x 的位置即可。下图把“汉”编成 UTF-8：
+
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c04m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="320" y="22" text-anchor="middle" fill="#1d2a25">把码点的 16 位拆成 4 + 6 + 6，填进三字节模板</text>
+<text x="20" y="69" fill="#1d2a25">汉 = U+6C49</text>
+<rect x="180" y="50" width="22" height="28" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<text x="191.0" y="69" text-anchor="middle" fill="#3a7bd5">0</text>
+<rect x="202" y="50" width="22" height="28" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<text x="213.0" y="69" text-anchor="middle" fill="#3a7bd5">1</text>
+<rect x="224" y="50" width="22" height="28" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<text x="235.0" y="69" text-anchor="middle" fill="#3a7bd5">1</text>
+<rect x="246" y="50" width="22" height="28" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<text x="257.0" y="69" text-anchor="middle" fill="#3a7bd5">0</text>
+<rect x="290" y="50" width="22" height="28" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="301.0" y="69" text-anchor="middle" fill="#d08a1d">1</text>
+<rect x="312" y="50" width="22" height="28" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="323.0" y="69" text-anchor="middle" fill="#d08a1d">1</text>
+<rect x="334" y="50" width="22" height="28" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="345.0" y="69" text-anchor="middle" fill="#d08a1d">0</text>
+<rect x="356" y="50" width="22" height="28" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="367.0" y="69" text-anchor="middle" fill="#d08a1d">0</text>
+<rect x="378" y="50" width="22" height="28" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="389.0" y="69" text-anchor="middle" fill="#d08a1d">0</text>
+<rect x="400" y="50" width="22" height="28" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="411.0" y="69" text-anchor="middle" fill="#d08a1d">1</text>
+<rect x="444" y="50" width="22" height="28" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="455.0" y="69" text-anchor="middle" fill="#2f8f5b">0</text>
+<rect x="466" y="50" width="22" height="28" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="477.0" y="69" text-anchor="middle" fill="#2f8f5b">0</text>
+<rect x="488" y="50" width="22" height="28" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="499.0" y="69" text-anchor="middle" fill="#2f8f5b">1</text>
+<rect x="510" y="50" width="22" height="28" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="521.0" y="69" text-anchor="middle" fill="#2f8f5b">0</text>
+<rect x="532" y="50" width="22" height="28" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="543.0" y="69" text-anchor="middle" fill="#2f8f5b">0</text>
+<rect x="554" y="50" width="22" height="28" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="565.0" y="69" text-anchor="middle" fill="#2f8f5b">1</text>
+<rect x="40" y="150" width="22" height="28" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="51.0" y="169" text-anchor="middle" fill="#1d2a25">1</text>
+<rect x="62" y="150" width="22" height="28" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="73.0" y="169" text-anchor="middle" fill="#1d2a25">1</text>
+<rect x="84" y="150" width="22" height="28" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="95.0" y="169" text-anchor="middle" fill="#1d2a25">1</text>
+<rect x="106" y="150" width="22" height="28" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="117.0" y="169" text-anchor="middle" fill="#1d2a25">0</text>
+<rect x="128" y="150" width="22" height="28" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<text x="139.0" y="169" text-anchor="middle" fill="#3a7bd5">0</text>
+<rect x="150" y="150" width="22" height="28" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<text x="161.0" y="169" text-anchor="middle" fill="#3a7bd5">1</text>
+<rect x="172" y="150" width="22" height="28" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<text x="183.0" y="169" text-anchor="middle" fill="#3a7bd5">1</text>
+<rect x="194" y="150" width="22" height="28" fill="#e3edf9" stroke="#1d2a25" stroke-width="1"/>
+<text x="205.0" y="169" text-anchor="middle" fill="#3a7bd5">0</text>
+<rect x="236" y="150" width="22" height="28" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="247.0" y="169" text-anchor="middle" fill="#1d2a25">1</text>
+<rect x="258" y="150" width="22" height="28" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="269.0" y="169" text-anchor="middle" fill="#1d2a25">0</text>
+<rect x="280" y="150" width="22" height="28" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="291.0" y="169" text-anchor="middle" fill="#d08a1d">1</text>
+<rect x="302" y="150" width="22" height="28" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="313.0" y="169" text-anchor="middle" fill="#d08a1d">1</text>
+<rect x="324" y="150" width="22" height="28" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="335.0" y="169" text-anchor="middle" fill="#d08a1d">0</text>
+<rect x="346" y="150" width="22" height="28" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="357.0" y="169" text-anchor="middle" fill="#d08a1d">0</text>
+<rect x="368" y="150" width="22" height="28" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="379.0" y="169" text-anchor="middle" fill="#d08a1d">0</text>
+<rect x="390" y="150" width="22" height="28" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1"/>
+<text x="401.0" y="169" text-anchor="middle" fill="#d08a1d">1</text>
+<rect x="432" y="150" width="22" height="28" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="443.0" y="169" text-anchor="middle" fill="#1d2a25">1</text>
+<rect x="454" y="150" width="22" height="28" fill="#eeeeee" stroke="#1d2a25" stroke-width="1"/>
+<text x="465.0" y="169" text-anchor="middle" fill="#1d2a25">0</text>
+<rect x="476" y="150" width="22" height="28" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="487.0" y="169" text-anchor="middle" fill="#2f8f5b">0</text>
+<rect x="498" y="150" width="22" height="28" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="509.0" y="169" text-anchor="middle" fill="#2f8f5b">0</text>
+<rect x="520" y="150" width="22" height="28" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="531.0" y="169" text-anchor="middle" fill="#2f8f5b">1</text>
+<rect x="542" y="150" width="22" height="28" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="553.0" y="169" text-anchor="middle" fill="#2f8f5b">0</text>
+<rect x="564" y="150" width="22" height="28" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="575.0" y="169" text-anchor="middle" fill="#2f8f5b">0</text>
+<rect x="586" y="150" width="22" height="28" fill="#e3f1e8" stroke="#1d2a25" stroke-width="1"/>
+<text x="597.0" y="169" text-anchor="middle" fill="#2f8f5b">1</text>
+<line x1="224" y1="82" x2="172" y2="144" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c04m)"/>
+<line x1="356" y1="82" x2="346" y2="144" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c04m)"/>
+<line x1="510" y1="82" x2="542" y2="144" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c04m)"/>
+<text x="128" y="202" text-anchor="middle" fill="#1d2a25">第 1 字节 = E6</text>
+<text x="324" y="202" text-anchor="middle" fill="#1d2a25">第 2 字节 = B1</text>
+<text x="520" y="202" text-anchor="middle" fill="#1d2a25">第 3 字节 = 89</text>
+<text x="320" y="238" text-anchor="middle" fill="#1d2a25">灰色是固定的前缀：1110 表示“共 3 字节”，10 表示“后续字节”</text>
+<text x="320" y="262" text-anchor="middle" fill="#2f8f5b">“汉”的 UTF-8 编码：E6 B1 89</text>
+</svg>
+
+这种设计很聪明：英文文本和 ASCII 一模一样；看第一个字节开头有几个 1 就知道这个字符占几个字节；后续字节都以 10 开头，从中间截断也能找到下一个字符的起点。今天绝大多数网页都用 UTF-8。
+
+## 一个汉字占几个字节
+
+答案取决于编码：
+
+- **UTF-8**：常用汉字 3 个字节，生僻字（码点在 U+20000 以上的扩展区）4 个字节；
+- **GBK**：2 个字节；
+- **UTF-16**（Windows 和 Java 内部常用）：常用汉字 2 个字节，生僻字 4 个字节。
+
+所以“你好abc”在 UTF-8 中是 `3+3+1+1+1 = 9` 字节，在 GBK 中是 `2+2+3 = 7` 字节。Python 里 `len("你好")` 是 2（字符数），`len("你好".encode("utf-8"))` 是 6（字节数）。
+
+## 乱码是怎么来的
+
+**写入和读取用了不同的编码**，就会出现乱码。“你好”的 UTF-8 字节是 `E4 BD A0 E5 A5 BD`，如果当成 GBK 每两个字节读一个字，就读出了“浣犲ソ”。
+
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="40" y="86" width="46" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="63" y="108" text-anchor="middle" fill="#1d2a25">E4</text>
+<rect x="90" y="86" width="46" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="113" y="108" text-anchor="middle" fill="#1d2a25">BD</text>
+<rect x="140" y="86" width="46" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="163" y="108" text-anchor="middle" fill="#1d2a25">A0</text>
+<rect x="190" y="86" width="46" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="213" y="108" text-anchor="middle" fill="#1d2a25">E5</text>
+<rect x="240" y="86" width="46" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="263" y="108" text-anchor="middle" fill="#1d2a25">A5</text>
+<rect x="290" y="86" width="46" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="313" y="108" text-anchor="middle" fill="#1d2a25">BD</text>
+<path d="M40,76 L40,68 L186,68 L186,76" fill="none" stroke="#2f8f5b" stroke-width="2"/>
+<text x="113.0" y="58" text-anchor="middle" fill="#2f8f5b" font-size="16">你</text>
+<path d="M190,76 L190,68 L336,68 L336,76" fill="none" stroke="#2f8f5b" stroke-width="2"/>
+<text x="263.0" y="58" text-anchor="middle" fill="#2f8f5b" font-size="16">好</text>
+<path d="M40,130 L40,138 L136,138 L136,130" fill="none" stroke="#d0453a" stroke-width="2"/>
+<text x="88.0" y="160" text-anchor="middle" fill="#d0453a" font-size="16">浣</text>
+<path d="M140,130 L140,138 L236,138 L236,130" fill="none" stroke="#d0453a" stroke-width="2"/>
+<text x="188.0" y="160" text-anchor="middle" fill="#d0453a" font-size="16">犲</text>
+<path d="M240,130 L240,138 L336,138 L336,130" fill="none" stroke="#d0453a" stroke-width="2"/>
+<text x="288.0" y="160" text-anchor="middle" fill="#d0453a" font-size="16">ソ</text>
+<text x="40" y="26" fill="#1d2a25">同样 6 个字节，两种读法：</text>
+<text x="364" y="62" fill="#2f8f5b">按 UTF-8 读，每 3 字节一个字：你好</text>
+<text x="364" y="158" fill="#d0453a">按 GBK 读，每 2 字节一个字：浣犲ソ</text>
+<text x="320" y="196" text-anchor="middle" fill="#1d2a25">字节没变，变的只是“查哪张表”</text>
+</svg>
+
+字节本身并没有坏，换成正确的编码重新打开就能恢复。但如果某个程序遇到读不懂的字节，把它替换成了“�”（U+FFFD，UTF-8 字节是 `EF BF BD`）并保存，原来的信息就真的丢了。两个“�”的字节再被当成 GBK 读，就是著名的“锟斤拷”。
+
+预防的办法：从头到尾统一用 UTF-8，网页写明 `<meta charset="utf-8">`，Python 打开文件时写 `encoding="utf-8"`。
+
+## 常见错误
+
+- 把字符数当成字节数。按字节截断字符串，可能把一个汉字切成两半。
+- 把 Unicode 和 UTF-8 当成一回事：前者是编号，后者是存法。
+- 以为乱码都能救回来：变成“�”或“锟斤拷”之后就救不回来了。
+
+### 自测
+
+1. 字母 `C` 和 `c` 的 ASCII 码各是多少？
+2. “Hi你好”在 UTF-8 和 GBK 中各占几个字节？
+3. 一个 UTF-8 字节以 1110 开头，说明什么？
+
+答案：1. 67 和 99。2. UTF-8 是 `2 + 6 = 8` 字节，GBK 是 `2 + 4 = 6` 字节。3. 它是一个三字节字符的第一个字节，后面还跟着两个以 10 开头的字节。""",
+        "图像和声音的数字化": """## 把照片拆成小方格
+
+把手机里的照片放大再放大，最后会看到一个个颜色均匀的小方格，这就是**像素**。一张照片就是一张由像素排成的表格：宽多少格、高多少格，叫**分辨率**；每一格存一个代表颜色的数。
+
+每个像素用多少位来表示颜色，叫**颜色深度**：
+
+- 1 位：只有黑和白两种；
+- 8 位灰度：`2^8 = 256` 级灰，从 0（黑）到 255（白）；
+- 24 位真彩色：红、绿、蓝（RGB）三种光各用 8 位，即各 0 到 255，共 `2^24 = 16777216` 种颜色。屏幕上每个像素其实是红、绿、蓝三个小灯，按比例混合出各种颜色。
+
+第一课见过的网页颜色 `#FF8800` 就是 R = 255、G = 136、B = 0，一种橙色。高端屏幕的 HDR 每种颜色用 10 位，共 `2^30`，约 10.7 亿种颜色。
+
+<svg viewBox="0 0 620 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="40" y="30" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="66" y="30" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="92" y="30" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="118" y="30" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="144" y="30" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="170" y="30" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="196" y="30" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="222" y="30" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="40" y="56" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="66" y="56" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="92" y="56" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="118" y="56" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="144" y="56" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="170" y="56" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="196" y="56" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="222" y="56" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="40" y="82" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="66" y="82" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="92" y="82" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="118" y="82" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="144" y="82" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="170" y="82" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="196" y="82" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="222" y="82" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="40" y="108" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="66" y="108" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="92" y="108" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="118" y="108" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="144" y="108" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="170" y="108" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="196" y="108" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="222" y="108" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="40" y="134" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="66" y="134" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="92" y="134" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="118" y="134" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="144" y="134" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="170" y="134" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="196" y="134" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="222" y="134" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="40" y="160" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="66" y="160" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="92" y="160" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="118" y="160" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="144" y="160" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="170" y="160" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="196" y="160" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="222" y="160" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="40" y="186" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="66" y="186" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="92" y="186" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="118" y="186" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="144" y="186" width="26" height="26" fill="#d0453a" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="170" y="186" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="196" y="186" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="222" y="186" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="40" y="212" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="66" y="212" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="92" y="212" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="118" y="212" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="144" y="212" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="170" y="212" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="196" y="212" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="222" y="212" width="26" height="26" fill="#ffffff" stroke="#9aa5a0" stroke-width="1"/>
+<rect x="196" y="56" width="26" height="26" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<text x="144" y="258" text-anchor="middle" fill="#1d2a25">8 × 8 = 64 个像素</text>
+<line x1="222" y1="56" x2="300" y2="50" stroke="#1d2a25" stroke-dasharray="4,3"/>
+<line x1="222" y1="82" x2="300" y2="170" stroke="#1d2a25" stroke-dasharray="4,3"/>
+<rect x="196" y="56" width="26" height="26" fill="#ff8800" stroke="#1d2a25" stroke-width="3"/>
+<rect x="300" y="50" width="120" height="120" fill="#1d2a25"/>
+<rect x="300" y="50" width="40" height="120" fill="#ff2a1a"/>
+<rect x="340" y="50" width="40" height="120" fill="#2fd04f" fill-opacity="0.53"/>
+<text x="400" y="114" text-anchor="middle" fill="#ffffff" font-size="13">灭</text>
+<rect x="300" y="50" width="120" height="120" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="360" y="194" text-anchor="middle" fill="#1d2a25">放大一个像素：</text>
+<text x="360" y="214" text-anchor="middle" fill="#1d2a25">红、绿、蓝三个小灯</text>
+<text x="440" y="70" fill="#d0453a">R = 255</text>
+<text x="440" y="96" fill="#2f8f5b">G = 136</text>
+<text x="440" y="122" fill="#3a7bd5">B = 0</text>
+<text x="440" y="152" fill="#1d2a25">混合得到</text>
+<rect x="510" y="136" width="60" height="26" fill="#ff8800" stroke="#1d2a25"/>
+<text x="540" y="186" text-anchor="middle" fill="#1d2a25">#FF8800</text>
+<text x="420" y="268" text-anchor="middle" fill="#1d2a25">每种颜色 8 位，每个像素共 24 位 = 3 字节</text>
+</svg>
+
+不压缩的图像大小 = `宽 × 高 × 每像素位数 ÷ 8` 字节。一帧 4K 画面（3840 × 2160，24 位）就是 `3840 × 2160 × 3 = 24883200` 字节，约 23.7 MiB；每秒 60 帧，每秒就要约 1.4 GiB。不压缩是存不下、也传不动的。
+
+## 把声音切成一个个数
+
+声音是空气压力的振动，麦克风把它变成一条连续起伏的电压曲线。数字化分两步：
+
+1. **采样**：每隔固定的时间量一次电压。每秒量多少次叫**采样率**，单位赫兹（Hz）。
+2. **量化**：把量到的值四舍五入到有限的等级，再用二进制存下来。用多少位叫**位深**，16 位就有 `2^16 = 65536` 个等级。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="80" y1="250.0" x2="600" y2="250.0" stroke="#d8dcd9" stroke-width="1"/>
+<text x="72" y="255.0" text-anchor="end" fill="#1d2a25" font-size="13">000</text>
+<line x1="80" y1="221.4" x2="600" y2="221.4" stroke="#d8dcd9" stroke-width="1"/>
+<text x="72" y="226.4" text-anchor="end" fill="#1d2a25" font-size="13">001</text>
+<line x1="80" y1="192.9" x2="600" y2="192.9" stroke="#d8dcd9" stroke-width="1"/>
+<text x="72" y="197.9" text-anchor="end" fill="#1d2a25" font-size="13">010</text>
+<line x1="80" y1="164.3" x2="600" y2="164.3" stroke="#d8dcd9" stroke-width="1"/>
+<text x="72" y="169.3" text-anchor="end" fill="#1d2a25" font-size="13">011</text>
+<line x1="80" y1="135.7" x2="600" y2="135.7" stroke="#d8dcd9" stroke-width="1"/>
+<text x="72" y="140.7" text-anchor="end" fill="#1d2a25" font-size="13">100</text>
+<line x1="80" y1="107.1" x2="600" y2="107.1" stroke="#d8dcd9" stroke-width="1"/>
+<text x="72" y="112.1" text-anchor="end" fill="#1d2a25" font-size="13">101</text>
+<line x1="80" y1="78.6" x2="600" y2="78.6" stroke="#d8dcd9" stroke-width="1"/>
+<text x="72" y="83.6" text-anchor="end" fill="#1d2a25" font-size="13">110</text>
+<line x1="80" y1="50.0" x2="600" y2="50.0" stroke="#d8dcd9" stroke-width="1"/>
+<text x="72" y="55.0" text-anchor="end" fill="#1d2a25" font-size="13">111</text>
+<line x1="80" y1="40" x2="80" y2="262" stroke="#1d2a25" stroke-width="1.5"/>
+<polyline points="80,150.0 84,142.8 88,135.6 92,128.4 96,121.4 100,114.5 104,107.9 108,101.4 112,95.2 116,89.3 120,83.7 124,78.4 128,73.6 132,69.1 136,65.1 140,61.5 144,58.3 148,55.7 152,53.5 156,51.9 160,50.7 164,50.1 168,50.0 172,50.5 176,51.4 180,52.9 184,54.9 188,57.4 192,60.4 196,63.8 200,67.7 204,72.0 208,76.8 212,81.9 216,87.4 220,93.2 224,99.3 228,105.7 232,112.3 236,119.1 240,126.1 244,133.2 248,140.3 252,147.6 256,154.8 260,162.1 264,169.2 268,176.3 272,183.2 276,189.9 280,196.5 284,202.8 288,208.8 292,214.5 296,219.9 300,224.9 304,229.5 308,233.6 312,237.4 316,240.7 320,243.5 324,245.8 328,247.6 332,249.0 336,249.7 340,250.0 344,249.7 348,249.0 352,247.6 356,245.8 360,243.5 364,240.7 368,237.4 372,233.6 376,229.5 380,224.9 384,219.9 388,214.5 392,208.8 396,202.8 400,196.5 404,189.9 408,183.2 412,176.3 416,169.2 420,162.1 424,154.8 428,147.6 432,140.3 436,133.2 440,126.1 444,119.1 448,112.3 452,105.7 456,99.3 460,93.2 464,87.4 468,81.9 472,76.8 476,72.0 480,67.7 484,63.8 488,60.4 492,57.4 496,54.9 500,52.9 504,51.4 508,50.5 512,50.0 516,50.1 520,50.7 524,51.9 528,53.5 532,55.7 536,58.3 540,61.5 544,65.1 548,69.1 552,73.6 556,78.4 560,83.7 564,89.3 568,95.2 572,101.4 576,107.9 580,114.5 584,121.4 588,128.4 592,135.6 596,142.8 600,150.0" fill="none" stroke="#3a7bd5" stroke-width="2"/>
+<polyline points="80,135.7 110,135.7 110,107.1 140,107.1 140,50.0 170,50.0 170,50.0 200,50.0 200,78.6 230,78.6 230,107.1 260,107.1 260,164.3 290,164.3 290,221.4 320,221.4 320,250.0 350,250.0 350,250.0 380,250.0 380,221.4 410,221.4 410,192.9 440,192.9 440,135.7 470,135.7 470,78.6 500,78.6 500,50.0 530,50.0 530,50.0 560,50.0 560,78.6 590,78.6 590,135.7" fill="none" stroke="#d08a1d" stroke-width="2.5"/>
+<circle cx="80" cy="150.0" r="3.5" fill="#1d2a25"/>
+<circle cx="110" cy="98.3" r="3.5" fill="#1d2a25"/>
+<circle cx="140" cy="61.5" r="3.5" fill="#1d2a25"/>
+<circle cx="170" cy="50.2" r="3.5" fill="#1d2a25"/>
+<circle cx="200" cy="67.7" r="3.5" fill="#1d2a25"/>
+<circle cx="230" cy="109.0" r="3.5" fill="#1d2a25"/>
+<circle cx="260" cy="162.1" r="3.5" fill="#1d2a25"/>
+<circle cx="290" cy="211.7" r="3.5" fill="#1d2a25"/>
+<circle cx="320" cy="243.5" r="3.5" fill="#1d2a25"/>
+<circle cx="350" cy="248.4" r="3.5" fill="#1d2a25"/>
+<circle cx="380" cy="224.9" r="3.5" fill="#1d2a25"/>
+<circle cx="410" cy="179.8" r="3.5" fill="#1d2a25"/>
+<circle cx="440" cy="126.1" r="3.5" fill="#1d2a25"/>
+<circle cx="470" cy="79.3" r="3.5" fill="#1d2a25"/>
+<circle cx="500" cy="52.9" r="3.5" fill="#1d2a25"/>
+<circle cx="530" cy="54.5" r="3.5" fill="#1d2a25"/>
+<circle cx="560" cy="83.7" r="3.5" fill="#1d2a25"/>
+<circle cx="590" cy="132.0" r="3.5" fill="#1d2a25"/>
+<path d="M110,272 L110,280 L140,280 L140,272" fill="none" stroke="#1d2a25"/>
+<text x="148" y="285" fill="#1d2a25">采样间隔 = 1 ÷ 采样率</text>
+<text x="80" y="24" fill="#3a7bd5">蓝：原来连续的声音</text>
+<text x="250" y="24" fill="#1d2a25">黑点：采样</text>
+<text x="360" y="24" fill="#d08a1d">橙：量化后（3 位，只有 8 级）</text>
+</svg>
+
+**采样率要多高？**有一条定理：采样率必须**大于**声音最高频率的 2 倍，才能把原来的波形完整还原。人耳能听到约 20 Hz 到 20000 Hz，所以 CD 选了 44100 Hz，略高于 `2 × 20000`。电话只需要听清说话，用 8000 Hz 就够了，能还原 4000 Hz 以下的声音，所以电话里的声音发闷。
+
+**位深要多少？**位数越多，四舍五入造成的误差（听起来像沙沙的底噪）越小。每多 1 位，等级翻倍，噪声大约降低 6 分贝；16 位约有 96 分贝的动态范围，足够听音乐了。
+
+**码率** = 采样率 × 位深 × 声道数，单位是“位每秒”（bps）。CD 是 `44100 × 16 × 2 = 1411200` bps，约 1411 kbps。
+
+## 压缩：去掉多余的，或去掉听不出、看不出的
+
+**无损压缩**：利用重复和规律，解压后一位不差。
+
+- 行程编码：一行像素“白白白白白黑黑白”记作“5 白 2 黑 1 白”；
+- 常见的字符给短编码、少见的给长编码，就像莫尔斯电码里最常用的 E 只是一个点。
+
+ZIP、PNG、FLAC 都是无损的，一般能压到原来的一半左右，具体看内容有多少规律。
+
+**有损压缩**：利用人的感官弱点，丢掉察觉不到的信息，解压后和原来不完全一样，但压得多得多。
+
+- JPEG：人眼对亮度敏感、对颜色细节不敏感，就把颜色存得粗一些，再舍弃细微的纹理，常能压到十分之一；
+- MP3、AAC：响声旁边的弱声音会被“盖住”，就不存它；128 kbps 的 MP3 约是 CD 的十一分之一；
+- 视频：相邻两帧大部分相同，只存“哪里变了、往哪里移动了”。
+
+## 常见错误
+
+- 把小图放大并不会多出细节，只是把像素复制得更大或猜着补出来。
+- JPEG 每编辑保存一次就有损一次，反复保存会越来越糊；需要反复修改的图应存 PNG 之类的无损格式。
+- 码率单位是位每秒，算文件大小时别忘了除以 8。
+- 采样率并非越高越好：超过最高频率 2 倍以上后，再提高对人耳几乎没有帮助。
+
+### 自测
+
+1. 一张 800 × 600 的 8 位灰度图，不压缩占多少字节？
+2. 电话语音（8000 Hz、8 位、单声道）每秒多少字节？
+3. 要录下最高 10000 Hz 的声音，采样率至少要多高？
+
+答案：1. `800 × 600 × 1 = 480000` 字节，约 469 KiB。2. 8000 字节，即 64 kbps。3. 要大于 20000 Hz。""",
     },
 }
