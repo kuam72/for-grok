@@ -868,7 +868,7 @@ def test_recipes_are_precise_and_follow_the_cook():
     from fanyi import menus, recipes
     from fanyi.foodtable import FOOD
 
-    assert recipes.problems() == []
+    assert recipes.problems() == [] and recipes.BROKEN == []                # every part of the collection reads
     sets = [recipes.group(r) for r in recipes.RECIPES.values()]
     assert sets.count("减脂") >= 85 and sets.count("日常") >= 300
     assert len({r["cuisine"] for r in recipes.RECIPES.values()}) >= 30 and all(r["cuisine"] in recipes.CUISINES for r in recipes.RECIPES.values())
@@ -899,7 +899,7 @@ def test_recipes_are_precise_and_follow_the_cook():
     assert recipes.scale(1000, 3, "定") == 1000 and recipes.show(2.5) == "2.5" and recipes.show(12.4) == "12" and recipes.show(238) == "240" and recipes.show(0.1) == "0.5"
     # of deep-frying oil about a tenth is eaten, so a fried dish does not come out at thousands of kilocalories
     fried = [r for r in recipes.RECIPES.values() if any(len(i) > 3 and i[3] == "定" and i[0] == "烹调油" and i[1] >= 300 for i in r["items"])]
-    assert fried and all(recipes.nutrition(r)["kcal"] < 900 for r in fried)
+    assert fried and all(recipes.nutrition(r)["kcal"] < 1100 for r in fried)        # a katsudon is honestly about 1000; counted in full the oil would give thousands
     # a main dish is offered a staple and a vegetable from its own part of the world
     full = recipes.full("中国·川菜/宫保鸡丁")
     assert {x["kind"] for x in full["pairs"]} >= {"主食", "蔬菜"} and all(x["id"] in recipes.RECIPES for x in full["pairs"]) and recipes.full("nothing") is None

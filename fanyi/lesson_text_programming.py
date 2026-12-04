@@ -3395,5 +3395,669 @@ print(dijkstra("S"))
 
 答案：1. 6：S → A → C = 2 + 4 = 6，比 S → A → B → C = 2 + 1 + 5 = 8 短。2. 未确定的顶点中当前距离最小的那个。3. 它假设当前最近的顶点不可能再经别的路变得更近，负权边会打破这个假设。
 """,
+        "动态规划": """## 别把算过的再算一遍
+
+问你 1 + 1 + 1 + 1 + 1 等于几，你数一数说 5；再在后面加一个“+ 1”，你会立刻说 6，而不是从头再数。因为你**记住了**前面的结果。
+
+递归一课的斐波那契递归之所以慢，就是因为同一个子问题被反复计算。**动态规划**（DP）的思路是：把大问题拆成**有重叠的**小问题，每个小问题只算一次，把结果存起来，以后直接查。它和分治的区别正在于此：分治的子问题互不重叠，动态规划的子问题大量重复。
+
+## 两种写法：记忆化和填表
+
+**记忆化**：保留递归的写法，但用字典记下每个算过的结果：
+
+```python
+memo = {}
+
+def fib(n):
+    if n <= 1:
+        return n
+    if n not in memo:
+        memo[n] = fib(n - 1) + fib(n - 2)
+    return memo[n]
+
+print(fib(80))
+```
+
+每个 fib(k) 只真正计算一次，原来要算到天荒地老的 fib(80) 瞬间得出 23416728348467685。Python 自带的 `functools.lru_cache` 可以自动完成这种记忆。
+
+**填表**：从最小的子问题开始，按顺序算到大问题，结果存在列表（表）里，连递归都不用。下面三个例子都用填表法。
+
+## 状态和转移方程
+
+做动态规划，关键是想清楚两件事：
+
+- **状态**：用什么来描述一个子问题，例如 `f[i]` 表示“走到第 i 级台阶的方法数”。
+- **转移方程**：大一点的状态怎样由小一点的状态算出来。
+
+再加上**初始值**（最小的状态直接给出）和**计算顺序**（保证用到的值已经算好），就是一个完整的动态规划。
+
+## 例一：爬楼梯
+
+下面的例题是每次走 1 级或 2 级。如果每次可以走 1、2 或 3 级，5 级台阶有几种走法？
+
+最后一步可能是从第 i-1、i-2 或 i-3 级上来的，所以 `f[i] = f[i-1] + f[i-2] + f[i-3]`，并约定 `f[0] = 1`（站在地面上，一种方法）。
+
+```python
+def climb(n):
+    f = [0] * (n + 1)
+    f[0] = 1
+    for i in range(1, n + 1):
+        for step in (1, 2, 3):
+            if i - step >= 0:
+                f[i] += f[i - step]
+    return f
+
+print(climb(5))
+```
+
+打印 `[1, 1, 2, 4, 7, 13]`：5 级台阶共 13 种走法。
+
+## 例二：0-1 背包
+
+背包最多装 5 千克。有三件物品：甲重 1 千克价值 6，乙重 2 千克价值 10，丙重 3 千克价值 12。每件要么拿要么不拿，怎样拿总价值最大？
+
+先试试上一阶段的贪心法：按“每千克的价值”从高到低拿，甲 6、乙 5、丙 4，拿了甲和乙共 3 千克，丙放不下，总价值 16。但拿乙和丙正好 5 千克，价值 22。贪心又失败了。
+
+**状态**：`dp[i][c]` 表示只考虑前 i 件物品、容量为 c 时能得到的最大价值。
+
+**转移**：第 i 件物品（重 w、价值 v）要么不拿，价值是 `dp[i-1][c]`；要么拿（前提 w ≤ c），价值是 `dp[i-1][c-w] + v`。两者取大。
+
+| 前 i 件 / 容量 c | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| 0 件 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 甲 (1, 6) | 0 | 6 | 6 | 6 | 6 | 6 |
+| 乙 (2, 10) | 0 | 6 | 10 | 16 | 16 | 16 |
+| 丙 (3, 12) | 0 | 6 | 10 | 16 | 18 | 22 |
+
+例如右下角：不拿丙是 16；拿丙，剩余容量 2，查上一行得 10，10 + 12 = 22。取 22。
+
+```python
+def knapsack(items, cap):
+    dp = [[0] * (cap + 1) for _ in range(len(items) + 1)]
+    for i, (w, v) in enumerate(items, 1):
+        for c in range(cap + 1):
+            dp[i][c] = dp[i - 1][c]
+            if w <= c:
+                dp[i][c] = max(dp[i][c], dp[i - 1][c - w] + v)
+    return dp[-1][-1]
+
+print(knapsack([(1, 6), (2, 10), (3, 12)], 5))
+```
+
+打印 22。表格有 (物品数 + 1) × (容量 + 1) 格，每格 O(1)，时间是 O(物品数 × 容量)。
+
+## 例三：最长公共子序列
+
+**子序列**是从字符串中删掉一些字符（也可以不删）、剩下的按原顺序排列，不要求连续。比如 BCBA 是 ABCBDAB 的子序列。两个字符串都有的最长子序列，叫**最长公共子序列**（LCS），可用来比较两份文件的差异、比较两段 DNA。
+
+**状态**：`dp[i][j]` 是 X 的前 i 个字符和 Y 的前 j 个字符的 LCS 长度。
+
+**转移**：如果 X 的第 i 个字符等于 Y 的第 j 个字符，`dp[i][j] = dp[i-1][j-1] + 1`；否则 `dp[i][j] = max(dp[i-1][j], dp[i][j-1])`，即扔掉其中一个字符串的最后一个字符，取较好的那个。
+
+<svg viewBox="0 0 600 310" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="22" fill="#1d2a25">dp[i][j]：X 的前 i 个字符与 Y 的前 j 个字符的最长公共子序列长度</text>
+<g stroke="#1d2a25" stroke-width="1"><rect x="90" y="56" width="40" height="28" fill="#ffffff"/><rect x="130" y="56" width="40" height="28" fill="#ffffff"/><rect x="170" y="56" width="40" height="28" fill="#ffffff"/><rect x="210" y="56" width="40" height="28" fill="#ffffff"/><rect x="250" y="56" width="40" height="28" fill="#ffffff"/><rect x="290" y="56" width="40" height="28" fill="#ffffff"/><rect x="330" y="56" width="40" height="28" fill="#ffffff"/><rect x="90" y="84" width="40" height="28" fill="#ffffff"/><rect x="130" y="84" width="40" height="28" fill="#ffffff"/><rect x="170" y="84" width="40" height="28" fill="#ffffff"/><rect x="210" y="84" width="40" height="28" fill="#ffffff"/><rect x="250" y="84" width="40" height="28" fill="#ffffff"/><rect x="290" y="84" width="40" height="28" fill="#ffffff"/><rect x="330" y="84" width="40" height="28" fill="#ffffff"/><rect x="90" y="112" width="40" height="28" fill="#ffffff"/><rect x="130" y="112" width="40" height="28" fill="#cfe8d8"/><rect x="170" y="112" width="40" height="28" fill="#f6e3c4"/><rect x="210" y="112" width="40" height="28" fill="#ffffff"/><rect x="250" y="112" width="40" height="28" fill="#ffffff"/><rect x="290" y="112" width="40" height="28" fill="#ffffff"/><rect x="330" y="112" width="40" height="28" fill="#ffffff"/><rect x="90" y="140" width="40" height="28" fill="#ffffff"/><rect x="130" y="140" width="40" height="28" fill="#ffffff"/><rect x="170" y="140" width="40" height="28" fill="#ffffff"/><rect x="210" y="140" width="40" height="28" fill="#cfe8d8"/><rect x="250" y="140" width="40" height="28" fill="#f6e3c4"/><rect x="290" y="140" width="40" height="28" fill="#ffffff"/><rect x="330" y="140" width="40" height="28" fill="#ffffff"/><rect x="90" y="168" width="40" height="28" fill="#ffffff"/><rect x="130" y="168" width="40" height="28" fill="#ffffff"/><rect x="170" y="168" width="40" height="28" fill="#ffffff"/><rect x="210" y="168" width="40" height="28" fill="#ffffff"/><rect x="250" y="168" width="40" height="28" fill="#ffffff"/><rect x="290" y="168" width="40" height="28" fill="#cfe8d8"/><rect x="330" y="168" width="40" height="28" fill="#ffffff"/><rect x="90" y="196" width="40" height="28" fill="#ffffff"/><rect x="130" y="196" width="40" height="28" fill="#ffffff"/><rect x="170" y="196" width="40" height="28" fill="#ffffff"/><rect x="210" y="196" width="40" height="28" fill="#ffffff"/><rect x="250" y="196" width="40" height="28" fill="#ffffff"/><rect x="290" y="196" width="40" height="28" fill="#f6e3c4"/><rect x="330" y="196" width="40" height="28" fill="#ffffff"/><rect x="90" y="224" width="40" height="28" fill="#ffffff"/><rect x="130" y="224" width="40" height="28" fill="#ffffff"/><rect x="170" y="224" width="40" height="28" fill="#ffffff"/><rect x="210" y="224" width="40" height="28" fill="#ffffff"/><rect x="250" y="224" width="40" height="28" fill="#ffffff"/><rect x="290" y="224" width="40" height="28" fill="#ffffff"/><rect x="330" y="224" width="40" height="28" fill="#cfe8d8"/><rect x="90" y="252" width="40" height="28" fill="#ffffff"/><rect x="130" y="252" width="40" height="28" fill="#ffffff"/><rect x="170" y="252" width="40" height="28" fill="#ffffff"/><rect x="210" y="252" width="40" height="28" fill="#ffffff"/><rect x="250" y="252" width="40" height="28" fill="#ffffff"/><rect x="290" y="252" width="40" height="28" fill="#ffffff"/><rect x="330" y="252" width="40" height="28" fill="#f6e3c4"/></g>
+<g text-anchor="middle" fill="#1d2a25"><text x="110" y="75">0</text><text x="150" y="75">0</text><text x="190" y="75">0</text><text x="230" y="75">0</text><text x="270" y="75">0</text><text x="310" y="75">0</text><text x="350" y="75">0</text><text x="110" y="103">0</text><text x="150" y="103">0</text><text x="190" y="103">0</text><text x="230" y="103">0</text><text x="270" y="103">1</text><text x="310" y="103">1</text><text x="350" y="103">1</text><text x="110" y="131">0</text><text x="150" y="131">1</text><text x="190" y="131">1</text><text x="230" y="131">1</text><text x="270" y="131">1</text><text x="310" y="131">2</text><text x="350" y="131">2</text><text x="110" y="159">0</text><text x="150" y="159">1</text><text x="190" y="159">1</text><text x="230" y="159">2</text><text x="270" y="159">2</text><text x="310" y="159">2</text><text x="350" y="159">2</text><text x="110" y="187">0</text><text x="150" y="187">1</text><text x="190" y="187">1</text><text x="230" y="187">2</text><text x="270" y="187">2</text><text x="310" y="187">3</text><text x="350" y="187">3</text><text x="110" y="215">0</text><text x="150" y="215">1</text><text x="190" y="215">2</text><text x="230" y="215">2</text><text x="270" y="215">2</text><text x="310" y="215">3</text><text x="350" y="215">3</text><text x="110" y="243">0</text><text x="150" y="243">1</text><text x="190" y="243">2</text><text x="230" y="243">2</text><text x="270" y="243">3</text><text x="310" y="243">3</text><text x="350" y="243">4</text><text x="110" y="271">0</text><text x="150" y="271">1</text><text x="190" y="271">2</text><text x="230" y="271">2</text><text x="270" y="271">3</text><text x="310" y="271">4</text><text x="350" y="271">4</text></g>
+<g text-anchor="middle" fill="#3a7bd5" font-size="15"><text x="150" y="48">B</text><text x="190" y="48">D</text><text x="230" y="48">C</text><text x="270" y="48">A</text><text x="310" y="48">B</text><text x="350" y="48">A</text><text x="74" y="103">A</text><text x="74" y="131">B</text><text x="74" y="159">C</text><text x="74" y="187">B</text><text x="74" y="215">D</text><text x="74" y="243">A</text><text x="74" y="271">B</text></g>
+<text x="60" y="48" fill="#3a7bd5">X/Y</text>
+<text x="390" y="80" fill="#2f8f5b">绿色格：两字母相同，</text>
+<text x="390" y="104" fill="#2f8f5b">来自左上角 + 1</text>
+<text x="390" y="128" fill="#d08a1d">橙色格：沿较大的</text>
+<text x="390" y="152" fill="#d08a1d">一边往回走</text>
+<text x="390" y="176" fill="#1d2a25">从右下角倒推，</text>
+<text x="390" y="200" fill="#1d2a25">读出绿色格的字母：</text>
+<text x="390" y="224" fill="#2f8f5b">B C B A，长度 4</text>
+</svg>
+
+```python
+def lcs(x, y):
+    dp = [[0] * (len(y) + 1) for _ in range(len(x) + 1)]
+    for i in range(1, len(x) + 1):
+        for j in range(1, len(y) + 1):
+            if x[i - 1] == y[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+    return dp[-1][-1]
+
+print(lcs("ABCBDAB", "BDCABA"), lcs("动态规划", "规划动态"))
+```
+
+打印 `4 2`。时间 O(m × n)。
+
+## 常见错误
+
+- 状态定义不清，说不出 `dp[i]` 到底代表什么。先用一句话写下定义，再写转移方程。
+- 忘了初始值，或计算顺序不对，用到了还没算的格子。
+- 下标差一：表格比字符串多一行一列（第 0 行、第 0 列代表空串），访问字符时要用 `i - 1`。
+
+### 自测
+
+1. 每次走 1 或 2 级，6 级台阶有几种走法？
+2. 背包例子中，容量改为 4，最大价值是多少？
+3. "ABC" 和 "AC" 的最长公共子序列长度是几？
+
+答案：1. 13（1、2、3、5、8、13）。2. 18，拿甲和丙（表中 dp[3][4]）。3. 2，即 "AC"。
+""",
+        "回溯": """## 走迷宫的笨办法，也是最可靠的办法
+
+走迷宫时，到了岔路口就选一条走；走进死胡同，就**退回**最近的岔路口，换一条没走过的路。只要坚持这样做，迟早能找到出口，或者确定没有出口。这就是**回溯**：一步步做选择，走不通就撤销最后一个选择，换别的试。
+
+回溯适合“要从很多种组合里找出所有（或一个）符合要求的”问题：排列、组合、填数独、排座位……
+
+## 回溯的套路
+
+```text
+def 回溯(已做的选择):
+    if 选择已经完整:
+        记录答案
+        return
+    for 每个可选项:
+        if 这个选项不行:
+            continue          # 剪枝
+        做出选择
+        回溯(已做的选择)
+        撤销选择              # 恢复原样，再试下一个
+```
+
+“做选择—递归—撤销”是核心。撤销这一步保证试完一个分支后，状态回到和试之前一模一样，下一个选项才能在干净的状态上尝试。
+
+## 例一：全排列
+
+1、2、3 有多少种排法？用回溯列出来：
+
+```python
+def permutations(nums):
+    result = []
+    path = []
+    used = [False] * len(nums)
+
+    def backtrack():
+        if len(path) == len(nums):
+            result.append(path[:])
+            return
+        for i in range(len(nums)):
+            if used[i]:
+                continue
+            used[i] = True
+            path.append(nums[i])
+            backtrack()
+            path.pop()
+            used[i] = False
+
+    backtrack()
+    return result
+
+print(permutations([1, 2, 3]))
+```
+
+`path` 是当前已经排好的部分，`used` 记录哪些数已经用过。`result.append(path[:])` 要存一份**拷贝**：path 之后还会被修改。函数里面还可以再定义函数，内层的 backtrack 能直接使用外层的变量。打印 6 种：`[[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]`。
+
+<svg viewBox="0 0 600 290" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="b26" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="300" y1="40" x2="100" y2="110"/><line x1="300" y1="40" x2="300" y2="110"/><line x1="300" y1="40" x2="500" y2="110"/><line x1="100" y1="110" x2="50" y2="180"/><line x1="100" y1="110" x2="150" y2="180"/><line x1="300" y1="110" x2="250" y2="180"/><line x1="300" y1="110" x2="350" y2="180"/><line x1="500" y1="110" x2="450" y2="180"/><line x1="500" y1="110" x2="550" y2="180"/><line x1="50" y1="180" x2="50" y2="240"/><line x1="150" y1="180" x2="150" y2="240"/><line x1="250" y1="180" x2="250" y2="240"/><line x1="350" y1="180" x2="350" y2="240"/><line x1="450" y1="180" x2="450" y2="240"/><line x1="550" y1="180" x2="550" y2="240"/></g>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"><rect x="275" y="28" width="50" height="24" rx="12"/><rect x="75" y="98" width="50" height="24" rx="12"/><rect x="275" y="98" width="50" height="24" rx="12"/><rect x="475" y="98" width="50" height="24" rx="12"/><rect x="25" y="168" width="50" height="24" rx="12"/><rect x="125" y="168" width="50" height="24" rx="12"/><rect x="225" y="168" width="50" height="24" rx="12"/><rect x="325" y="168" width="50" height="24" rx="12"/><rect x="425" y="168" width="50" height="24" rx="12"/><rect x="525" y="168" width="50" height="24" rx="12"/></g>
+<g fill="#e9f5ee" stroke="#2f8f5b" stroke-width="2"><rect x="20" y="228" width="60" height="26" rx="5"/><rect x="120" y="228" width="60" height="26" rx="5"/><rect x="220" y="228" width="60" height="26" rx="5"/><rect x="320" y="228" width="60" height="26" rx="5"/><rect x="420" y="228" width="60" height="26" rx="5"/><rect x="520" y="228" width="60" height="26" rx="5"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="300" y="45">[ ]</text><text x="100" y="115">1</text><text x="300" y="115">2</text><text x="500" y="115">3</text><text x="50" y="185">1 2</text><text x="150" y="185">1 3</text><text x="250" y="185">2 1</text><text x="350" y="185">2 3</text><text x="450" y="185">3 1</text><text x="550" y="185">3 2</text><text x="50" y="246">1 2 3</text><text x="150" y="246">1 3 2</text><text x="250" y="246">2 1 3</text><text x="350" y="246">2 3 1</text><text x="450" y="246">3 1 2</text><text x="550" y="246">3 2 1</text></g>
+<path d="M80,236 Q100,215 92,124" fill="none" stroke="#d0453a" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#b26)"/>
+<text x="20" y="282" fill="#d0453a">虚线：得到 1 2 3 后撤销 3、撤销 2，回到“1”，改选 3，得到 1 3 2</text>
+<text x="340" y="45" fill="#1d2a25">每一层选一个还没用过的数</text>
+</svg>
+
+整个搜索过程是一棵树：每一层做一次选择，叶子就是完整的答案。回溯就是**深度优先**地走遍这棵树。n 个数有 n! 种排列，10 个数就有 3628800 种，所以回溯通常只用于规模不大的问题。
+
+## 例二：八皇后
+
+在 8×8 的国际象棋棋盘上放 8 个皇后，使它们互不攻击：任意两个不在同一行、同一列、同一条斜线上。下面的例题用 4×4 的棋盘手工走了一遍，这里用程序解 8×8：
+
+```python
+def queens(n):
+    solutions = []
+    cols = []
+
+    def safe(row, col):
+        for r, c in enumerate(cols):
+            if c == col or abs(c - col) == row - r:
+                return False
+        return True
+
+    def place(row):
+        if row == n:
+            solutions.append(cols[:])
+            return
+        for col in range(n):
+            if safe(row, col):
+                cols.append(col)
+                place(row + 1)
+                cols.pop()
+
+    place(0)
+    return solutions
+
+s = queens(8)
+print(len(s), s[0])
+```
+
+每一行放一个皇后，所以“同一行”的冲突自动避免了；`cols[r]` 记录第 r 行的皇后在第几列。两个皇后在同一条斜线上，当且仅当它们的行差等于列差的绝对值。打印 `92 [0, 4, 7, 5, 2, 6, 1, 3]`：共 92 种放法，第一种是各行依次放在第 0、4、7、5、2、6、1、3 列。
+
+## 剪枝：减少无用的尝试
+
+如果不加判断，把 8 个皇后在每行的 8 个位置随便放完再检查，要检查 8^8 = 16777216 种摆法。上面的程序每放一个就用 `safe` 检查，一旦冲突**立即放弃这一整枝**，不再往下放。统计一下，place 只被调用了 2057 次。
+
+这种“提前发现走不通，就剪掉整个分支”的做法叫**剪枝**。剪得越早，省得越多：
+
+- **可行性剪枝**：当前选择已经违反规则（如皇后冲突、数独同一行有重复的数）。
+- **最优性剪枝**：求最优解时，如果当前这条路无论怎么走都不可能比已找到的最好答案更好，就不必走下去。
+
+回溯的效率几乎全靠剪枝。好的剪枝能把指数级的搜索压缩到可以接受的程度。
+
+## 常见错误
+
+- 忘了撤销选择（`path.pop()`、`used[i] = False`），后面的尝试都在“脏”状态上进行，结果错乱。
+- 记录答案时直接 `result.append(path)` 而不是拷贝，最后所有答案都变成同一个（空）列表。
+- 检查放得太晚：等全部放完才检查，失去了剪枝的意义。
+
+### 自测
+
+1. 1、2、3、4 共有多少种排列？
+2. 回溯中“撤销选择”这一步起什么作用？
+3. 第 0 行的皇后在第 2 列，第 3 行第 5 列的位置能放吗？
+
+答案：1. 4! = 24 种。2. 把状态恢复到做选择之前，让下一个选项在同样的状态下尝试。3. 不能：行差 3，列差 |5 - 2| = 3，在同一条斜线上。
+""",
+        "字符串算法": """## 在文章里找一个词
+
+按 Ctrl+F 在一篇文章里找一个词，搜索引擎在几十亿个网页里找关键词，生物学家在长达几十亿个碱基的 DNA 里找一段特定的序列……这些都是**字符串匹配**：在长文本 T（长度 n）中找模式 P（长度 m）出现的位置。
+
+## 朴素匹配为什么慢
+
+最直接的方法：把 P 对齐到 T 的每一个位置，从头逐个字符比较，全部相同就找到；有一个不同，就把 P 右移一位，**从头再比**。
+
+```python
+def naive_search(text, pattern):
+    n, m = len(text), len(pattern)
+    found, compares = [], 0
+    for s in range(n - m + 1):
+        k = 0
+        while k < m:
+            compares += 1
+            if text[s + k] != pattern[k]:
+                break
+            k += 1
+        if k == m:
+            found.append(s)
+    return found, compares
+
+print(naive_search("ABABABABC", "ABABC"))
+```
+
+打印 `([4], 17)`：在位置 4 找到，共比较 17 次。问题在于：每次失配后，文本里已经比对过的字符又被重新比了一遍。最坏情况下（比如在一长串 A 里找 AAAB）要比较约 n × m 次，是 O(n × m)。
+
+## KMP 算法的思路
+
+KMP 算法（以三位发明者的姓氏首字母命名）的关键观察是：**失配时，已经匹配上的那一段我们是知道的**，可以利用它直接跳到下一个可能成功的位置，文本里的指针永不后退。
+
+<svg viewBox="0 0 600 290" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g fill="#1d2a25" font-size="14"><text x="20" y="49">文本 T</text><text x="20" y="99">第一次</text><text x="20" y="159">朴素</text><text x="20" y="219">KMP</text></g>
+<g fill="#ffffff" stroke="#1d2a25"><rect x="110" y="30" width="36" height="28"/><rect x="146" y="30" width="36" height="28"/><rect x="182" y="30" width="36" height="28"/><rect x="218" y="30" width="36" height="28"/><rect x="254" y="30" width="36" height="28"/><rect x="290" y="30" width="36" height="28"/><rect x="326" y="30" width="36" height="28"/><rect x="362" y="30" width="36" height="28"/><rect x="398" y="30" width="36" height="28"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="128" y="49">A</text><text x="164" y="49">B</text><text x="200" y="49">A</text><text x="236" y="49">B</text><text x="272" y="49">A</text><text x="308" y="49">B</text><text x="344" y="49">A</text><text x="380" y="49">B</text><text x="416" y="49">C</text></g>
+<g stroke="#1d2a25"><rect x="110" y="80" width="36" height="28" fill="#cfe8d8"/><rect x="146" y="80" width="36" height="28" fill="#cfe8d8"/><rect x="182" y="80" width="36" height="28" fill="#cfe8d8"/><rect x="218" y="80" width="36" height="28" fill="#cfe8d8"/><rect x="254" y="80" width="36" height="28" fill="#f5cfcb"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="128" y="99">A</text><text x="164" y="99">B</text><text x="200" y="99">A</text><text x="236" y="99">B</text><text x="272" y="99">C</text></g>
+<text x="300" y="99" fill="#d0453a">C ≠ A，失配；已知前 4 个 ABAB 对上了</text>
+<g stroke="#1d2a25" fill="#ffffff"><rect x="146" y="140" width="36" height="28"/><rect x="182" y="140" width="36" height="28"/><rect x="218" y="140" width="36" height="28"/><rect x="254" y="140" width="36" height="28"/><rect x="290" y="140" width="36" height="28"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="164" y="159">A</text><text x="200" y="159">B</text><text x="236" y="159">A</text><text x="272" y="159">B</text><text x="308" y="159">C</text></g>
+<text x="340" y="159" fill="#1d2a25">右移 1 位，从头再比</text>
+<g stroke="#1d2a25"><rect x="182" y="200" width="36" height="28" fill="#e8e8e8"/><rect x="218" y="200" width="36" height="28" fill="#e8e8e8"/><rect x="254" y="200" width="36" height="28" fill="#ffffff" stroke-width="2.5"/><rect x="290" y="200" width="36" height="28" fill="#ffffff"/><rect x="326" y="200" width="36" height="28" fill="#ffffff"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="200" y="219">A</text><text x="236" y="219">B</text><text x="272" y="219">A</text><text x="308" y="219">B</text><text x="344" y="219">C</text></g>
+<text x="376" y="219" fill="#2f8f5b">右移 2 位，开头的 AB</text>
+<text x="376" y="239" fill="#2f8f5b">已知对上，不用再比</text>
+<text x="20" y="276" fill="#1d2a25">ABAB 的结尾 AB 正好等于它的开头 AB（部分匹配表中 ABAB 对应 2）</text>
+</svg>
+
+上图中，模式 ABABC 的前 4 个字符 ABAB 已和文本对上，第 5 个失配。ABAB 的**结尾两个字符 AB 恰好等于它的开头两个字符 AB**，所以把模式右移 2 位，让开头的 AB 对准刚才结尾的 AB，接着从模式的第 3 个字符比起，文本指针不动。
+
+为此，KMP 事先为模式算出一张**部分匹配表**：对模式的每个前缀，记下“既是它的开头、又是它的结尾的最长子串”的长度（不算整个前缀本身）。ABABC 的表是 `[0, 0, 1, 2, 0]`。这张表只与模式有关，算一次 O(m)；匹配时文本只扫一遍，O(n)。总共 **O(n + m)**。
+
+```python
+def build_table(p):
+    table = [0] * len(p)
+    k = 0
+    for i in range(1, len(p)):
+        while k > 0 and p[i] != p[k]:
+            k = table[k - 1]
+        if p[i] == p[k]:
+            k += 1
+        table[i] = k
+    return table
+
+def kmp_search(text, p):
+    table, k, found = build_table(p), 0, []
+    for i, ch in enumerate(text):
+        while k > 0 and ch != p[k]:
+            k = table[k - 1]
+        if ch == p[k]:
+            k += 1
+        if k == len(p):
+            found.append(i - len(p) + 1)
+            k = table[k - 1]
+    return found
+
+print(build_table("ABABC"), kmp_search("ABABABABC", "ABABC"))
+```
+
+k 表示“模式已经匹配了几个字符”。失配时 k 按表回退，而不是归零。打印 `[0, 0, 1, 2, 0] [4]`。KMP 的代码短小但很精巧，不必一下子全部吃透，先记住“利用已匹配的部分、文本不回头”这个思想。
+
+## 字典树
+
+输入法、搜索框的**自动补全**：你打出“ca”，它立刻列出 car、cat、cart。如果把所有词放在列表里逐个检查开头，词库很大时就慢了。**字典树**（Trie，前缀树）把有共同前缀的词合并存放：从根出发，每条边代表一个字符，从根到某个节点的路径就是一个前缀。
+
+```python
+def build_trie(words):
+    root = {}
+    for w in words:
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {})
+        node["$"] = True
+    return root
+
+def starts_with(root, prefix):
+    node = root
+    for ch in prefix:
+        if ch not in node:
+            return []
+        node = node[ch]
+    result = []
+    def collect(n, path):
+        if "$" in n:
+            result.append(prefix + path)
+        for ch, child in n.items():
+            if ch != "$":
+                collect(child, path + ch)
+    collect(node, "")
+    return result
+
+trie = build_trie(["car", "cat", "cart", "dog", "do"])
+print(starts_with(trie, "ca"), starts_with(trie, "do"), starts_with(trie, "x"))
+```
+
+每个节点是一个字典，键是下一个字符；`"$"` 标记“这里是一个完整的词”。查找一个前缀只需走前缀长度那么多步，**与词库大小无关**。打印 `['car', 'cart', 'cat'] ['do', 'dog'] []`。
+
+## 正则表达式的基本用法
+
+很多时候要找的不是一个固定的词，而是一种“模式”：所有数字、所有日期、所有邮箱地址。**正则表达式**就是描述这种模式的小语言，Python 用 `re` 模块：
+
+- `\\d` 一个数字，`\\w` 一个字母、数字或下划线，`\\s` 一个空白字符，`.` 任意一个字符；
+- `[abc]` 其中任意一个，`[0-9]` 一个数字，`[^0-9]` 不是数字的字符；
+- `*` 前面的出现 0 次或更多，`+` 1 次或更多，`?` 0 或 1 次，`{4}` 正好 4 次；
+- `^` 开头，`$` 结尾，`( )` 分组，把匹配到的部分单独取出来。
+
+```python
+import re
+
+print(re.findall(r"\\d+", "苹果 3 斤 12 元，香蕉 25 元"))
+print(re.findall(r"(\\d{4})-(\\d{2})-(\\d{2})", "开学 2025-09-01，放假 2026-01-20"))
+print(re.sub(r"\\s+", " ", "多余   的    空格"))
+print(bool(re.fullmatch(r"[A-Za-z_]\\w*", "user_1")), bool(re.fullmatch(r"[A-Za-z_]\\w*", "1user")))
+```
+
+字符串前加 `r` 表示原样字符串，反斜杠不做特殊处理，写正则时总是加上。依次打印：`['3', '12', '25']`；`[('2025', '09', '01'), ('2026', '01', '20')]`；“多余 的 空格”；`True False`（合法的变量名不能以数字开头）。`findall` 找出所有匹配，`sub` 替换，`fullmatch` 检查整个字符串是否符合模式，`search` 找第一个匹配。
+
+## 常见错误
+
+- 正则不加 `r`，反斜杠被 Python 先处理掉了。
+- `.` 匹配任意字符，想匹配真正的点号要写 `\\.`。
+- `+`、`*` 默认尽量多匹配（贪婪），`<.+>` 会从第一个 `<` 一直匹配到最后一个 `>`；要尽量少匹配写 `<.+?>`。
+- 用正则解析复杂的嵌套结构（如完整的 HTML），往往越写越乱，应改用专门的解析库。
+
+### 自测
+
+1. 模式 AAAA 的部分匹配表是什么？
+2. 字典树中查找前缀“ca”需要走几步？
+3. 写一个正则，匹配 11 位、以 1 开头的数字串。
+
+答案：1. `[0, 1, 2, 3]`。2. 2 步，与词库大小无关。3. `^1\\d{10}$`，或用 `re.fullmatch(r"1\\d{10}", s)`。
+""",
+        "并查集": """## 谁和谁是一伙的
+
+一个班里，“小明和小红是朋友”“小红和小刚是朋友”……朋友的朋友也算一个圈子。老师不断收到这样的消息，还要随时回答：“小明和小丽在同一个圈子吗？”
+
+这类问题有两个操作：
+
+- **合并**（union）：把两个元素所在的组合并成一组；
+- **查询**（find）：找出一个元素属于哪一组，从而判断两个元素是否同组。
+
+**并查集**（Union-Find）是专门做这两件事的结构，两种操作几乎都是常数时间。
+
+## 每组选一个代表
+
+办法是：每组选一个**代表**（根），组里每个元素都记着自己的“上级”，顺着上级一路往上走，最终到达代表。代表的上级是它自己。用一个列表 `parent` 就能存下所有的上级关系，整个结构是一片“树林”，每棵树是一组。
+
+- **find(x)**：从 x 出发顺着 parent 往上走，直到 `parent[r] == r`，r 就是代表。
+- **union(a, b)**：分别找到 a 和 b 的代表，如果不同，就让其中一个代表的上级指向另一个。
+- 两个元素同组，当且仅当它们的代表相同。
+
+## 路径压缩
+
+如果合并时运气不好，树可能长成一条长链，find 要走很多步。**路径压缩**：在 find 的过程中，把一路经过的每个元素都直接挂到代表下面。下次再查它们，一步就到。
+
+<svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="u29" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="150" y="24" text-anchor="middle" fill="#1d2a25">find(1) 之前：要走 3 步</text>
+<text x="450" y="24" text-anchor="middle" fill="#1d2a25">find(1) 之后：路上的都直接挂到 4</text>
+<line x1="300" y1="36" x2="300" y2="240" stroke="#1d2a25" stroke-dasharray="4,4"/>
+<g stroke="#1d2a25" stroke-width="2" marker-end="url(#u29)"><line x1="150" y1="212" x2="150" y2="172"/><line x1="150" y1="148" x2="150" y2="108"/><line x1="150" y1="84" x2="150" y2="68"/><line x1="230" y1="148" x2="166" y2="62"/></g>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="2"><circle cx="150" cy="224" r="14"/><circle cx="150" cy="160" r="14"/><circle cx="150" cy="96" r="14"/><circle cx="230" cy="160" r="14"/></g>
+<circle cx="150" cy="54" r="15" fill="#f6e3c4" stroke="#d08a1d" stroke-width="2.5"/>
+<g fill="#1d2a25" text-anchor="middle"><text x="150" y="229">1</text><text x="150" y="165">2</text><text x="150" y="101">3</text><text x="150" y="59">4</text><text x="230" y="165">5</text></g>
+<text x="174" y="58" fill="#d08a1d">代表</text>
+<g stroke="#2f8f5b" stroke-width="2" marker-end="url(#u29)"><line x1="370" y1="148" x2="440" y2="66"/><line x1="430" y1="148" x2="446" y2="70"/><line x1="490" y1="148" x2="456" y2="70"/><line x1="550" y1="148" x2="462" y2="64"/></g>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="2"><circle cx="370" cy="160" r="14"/><circle cx="430" cy="160" r="14"/><circle cx="490" cy="160" r="14"/><circle cx="550" cy="160" r="14"/></g>
+<circle cx="450" cy="54" r="15" fill="#f6e3c4" stroke="#d08a1d" stroke-width="2.5"/>
+<g fill="#1d2a25" text-anchor="middle"><text x="370" y="165">1</text><text x="430" y="165">2</text><text x="490" y="165">3</text><text x="550" y="165">5</text><text x="450" y="59">4</text></g>
+<text x="450" y="212" text-anchor="middle" fill="#2f8f5b">以后查 1、2、3 都只要 1 步</text>
+</svg>
+
+```python
+class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.groups = n
+
+    def find(self, x):
+        root = x
+        while self.parent[root] != root:
+            root = self.parent[root]
+        while self.parent[x] != root:
+            self.parent[x], x = root, self.parent[x]
+        return root
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return False
+        self.parent[ra] = rb
+        self.groups -= 1
+        return True
+
+uf = UnionFind(6)
+uf.parent = [1, 2, 3, 3, 4, 5]
+print(uf.find(0), uf.parent)
+```
+
+find 分两遍：第一遍找到代表；第二遍沿原路把每个元素的 parent 直接改成代表。这里手工设置了一条链 0 → 1 → 2 → 3，find(0) 返回 3，之后 parent 变成 `[3, 3, 3, 3, 4, 5]`。
+
+再加上一个小技巧——合并时让**小树挂到大树下面**（按大小合并），两个技巧一起用，每次操作的平均代价小到几乎是常数，就算有上亿个元素也是如此。
+
+## 用于判断图的连通
+
+给出一张图的所有边，问它分成几块、某两点是否连通。对每条边做一次 union，最后数一数还剩几组：
+
+```python
+class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.groups = n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return False
+        self.parent[ra] = rb
+        self.groups -= 1
+        return True
+
+uf = UnionFind(7)
+for a, b in [(0, 1), (1, 2), (3, 4), (5, 6), (6, 5)]:
+    uf.union(a, b)
+print(uf.groups, uf.find(0) == uf.find(2), uf.find(2) == uf.find(3))
+```
+
+这个 find 用了路径压缩的一种简化写法：每走一步，顺手把当前元素挂到“爷爷”下面，同样能让树越来越矮。7 个点、经过合并后剩 3 组：{0, 1, 2}、{3, 4}、{5, 6}。打印 `3 True False`。
+
+和上一课的 BFS 相比，并查集的好处是可以**边加边边回答**：边一条条到来时，不必每次重新遍历整张图。
+
+## 用于求最小生成树
+
+几个村庄要修路，使任意两个村庄都能互通，总造价最低。这就是**最小生成树**：在带权连通图中选出一些边，把所有顶点连起来、不形成环，且边权总和最小。
+
+**克鲁斯卡尔（Kruskal）算法**：把所有边按权从小到大排序，依次考虑；如果这条边的两端还不连通，就选它（union）；如果已经连通，选它会形成环，跳过。判断“是否已经连通”正是并查集的拿手好戏。
+
+```python
+class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return False
+        self.parent[ra] = rb
+        return True
+
+names = "ABCDE"
+edges = [(4, "A", "B"), (1, "A", "C"), (2, "B", "C"), (5, "B", "D"),
+         (8, "C", "D"), (10, "C", "E"), (2, "D", "E")]
+uf = UnionFind(5)
+total, chosen = 0, []
+for w, a, b in sorted(edges):
+    if uf.union(names.index(a), names.index(b)):
+        chosen.append(a + b)
+        total += w
+print(chosen, total)
+```
+
+依次考虑：A-C(1) 选；B-C(2) 选；D-E(2) 选；A-B(4) 两端已连通，跳过；B-D(5) 选，此时 5 个顶点已经全部连通。打印 `['AC', 'BC', 'DE', 'BD'] 10`。n 个顶点的生成树正好有 n - 1 条边。
+
+## 常见错误
+
+- 合并时写成 `parent[a] = b`，改的是元素本身而不是它的代表，原来那一组的其他元素没有跟过来。
+- 判断同组时比较 `parent[a] == parent[b]`，而不是比较 `find(a) == find(b)`。
+- 忘了路径压缩，在极端数据下退化成长链，变慢。
+
+### 自测
+
+1. parent = [0, 0, 1, 3]，find(2) 返回什么？元素 3 和 2 在同一组吗？
+2. 对 5 个元素依次执行 union(0, 1)、union(2, 3)、union(1, 3)，还剩几组？
+3. 克鲁斯卡尔算法遇到一条两端已经连通的边，为什么要跳过？
+
+答案：1. 返回 0（2 → 1 → 0）；3 的代表是 3，不同组。2. 2 组：{0, 1, 2, 3} 和 {4}。3. 选了它就会形成环，而去掉环上的一条边仍然连通，只会增加总权重。
+""",
+        "计算复杂性与 NP": """## 解题难，验算容易
+
+给你一道数独，可能要琢磨半小时；可如果别人递给你一份填好的答案，你一两分钟就能检查完每行、每列、每宫有没有重复。“找到答案”和“检查答案”的难度，可以天差地别。
+
+这个朴素的观察，引出了计算机科学最著名的未解之谜。
+
+## 能很快解决和能很快验证
+
+先说清楚“很快”：运行时间是输入规模 n 的**多项式**，比如 O(n)、O(n^2)、O(n^3)，叫**多项式时间**。O(2^n)、O(n!) 这种指数级的不算，n 稍大就算不完。
+
+例子：**子集和问题**。给一组整数和一个目标值，能否从中挑出几个数，使它们的和正好等于目标？
+
+```python
+from itertools import combinations
+
+def verify(nums, chosen, target):
+    return all(x in nums for x in chosen) and sum(chosen) == target
+
+def solve(nums, target):
+    for r in range(len(nums) + 1):
+        for c in combinations(nums, r):
+            if sum(c) == target:
+                return c
+    return None
+
+nums = [3, 34, 4, 12, 5, 2]
+print(verify(nums, (4, 5), 9), solve(nums, 9), solve(nums, 30))
+```
+
+`combinations(nums, r)` 列出从 nums 中取 r 个的所有组合。验证一个给出的答案，加一加、比一比，O(n) 就够了；但求解时，n 个数共有 2^n 种挑法，最坏要一一尝试。打印 `True (4, 5) None`：和为 9 可以（4 + 5），和为 30 不行。
+
+n 每加 1，尝试次数就翻一倍：n = 20 约 100 万种，瞬间完成；n = 40 约 1.1 万亿种；n = 60 约 1.15×10^18 种，每秒检查 10 亿种也要 36 年多。
+
+## P、NP 与 NP 完全
+
+这里讨论的都是回答“是”或“否”的**判定问题**（如“能否凑出 9”）。
+
+- **P 类**：能在多项式时间内**求解**的问题。例如排序、查找、两点间的最短路径、判断图是否连通——本课程前面学的大多属于此类。
+- **NP 类**：给出一个答案，能在多项式时间内**验证**它对不对的问题。子集和、数独、旅行商（“是否存在总长不超过 L 的环游路线”）都属于 NP。P 中的问题当然也在 NP 中：能直接解出来，自然也能验证。
+- **NP 完全**（NPC）：NP 中“最难”的一批问题。任何一个 NP 问题都能在多项式时间内**转化**成它。所以只要有一个 NP 完全问题找到了多项式时间的算法，所有 NP 问题就都能快速求解了。子集和、旅行商的判定版、图着色、布尔可满足性（SAT）、推广到 n×n 的数独，都是 NP 完全问题。人们已经发现了几千个。
+- **NP 难**：至少和 NP 完全问题一样难，但本身不一定在 NP 中，比如“求出最短的旅行商路线”这种求最优值的版本。
+
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<ellipse cx="480" cy="150" rx="150" ry="85" fill="#d0453a" fill-opacity="0.12" stroke="#d0453a" stroke-width="2" stroke-dasharray="6,4"/>
+<ellipse cx="220" cy="150" rx="210" ry="105" fill="#3a7bd5" fill-opacity="0.1" stroke="#3a7bd5" stroke-width="2"/>
+<ellipse cx="135" cy="150" rx="95" ry="68" fill="#2f8f5b" fill-opacity="0.18" stroke="#2f8f5b" stroke-width="2"/>
+<text x="135" y="128" text-anchor="middle" font-size="16" fill="#2f8f5b">P</text>
+<text x="135" y="154" text-anchor="middle" fill="#1d2a25">排序、最短路径</text>
+<text x="135" y="176" text-anchor="middle" fill="#1d2a25">连通性</text>
+<text x="381" y="112" text-anchor="middle" fill="#1d2a25">NP 完全</text>
+<g text-anchor="middle" font-size="13" fill="#1d2a25"><text x="381" y="140">子集和</text><text x="381" y="160">SAT</text><text x="381" y="180">旅行商判定</text></g>
+<text x="220" y="34" text-anchor="middle" font-size="16" fill="#3a7bd5">NP：答案能快速验证</text>
+<text x="540" y="104" text-anchor="middle" fill="#d0453a">NP 难</text>
+<text x="545" y="150" text-anchor="middle" fill="#1d2a25">旅行商</text>
+<text x="545" y="170" text-anchor="middle" fill="#1d2a25">（求最优）</text>
+<text x="320" y="272" text-anchor="middle" fill="#1d2a25">人们普遍相信 P ≠ NP 时的样子；NP 完全 = 既在 NP 中、又是 NP 难</text>
+</svg>
+
+**P 是否等于 NP？** 也就是：凡是能快速验证的问题，是否都能快速求解？绝大多数研究者相信不相等，但五十多年来没有人能证明，它是数学界悬赏 100 万美元的七大难题之一。目前的实际情况是：对任何一个 NP 完全问题，都没有找到多项式时间的算法。现代密码学的安全性，也建立在“某些问题很难求解”的假设之上。
+
+## 遇到 NP 难问题时的实际办法
+
+排班、排课、物流配送路线、芯片布线……现实中 NP 难问题随处可见。认出一个问题是 NP 难的，意义在于：**别再浪费时间去找又快又一定最优的算法**，转而采用实际可行的办法：
+
+1. **规模小就精确求解**：几十个元素以内，用回溯加剪枝，或专门的求解器（SAT 求解器、整数规划求解器），往往能在可接受的时间内算出最优解。
+2. **近似算法**：放弃“最优”，保证结果与最优相差不超过一定比例。比如某些旅行商问题有算法能保证路线不超过最优的 1.5 倍。
+3. **启发式方法**：贪心、局部搜索（不断微调，变好就保留）、模拟退火、遗传算法等，不保证最优，但通常很快就能得到相当好的解。
+4. **利用特殊结构**：实际数据常常比最坏情况友好。比如背包问题中如果容量不大，动态规划 O(物品数 × 容量) 就很快。
+5. **换个问题**：放宽条件或缩小范围，也许就变成了 P 类问题。
+
+## 常见错误
+
+- 以为 NP 是“非多项式”（Non-Polynomial）的意思，其实是“非确定性多项式”（Nondeterministic Polynomial），即答案能在多项式时间内验证。
+- 以为 NP 完全的问题“不可能解出”：小规模或特殊情况完全可以，只是没有对所有情况都快速的通用算法。
+- 看到指数级的暴力解法，就断定问题是 NP 难的：也许有聪明的多项式算法，比如最短路径。
+
+### 自测
+
+1. 判断一个列表是否已经排好序，属于 P 吗？
+2. 有人宣称为某个 NP 完全问题找到了多项式时间算法，如果属实，意味着什么？
+3. 公司要为 500 个送货点规划路线，你会怎么做？
+
+答案：1. 属于，扫一遍 O(n) 即可。2. 意味着 P = NP，所有 NP 问题都能快速求解。3. 不求绝对最优，用启发式方法（如先贪心构造路线，再局部调整）或成熟的求解器，在合理时间内得到足够好的路线。
+""",
     },
 }

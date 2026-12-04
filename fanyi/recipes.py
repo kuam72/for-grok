@@ -19,8 +19,13 @@ from .foodtable import FOOD, OILS, SALT
 
 # The parts of the collection, in the order the page lists their cuisines.
 NAMES = ["diet_cn", "diet_veg", "diet_world", "cn_home", "cn_west", "cn_chuanyu2", "cn_midwest2", "cn_south", "cn_yue2", "cn_east2", "cn_north", "cn_north2", "cn_special", "cn_sweet",
-         "cat_home", "cat_regional", "jp_kr", "jp_kr2", "asia_south", "sea2", "europe", "west_south"]
-PARTS = [importlib.import_module(f"{__package__}.recipes_{n}") for n in NAMES]
+         "cat_home", "cat_regional", "cat_jpkr", "cat_west", "jp_kr", "jp_kr2", "asia_south", "sea2", "europe", "west_south"]
+PARTS, BROKEN = [], []
+for _n in NAMES:                        # a part that cannot be read is left out, not the whole collection; a test requires none
+    try:
+        PARTS.append(importlib.import_module(f"{__package__}.recipes_{_n}"))
+    except (SyntaxError, ImportError, ValueError):
+        BROKEN.append(_n)
 for _part in PARTS:                     # a part may bring foods the table does not have yet
     for _name, _v in getattr(_part, "FOODS", {}).items():
         FOOD.setdefault(_name, tuple(float(x) for x in _v))
