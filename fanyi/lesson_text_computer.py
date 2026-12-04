@@ -1861,7 +1861,7 @@ S = 0 时第二项为 0，第一项等于 D0；S = 1 时反过来。只需一个
 
 芯片内部，存储单元排成一个大方阵。地址的一部分送进**译码器**，点亮其中一行；另一部分送进**选择器**，从这一行里挑出要的那几列。这两样都是第九课的老朋友。
 
-<svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<svg viewBox="0 0 620 312" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <defs><marker id="c13k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
 <text x="330" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">地址</text>
 <text x="430" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">数据（1 字节）</text>
@@ -1899,7 +1899,7 @@ S = 0 时第二项为 0，第一项等于 D0；S = 1 时反过来。只需一个
 <text x="500" y="166" font-weight="bold" fill="#2f8f5b">0x4F</text>
 <text x="60" y="190" font-size="13" fill="#1d2a25">3 根地址线</text>
 <text x="60" y="210" font-size="13" fill="#1d2a25">→ 2^3 = 8 个地址</text>
-<text x="310" y="294" text-anchor="middle" fill="#1d2a25">报上地址，译码器选中那一行，数据从数据线送出</text>
+<text x="310" y="304" text-anchor="middle" fill="#1d2a25">报上地址，译码器选中那一行，数据从数据线送出</text>
 </svg>
 
 地址的位数也限制了能用多大的内存：32 位地址最多 `2^32` 字节，即 4 GiB，这就是老式 32 位电脑装了 8 GB 内存也只能用 4 GB 左右的原因。
@@ -1918,26 +1918,27 @@ S = 0 时第二项为 0，第一项等于 D0；S = 1 时反过来。只需一个
 
 <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <text x="150" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">DRAM：1 个晶体管 + 1 个电容</text>
-<polyline points="60,60 240,60" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
-<text x="60" y="50" font-size="13" fill="#3a7bd5">字线（选中这一行）</text>
-<polyline points="90,60 90,200" fill="none" stroke="#d08a1d" stroke-width="2.5"/>
-<text x="96" y="214" font-size="13" fill="#d08a1d">位线（读写数据）</text>
-<polyline points="90,110 130,110" fill="none" stroke="#1d2a25" stroke-width="2"/>
-<line x1="130" y1="96" x2="130" y2="124" stroke="#1d2a25" stroke-width="3"/>
-<line x1="138" y1="96" x2="138" y2="124" stroke="#1d2a25" stroke-width="3"/>
-<polyline points="138,100 175,100" fill="none" stroke="#1d2a25" stroke-width="2"/>
-<polyline points="138,120 175,120" fill="none" stroke="#1d2a25" stroke-width="2"/>
-<polyline points="175,100 175,60" fill="none" stroke="#3a7bd5" stroke-width="2"/>
-<polyline points="175,120 175,150" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="50,60 260,60" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
+<text x="50" y="50" font-size="13" fill="#3a7bd5">字线（选中这一行）</text>
+<polyline points="230,40 230,206" fill="none" stroke="#d08a1d" stroke-width="2.5"/>
+<text x="230" y="224" text-anchor="middle" font-size="13" fill="#d08a1d">位线（读写数据）</text>
+<polyline points="120,60 120,110 142,110" fill="none" stroke="#3a7bd5" stroke-width="2"/>
+<circle cx="120" cy="60" r="3.5" fill="#3a7bd5"/>
+<line x1="142" y1="96" x2="142" y2="124" stroke="#1d2a25" stroke-width="3"/>
+<line x1="150" y1="94" x2="150" y2="126" stroke="#1d2a25" stroke-width="3"/>
+<polyline points="150,100 230,100" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="230" cy="100" r="3.5" fill="#d08a1d"/>
+<polyline points="150,120 175,120 175,150" fill="none" stroke="#1d2a25" stroke-width="2"/>
 <polyline points="155,150 195,150" fill="none" stroke="#1d2a25" stroke-width="3"/>
 <polyline points="155,160 195,160" fill="none" stroke="#1d2a25" stroke-width="3"/>
 <polyline points="175,160 175,185" fill="none" stroke="#1d2a25" stroke-width="2"/>
 <polyline points="160,185 190,185" fill="none" stroke="#1d2a25" stroke-width="2"/>
 <polyline points="165,191 185,191" fill="none" stroke="#1d2a25" stroke-width="2"/>
 <polyline points="170,197 180,197" fill="none" stroke="#1d2a25" stroke-width="2"/>
-<text x="204" y="160" font-size="13" fill="#1d2a25">电容：</text>
-<text x="204" y="180" font-size="13" fill="#1d2a25">有电 = 1</text>
-<text x="204" y="198" font-size="13" fill="#1d2a25">没电 = 0</text>
+<text x="60" y="160" font-size="13" fill="#1d2a25">电容：</text>
+<text x="60" y="180" font-size="13" fill="#1d2a25">有电 = 1</text>
+<text x="60" y="198" font-size="13" fill="#1d2a25">没电 = 0</text>
+<text x="100" y="132" font-size="13" fill="#3a7bd5">门</text>
 <text x="490" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">闪存：浮栅晶体管</text>
 <rect x="360" y="160" width="260" height="60" fill="#eeeeee" stroke="#1d2a25" stroke-width="1.5"/>
 <text x="490" y="212" text-anchor="middle" font-size="13" fill="#1d2a25">硅</text>
@@ -2009,5 +2010,437 @@ S = 0 时第二项为 0，第一项等于 D0；S = 1 时反过来。只需一个
 3. 闪存为什么断电后还能保存数据？
 
 答案：1. `2^20 × 2` 字节 = 2 MiB。2. 存数据的电容会漏电，必须定期读出再写回。3. 电子被关在四周绝缘的浮栅里，没有电也跑不出来。""",
+        "指令集": """## 处理器听得懂的词汇
+
+一位厨师只会几个固定的动作：切、炒、煮、加调料。再复杂的菜，菜谱也都是由这几个动作一步步组成的。处理器也一样，它只会几十种简单的操作，叫**指令**。所有指令的清单，加上寄存器有几个、指令怎样编码成二进制，合起来叫**指令集**。
+
+指令集是软件和硬件之间的约定：只要两块芯片实现了同一个指令集，同一个程序就能在两块芯片上运行，不管芯片内部是怎么造的。电脑上最常见的是 x86，手机上是 ARM。本课以 **RISC-V** 为例：它是开放、免费的指令集，结构清楚，很适合学习，也已用在许多真实的芯片里。
+
+## 寄存器
+
+RISC-V 有 **32 个通用寄存器**，叫 x0 到 x31，在 32 位版本（RV32）里每个 32 位。其中：
+
+- **x0 永远是 0**，往里写什么都会被丢掉。这看似浪费，其实很好用：比如 `add x5, x6, x0` 就是把 x6 抄到 x5。
+- 其余寄存器按约定有别名：x1 叫 ra（存返回地址），x2 叫 sp（栈指针），a0 到 a7 传参数，t0 到 t6 放临时值，s0 到 s11 放要长期保留的值。
+
+另外还有一个**程序计数器 PC**，存着当前指令的地址。
+
+RISC-V 规定：**运算只在寄存器之间进行**，内存里的数要先用专门的指令搬进寄存器，算完再搬回去。这种设计叫“载入-存储”结构。
+
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c14k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker><marker id="c14b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a7bd5"/></marker><marker id="c14o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1d"/></marker></defs>
+<rect x="230" y="30" width="150" height="190" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="305" y="54" text-anchor="middle" font-weight="bold" fill="#1d2a25">32 个寄存器</text>
+<rect x="245" y="70" width="120" height="24" fill="#ffffff" stroke="#1d2a25"/>
+<text x="255" y="87" font-size="13" fill="#1d2a25">x0</text>
+<text x="355" y="87" text-anchor="end" font-size="13" fill="#1d2a25">0</text>
+<rect x="245" y="98" width="120" height="24" fill="#ffffff" stroke="#1d2a25"/>
+<text x="255" y="115" font-size="13" fill="#1d2a25">x1</text>
+<text x="355" y="115" text-anchor="end" font-size="13" fill="#1d2a25">…</text>
+<rect x="245" y="126" width="120" height="24" fill="#ffffff" stroke="#1d2a25"/>
+<text x="255" y="143" font-size="13" fill="#1d2a25">x2</text>
+<text x="355" y="143" text-anchor="end" font-size="13" fill="#1d2a25">…</text>
+<rect x="245" y="154" width="120" height="24" fill="#ffffff" stroke="#1d2a25"/>
+<text x="255" y="171" font-size="13" fill="#1d2a25">…</text>
+<text x="355" y="171" text-anchor="end" font-size="13" fill="#1d2a25"></text>
+<rect x="245" y="182" width="120" height="24" fill="#ffffff" stroke="#1d2a25"/>
+<text x="255" y="199" font-size="13" fill="#1d2a25">x31</text>
+<text x="355" y="199" text-anchor="end" font-size="13" fill="#1d2a25">…</text>
+<rect x="40" y="80" width="120" height="90" rx="6" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="100" y="120" text-anchor="middle" font-weight="bold" fill="#1d2a25">运算器</text>
+<text x="100" y="142" text-anchor="middle" font-size="13" fill="#1d2a25">add、sub…</text>
+<line x1="228" y1="105" x2="162" y2="105" stroke="#1d2a25" stroke-width="2" marker-end="url(#c14k)"/>
+<line x1="162" y1="145" x2="228" y2="145" stroke="#1d2a25" stroke-width="2" marker-end="url(#c14k)"/>
+<text x="195" y="98" text-anchor="middle" font-size="13" fill="#1d2a25">取数</text>
+<text x="195" y="166" text-anchor="middle" font-size="13" fill="#1d2a25">写回</text>
+<rect x="470" y="30" width="140" height="190" rx="6" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<text x="540" y="54" text-anchor="middle" font-weight="bold" fill="#1d2a25">内存</text>
+<text x="540" y="120" text-anchor="middle" font-size="13" fill="#1d2a25">许多字节</text>
+<text x="540" y="142" text-anchor="middle" font-size="13" fill="#1d2a25">按地址存放</text>
+<line x1="468" y1="95" x2="382" y2="95" stroke="#3a7bd5" stroke-width="2.5" marker-end="url(#c14b)"/>
+<text x="425" y="86" text-anchor="middle" font-size="13" fill="#3a7bd5">lw 读入</text>
+<line x1="382" y1="160" x2="468" y2="160" stroke="#d08a1d" stroke-width="2.5" marker-end="url(#c14o)"/>
+<text x="425" y="182" text-anchor="middle" font-size="13" fill="#d08a1d">sw 存出</text>
+<text x="320" y="250" text-anchor="middle" fill="#1d2a25">运算只在寄存器之间做；内存只能用 lw、sw 搬进搬出</text>
+</svg>
+
+## 四类指令
+
+**1. 算术和逻辑**
+
+- `add rd, rs1, rs2`：rd = rs1 + rs2；同类的还有 sub（减）、and、or、xor、sll（左移）。
+- `addi rd, rs1, 立即数`：rd = rs1 + 一个直接写在指令里的常数。例如 `addi x5, x5, -1` 让 x5 减 1。没有 subi，加一个负数就行。
+
+目的寄存器 rd 写在**最前面**：`add x3, x1, x2` 的意思是 x3 = x1 + x2。
+
+**2. 访存**
+
+- `lw rd, 偏移(rs1)`：从地址 rs1 + 偏移处读 4 个字节（一个“字”）到 rd。
+- `sw rs2, 偏移(rs1)`：把 rs2 的值写到地址 rs1 + 偏移处。
+
+例如 x10 存着一个整数数组的起始地址，每个整数 4 字节，那么 `lw x6, 8(x10)` 读的就是第 2 号元素（从 0 数起）。
+
+**3. 条件分支**
+
+- `beq rs1, rs2, 标签`：两数相等就跳到标签处，否则接着往下走；还有 bne（不等）、blt（小于）、bge（大于等于）。
+
+**4. 无条件跳转**
+
+- `jal rd, 标签`：把下一条指令的地址 PC + 4 存进 rd，然后跳到标签。调用函数靠它。
+- `jalr rd, 偏移(rs1)`：跳到寄存器里存的地址，函数返回靠它。
+
+## 一条指令怎样编码成 32 位
+
+RISC-V 的基本指令**一律 32 位**，正好 4 个字节，所以每执行完一条，PC 就加 4。32 位被切成几个固定的字段：
+
+- **操作码**（最低 7 位）：说明这是哪一类指令、用哪种格式；
+- **rd、rs1、rs2**：各 5 位，因为 `2^5 = 32`，正好能指明 32 个寄存器之一；
+- **funct3、funct7**：在同一类里进一步区分，比如加和减。
+
+寄存器之间运算的指令用“R 型”格式。把 `add x3, x1, x2` 编码：
+
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="32" y="70" width="126" height="40" fill="#eeeeee" stroke="#1d2a25" stroke-width="2"/>
+<text x="95" y="96" text-anchor="middle" font-size="14" fill="#1d2a25">0000000</text>
+<text x="95" y="60" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">funct7</text>
+<text x="95" y="132" text-anchor="middle" font-size="13" fill="#3a7bd5">加法</text>
+<text x="34" y="42" font-size="13" fill="#5a6660">31</text>
+<rect x="158" y="70" width="90" height="40" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="203" y="96" text-anchor="middle" font-size="14" fill="#1d2a25">00010</text>
+<text x="203" y="60" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">rs2</text>
+<text x="203" y="132" text-anchor="middle" font-size="13" fill="#3a7bd5">x2</text>
+<text x="160" y="42" font-size="13" fill="#5a6660">24</text>
+<rect x="248" y="70" width="90" height="40" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="293" y="96" text-anchor="middle" font-size="14" fill="#1d2a25">00001</text>
+<text x="293" y="60" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">rs1</text>
+<text x="293" y="132" text-anchor="middle" font-size="13" fill="#3a7bd5">x1</text>
+<text x="250" y="42" font-size="13" fill="#5a6660">19</text>
+<rect x="338" y="70" width="54" height="40" fill="#eeeeee" stroke="#1d2a25" stroke-width="2"/>
+<text x="365" y="96" text-anchor="middle" font-size="14" fill="#1d2a25">000</text>
+<text x="365" y="60" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">funct3</text>
+<text x="365" y="132" text-anchor="middle" font-size="13" fill="#3a7bd5">加法</text>
+<text x="340" y="42" font-size="13" fill="#5a6660">14</text>
+<rect x="392" y="70" width="90" height="40" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<text x="437" y="96" text-anchor="middle" font-size="14" fill="#1d2a25">00011</text>
+<text x="437" y="60" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">rd</text>
+<text x="437" y="132" text-anchor="middle" font-size="13" fill="#3a7bd5">x3</text>
+<text x="394" y="42" font-size="13" fill="#5a6660">11</text>
+<rect x="482" y="70" width="126" height="40" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="545" y="96" text-anchor="middle" font-size="14" fill="#1d2a25">0110011</text>
+<text x="545" y="60" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">操作码</text>
+<text x="545" y="132" text-anchor="middle" font-size="13" fill="#3a7bd5">R 型运算</text>
+<text x="484" y="42" font-size="13" fill="#5a6660">6</text>
+<text x="608" y="42" text-anchor="end" font-size="13" fill="#5a6660">0</text>
+<text x="320" y="18" text-anchor="middle" fill="#1d2a25">add x3, x1, x2（位号从右往左数，第 31 位到第 0 位）</text>
+<text x="320" y="176" text-anchor="middle" font-size="15" fill="#1d2a25">0000 0000 0010 0000 1000 0001 1011 0011</text>
+<text x="320" y="206" text-anchor="middle" font-size="16" font-weight="bold" fill="#2f8f5b">机器码 = 0x002081B3</text>
+</svg>
+
+把 funct7 换成 0100000，就成了 `sub x3, x1, x2`，机器码 `0x402081B3`。带立即数的指令（I 型）把 rs2 和 funct7 的位置让给一个 12 位的立即数，所以立即数只能在 -2048 到 2047 之间，更大的常数要用两条指令拼出来。下面的例题会编码一条 I 型指令。
+
+各种格式里，rs1、rs2、rd 总在**同样的位置**。硬件还没弄清是哪条指令，就能先按位置把寄存器读出来，译码又快又简单。这是 RISC-V 刻意的设计。
+
+## 常见错误
+
+- 搞反操作数的顺序：多数指令目的寄存器在前，但 sw 的第一个寄存器是要**存出去**的值。
+- 偏移以字节为单位：第 i 个 4 字节整数在 `起始地址 + 4 × i` 处，不是 `起始地址 + i`。
+- 以为往 x0 写入能保存结果。
+
+### 自测
+
+1. `addi x7, x0, 100` 做了什么？
+2. x10 存着整数数组的起始地址，读第 3 号元素到 x5 该写哪条指令？
+3. 寄存器编号字段为什么是 5 位？
+
+答案：1. 把 `0 + 100` 写进 x7，即 x7 = 100。2. `lw x5, 12(x10)`。3. 有 32 个寄存器，`2^5 = 32`。""",
+        "汇编语言": """## 没有 if 的处理器
+
+上一课的指令里，没有 if，没有 for，也没有“函数”。高级语言里这些结构，到了处理器那里都只剩下两样东西：**条件分支**和**跳转**。**汇编语言**就是把机器码一条条写成人能读的文字，一行一条指令，再加上**标签**给地址起名字。汇编器会把标签换算成跳转的距离。
+
+本课用 RISC-V 汇编，`#` 后面是注释。还会用到几条“伪指令”，它们是常用写法的简称，汇编器会替换成真正的指令：
+
+- `li rd, 常数`：把常数放进 rd；
+- `mv rd, rs`：复制，等于 `addi rd, rs, 0`；
+- `j 标签`：无条件跳转，等于 `jal x0, 标签`；
+- `call 函数` 和 `ret`：调用和返回，后面细说。
+
+## 判断：if-else 变成分支
+
+C 语言里求两数中较大的一个：`if (a > b) m = a; else m = b;`。设 a 在 a0，b 在 a1，结果放 a2：
+
+```
+    blt  a0, a1, else_   # 如果 a < b，跳到 else_
+    mv   a2, a0          # m = a
+    j    done            # 跳过 else 部分
+else_:
+    mv   a2, a1          # m = b
+done:
+```
+
+注意两点：分支指令判断的是**相反**的条件，满足它就跳过 if 的部分；if 部分执行完要用 `j` 跳过 else 部分，否则会接着把 else 也执行一遍。
+
+## 循环：往回跳
+
+对一个整数数组求和：`for (i = 0; i < n; i++) s += a[i];`。设数组起始地址在 a0，元素个数 n 在 a1：
+
+```
+    li   t0, 0           # s = 0
+    li   t1, 0           # i = 0
+loop:
+    bge  t1, a1, end     # i >= n 就结束
+    slli t2, t1, 2       # t2 = i * 4（左移 2 位就是乘 4）
+    add  t2, a0, t2      # t2 = a[i] 的地址
+    lw   t3, 0(t2)       # t3 = a[i]
+    add  t0, t0, t3      # s += a[i]
+    addi t1, t1, 1       # i++
+    j    loop            # 回到开头再判断
+end:
+```
+
+循环就是“开头判断，末尾往回跳”。每转一圈执行 7 条指令，n = 100 时共执行 `2 + 7 × 100 + 1 = 703` 条（最后一次 bge 判断成立后跳出）。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c15k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker><marker id="c15o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1d"/></marker></defs>
+<rect x="130" y="20" width="160" height="36" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="210" y="43" text-anchor="middle" fill="#1d2a25">s = 0，i = 0</text>
+<line x1="210" y1="56" x2="210" y2="86" stroke="#1d2a25" stroke-width="2" marker-end="url(#c15k)"/>
+<polygon points="210,90 290,125 210,160 130,125" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="210" y="130" text-anchor="middle" fill="#1d2a25">i >= n ？</text>
+<line x1="290" y1="125" x2="380" y2="125" stroke="#1d2a25" stroke-width="2" marker-end="url(#c15k)"/>
+<text x="330" y="116" text-anchor="middle" fill="#d0453a">是</text>
+<rect x="384" y="107" width="100" height="36" rx="6" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<text x="434" y="130" text-anchor="middle" fill="#1d2a25">end：结束</text>
+<line x1="210" y1="160" x2="210" y2="190" stroke="#1d2a25" stroke-width="2" marker-end="url(#c15k)"/>
+<text x="220" y="180" fill="#2f8f5b">否</text>
+<rect x="110" y="194" width="200" height="36" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="210" y="217" text-anchor="middle" fill="#1d2a25">s += a[i]</text>
+<line x1="210" y1="230" x2="210" y2="250" stroke="#1d2a25" stroke-width="2" marker-end="url(#c15k)"/>
+<rect x="110" y="254" width="200" height="36" rx="6" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="210" y="277" text-anchor="middle" fill="#1d2a25">i++</text>
+<polyline points="110,272 60,272 60,125" fill="none" stroke="#d08a1d" stroke-width="2.5"/>
+<line x1="60" y1="125" x2="128" y2="125" stroke="#d08a1d" stroke-width="2" marker-end="url(#c15o)"/>
+<text x="52" y="200" text-anchor="end" font-size="13" fill="#d08a1d">j loop</text>
+<text x="400" y="30" font-weight="bold" fill="#1d2a25">对应的指令</text>
+<text x="400" y="54" font-size="13" fill="#1d2a25">li t0, 0 / li t1, 0</text>
+<text x="400" y="82" font-size="13" fill="#3a7bd5">loop:</text>
+<text x="400" y="170" font-size="13" fill="#1d2a25">bge t1, a1, end</text>
+<text x="400" y="212" font-size="13" fill="#1d2a25">slli、add、lw、add</text>
+<text x="400" y="272" font-size="13" fill="#1d2a25">addi t1, t1, 1</text>
+<text x="400" y="296" font-size="13" fill="#d08a1d">j loop（往回跳）</text>
+<text x="320" y="322" text-anchor="middle" fill="#1d2a25">循环 = 开头判断 + 末尾往回跳</text>
+</svg>
+
+## 函数调用：寄存器和栈的配合
+
+调用函数要解决三个问题：参数怎么传、做完怎么回来、被调用的函数会不会弄乱调用者正在用的寄存器。RISC-V 有一套大家都遵守的**调用约定**：
+
+- **传参数和返回值**：参数依次放在 a0 到 a7，返回值放在 a0。
+- **调用**：`call f` 实际是 `jal ra, f`，把返回地址（下一条指令的地址）存进 ra，再跳到 f。
+- **返回**：`ret` 实际是 `jalr x0, 0(ra)`，跳回 ra 里的地址。
+- **谁来保存寄存器**：t0 到 t6、a0 到 a7 被调用的函数可以随便改，调用者如果调用后还要用，自己负责先存好；s0 到 s11 和 ra 如果被调用的函数要用，它必须先存起来、返回前恢复原样。
+
+存到哪里？存到**栈**上。栈是内存里的一块区域，寄存器 sp 指向栈顶，栈**向低地址**增长：`addi sp, sp, -16` 占用 16 个字节，`addi sp, sp, 16` 归还。RISC-V 要求 sp 始终是 16 的倍数。
+
+下面的 sumsq 计算 `a*a + b*b`，它两次调用 square：
+
+```
+sumsq:                   # a0 = a，a1 = b
+    addi sp, sp, -16     # 在栈上占 16 字节
+    sw   ra, 12(sp)      # 保存返回地址，call 会改掉 ra
+    sw   s0, 8(sp)       # 下面要用 s0、s1，先保存旧值
+    sw   s1, 4(sp)
+    mv   s0, a1          # 把 b 放进 s0，免得被 square 改掉
+    call square          # a0 = a*a
+    mv   s1, a0          # 记住 a*a
+    mv   a0, s0
+    call square          # a0 = b*b
+    add  a0, a0, s1      # 返回值 = b*b + a*a
+    lw   s1, 4(sp)       # 恢复，顺序和保存时相反
+    lw   s0, 8(sp)
+    lw   ra, 12(sp)
+    addi sp, sp, 16      # 归还栈空间
+    ret
+square:
+    mul  a0, a0, a0      # mul 是乘法指令
+    ret
+```
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c15s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a7bd5"/></marker></defs>
+<text x="110" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">进入 sumsq 时</text>
+<rect x="40" y="40" width="140" height="34" fill="#eeeeee" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="110" y="62" text-anchor="middle" font-size="13" fill="#1d2a25">调用者的数据</text>
+<rect x="40" y="74" width="140" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="110" y="96" text-anchor="middle" font-size="13" fill="#1d2a25">（空闲）</text>
+<rect x="40" y="108" width="140" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="110" y="130" text-anchor="middle" font-size="13" fill="#1d2a25">（空闲）</text>
+<rect x="40" y="142" width="140" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="110" y="164" text-anchor="middle" font-size="13" fill="#1d2a25">（空闲）</text>
+<rect x="40" y="176" width="140" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="110" y="198" text-anchor="middle" font-size="13" fill="#1d2a25">（空闲）</text>
+<line x1="230" y1="57" x2="184" y2="57" stroke="#3a7bd5" stroke-width="2.5" marker-end="url(#c15s)"/>
+<text x="236" y="62" font-weight="bold" fill="#3a7bd5">sp</text>
+<text x="430" y="24" text-anchor="middle" font-weight="bold" fill="#1d2a25">sumsq 保存完以后</text>
+<rect x="360" y="40" width="140" height="34" fill="#eeeeee" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="62" text-anchor="middle" font-size="13" fill="#1d2a25">调用者的数据</text>
+<rect x="360" y="74" width="140" height="34" fill="#fbe9e6" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="96" text-anchor="middle" font-size="13" fill="#1d2a25">ra（返回地址）</text>
+<rect x="360" y="108" width="140" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="130" text-anchor="middle" font-size="13" fill="#1d2a25">旧的 s0</text>
+<rect x="360" y="142" width="140" height="34" fill="#fbf0dd" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="164" text-anchor="middle" font-size="13" fill="#1d2a25">旧的 s1</text>
+<rect x="360" y="176" width="140" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="198" text-anchor="middle" font-size="13" fill="#1d2a25">（对齐留空）</text>
+<line x1="550" y1="193" x2="504" y2="193" stroke="#3a7bd5" stroke-width="2.5" marker-end="url(#c15s)"/>
+<text x="556" y="198" font-weight="bold" fill="#3a7bd5">sp</text>
+<text x="290" y="72" font-size="13" fill="#5a6660">高地址</text>
+<text x="290" y="206" font-size="13" fill="#5a6660">低地址</text>
+<line x1="310" y1="84" x2="310" y2="188" stroke="#5a6660" stroke-width="1.5" marker-end="url(#c15s)"/>
+<text x="320" y="250" text-anchor="middle" font-size="13" fill="#1d2a25">addi sp, sp, -16：栈向低地址长出 16 字节，ra 存在 12(sp)，s0 在 8(sp)，s1 在 4(sp)</text>
+<text x="320" y="276" text-anchor="middle" font-size="13" fill="#1d2a25">返回前按相反顺序恢复，再 addi sp, sp, 16 归还</text>
+</svg>
+
+square 不再调用别的函数，ra 不会被改，也没用 s 寄存器，所以一点栈都不用。sumsq 要调用别人，必须先把自己的 ra 存起来，否则第一次 call 就把“回到 sumsq 的调用者”的地址覆盖了，sumsq 最后的 ret 会跳到错误的地方。
+
+## 常见错误
+
+- 调用别的函数前没保存 ra，返回时跳回了自己里面，程序陷入死循环。
+- 把调用后还要用的值放在 t 寄存器里，被调用的函数一改就丢了。
+- 函数开头减了 sp，返回前忘了加回去，栈就乱了。
+- 访问数组忘了把下标乘以元素大小。
+
+### 自测
+
+1. 把 `if (x == 0) y = 1;` 写成汇编，x 在 a0，y 在 a1。
+2. 为什么 square 不用保存 ra？
+3. 上面的求和循环在 n = 10 时共执行多少条指令？
+
+答案：1. `bne a0, zero, skip`，`li a1, 1`，`skip:`；不等于 0 就跳过赋值。2. 它不调用别的函数，ra 不会被改动。3. `2 + 7 × 10 + 1 = 73` 条。""",
+        "数据通路与控制器": """## 厨师做一道菜的五个动作
+
+一位厨师照着菜谱做菜：先看下一步写的是什么（取指），弄明白要做什么、要用哪些料（译码），动手切、炒（执行），需要时去冰箱拿东西或放东西（访存），最后把做好的放到盘子里（写回）。然后翻到下一步，周而复始。
+
+处理器执行每条指令也是这五步。这一课把前面做好的零件拼起来：数据在**数据通路**里流动，**控制器**决定每个开关怎么拨。
+
+## 数据通路的零件
+
+- **PC**：存着当前指令地址的寄存器；
+- **指令存储器**：按 PC 取出指令；
+- **寄存器堆**：32 个寄存器，能同时读出两个（rs1、rs2），写入一个（rd）；
+- **立即数生成**：从指令里把立即数拼出来，并扩展成 32 位；
+- **运算器**：第九课的 ALU；
+- **数据存储器**：lw、sw 读写的内存；
+- 几个**选择器**和两个计算下一条指令地址的加法器。
+
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c16k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="80" y="22" text-anchor="middle" font-weight="bold" fill="#3a7bd5">① 取指</text>
+<text x="240" y="22" text-anchor="middle" font-weight="bold" fill="#3a7bd5">② 译码</text>
+<text x="375" y="22" text-anchor="middle" font-weight="bold" fill="#3a7bd5">③ 执行</text>
+<text x="485" y="22" text-anchor="middle" font-weight="bold" fill="#3a7bd5">④ 访存</text>
+<text x="590" y="22" text-anchor="middle" font-weight="bold" fill="#3a7bd5">⑤ 写回</text>
+<rect x="20" y="150" width="40" height="50" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="40" y="180" text-anchor="middle" font-size="13" fill="#1d2a25">PC</text>
+<rect x="80" y="120" width="90" height="110" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="125" y="171" text-anchor="middle" font-size="13" fill="#1d2a25">指令</text>
+<text x="125" y="189" text-anchor="middle" font-size="13" fill="#1d2a25">存储器</text>
+<rect x="200" y="120" width="100" height="110" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="250" y="180" text-anchor="middle" font-size="13" fill="#1d2a25">寄存器堆</text>
+<rect x="215" y="250" width="70" height="30" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="250" y="270" text-anchor="middle" font-size="13" fill="#1d2a25">立即数</text>
+<rect x="440" y="120" width="90" height="110" rx="5" fill="#e3edf9" stroke="#1d2a25" stroke-width="2"/>
+<text x="485" y="171" text-anchor="middle" font-size="13" fill="#1d2a25">数据</text>
+<text x="485" y="189" text-anchor="middle" font-size="13" fill="#1d2a25">存储器</text>
+<rect x="20" y="240" width="40" height="26" rx="5" fill="#ffffff" stroke="#1d2a25" stroke-width="2"/>
+<text x="40" y="258" text-anchor="middle" font-size="13" fill="#1d2a25">+4</text>
+<rect x="170" y="40" width="120" height="36" rx="5" fill="#fbf0dd" stroke="#1d2a25" stroke-width="2"/>
+<text x="230" y="63" text-anchor="middle" font-size="13" fill="#1d2a25">控制器</text>
+<polygon points="325,170 340,177 340,208 325,215" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<polygon points="350,130 410,160 410,200 350,230 350,195 362,180 350,165" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<text x="390" y="185" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d2a25">ALU</text>
+<polygon points="560,150 578,160 578,210 560,220" fill="#e3f1e8" stroke="#1d2a25" stroke-width="2"/>
+<polyline points="60,175 78,175" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<polyline points="170,150 198,150" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<polyline points="125,230 125,265 213,265" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<polyline points="300,147 348,147" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<polyline points="300,190 323,190" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<polyline points="285,265 315,265 315,205 323,205" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<polyline points="340,192 348,192" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<polyline points="410,180 438,180" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<polyline points="425,180 425,290 545,290 545,205 558,205" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<circle cx="425" cy="180" r="3.5" fill="#1d2a25"/>
+<polyline points="530,165 558,165" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<polyline points="578,185 615,185 615,315 190,315 190,215 198,215" fill="none" stroke="#2f8f5b" stroke-width="2" marker-end="url(#c16k)"/>
+<polyline points="40,200 40,238" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<polyline points="20,253 10,253 10,175 18,175" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<polyline points="125,120 125,58 168,58" fill="none" stroke="#1d2a25" stroke-width="2" marker-end="url(#c16k)"/>
+<text x="304" y="140" font-size="12" fill="#1d2a25">rs1</text>
+<text x="304" y="184" font-size="12" fill="#1d2a25">rs2</text>
+<text x="130" y="100" font-size="13" fill="#1d2a25">操作码</text>
+<line x1="250" y1="58" x2="250" y2="120" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="254" y="102" font-size="12" fill="#d08a1d">写寄存器</text>
+<line x1="333" y1="58" x2="333" y2="172" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="337" y="102" font-size="12" fill="#d08a1d">选数</text>
+<line x1="380" y1="58" x2="380" y2="140" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="384" y="102" font-size="12" fill="#d08a1d">运算</text>
+<line x1="485" y1="58" x2="485" y2="120" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="489" y="102" font-size="12" fill="#d08a1d">读写内存</text>
+<line x1="569" y1="58" x2="569" y2="150" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="573" y="102" font-size="12" fill="#d08a1d">写回选择</text>
+<line x1="290" y1="58" x2="569" y2="58" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="400" y="308" text-anchor="middle" font-size="13" fill="#2f8f5b">写回寄存器 rd</text>
+<text x="320" y="334" text-anchor="middle" font-size="13" fill="#1d2a25">实线：数据　　橙色虚线：控制器发出的控制信号</text>
+</svg>
+
+## 五个步骤
+
+1. **取指**：用 PC 作地址，从指令存储器读出 32 位指令；同时算出 PC + 4。
+2. **译码**：按固定位置拆出各字段，从寄存器堆读出 rs1、rs2 的值，生成立即数；控制器根据操作码算出这条指令的全部控制信号。
+3. **执行**：运算器干活：算术指令算结果，访存指令算地址（rs1 + 立即数），分支指令比较两个数并算出跳转目标。
+4. **访存**：只有 lw 和 sw 真正用到数据存储器，其他指令这一步什么也不做。
+5. **写回**：把结果写进 rd，结果可能来自运算器，也可能来自内存；同时 PC 更新为 PC + 4 或分支目标。
+
+看三条不同的指令怎样走过这五步：
+
+- `add x3, x1, x2`（x1 = 5，x2 = 7）：读出 5 和 7，运算器做加法得 12，访存空闲，把 12 写进 x3。
+- `sw x3, 4(x10)`：读出 x10 和 x3，运算器算出地址 x10 + 4，访存时把 x3 的值写到那里；没有写回。
+- `beq x1, x2, L`：读出两个数，运算器做减法，看结果是否为零；相等就让 PC 等于跳转目标。不访存，也不写回。
+
+## 控制信号从哪里来
+
+同一套数据通路能执行不同的指令，是因为每条指令让各个开关拨到了不同的位置。主要的控制信号有：
+
+- **写寄存器**：这条指令要不要写 rd；
+- **运算器第二个数**：选寄存器 rs2，还是选立即数；
+- **运算类型**：加、减、与、或……
+- **读内存**、**写内存**；
+- **写回来源**：写回运算器的结果，还是内存读出的数；
+- **分支**：是否可能改写 PC。
+
+这些信号全部来自**控制器**，而控制器就是一块组合电路：输入是指令的操作码（以及 funct3、funct7），输出是这些信号，本质上是第九课的译码器加几个门。几条典型指令的信号：
+
+| 指令 | 写寄存器 | 第二个数 | 读内存 | 写内存 | 写回来源 | 分支 |
+|---|---|---|---|---|---|---|
+| add | 1 | 寄存器 | 0 | 0 | 运算器 | 0 |
+| addi | 1 | 立即数 | 0 | 0 | 运算器 | 0 |
+| lw | 1 | 立即数 | 1 | 0 | 内存 | 0 |
+| sw | 0 | 立即数 | 0 | 1 | 无 | 0 |
+| beq | 0 | 寄存器 | 0 | 0 | 无 | 1 |
+
+最简单的设计让一条指令在**一个时钟周期**内走完五步，叫单周期处理器。它的时钟周期必须照顾最慢的指令，通常是 lw，它五步都要走。另一种做法是每个周期只走一步，这时控制器就成了第十二课的状态机，从“取指”状态一步步转到“写回”状态，再回到“取指”。
+
+## 常见错误
+
+- 以为控制器自己在“算”：它只负责拨开关，数据是在数据通路里流动和计算的。
+- 以为每条指令都要真正用上五步：add 不访存，sw 和 beq 不写回。
+- sw 的写寄存器信号必须是 0：它的指令里 rd 的位置放的是立即数的一部分，要是写了，就会把某个寄存器改坏。
+
+### 自测
+
+1. 执行 `addi x5, x5, 1` 时，运算器的两个输入各是什么？
+2. 哪些指令会用到数据存储器？
+3. 单周期处理器的时钟周期由什么决定？
+
+答案：1. x5 的值和立即数 1。2. 访存指令，如 lw 和 sw。3. 由最慢的指令走完五步所需的时间决定，通常是 lw。""",
     },
 }
