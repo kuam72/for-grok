@@ -1974,5 +1974,750 @@ print('每一簇的花朵数', [list(km.labels_).count(k) for k in range(3)])
 3. 手里有一万个用户的行为数据，没有任何标签，想把他们分成几类以便做不同的推送，用哪种方法？
 
 答案：1. 过拟合，应限制树的深度，或改用随机森林。2. 距离几乎全由体重决定，身高的作用被淹没；应先把各特征缩放到相近的范围。3. 聚类，例如 k 均值。""",
+        "神经元与多层网络": """## 从逻辑回归到“神经元”
+
+还记得逻辑回归吗：把输入加权求和，再用 sigmoid 压成一个 0 到 1 的数。人脑里的神经细胞也有点像这样：从许多别的细胞接收信号，信号有强有弱，汇总起来超过一定程度，它就“兴奋”，把信号传下去。
+
+人工神经网络借用了这个比喻。一个**人工神经元**只做两件事：
+
+1. **加权求和**：`z = w1*x1 + w2*x2 + ... + wn*xn + b`，也就是点积 `w·x + b`；
+2. **过激活函数**：`输出 = f(z)`。
+
+<svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="n21a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<g fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"><circle cx="60" cy="50" r="22"/><circle cx="60" cy="110" r="22"/><circle cx="60" cy="170" r="22"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="60" y="55">x1</text><text x="60" y="115">x2</text><text x="60" y="175">x3</text></g>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="82" y1="55" x2="246" y2="100" marker-end="url(#n21a)"/><line x1="82" y1="110" x2="246" y2="110" marker-end="url(#n21a)"/><line x1="82" y1="165" x2="246" y2="120" marker-end="url(#n21a)"/></g>
+<g fill="#d0453a" font-size="13"><text x="150" y="68">w1</text><text x="150" y="104">w2</text><text x="150" y="158">w3</text></g>
+<circle cx="285" cy="110" r="36" fill="#eef5f0" stroke="#2f8f5b" stroke-width="2"/>
+<text x="285" y="106" text-anchor="middle" fill="#1d2a25" font-size="18">Σ</text>
+<text x="285" y="128" text-anchor="middle" fill="#1d2a25" font-size="13">+ b</text>
+<line x1="321" y1="110" x2="376" y2="110" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#n21a)"/>
+<text x="348" y="100" text-anchor="middle" fill="#1d2a25" font-size="13">z</text>
+<rect x="380" y="86" width="80" height="48" rx="8" fill="#fbf0de" stroke="#d08a1d" stroke-width="2"/>
+<text x="420" y="115" text-anchor="middle" fill="#1d2a25">f(z)</text>
+<line x1="460" y1="110" x2="526" y2="110" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#n21a)"/>
+<text x="545" y="115" fill="#1d2a25">输出</text>
+<text x="285" y="180" text-anchor="middle" fill="#2f8f5b" font-size="13">加权求和</text>
+<text x="420" y="160" text-anchor="middle" fill="#d08a1d" font-size="13">激活函数</text>
+</svg>
+
+单个神经元能力有限，和逻辑回归差不多，只能画出一条直线当分界。把许多神经元排成一**层**，再把好几层叠起来，就成了**多层网络**（也叫多层感知机）：
+
+- **输入层**：就是数据本身，比如 784 个像素；
+- **隐藏层**：中间的若干层，每层有几十到几千个神经元，它们的输出外面看不到，所以叫“隐藏”；
+- **输出层**：给出最终结果，比如 10 个数字各自的分数。
+
+相邻两层之间，每个神经元都和下一层的每个神经元相连，叫**全连接层**。前面学过，一层里每个神经元都做一次点积，合起来就是一次矩阵乘法：
+
+`h = f(W x + b)`
+
+W 是权重矩阵，b 是偏置向量，f 对每个元素分别作用。一层从 n 个输入到 m 个输出，参数有 `n*m + m` 个。例如 2 个输入、3 个隐藏神经元、1 个输出的网络，参数共 `(2×3 + 3) + (3×1 + 1) = 13` 个。
+
+## 为什么非要激活函数
+
+假设没有激活函数，两层就是 `y = W2 (W1 x + b1) + b2`。把括号乘开：
+
+`y = (W2 W1) x + (W2 b1 + b2)`
+
+`W2 W1` 不过是另一个矩阵，`W2 b1 + b2` 不过是另一个向量。**两层线性变换叠起来，还是一层线性变换。**叠一百层也一样，整个网络只相当于一个线性回归，只能画直线、平面。
+
+激活函数是**非线性**的，它在中间“打弯”，让每加一层都真正增加能力。经典的例子是**异或**：两个输入相同输出 0，不同输出 1。四个点 (0,0)、(1,1) 是一类，(0,1)、(1,0) 是另一类，平面上任何一条直线都分不开它们。但只要两个隐藏神经元加上 ReLU 就能做到：
+
+```python
+import numpy as np
+
+def relu(z):
+    return np.maximum(0, z)
+
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])   # 四种输入，每行一个样本
+W1 = np.array([[1, 1],      # 隐藏神经元 1 的两个权重
+               [1, 1]])     # 隐藏神经元 2 的两个权重
+b1 = np.array([0, -1])
+w2 = np.array([1, -2])
+b2 = 0
+
+H = relu(X @ W1.T + b1)     # 隐藏层：加权求和，再过 ReLU
+y = H @ w2 + b2             # 输出层
+print(H)
+print(y)                    # [0 1 1 0]，正是异或
+```
+
+隐藏神经元 1 算 `x1 + x2`，神经元 2 算 `x1 + x2 - 1` 再经 ReLU 把负数截成 0；输入 (1,1) 时两者是 2 和 1，输出 `2 - 2×1 = 0`。如果去掉 ReLU，第二个神经元在 (0,0) 处会是 -1，输出变成 2，就不对了。这里的权重是人为凑出来的；训练时，网络会自己从数据里找到这样的权重。
+
+## 常见的激活函数
+
+<svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="20" y1="130" x2="190" y2="130" stroke="#1d2a25"/><line x1="105" y1="20" x2="105" y2="190" stroke="#1d2a25"/>
+<polyline points="25,130 105,130 145,30" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
+<text x="105" y="215" text-anchor="middle" fill="#3a7bd5" font-size="15">ReLU</text><text x="105" y="236" text-anchor="middle" fill="#1d2a25" font-size="13">max(0, z)</text>
+<line x1="220" y1="130" x2="390" y2="130" stroke="#1d2a25"/><line x1="305" y1="20" x2="305" y2="190" stroke="#1d2a25"/>
+<line x1="220" y1="80" x2="390" y2="80" stroke="#c8c8c8" stroke-dasharray="4,4"/><text x="296" y="76" text-anchor="end" fill="#1d2a25" font-size="13">1</text>
+<polyline points="225,129 235,129 245,128 255,126 265,124 275,121 285,117 295,111 305,105 315,99 325,93 335,89 345,86 355,84 365,82 375,81 385,81" fill="none" stroke="#2f8f5b" stroke-width="2.5"/>
+<text x="305" y="215" text-anchor="middle" fill="#2f8f5b" font-size="15">sigmoid</text><text x="305" y="236" text-anchor="middle" fill="#1d2a25" font-size="13">0 到 1</text>
+<line x1="420" y1="130" x2="590" y2="130" stroke="#1d2a25"/><line x1="505" y1="20" x2="505" y2="190" stroke="#1d2a25"/>
+<line x1="420" y1="80" x2="590" y2="80" stroke="#c8c8c8" stroke-dasharray="4,4"/><line x1="420" y1="180" x2="590" y2="180" stroke="#c8c8c8" stroke-dasharray="4,4"/>
+<text x="498" y="76" text-anchor="end" fill="#1d2a25" font-size="13">1</text><text x="498" y="196" text-anchor="end" fill="#1d2a25" font-size="13">-1</text>
+<polyline points="425,180 445,180 455,179 465,178 475,175 485,168 490,162 495,153 500,142 505,130 510,118 515,107 520,98 525,92 535,85 545,82 565,80 585,80" fill="none" stroke="#d08a1d" stroke-width="2.5"/>
+<text x="505" y="215" text-anchor="middle" fill="#d08a1d" font-size="15">tanh</text><text x="505" y="236" text-anchor="middle" fill="#1d2a25" font-size="13">-1 到 1</text>
+</svg>
+
+- **ReLU**：`max(0, z)`，正数原样通过，负数变 0。计算极快，效果好，是隐藏层最常用的选择。
+- **sigmoid**：把数压到 0 到 1，常用在二分类的输出层，表示概率。两头很平，放在很深网络的中间会让训练变慢。
+- **tanh**：形状像 sigmoid，但范围是 -1 到 1，以 0 为中心。
+- **GELU**：可以看成“圆滑版的 ReLU”，在 0 附近平滑过渡。大模型里的 Transformer 常用它。
+- **softmax**：用在多分类的输出层。它把一组分数 `z1 … zk` 变成概率：`pi = e^zi ÷ (e^z1 + ... + e^zk)`，每个都在 0 到 1 之间且总和为 1。
+
+## 常见错误
+
+- 输出层乱加 ReLU：预测可以为负的数值（如温度变化）时，输出层不该用 ReLU，否则负数全被截成 0。回归问题的输出层通常不加激活函数。
+- 以为层越多越好：层多了更难训练、更容易过拟合，要看数据量和任务。
+- 把“神经网络”当成人脑的模拟：它只是借了个比喻，本质是一层层的矩阵乘法加非线性函数。
+
+### 自测
+
+1. 一个神经元权重 `[2, -1]`、偏置 -1，输入 `[1, 3]`，用 ReLU，输出多少？
+2. 一层全连接从 100 个输入到 50 个输出，有多少个参数？
+3. 为什么说没有激活函数，多层网络等于一层？
+
+答案：1. z = 2×1 + (-1)×3 - 1 = -2，ReLU(-2) = 0。2. 100 × 50 + 50 = 5050 个。3. 线性变换的复合还是线性变换：`W2(W1 x + b1) + b2 = (W2 W1) x + (W2 b1 + b2)`，等价于一层。""",
+        "反向传播": """## 一个工厂里的追责
+
+一条流水线有三道工序，最后出厂的零件尺寸偏大了 2 毫米。质检员不会让三道工序同时乱改，而是从最后一道往前追：最后一道把偏差放大了几倍？前一道交给它的半成品偏了多少？一道一道往回推，就知道每道工序该负多少责任、往哪边调。
+
+神经网络的训练也要回答同样的问题：输出错了，**每一个参数**各该往哪边调、调多少？答案就是损失对每个参数的偏导数。**反向传播**是一次算出全部偏导数的方法：从输出层开始，用链式法则把误差一层层往回传。
+
+## 先算前向，再算反向
+
+拿一个最小的两层网络来手算：
+
+- 第一层：`z1 = w1*x + b1`，`h = ReLU(z1)`
+- 第二层：`y = w2*h + b2`
+- 损失：`L = (y - t)^2 / 2`（除以 2 是为了求导后更整齐）
+
+输入 x = 2，目标 t = 4，初始参数 w1 = 0.5、b1 = 0.5、w2 = 2、b2 = -1，学习率 0.03。
+
+**前向传播**（从左往右算，并把中间结果记下来）：
+
+- `z1 = 0.5 × 2 + 0.5 = 1.5`，`h = ReLU(1.5) = 1.5`
+- `y = 2 × 1.5 - 1 = 2`
+- `L = (2 - 4)^2 / 2 = 2`
+
+<svg viewBox="0 0 620 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs>
+<marker id="b22k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker>
+<marker id="b22r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker>
+</defs>
+<text x="20" y="24" fill="#1d2a25">前向：算数值（黑）</text>
+<rect x="20" y="90" width="50" height="40" rx="6" fill="#fff" stroke="#1d2a25"/><text x="45" y="115" text-anchor="middle" fill="#1d2a25">x = 2</text>
+<rect x="100" y="80" width="110" height="60" rx="8" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/>
+<text x="155" y="106" text-anchor="middle" fill="#1d2a25">z1 = w1·x + b1</text><text x="155" y="127" text-anchor="middle" fill="#1d2a25" font-size="13">= 1.5</text>
+<rect x="240" y="80" width="100" height="60" rx="8" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/>
+<text x="290" y="106" text-anchor="middle" fill="#1d2a25">h = ReLU(z1)</text><text x="290" y="127" text-anchor="middle" fill="#1d2a25" font-size="13">= 1.5</text>
+<rect x="370" y="80" width="110" height="60" rx="8" fill="#eef5f0" stroke="#2f8f5b" stroke-width="2"/>
+<text x="425" y="106" text-anchor="middle" fill="#1d2a25">y = w2·h + b2</text><text x="425" y="127" text-anchor="middle" fill="#1d2a25" font-size="13">= 2</text>
+<rect x="510" y="80" width="95" height="60" rx="8" fill="#fbf0de" stroke="#d08a1d" stroke-width="2"/>
+<text x="557" y="106" text-anchor="middle" fill="#1d2a25">L（t = 4）</text><text x="557" y="127" text-anchor="middle" fill="#1d2a25" font-size="13">= 2</text>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="70" y1="100" x2="96" y2="100" marker-end="url(#b22k)"/><line x1="210" y1="100" x2="236" y2="100" marker-end="url(#b22k)"/><line x1="340" y1="100" x2="366" y2="100" marker-end="url(#b22k)"/><line x1="480" y1="100" x2="506" y2="100" marker-end="url(#b22k)"/></g>
+<g stroke="#d0453a" stroke-width="2"><line x1="506" y1="124" x2="484" y2="124" marker-end="url(#b22r)"/><line x1="366" y1="124" x2="344" y2="124" marker-end="url(#b22r)"/><line x1="236" y1="124" x2="214" y2="124" marker-end="url(#b22r)"/></g>
+<text x="20" y="172" fill="#d0453a">反向：传梯度（红）</text>
+<text x="557" y="172" text-anchor="middle" fill="#d0453a" font-size="13">∂L/∂y = y - t = -2</text>
+<text x="425" y="198" text-anchor="middle" fill="#d0453a" font-size="13">∂L/∂h = -2 × w2 = -4</text>
+<text x="290" y="172" text-anchor="middle" fill="#d0453a" font-size="13">∂L/∂z1 = -4 × 1</text>
+<text x="425" y="224" text-anchor="middle" fill="#d0453a" font-size="13">∂L/∂w2 = -2 × h = -3，∂L/∂b2 = -2</text>
+<text x="155" y="198" text-anchor="middle" fill="#d0453a" font-size="13">∂L/∂w1 = -4 × x = -8</text>
+<text x="155" y="224" text-anchor="middle" fill="#d0453a" font-size="13">∂L/∂b1 = -4</text>
+<text x="290" y="248" text-anchor="middle" fill="#1d2a25" font-size="13">ReLU 在 z1 &gt; 0 处导数为 1，在 z1 &lt; 0 处为 0</text>
+</svg>
+
+**反向传播**（从右往左，每一步只用“后面传回来的数”乘上本层的局部导数）：
+
+1. 从损失开始：`∂L/∂y = y - t = -2`。负号表示 y 偏小，应该变大。
+2. 第二层的参数：y = w2·h + b2，所以 `∂L/∂w2 = ∂L/∂y × h = -2 × 1.5 = -3`，`∂L/∂b2 = ∂L/∂y × 1 = -2`。
+3. 传给隐藏层：`∂L/∂h = ∂L/∂y × w2 = -2 × 2 = -4`。
+4. 经过 ReLU：z1 = 1.5 > 0，ReLU 在这里的导数是 1，`∂L/∂z1 = -4 × 1 = -4`。
+5. 第一层的参数：`∂L/∂w1 = ∂L/∂z1 × x = -4 × 2 = -8`，`∂L/∂b1 = -4`。
+
+每一步都是链式法则：要求的导数 = 后面传回来的导数 × 这一步自己的导数。
+
+**更新**（梯度下降，学习率 0.03）：
+
+- `w1 = 0.5 - 0.03 × (-8) = 0.74`，`b1 = 0.5 - 0.03 × (-4) = 0.62`
+- `w2 = 2 - 0.03 × (-3) = 2.09`，`b2 = -1 - 0.03 × (-2) = -0.94`
+
+再前向一次：`z1 = 0.74 × 2 + 0.62 = 2.1`，`y = 2.09 × 2.1 - 0.94 ≈ 3.449`，损失 `(3.449 - 4)^2 / 2 ≈ 0.152`。一次更新，损失从 2 降到约 0.152，y 从 2 朝目标 4 走近了一大步。
+
+## 用代码核对
+
+```python
+x, t = 2.0, 4.0                       # 输入和目标
+w1, b1, w2, b2 = 0.5, 0.5, 2.0, -1.0  # 初始参数
+lr = 0.03
+
+def forward(w1, b1, w2, b2):
+    z1 = w1 * x + b1
+    h = max(0.0, z1)                  # ReLU
+    y = w2 * h + b2
+    return z1, h, y, (y - t) ** 2 / 2
+
+z1, h, y, L = forward(w1, b1, w2, b2)
+print('前向：', z1, h, y, L)          # 1.5 1.5 2.0 2.0
+
+# 反向：从损失开始，一层层往回乘
+dy = y - t                            # dL/dy
+dw2, db2 = dy * h, dy                 # 第二层的参数
+dh = dy * w2                          # 传给隐藏层
+dz1 = dh * (1.0 if z1 > 0 else 0.0)   # 经过 ReLU
+dw1, db1 = dz1 * x, dz1               # 第一层的参数
+print('梯度：', dw1, db1, dw2, db2)   # -8.0 -4.0 -3.0 -2.0
+
+# 用数值方法检查 dL/dw1：让 w1 前后各挪一点点
+eps = 1e-6
+num = (forward(w1 + eps, b1, w2, b2)[3] - forward(w1 - eps, b1, w2, b2)[3]) / (2 * eps)
+print('数值检查 dw1 ≈', round(num, 4))
+
+w1, b1, w2, b2 = w1 - lr * dw1, b1 - lr * db1, w2 - lr * dw2, b2 - lr * db2
+print('更新后：', w1, b1, w2, b2)
+print('新的损失：', forward(w1, b1, w2, b2)[3])
+```
+
+“数值检查”用的是导数的定义：参数挪一点点，看损失变多少。它和反向传播算出的 -8 一致，说明推导没错。
+
+## 为什么非用反向传播不可
+
+数值方法对每个参数都要单独跑两次前向。一个有一亿个参数的网络，算一次梯度就要两亿次前向，根本做不到。反向传播只需**一次前向加一次反向**，计算量大约是前向的两三倍，就得到全部参数的梯度。这是深度学习能够成立的关键。
+
+## 常见错误
+
+- 反向时用错了值：每一步要用**前向时记下的**中间结果（如 h、z1），所以前向时要把它们保存下来，这也是训练比推理更占内存的原因。
+- 忘了激活函数的导数：ReLU 在 z < 0 时导数为 0，那里的梯度传不过去。
+- **梯度消失**：sigmoid 的导数最大只有 0.25，几十层连乘下来，传到前面几层的梯度几乎为 0，前面的层就学不动了。这是深层网络多用 ReLU 的原因之一。
+
+### 自测
+
+1. 上面的例子里，如果初始 b1 = -2，z1 是多少？w1、b1 的梯度会是多少？
+2. 反向传播中，`∂L/∂h` 为什么要乘 w2？
+3. 为什么训练时比只做推理更占内存？
+
+答案：1. z1 = 0.5 × 2 - 2 = -1 < 0，ReLU 输出 0、导数为 0，w1 和 b1 的梯度都是 0，这一步它们不会被更新。2. 因为 y = w2·h + b2，y 对 h 的导数是 w2，按链式法则相乘。3. 反向传播要用到前向时的中间结果，必须把每层的输出都保存到反向结束。""",
+        "用 PyTorch 搭第一个网络": """## 不再手算梯度
+
+上一课手算了一个只有 4 个参数的网络的梯度。真正的网络有几十万到几千亿个参数，没人会手算。**PyTorch** 是目前最常用的深度学习框架，它帮你做三件事：像 NumPy 一样处理多维数组，**自动求导**，以及把计算放到显卡上加速。安装：`pip install torch torchvision`（具体命令以 pytorch.org 首页为准，那里会按你的系统和显卡给出）。
+
+这一课的目标：用大约 40 行代码训练一个识别手写数字的网络。
+
+## 张量和自动求导
+
+PyTorch 里的数组叫**张量**（tensor），用法和 NumPy 数组几乎一样，多了两个本领：能放到显卡上算，能记录计算过程以便自动求导。
+
+```python
+import torch
+
+x = torch.tensor([[1.0, 2.0, 3.0],
+                  [4.0, 5.0, 6.0]])
+print(x.shape)          # torch.Size([2, 3])
+print(x * 2)            # 逐元素运算，和 NumPy 一样
+print(x @ x.T)          # 矩阵乘法
+
+w = torch.tensor(2.0, requires_grad=True)   # 告诉 PyTorch：要对 w 求导
+y = w ** 2 + 3 * w                          # y = w^2 + 3w
+y.backward()                                # 自动求导（反向传播）
+print(w.grad)                               # dy/dw = 2w + 3 = 7
+```
+
+`requires_grad=True` 让 PyTorch 记下用 w 做过的每一步运算；调用 `backward()` 时，它沿着记录自动做反向传播，把导数存进 `w.grad`。上一课手写的那一大段反向计算，在这里就是一行。
+
+## 识别手写数字：五个部件
+
+**MNIST** 是一个经典数据集：7 万张 28×28 像素的手写数字灰度图，6 万张训练、1 万张测试，每张标着 0 到 9。
+
+<svg viewBox="0 0 620 270" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="p23a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="20" y="24" fill="#1d2a25" font-size="15">数据在网络里的形状（一批 64 张）</text>
+<g fill="#e8eef9" stroke="#3a7bd5" stroke-width="1.5"><rect x="20" y="40" width="120" height="44" rx="6"/><rect x="170" y="40" width="100" height="44" rx="6"/><rect x="300" y="40" width="130" height="44" rx="6"/><rect x="460" y="40" width="140" height="44" rx="6"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="13"><text x="80" y="60">图片</text><text x="80" y="77">(64, 1, 28, 28)</text><text x="220" y="60">Flatten 展平</text><text x="220" y="77">(64, 784)</text><text x="365" y="60">Linear + ReLU</text><text x="365" y="77">(64, 128)</text><text x="530" y="60">Linear</text><text x="530" y="77">(64, 10) 十个分数</text></g>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="140" y1="62" x2="166" y2="62" marker-end="url(#p23a)"/><line x1="270" y1="62" x2="296" y2="62" marker-end="url(#p23a)"/><line x1="430" y1="62" x2="456" y2="62" marker-end="url(#p23a)"/></g>
+<text x="20" y="128" fill="#1d2a25" font-size="15">训练循环：每一批都转一圈</text>
+<g fill="#fff" stroke="#2f8f5b" stroke-width="2"><rect x="20" y="150" width="104" height="44" rx="22"/><rect x="140" y="150" width="104" height="44" rx="22"/><rect x="260" y="150" width="104" height="44" rx="22"/><rect x="380" y="150" width="104" height="44" rx="22"/><rect x="500" y="150" width="104" height="44" rx="22"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="13"><text x="72" y="169">① 前向</text><text x="72" y="186">model(x)</text><text x="192" y="169">② 算损失</text><text x="192" y="186">loss_fn</text><text x="312" y="169">③ 清梯度</text><text x="312" y="186">zero_grad</text><text x="432" y="169">④ 反向传播</text><text x="432" y="186">backward</text><text x="552" y="169">⑤ 更新参数</text><text x="552" y="186">step</text></g>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="124" y1="172" x2="136" y2="172" marker-end="url(#p23a)"/><line x1="244" y1="172" x2="256" y2="172" marker-end="url(#p23a)"/><line x1="364" y1="172" x2="376" y2="172" marker-end="url(#p23a)"/><line x1="484" y1="172" x2="496" y2="172" marker-end="url(#p23a)"/></g>
+<path d="M552,194 L552,226 L72,226 L72,198" fill="none" stroke="#2f8f5b" stroke-width="1.5" marker-end="url(#p23a)"/>
+<text x="312" y="250" text-anchor="middle" fill="#2f8f5b" font-size="13">换下一批数据，重复；全部数据过一遍叫“一轮”（epoch）</text>
+</svg>
+
+```python
+import torch
+from torch import nn
+from torchvision import datasets, transforms
+
+torch.manual_seed(0)                # 固定随机数，让每次运行结果相近
+
+# 1. 数据：第一次运行会自动下载 MNIST（约 12 MB）到 data 文件夹
+tf = transforms.ToTensor()          # 图片 → 形状 (1, 28, 28)、数值 0～1 的张量
+train_set = datasets.MNIST('data', train=True, download=True, transform=tf)
+test_set = datasets.MNIST('data', train=False, download=True, transform=tf)
+train_loader = torch.utils.data.DataLoader(train_set, batch_size=64, shuffle=True)
+test_loader = torch.utils.data.DataLoader(test_set, batch_size=1000)
+
+# 2. 模型：784 → 128 → 10
+model = nn.Sequential(
+    nn.Flatten(),             # (64, 1, 28, 28) → (64, 784)
+    nn.Linear(784, 128),
+    nn.ReLU(),
+    nn.Linear(128, 10),       # 输出 10 个分数，对应数字 0～9
+)
+
+# 3. 损失函数和优化器
+loss_fn = nn.CrossEntropyLoss()
+opt = torch.optim.SGD(model.parameters(), lr=0.1)
+
+# 4. 训练循环
+for epoch in range(3):
+    model.train()
+    for x, y in train_loader:
+        pred = model(x)              # 前向：算出预测
+        loss = loss_fn(pred, y)      # 和标签比，算损失
+        opt.zero_grad()              # 清掉上一批留下的梯度
+        loss.backward()              # 反向传播：算出所有参数的梯度
+        opt.step()                   # 按梯度更新参数
+
+    # 5. 在测试集上评估
+    model.eval()
+    correct = 0
+    with torch.no_grad():            # 评估时不需要梯度，省内存、更快
+        for x, y in test_loader:
+            correct += (model(x).argmax(dim=1) == y).sum().item()
+    print(f'第 {epoch + 1} 轮，最后一批损失 {loss.item():.3f}，测试准确率 {correct / len(test_set):.2%}')
+```
+
+在普通电脑的 CPU 上，三轮大约一两分钟，测试准确率从第一轮的约 92% 升到第三轮的约 95%～96%（每台机器略有出入）。
+
+逐个看这五个部件：
+
+- **数据**：`DataLoader` 每次交出一批 64 张图和它们的标签，`shuffle=True` 让每轮的顺序都打乱。
+- **模型**：`nn.Sequential` 按顺序把层串起来。`nn.Linear(784, 128)` 就是 `W x + b`，PyTorch 自动创建并随机初始化 W 和 b。
+- **损失**：`nn.CrossEntropyLoss` 是多分类的交叉熵，它内部先做 softmax，所以模型最后一层直接输出分数即可。
+- **优化器**：`SGD` 就是梯度下降，`step()` 对每个参数执行“参数 - 学习率 × 梯度”。
+- **训练循环**：五步，顺序不能乱。
+
+预测时，`argmax(dim=1)` 取 10 个分数里最大的那个编号，就是网络认为的数字。
+
+## 用显卡
+
+有 NVIDIA 显卡时，把模型和数据都搬上去即可，其余代码不变：
+
+```python
+import torch
+from torch import nn
+
+device = 'cuda' if torch.cuda.is_available() else 'cpu'
+model = nn.Linear(784, 10).to(device)   # 模型搬到显卡（没有显卡就留在 CPU）
+x = torch.rand(64, 784).to(device)      # 数据也要搬到同一个地方
+print(device, model(x).shape)
+```
+
+## 常见错误
+
+- **忘了 `zero_grad()`**：PyTorch 默认把新梯度**加到**旧梯度上，不清零就会越积越大。
+- **模型输出后又加了 softmax 再送进 CrossEntropyLoss**：等于做了两次 softmax，训练变差。
+- **评估时忘了 `model.eval()` 和 `torch.no_grad()`**：浪费内存，有些层（下一课会讲）还会表现不对。
+- **模型和数据不在同一设备**：报错里提到 cuda 和 cpu 时，检查两边是否都 `.to(device)` 了。
+
+### 自测
+
+1. 训练循环五步的顺序是什么？
+2. 把隐藏层从 128 个神经元改成 256 个，网络 `784 → 256 → 10` 共有多少个参数？
+3. 模型对一张图输出的 10 个分数里，编号为 7 的那个最大，网络认为这是数字几？
+
+答案：1. 前向算预测、算损失、清空梯度、反向传播、更新参数。2. 784 × 256 + 256 + 256 × 10 + 10 = 203530 个。3. 数字 7：编号从 0 开始，编号几就对应数字几。""",
+        "让训练更稳更好": """## 能跑通，和跑得好
+
+上一课的网络已经能认出九成五以上的手写数字。可真实项目里，训练常常不顺：损失忽高忽低、半天不降，或者训练集上很好、验证集上很差。人们积累了一套行之有效的技巧，大致分两类：
+
+- **让训练更稳更快**：小批量、Adam 优化器、归一化、学习率调整；
+- **防止过拟合**：正则化、Dropout。
+
+## 小批量
+
+梯度下降每走一步要算梯度。用全部 6 万张图算一次梯度，准是准，但太慢；只用一张图，又快又省，但这一张图说明不了整体，方向乱跳。折中的办法是**小批量**：每次随机取一小批（常见 32 到 512 张）算平均梯度，走一步。
+
+- 一批的梯度是全体梯度的一个不错的估计，又能充分利用显卡的并行能力；
+- 批与批之间带一点随机性，反而有助于跳出不好的平坦区域。
+
+批越大，每步越准，但显存占用越大；批大小和学习率常要一起调。
+
+## Adam：会自己调步长的优化器
+
+普通梯度下降对所有参数用同一个学习率。可是有的参数梯度一直很大，有的一直很小；有的方向来回振荡，有的方向一路稳定。**Adam** 为每个参数单独做两件事：
+
+1. **动量**：记住过去梯度的平均方向，像滚下山的球带着惯性，减少来回振荡；
+2. **自适应步长**：记住过去梯度大小的平均，梯度一直很大的参数步子自动变小，一直很小的步子自动变大。
+
+结果是对学习率不那么敏感，`lr=0.001` 在很多问题上都能直接用。它是目前最常用的优化器。
+
+## 归一化：让每一层的输入尺度稳定
+
+如果一个特征是年收入（几万）、另一个是年龄（几十），梯度下降会很别扭：同样的步长，对一个参数太大、对另一个太小。所以训练前先把每个输入特征**标准化**：减去平均值，再除以标准差，让它们都在 0 附近、尺度相近。
+
+网络内部也有同样的问题：前面的层一更新，后面层收到的输入分布就变了。**归一化层**在网络中间做同样的标准化：
+
+- **批归一化**（BatchNorm）：对一批数据的每个特征做标准化，常用于卷积网络；
+- **层归一化**（LayerNorm）：对每个样本自己的所有特征做标准化，与批大小无关，Transformer 里用它。
+
+它们让训练更稳，也允许用更大的学习率。
+
+## 正则化和 Dropout：防止死记硬背
+
+**正则化**（L2 正则，也叫权重衰减）：在损失里加一项“所有权重的平方和 × 一个小系数 λ”，λ 读作“兰姆达”。模型想把训练数据拟合得过分精细，往往需要很大的权重；这一项惩罚大权重，逼模型选择更平滑、更简单的解。每次更新，权重都会被往 0 拉一点，所以叫“衰减”。
+
+<svg viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g stroke="#c8c8c8" stroke-width="1">
+<line x1="60" y1="50" x2="170" y2="40"/><line x1="60" y1="50" x2="170" y2="100"/><line x1="60" y1="50" x2="170" y2="160"/>
+<line x1="60" y1="110" x2="170" y2="40"/><line x1="60" y1="110" x2="170" y2="100"/><line x1="60" y1="110" x2="170" y2="160"/>
+<line x1="60" y1="170" x2="170" y2="40"/><line x1="60" y1="170" x2="170" y2="100"/><line x1="60" y1="170" x2="170" y2="160"/>
+<line x1="170" y1="40" x2="280" y2="100"/><line x1="170" y1="100" x2="280" y2="100"/><line x1="170" y1="160" x2="280" y2="100"/></g>
+<g fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"><circle cx="60" cy="50" r="16"/><circle cx="60" cy="110" r="16"/><circle cx="60" cy="170" r="16"/><circle cx="170" cy="40" r="16"/><circle cx="170" cy="100" r="16"/><circle cx="170" cy="160" r="16"/><circle cx="280" cy="100" r="16"/></g>
+<text x="170" y="210" text-anchor="middle" fill="#1d2a25">推理时：全部神经元都工作</text>
+<g stroke="#1d2a25" stroke-width="1.2">
+<line x1="360" y1="50" x2="470" y2="40"/><line x1="360" y1="50" x2="470" y2="160"/>
+<line x1="360" y1="110" x2="470" y2="40"/><line x1="360" y1="110" x2="470" y2="160"/>
+<line x1="360" y1="170" x2="470" y2="40"/><line x1="360" y1="170" x2="470" y2="160"/>
+<line x1="470" y1="40" x2="580" y2="100"/><line x1="470" y1="160" x2="580" y2="100"/></g>
+<g fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"><circle cx="360" cy="50" r="16"/><circle cx="360" cy="110" r="16"/><circle cx="360" cy="170" r="16"/><circle cx="470" cy="40" r="16"/><circle cx="470" cy="160" r="16"/><circle cx="580" cy="100" r="16"/></g>
+<circle cx="470" cy="100" r="16" fill="#fff" stroke="#c8c8c8" stroke-width="2" stroke-dasharray="4,3"/>
+<g stroke="#d0453a" stroke-width="3"><line x1="459" y1="89" x2="481" y2="111"/><line x1="481" y1="89" x2="459" y2="111"/></g>
+<text x="470" y="210" text-anchor="middle" fill="#1d2a25">某一次训练：随机关掉一部分</text>
+</svg>
+
+**Dropout**：训练时，每一步都随机让一部分神经元（比如 20%）的输出变成 0，下一步换另一批。网络无法依赖某几个特定的神经元，只能让许多神经元各自学到有用的东西，相当于同时训练了很多个略有不同的子网络。**推理时不丢弃**，全部神经元一起工作。
+
+## 学习率调整
+
+训练早期离谷底远，可以大步走；后期接近谷底，大步会在谷底附近来回晃，需要小步慢慢靠近。所以学习率常常**先热身、再逐渐下降**：
+
+<svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="s24a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<line x1="60" y1="220" x2="540" y2="220" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#s24a)"/>
+<line x1="60" y1="220" x2="60" y2="20" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#s24a)"/>
+<polyline points="60,220 69,186 78,152 87,118 96,84 105,50 114,50 123,51 132,52 141,53 150,55 159,57 168,60 177,63 186,66 195,70 204,74 213,78 222,83 231,87 240,92 249,98 258,103 267,109 276,114 285,120 294,126 303,132 312,138 321,144 330,150 339,156 348,161 357,167 366,172 375,177 384,183 393,187 402,192 411,196 420,200 429,204 438,207 447,210 456,213 465,215 474,217 483,218 492,219 501,220 510,220" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
+<line x1="105" y1="40" x2="105" y2="220" stroke="#d08a1d" stroke-dasharray="5,4"/>
+<text x="70" y="244" fill="#d08a1d" font-size="13">热身</text>
+<text x="250" y="60" fill="#3a7bd5">余弦下降：先缓、再快、再缓，最后接近 0</text>
+<text x="470" y="244" fill="#1d2a25" font-size="13">训练步数</text>
+<text x="68" y="24" fill="#1d2a25" font-size="13">学习率</text>
+</svg>
+
+- **热身**：最开始几百到几千步，学习率从很小慢慢升到设定值，避免刚开始参数还很乱时一步迈太大；
+- **逐步下降**：每隔几轮乘以 0.1（阶梯式），或者像上图那样按余弦曲线平滑地降到接近 0。
+
+## 合在一起
+
+```python
+import torch
+from torch import nn
+from torchvision import datasets, transforms
+
+torch.manual_seed(0)
+# 输入归一化：减去均值 0.1307、除以标准差 0.3081（MNIST 全体像素的统计值）
+tf = transforms.Compose([transforms.ToTensor(), transforms.Normalize((0.1307,), (0.3081,))])
+train_set = datasets.MNIST('data', train=True, download=True, transform=tf)
+test_set = datasets.MNIST('data', train=False, download=True, transform=tf)
+train_loader = torch.utils.data.DataLoader(train_set, batch_size=128, shuffle=True)   # 小批量
+test_loader = torch.utils.data.DataLoader(test_set, batch_size=1000)
+
+model = nn.Sequential(
+    nn.Flatten(),
+    nn.Linear(784, 256),
+    nn.BatchNorm1d(256),      # 批归一化：让这一层的输出保持稳定的尺度
+    nn.ReLU(),
+    nn.Dropout(0.2),          # 训练时随机丢掉 20% 的神经元
+    nn.Linear(256, 10),
+)
+loss_fn = nn.CrossEntropyLoss()
+opt = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.01)   # Adam + 权重衰减
+epochs = 5
+sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)       # 学习率逐轮减小
+
+for epoch in range(epochs):
+    model.train()                       # 训练模式：Dropout 生效，BatchNorm 用本批统计
+    for x, y in train_loader:
+        loss = loss_fn(model(x), y)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    sched.step()                        # 每轮结束调整一次学习率
+
+    model.eval()                        # 评估模式：关掉 Dropout，BatchNorm 用累计统计
+    with torch.no_grad():
+        correct = sum((model(x).argmax(1) == y).sum().item() for x, y in test_loader)
+    print(f'第 {epoch + 1} 轮，学习率 {sched.get_last_lr()[0]:.5f}，测试准确率 {correct / len(test_set):.2%}')
+```
+
+五轮之后，测试准确率约 97.8%，比上一课的网络高出约两个百分点（上一课只训练了三轮，多训练两轮本身也有一点帮助）。`AdamW` 是把权重衰减处理得更妥当的 Adam，现在一般用它。
+
+## 常见错误
+
+- **忘了切换 `model.train()` 和 `model.eval()`**：Dropout 和 BatchNorm 在两种模式下行为不同。评估时还在随机丢神经元，成绩会无端变差、忽高忽低。
+- **一次加满所有技巧**：每加一个，都要在验证集上看看是否真有帮助。小模型、数据多时，Dropout 可能反而拖后腿。
+
+### 自测
+
+1. 训练损失一直降不下去，验证损失也很高，应优先用“防过拟合”的手段吗？
+2. Dropout 在推理（预测）时还丢弃神经元吗？
+3. 为什么训练后期要把学习率调小？
+
+答案：1. 不应该。这是欠拟合，应先让训练更有效：检查学习率、换 Adam、加大模型；正则化和 Dropout 会让欠拟合更严重。2. 不丢弃，推理时全部神经元一起工作（PyTorch 里由 `model.eval()` 切换）。3. 接近谷底时大步会越过最低点来回晃，小步才能更精细地靠近最低点。""",
+        "卷积网络": """## 看图的方式
+
+你认出一张照片里有只猫，靠的是局部的特征：尖耳朵、胡须、圆眼睛。而且无论猫在照片左上角还是右下角，耳朵都长一个样。
+
+全连接网络没有利用这两点。它把 28×28 的图片展平成 784 个数，每个隐藏神经元都和全部像素相连，既不知道哪些像素是挨着的，也要在每个位置分别学一遍“耳朵长什么样”。一张 224×224 的彩色照片有 150528 个数，第一层若有 1000 个神经元，光权重就要 1.5 亿个。
+
+**卷积网络**（CNN）专门利用图像的两个特点：
+
+- **局部性**：有意义的图案（边缘、角、纹理）由相邻的像素组成，只看一小块就够；
+- **平移不变**：同一个图案出现在哪里都一样，可以用同一组权重到处去找。
+
+## 卷积核：一个滑动的小窗口
+
+**卷积核**（也叫滤波器）是一个小小的权重矩阵，比如 3×3。它在图片上从左到右、从上到下滑动，每到一个位置，就和底下那 3×3 个像素对应相乘再相加（就是点积），得到一个数。所有位置的结果排成一张新的图，叫**特征图**。
+
+手算一个。下面是一张 5×5 的小图，左边暗（0）、右边亮（9），中间有一条竖直的边缘。卷积核是一个“竖直边缘探测器”：
+
+<svg viewBox="0 0 620 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="95" y="24" text-anchor="middle" fill="#1d2a25">输入 5×5</text>
+<g stroke="#1d2a25" stroke-width="0.8">
+<rect x="20" y="36" width="150" height="150" fill="#fff"/>
+<rect x="110" y="36" width="60" height="150" fill="#d9d9d9"/>
+<line x1="50" y1="36" x2="50" y2="186"/><line x1="80" y1="36" x2="80" y2="186"/><line x1="110" y1="36" x2="110" y2="186"/><line x1="140" y1="36" x2="140" y2="186"/>
+<line x1="20" y1="66" x2="170" y2="66"/><line x1="20" y1="96" x2="170" y2="96"/><line x1="20" y1="126" x2="170" y2="126"/><line x1="20" y1="156" x2="170" y2="156"/></g>
+<rect x="50" y="36" width="90" height="90" fill="none" stroke="#d0453a" stroke-width="3"/>
+<g fill="#1d2a25" text-anchor="middle" font-size="13">
+<text x="35" y="56">0</text><text x="65" y="56">0</text><text x="95" y="56">0</text><text x="125" y="56">9</text><text x="155" y="56">9</text>
+<text x="35" y="86">0</text><text x="65" y="86">0</text><text x="95" y="86">0</text><text x="125" y="86">9</text><text x="155" y="86">9</text>
+<text x="35" y="116">0</text><text x="65" y="116">0</text><text x="95" y="116">0</text><text x="125" y="116">9</text><text x="155" y="116">9</text>
+<text x="35" y="146">0</text><text x="65" y="146">0</text><text x="95" y="146">0</text><text x="125" y="146">9</text><text x="155" y="146">9</text>
+<text x="35" y="176">0</text><text x="65" y="176">0</text><text x="95" y="176">0</text><text x="125" y="176">9</text><text x="155" y="176">9</text></g>
+<text x="200" y="116" fill="#1d2a25" font-size="18">*</text>
+<text x="275" y="24" text-anchor="middle" fill="#d0453a">卷积核 3×3</text>
+<g stroke="#d0453a" stroke-width="1" fill="#f8e6e4"><rect x="230" y="66" width="90" height="90"/></g>
+<g stroke="#d0453a" stroke-width="0.8"><line x1="260" y1="66" x2="260" y2="156"/><line x1="290" y1="66" x2="290" y2="156"/><line x1="230" y1="96" x2="320" y2="96"/><line x1="230" y1="126" x2="320" y2="126"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="13">
+<text x="245" y="86">-1</text><text x="275" y="86">0</text><text x="305" y="86">1</text>
+<text x="245" y="116">-1</text><text x="275" y="116">0</text><text x="305" y="116">1</text>
+<text x="245" y="146">-1</text><text x="275" y="146">0</text><text x="305" y="146">1</text></g>
+<text x="345" y="116" fill="#1d2a25" font-size="18">=</text>
+<text x="430" y="24" text-anchor="middle" fill="#1d2a25">输出 3×3</text>
+<g stroke="#1d2a25" stroke-width="0.8" fill="#fff"><rect x="385" y="66" width="90" height="90"/></g>
+<rect x="415" y="66" width="60" height="90" fill="#fbf0de"/>
+<g stroke="#1d2a25" stroke-width="0.8"><line x1="415" y1="66" x2="415" y2="156"/><line x1="445" y1="66" x2="445" y2="156"/><line x1="385" y1="96" x2="475" y2="96"/><line x1="385" y1="126" x2="475" y2="126"/><rect x="385" y="66" width="90" height="90" fill="none"/></g>
+<rect x="415" y="66" width="30" height="30" fill="none" stroke="#d0453a" stroke-width="3"/>
+<g fill="#1d2a25" text-anchor="middle" font-size="13">
+<text x="400" y="86">0</text><text x="430" y="86">27</text><text x="460" y="86">27</text>
+<text x="400" y="116">0</text><text x="430" y="116">27</text><text x="460" y="116">27</text>
+<text x="400" y="146">0</text><text x="430" y="146">27</text><text x="460" y="146">27</text></g>
+<text x="20" y="214" fill="#d0453a" font-size="13">红框里：(-1)×0 + 0×0 + 1×9，三行相加 = 27</text>
+<text x="20" y="238" fill="#1d2a25" font-size="13">左边全暗处输出 0；跨过边缘的位置输出 27：这个核“看见”了竖直边缘</text>
+</svg>
+
+窗口在最左边时，盖住的全是 0，结果为 0；往右挪一格，窗口右列碰到亮的 9，左列还是暗的 0，每行得 `-1×0 + 0×0 + 1×9 = 9`，三行共 27。**卷积核就像一个图案检测器**，图案出现的地方输出大，没有的地方输出小。
+
+在卷积网络里，卷积核里的 9 个数不是人设计的，而是**训练学出来的参数**。一层通常有几十到几百个卷积核，各自学会找不同的图案。
+
+## 尺寸怎么算：步长和填充
+
+- **步长**（stride）：窗口每次挪几格。步长 2 时输出边长大约减半。
+- **填充**（padding）：在图片四周补一圈 0，让边缘的像素也能被窗口完整覆盖，并控制输出大小。
+
+输出边长 = `(输入边长 + 2 × 填充 - 核边长) ÷ 步长 + 1`（除不尽时向下取整）。上例：`(5 + 0 - 3) ÷ 1 + 1 = 3`。3×3 的核配填充 1、步长 1，输出与输入一样大：`(28 + 2 - 3) ÷ 1 + 1 = 28`。
+
+彩色图有红、绿、蓝 3 个**通道**，卷积核也相应有 3 层，形状是 3×3×3，把三个通道的结果加在一起。一层有多少个卷积核，输出就有多少个通道。
+
+## 池化：缩小，保留要点
+
+**最大池化**把特征图切成 2×2 的小格，每格只留最大的那个数，边长减半。它让特征图变小、计算变少，也让网络对图案位置的小小偏移不那么敏感：边缘往右挪一个像素，池化后的结果多半不变。
+
+## 搭一个小的图像分类网络
+
+典型的结构是“卷积 → ReLU → 池化”重复几次，图越来越小、通道越来越多（从“边缘”组合成“笔画”，再组合成“形状”），最后展平，接全连接层输出类别分数。
+
+<svg viewBox="0 0 620 130" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="13">
+<defs><marker id="c25a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="10" y="30" width="70" height="70" fill="#f4f4f4" stroke="#1d2a25"/>
+<rect x="110" y="26" width="70" height="70" fill="#e8eef9" stroke="#3a7bd5"/><rect x="116" y="32" width="70" height="70" fill="#e8eef9" stroke="#3a7bd5"/>
+<rect x="216" y="45" width="40" height="40" fill="#e8eef9" stroke="#3a7bd5"/><rect x="222" y="51" width="40" height="40" fill="#e8eef9" stroke="#3a7bd5"/>
+<rect x="296" y="41" width="40" height="40" fill="#eef5f0" stroke="#2f8f5b"/><rect x="300" y="45" width="40" height="40" fill="#eef5f0" stroke="#2f8f5b"/><rect x="304" y="49" width="40" height="40" fill="#eef5f0" stroke="#2f8f5b"/>
+<rect x="376" y="56" width="22" height="22" fill="#eef5f0" stroke="#2f8f5b"/><rect x="380" y="60" width="22" height="22" fill="#eef5f0" stroke="#2f8f5b"/><rect x="384" y="64" width="22" height="22" fill="#eef5f0" stroke="#2f8f5b"/>
+<rect x="436" y="20" width="14" height="90" fill="#fbf0de" stroke="#d08a1d"/>
+<rect x="500" y="45" width="14" height="40" fill="#f8e6e4" stroke="#d0453a"/>
+<g stroke="#1d2a25" stroke-width="1.2"><line x1="82" y1="65" x2="106" y2="65" marker-end="url(#c25a)"/><line x1="188" y1="65" x2="212" y2="65" marker-end="url(#c25a)"/><line x1="264" y1="65" x2="292" y2="65" marker-end="url(#c25a)"/><line x1="346" y1="65" x2="372" y2="65" marker-end="url(#c25a)"/><line x1="408" y1="65" x2="432" y2="65" marker-end="url(#c25a)"/><line x1="452" y1="65" x2="496" y2="65" marker-end="url(#c25a)"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="45" y="120">1×28×28</text><text x="148" y="120">16×28×28</text><text x="239" y="120">16×14×14</text><text x="320" y="120">32×14×14</text><text x="391" y="120">32×7×7</text><text x="443" y="124">1568</text><text x="507" y="100">10</text></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="12"><text x="94" y="20">卷积</text><text x="200" y="38">池化</text><text x="278" y="34">卷积</text><text x="360" y="48">池化</text><text x="420" y="48">展平</text><text x="475" y="48">全连接</text></g>
+<text x="530" y="70" fill="#d0453a">10 个分数</text>
+</svg>
+
+```python
+import torch
+from torch import nn
+from torchvision import datasets, transforms
+
+torch.manual_seed(0)
+tf = transforms.ToTensor()
+train_set = datasets.MNIST('data', train=True, download=True, transform=tf)
+test_set = datasets.MNIST('data', train=False, download=True, transform=tf)
+train_loader = torch.utils.data.DataLoader(train_set, batch_size=64, shuffle=True)
+test_loader = torch.utils.data.DataLoader(test_set, batch_size=1000)
+
+model = nn.Sequential(
+    nn.Conv2d(1, 16, kernel_size=3, padding=1),    # (1, 28, 28) → (16, 28, 28)
+    nn.ReLU(),
+    nn.MaxPool2d(2),                               # → (16, 14, 14)
+    nn.Conv2d(16, 32, kernel_size=3, padding=1),   # → (32, 14, 14)
+    nn.ReLU(),
+    nn.MaxPool2d(2),                               # → (32, 7, 7)
+    nn.Flatten(),                                  # → 32 × 7 × 7 = 1568
+    nn.Linear(32 * 7 * 7, 10),
+)
+print('参数个数', sum(p.numel() for p in model.parameters()))
+
+loss_fn = nn.CrossEntropyLoss()
+opt = torch.optim.Adam(model.parameters(), lr=0.001)
+for epoch in range(2):
+    model.train()
+    for x, y in train_loader:
+        loss = loss_fn(model(x), y)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    model.eval()
+    with torch.no_grad():
+        correct = sum((model(x).argmax(1) == y).sum().item() for x, y in test_loader)
+    print(f'第 {epoch + 1} 轮，测试准确率 {correct / len(test_set):.2%}')
+```
+
+这个网络只有 20490 个参数：第一层卷积 `16 × (1×3×3) + 16 = 160`，第二层 `32 × (16×3×3) + 32 = 4640`，全连接 `1568 × 10 + 10 = 15690`。比全连接网络（784 → 128 → 10，共 101770 个）少了约五分之四，两轮后测试准确率却约达 98.5%，高于全连接网络。
+
+## 常见错误
+
+- **算错尺寸**：展平后接全连接层时，输入个数必须等于“通道 × 高 × 宽”。不确定时，先用一个假输入 `model[:7](torch.zeros(1, 1, 28, 28)).shape` 打印出来看。
+- **输入形状不对**：PyTorch 的卷积层要求 (批大小, 通道, 高, 宽)，单张灰度图也要写成 (1, 1, 28, 28)。
+- 以为卷积核是人设计的：手算例子里的边缘检测核是为了说明原理，真正的卷积核都是训练出来的。
+
+### 自测
+
+1. 32×32 的输入，5×5 的卷积核，步长 1，不填充，输出边长是多少？
+2. 一层卷积输入 3 个通道，用 8 个 3×3 的卷积核（各带一个偏置），有多少参数？
+3. 一张 16×16×8 的特征图经过 2×2 最大池化，变成多大？
+
+答案：1. (32 - 5) ÷ 1 + 1 = 28。2. 8 × (3 × 3 × 3) + 8 = 224 个。3. 8×8×8（边长减半，通道数不变）。""",
+        "序列与注意力": """## 文字是有顺序的
+
+“狗咬人”和“人咬狗”，用的字完全一样，意思天差地别。文字、语音、股价都是**序列**：一个接一个，顺序本身就携带信息。图片可以一次整体看，序列却要考虑前后关系，而且长短不一。这一课看神经网络怎样处理序列：先把词变成向量，再看两种处理顺序的办法，循环网络和注意力。
+
+## 词向量：给每个词一个位置
+
+神经网络只认数字，第一步要把词变成向量。
+
+最笨的办法是**独热编码**：词表有 5 万个词，每个词就是一个 5 万维的向量，只有自己那一位是 1，其余全是 0。它的毛病是任意两个词的点积都是 0，“猫”和“狗”与“猫”和“汽车”一样毫无关系。
+
+更好的办法是**词向量**（也叫嵌入）：每个词用一个几百维的稠密向量表示，这些数是训练学出来的。训练的依据是一个朴素的想法：**出现在相似上下文里的词，意思相近**。“我家的猫爱睡觉”“我家的狗爱睡觉”，猫和狗经常出现在相同的位置，它们的向量就会靠得近。
+
+学好的词向量有很妙的性质，经典的例子是：`国王 - 男人 + 女人 ≈ 女王`。向量之间的方向编码了“性别”这样的关系。前面学过的点积和余弦相似度，正好用来衡量两个词有多像。
+
+在网络里，词向量就是一张大表（矩阵），每个词的编号对应一行，查表取出那一行即可。PyTorch 里对应的是 `nn.Embedding`。
+
+## 循环网络：一个词一个词地读
+
+**循环神经网络**（RNN）模仿人读句子：从左到右一个词一个词地读，脑子里一直带着一个“到目前为止的理解”，叫**隐藏状态** h。每读一个词，就把新词和旧理解合在一起，更新理解：
+
+`h_t = tanh(W * h_(t-1) + U * x_t + b)`
+
+x_t 是第 t 个词的向量，h_(t-1) 是读到上一个词时的状态，W、U、b 是参数，每一步都用同一组。读完整句，最后的 h 就概括了全句。
+
+<svg viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="q26a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<g fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"><rect x="40" y="50" width="80" height="44" rx="8"/><rect x="170" y="50" width="80" height="44" rx="8"/><rect x="300" y="50" width="80" height="44" rx="8"/><rect x="430" y="50" width="80" height="44" rx="8"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="80" y="77">h1</text><text x="210" y="77">h2</text><text x="340" y="77">h3</text><text x="470" y="77">h4</text></g>
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="120" y1="72" x2="166" y2="72" marker-end="url(#q26a)"/><line x1="250" y1="72" x2="296" y2="72" marker-end="url(#q26a)"/><line x1="380" y1="72" x2="426" y2="72" marker-end="url(#q26a)"/><line x1="510" y1="72" x2="556" y2="72" marker-end="url(#q26a)"/>
+<line x1="80" y1="140" x2="80" y2="98" marker-end="url(#q26a)"/><line x1="210" y1="140" x2="210" y2="98" marker-end="url(#q26a)"/><line x1="340" y1="140" x2="340" y2="98" marker-end="url(#q26a)"/><line x1="470" y1="140" x2="470" y2="98" marker-end="url(#q26a)"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="80" y="160">小猫</text><text x="210" y="160">没喝</text><text x="340" y="160">牛奶</text><text x="470" y="160">因为……</text></g>
+<text x="570" y="77" fill="#1d2a25">…</text>
+<text x="310" y="30" text-anchor="middle" fill="#1d2a25">隐藏状态一步步往后传，必须按顺序算</text>
+<text x="310" y="190" text-anchor="middle" fill="#d0453a" font-size="13">读到第 50 个词时，第 1 个词的信息已经被一次次覆盖，所剩无几</text>
+</svg>
+
+这个办法能处理任意长度的序列，在 2017 年以前是处理语言的主力。但它有三个硬伤：
+
+1. **远处的信息会被冲淡**：所有过去的信息都挤在一个固定大小的向量里，每读一个词都改写一次，句子一长，开头的内容就记不清了。训练时梯度要穿过很多步往回传，也容易消失。
+2. **没法并行**：第 50 步必须等第 49 步算完，显卡再多也只能一步步来，训练很慢。
+3. 每个词只能通过这条“传话链”间接地了解远处的词。
+
+## 注意力：让每个词直接看所有的词
+
+看这句话：“小猫没喝牛奶，因为**它**不渴。”这里的“它”指小猫；换成“因为它是凉的”，“它”就指牛奶。要理解“它”，需要**直接回头去看**句子里相关的词，而不是靠一条传话链。
+
+**注意力机制**正是这样做的。处理每个词时，让它和句子里所有的词各打一个“相关程度”的分，再按分数把各个词的信息加权合起来：
+
+1. 每个词提出一个**查询**（我在找什么），每个词也有一个**键**（我能提供什么）和一个**值**（我实际携带的信息），三者都是向量。
+2. 用查询和每个键做**点积**打分，分越高越相关。
+3. 用 softmax 把分数变成加起来为 1 的权重。
+4. 用权重对所有的值做**加权平均**，得到这个词的新表示。
+
+<svg viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g fill="#f4f4f4" stroke="#1d2a25"><rect x="20" y="130" width="80" height="40" rx="6"/><rect x="120" y="130" width="80" height="40" rx="6"/><rect x="220" y="130" width="80" height="40" rx="6"/><rect x="320" y="130" width="80" height="40" rx="6"/><rect x="420" y="130" width="80" height="40" rx="6"/><rect x="520" y="130" width="80" height="40" rx="6"/></g>
+<rect x="420" y="130" width="80" height="40" rx="6" fill="#fbf0de" stroke="#d08a1d" stroke-width="2"/>
+<g fill="#1d2a25" text-anchor="middle"><text x="60" y="155">小猫</text><text x="160" y="155">没喝</text><text x="260" y="155">牛奶</text><text x="360" y="155">因为</text><text x="460" y="155">它</text><text x="560" y="155">不渴</text></g>
+<path d="M460,130 Q260,10 60,130" fill="none" stroke="#d0453a" stroke-width="7" stroke-opacity="0.8"/>
+<path d="M460,130 Q360,60 260,130" fill="none" stroke="#d0453a" stroke-width="2" stroke-opacity="0.6"/>
+<path d="M460,130 Q310,40 160,130" fill="none" stroke="#d0453a" stroke-width="1.5" stroke-opacity="0.5"/>
+<path d="M460,130 Q410,90 360,130" fill="none" stroke="#d0453a" stroke-width="1.5" stroke-opacity="0.5"/>
+<path d="M460,130 Q510,90 560,130" fill="none" stroke="#d0453a" stroke-width="2" stroke-opacity="0.6"/>
+<text x="20" y="24" fill="#d0453a" font-size="13">线越粗，“它”分给那个词的注意力越多</text>
+<text x="310" y="195" text-anchor="middle" fill="#1d2a25" font-size="13">每个词都同时这样看其他所有词，可以一起并行计算</text>
+</svg>
+
+下面用 NumPy 演示最简单的版本：为了看清楚，查询、键、值都直接用词向量本身，并且一次算出所有词的结果。
+
+```python
+import numpy as np
+
+words = ['小猫', '没喝', '牛奶', '因为', '它', '不渴']
+X = np.array([[1.0, 0.1, 0.9],     # 每个词一个 3 维向量（真实模型里有几百上千维）
+              [0.1, 1.0, 0.0],
+              [0.2, 0.3, 0.1],
+              [0.0, 0.2, 0.0],
+              [0.9, 0.0, 1.0],
+              [0.1, 0.9, 0.2]])
+
+def softmax(s):
+    e = np.exp(s - s.max(axis=1, keepdims=True))
+    return e / e.sum(axis=1, keepdims=True)
+
+scores = X @ X.T / np.sqrt(3)     # 每个词和每个词做点积打分
+weights = softmax(scores)          # 每一行变成加起来为 1 的权重
+output = weights @ X               # 按权重把所有词的向量加权平均
+
+for w, p in zip(words, weights[4]):          # 看“它”这一行
+    print(f'它 → {w}：{p:.2f}')
+print(output.shape)                # (6, 3)：每个词得到一个新向量
+```
+
+“它”分给“小猫”的权重是 0.28，与分给自己的一样多，远高于其他词（0.10 到 0.12）。除以 `sqrt(3)`（向量维数的平方根）是为了不让分数太大、softmax 太尖。真实模型里，查询、键、值是用三个**学出来的**矩阵分别从词向量算出的，所以模型能学会“代词该去找名词”这样的规律。
+
+注意力的好处正好补上了循环网络的短处：任意两个词之间一步直达，距离再远也不衰减；所有词的计算互不等待，可以在显卡上并行。代价是每个词都要和所有词打分，句子长度翻倍，计算量变成四倍。
+
+## 常见错误
+
+- 以为注意力权重就是“模型的解释”：它能提示模型在看哪里，但不等于模型的全部推理过程。
+- 以为纯注意力知道词序：上面的计算把句子打乱顺序，每个词得到的结果不变。所以实际模型还要额外告诉它每个词的位置，这在后面讲 Transformer 时会细说。
+- 把词向量和独热编码混为一谈：独热编码是固定的、彼此无关的；词向量是学出来的，相似的词彼此靠近。
+
+### 自测
+
+1. 独热编码表示的“猫”和“狗”，点积是多少？这说明了什么问题？
+2. 循环网络处理很长的句子时，主要有哪两个困难？
+3. 注意力里，权重是怎样从打分得到的？权重加起来等于多少？
+
+答案：1. 0。说明独热编码无法表达词与词之间的相似性。2. 远处的信息被逐步冲淡（梯度也难以传回去），以及必须逐词顺序计算、无法并行。3. 用 softmax 把查询与各个键的点积分数变成权重，加起来等于 1。""",
     },
 }

@@ -4024,8 +4024,8 @@ n 每加 1，尝试次数就翻一倍：n = 20 约 100 万种，瞬间完成；n
 <text x="135" y="128" text-anchor="middle" font-size="16" fill="#2f8f5b">P</text>
 <text x="135" y="154" text-anchor="middle" fill="#1d2a25">排序、最短路径</text>
 <text x="135" y="176" text-anchor="middle" fill="#1d2a25">连通性</text>
-<text x="381" y="112" text-anchor="middle" fill="#1d2a25">NP 完全</text>
-<g text-anchor="middle" font-size="13" fill="#1d2a25"><text x="381" y="140">子集和</text><text x="381" y="160">SAT</text><text x="381" y="180">旅行商判定</text></g>
+<text x="381" y="118" text-anchor="middle" fill="#1d2a25">NP 完全</text>
+<g text-anchor="middle" font-size="13" fill="#1d2a25"><text x="381" y="144">子集和</text><text x="381" y="162">SAT</text><text x="381" y="180">旅行商判定</text></g>
 <text x="220" y="34" text-anchor="middle" font-size="16" fill="#3a7bd5">NP：答案能快速验证</text>
 <text x="540" y="104" text-anchor="middle" fill="#d0453a">NP 难</text>
 <text x="545" y="150" text-anchor="middle" fill="#1d2a25">旅行商</text>
@@ -4058,6 +4058,621 @@ n 每加 1，尝试次数就翻一倍：n = 20 约 100 万种，瞬间完成；n
 3. 公司要为 500 个送货点规划路线，你会怎么做？
 
 答案：1. 属于，扫一遍 O(n) 即可。2. 意味着 P = NP，所有 NP 问题都能快速求解。3. 不求绝对最优，用启发式方法（如先贪心构造路线，再局部调整）或成熟的求解器，在合理时间内得到足够好的路线。
+""",
+        "操作系统": """## 电脑里的大管家
+
+你一边听音乐，一边开着浏览器，后台还在下载文件。电脑里只有一个（或几个）处理器、一块内存、一块硬盘，却同时“伺候”着几十个程序，谁也不抢谁的。这背后是**操作系统**（Windows、macOS、Linux、Android……）在管理：它把硬件资源分配给各个程序，又给程序提供统一、方便的使用方式。你的 Python 程序打开文件、显示文字，其实都是在请操作系统代办。
+
+## 进程和线程
+
+- **进程**：一个正在运行的程序。双击打开一个程序，操作系统就创建一个进程，给它分配内存，记下它的状态。同一个程序开两次，就是两个进程。每个进程有自己独立的内存空间，一个进程崩溃，一般不会殃及其他进程。
+- **线程**：进程里的一条执行路线。一个进程可以有多个线程，它们**共享**这个进程的内存，各自执行不同的任务。比如浏览器的一个线程处理你的点击，另一个线程在后台下载图片。
+
+```python
+import os
+import threading
+
+print("进程号：", os.getpid())
+print("处理器核心数：", os.cpu_count())
+print("当前线程：", threading.current_thread().name)
+```
+
+每次运行，操作系统都会分配一个新的进程号。在任务管理器（Windows）或活动监视器（macOS）里，能看到所有进程以及它们占用的处理器和内存。
+
+## 怎样让多个程序轮流使用处理器
+
+一个处理器核心同一时刻只能执行一个线程。操作系统的**调度器**把处理器时间切成很短的片段（**时间片**，通常几毫秒），让各个线程轮流使用。切换得足够快，人就感觉它们在同时运行。
+
+<svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="22" fill="#1d2a25">单核处理器上三个程序轮流运行（每格 10 毫秒）</text>
+<g fill="#1d2a25"><text x="30" y="62">A</text><text x="30" y="102">B</text><text x="30" y="142">C</text></g>
+<g fill="#3a7bd5"><rect x="80" y="44" width="70" height="26"/><rect x="290" y="44" width="70" height="26"/><rect x="500" y="44" width="70" height="26"/></g>
+<g fill="#2f8f5b"><rect x="150" y="84" width="70" height="26"/><rect x="430" y="84" width="70" height="26"/></g>
+<rect x="220" y="84" width="210" height="26" fill="#e8e8e8" stroke="#9a9a9a" stroke-dasharray="4,3"/>
+<text x="325" y="102" text-anchor="middle" fill="#1d2a25">阻塞：等硬盘读数据</text>
+<g fill="#d08a1d"><rect x="220" y="124" width="70" height="26"/><rect x="360" y="124" width="70" height="26"/></g>
+<line x1="80" y1="168" x2="575" y2="168" stroke="#1d2a25" stroke-width="1.5"/>
+<g fill="#1d2a25" font-size="13" text-anchor="middle"><text x="80" y="186">0</text><text x="150" y="186">10</text><text x="220" y="186">20</text><text x="290" y="186">30</text><text x="360" y="186">40</text><text x="430" y="186">50</text><text x="500" y="186">60</text><text x="570" y="186">70</text></g>
+<text x="300" y="212" text-anchor="middle" fill="#1d2a25">B 等待期间不占处理器，让给 A 和 C；数据到了再回来排队</text>
+</svg>
+
+每个线程在几种状态之间转换：
+
+- **运行**：正在处理器上执行；
+- **就绪**：万事俱备，排队等处理器；
+- **阻塞**：在等某件慢事完成，如读硬盘、等网络数据、等用户按键。这时让它占着处理器毫无意义，调度器就把处理器交给别人。
+
+时间片用完，或者线程进入阻塞，操作系统就进行一次**上下文切换**：把当前线程的“现场”（各个寄存器的值、执行到哪一条指令）保存起来，再恢复下一个线程的现场。切换本身也要花时间，所以时间片不能太短。
+
+## 虚拟内存
+
+如果每个程序都直接使用物理内存的地址，它们会互相覆盖，一个有错误的程序就能破坏别人的数据。操作系统的做法是：给每个进程一套**虚拟地址**，仿佛整块内存都归它独有；再由处理器里的硬件，按操作系统维护的**页表**，把虚拟地址翻译成真正的物理地址。
+
+<svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="o33" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<g fill="#1d2a25" text-anchor="middle"><text x="80" y="24">进程 A 的虚拟页</text><text x="300" y="24">物理内存</text><text x="520" y="24">进程 B 的虚拟页</text></g>
+<g fill="#eaf1fb" stroke="#3a7bd5" stroke-width="1.5"><rect x="40" y="40" width="80" height="30"/><rect x="40" y="70" width="80" height="30"/><rect x="40" y="100" width="80" height="30"/></g>
+<g fill="#e9f5ee" stroke="#2f8f5b" stroke-width="1.5"><rect x="480" y="40" width="80" height="30"/><rect x="480" y="70" width="80" height="30"/><rect x="480" y="100" width="80" height="30"/></g>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"><rect x="260" y="40" width="80" height="30"/><rect x="260" y="70" width="80" height="30"/><rect x="260" y="100" width="80" height="30"/><rect x="260" y="130" width="80" height="30"/><rect x="260" y="160" width="80" height="30"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="13"><text x="80" y="60">A 页 0</text><text x="80" y="90">A 页 1</text><text x="80" y="120">A 页 2</text><text x="520" y="60">B 页 0</text><text x="520" y="90">B 页 1</text><text x="520" y="120">B 页 2</text><text x="300" y="60">B 页 1</text><text x="300" y="90">A 页 0</text><text x="300" y="120">（空闲）</text><text x="300" y="150">A 页 2</text><text x="300" y="180">B 页 0</text></g>
+<g stroke="#3a7bd5" stroke-width="1.5" marker-end="url(#o33)"><line x1="122" y1="55" x2="256" y2="85"/><line x1="122" y1="115" x2="256" y2="145"/></g>
+<g stroke="#2f8f5b" stroke-width="1.5" marker-end="url(#o33)"><line x1="478" y1="55" x2="344" y2="175"/><line x1="478" y1="85" x2="344" y2="55"/></g>
+<rect x="40" y="200" width="160" height="34" rx="6" fill="#fdf3e3" stroke="#d08a1d" stroke-width="1.5"/>
+<text x="120" y="222" text-anchor="middle" fill="#1d2a25">硬盘：A 页 1</text>
+<path d="M40,85 Q12,150 70,196" fill="none" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#o33)"/>
+<rect x="420" y="200" width="160" height="34" rx="6" fill="#fdf3e3" stroke="#d08a1d" stroke-width="1.5"/>
+<text x="500" y="222" text-anchor="middle" fill="#1d2a25">硬盘：B 页 2</text>
+<line x1="520" y1="130" x2="500" y2="196" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#o33)"/>
+<text x="300" y="222" text-anchor="middle" font-size="13" fill="#1d2a25">暂时不用的页放到硬盘</text>
+</svg>
+
+- 内存按固定大小（常见 4 KB）分成**页**。进程 A 和 B 都有自己的“页 0”，它们被映射到物理内存的不同位置，互不干扰；一个进程根本“看不见”别人的内存。
+- 物理内存不够时，操作系统把暂时不用的页搬到硬盘上（Windows 叫页面文件，Linux 叫交换区），需要时再搬回来。所以程序可用的内存可以比实际装的内存条还大，代价是搬来搬去时会明显变慢——内存不够时电脑“卡”，往往就是这个原因。
+
+## 文件系统
+
+硬盘本身只是一大片编了号的存储块。**文件系统**（如 NTFS、APFS、ext4）在上面建立起我们熟悉的“文件夹和文件”的树形结构，并记录每个文件的名字、大小、修改时间、权限，以及它的内容存放在哪些块里。
+
+```python
+from pathlib import Path
+
+p = Path("demo.txt")
+p.write_text("文件系统记录了我的大小和修改时间", encoding="utf-8")
+info = p.stat()
+print(info.st_size, "字节")
+for item in sorted(Path(".").iterdir()):
+    print("文件夹" if item.is_dir() else "文件", item.name)
+```
+
+`stat()` 读取文件系统为这个文件记下的信息，`st_size` 是字节数：16 个汉字按 UTF-8 每个 3 字节，共 48 字节。`iterdir()` 列出文件夹里的内容。删除文件时，文件系统通常只是把这些块标记为“可以重用”，内容并没有立刻被抹掉，所以误删的文件有时还能恢复。
+
+## 常见误解
+
+- 以为多开几个程序就能让工作更快：单核上它们只是轮流运行，还多了切换的开销。
+- 以为进程之间可以直接读写对方的变量：进程的内存是隔离的，要通过文件、网络、管道等方式通信；同一进程的线程才共享内存。
+- 内存占满时，以为“还有虚拟内存，没关系”：频繁和硬盘交换会让一切变得极慢。
+
+### 自测
+
+1. 同一个浏览器打开两次，是几个进程？两个进程的变量能直接互相访问吗？
+2. 一个线程正在等待网络数据，它处于什么状态？占用处理器吗？
+3. 两个进程都访问“地址 1000”，读到的是同一个内存单元吗？
+
+答案：1. 两个进程；不能，进程的内存相互隔离。2. 阻塞状态，不占用处理器。3. 一般不是，它们各自的虚拟地址 1000 被映射到不同的物理位置。
+""",
+        "计算机网络": """## 寄快递和上网
+
+寄一个快递：把东西装进盒子，贴上收件人地址，交给快递公司；快递公司再装进大包，装上车，经过一个个中转站送到对方城市，最后送到收件人手上。网络传输数据的方式很像：数据被一层层**打包**，贴上各种“地址标签”，经过路上很多台设备的**转发**，到达目的地后再一层层**拆包**。
+
+## 数据怎样分层打包传输
+
+网络把复杂的任务分成几层，每层只管一件事，只和上下相邻的层打交道。常用的四层模型（TCP/IP 模型）：
+
+<svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g fill="#1d2a25"><text x="20" y="52">应用层</text><text x="20" y="102">传输层</text><text x="20" y="152">网络层</text><text x="20" y="202">链路层</text></g>
+<rect x="330" y="32" width="200" height="30" fill="#fdf3e3" stroke="#d08a1d" stroke-width="1.5"/>
+<text x="430" y="52" text-anchor="middle" fill="#1d2a25">数据：HTTP 请求</text>
+<rect x="230" y="82" width="100" height="30" fill="#e9f5ee" stroke="#2f8f5b" stroke-width="1.5"/>
+<rect x="330" y="82" width="200" height="30" fill="#fdf3e3" stroke="#d08a1d" stroke-width="1.5"/>
+<text x="280" y="102" text-anchor="middle" fill="#1d2a25">TCP 头</text>
+<text x="430" y="102" text-anchor="middle" fill="#1d2a25">数据</text>
+<rect x="130" y="132" width="100" height="30" fill="#eaf1fb" stroke="#3a7bd5" stroke-width="1.5"/>
+<rect x="230" y="132" width="100" height="30" fill="#e9f5ee" stroke="#2f8f5b" stroke-width="1.5"/>
+<rect x="330" y="132" width="200" height="30" fill="#fdf3e3" stroke="#d08a1d" stroke-width="1.5"/>
+<text x="180" y="152" text-anchor="middle" fill="#1d2a25">IP 头</text>
+<text x="280" y="152" text-anchor="middle" fill="#1d2a25">TCP 头</text>
+<text x="430" y="152" text-anchor="middle" fill="#1d2a25">数据</text>
+<rect x="80" y="182" width="50" height="30" fill="#fbeeec" stroke="#d0453a" stroke-width="1.5"/>
+<rect x="130" y="182" width="100" height="30" fill="#eaf1fb" stroke="#3a7bd5" stroke-width="1.5"/>
+<rect x="230" y="182" width="100" height="30" fill="#e9f5ee" stroke="#2f8f5b" stroke-width="1.5"/>
+<rect x="330" y="182" width="200" height="30" fill="#fdf3e3" stroke="#d08a1d" stroke-width="1.5"/>
+<rect x="530" y="182" width="40" height="30" fill="#fbeeec" stroke="#d0453a" stroke-width="1.5"/>
+<text x="105" y="202" text-anchor="middle" fill="#1d2a25">帧头</text>
+<text x="180" y="202" text-anchor="middle" fill="#1d2a25">IP 头</text>
+<text x="280" y="202" text-anchor="middle" fill="#1d2a25">TCP 头</text>
+<text x="430" y="202" text-anchor="middle" fill="#1d2a25">数据</text>
+<text x="550" y="202" text-anchor="middle" fill="#1d2a25">尾</text>
+<text x="300" y="240" text-anchor="middle" fill="#1d2a25">发送时从上往下，每层加一个头；接收时从下往上，每层拆掉自己的头</text>
+</svg>
+
+- **应用层**：具体的应用协议，如网页用的 HTTP/HTTPS、邮件用的 SMTP。它关心“说什么”。
+- **传输层**：TCP 或 UDP。用**端口号**把数据交给对方电脑上正确的程序，TCP 还负责可靠送达。
+- **网络层**：IP 协议。用 **IP 地址**标明从哪台电脑发往哪台电脑，路上的**路由器**根据它决定往哪个方向转发。
+- **链路层**：在一段具体的线路上（网线、Wi-Fi）把数据送到下一台设备。
+
+大块的数据会被切成许多小**数据包**分别发送，各自可能走不同的路，到达后再拼起来。
+
+## IP 地址、域名、端口
+
+- **IP 地址**：网络上每台设备的“门牌号”。IPv4 写成 4 个 0 到 255 的数，如 `93.184.216.34`；IPv4 只有约 43 亿个，不够用了，于是有了更长的 IPv6。`127.0.0.1` 是特殊地址，永远指“本机自己”。
+- **域名**：IP 地址不好记，于是起名字，如 `www.example.com`。**DNS**（域名系统）像一本电话簿，负责把域名查成 IP 地址。
+- **端口**：一台电脑上同时运行着许多网络程序，端口号（0 到 65535）区分数据该交给谁，就像一栋楼里的房间号。网页服务器通常用 80（HTTP）和 443（HTTPS）端口。
+
+**IP 地址 + 端口**，就确定了“哪台电脑上的哪个程序”。
+
+## TCP 与 UDP
+
+- **TCP**：可靠。通信前先“三次握手”建立连接（“你好，能听见吗？”“能，你能听见我吗？”“能”）；每个数据包有序号，对方收到要回复确认，丢了就重发，乱序了按序号排好。网页、文件传输、聊天消息都用 TCP。
+- **UDP**：只管发出去，不建立连接，不确认、不重发。省事、延迟低，偶尔丢一点也没关系的场合用它：视频通话、直播、网络游戏、DNS 查询。
+
+下面的程序在本机上建立一个 TCP 服务器和一个客户端，客户端发一句话，服务器转成大写再发回来。程序里用到线程，让服务器在后台等待，后面学并发时会细讲：
+
+```python
+import socket
+import threading
+
+server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server.bind(("127.0.0.1", 0))
+server.listen()
+port = server.getsockname()[1]
+
+def serve():
+    conn, addr = server.accept()
+    data = conn.recv(1024)
+    conn.sendall(data.upper())
+    conn.close()
+
+t = threading.Thread(target=serve)
+t.start()
+client = socket.create_connection(("127.0.0.1", port))
+client.sendall(b"hello, tcp")
+print("端口", port > 0, "收到：", client.recv(1024))
+client.close()
+t.join()
+server.close()
+```
+
+`SOCK_STREAM` 表示 TCP（UDP 是 `SOCK_DGRAM`）。`bind` 时端口写 0，让操作系统挑一个空闲端口。`b"..."` 是字节串：网络上传输的是字节，不是字符串。打印 `端口 True 收到： b'HELLO, TCP'`。
+
+## 在浏览器里输入网址后发生了什么
+
+输入 `https://www.example.com/index.html` 并回车：
+
+1. **解析网址**：协议是 https，域名是 www.example.com，路径是 /index.html，端口默认 443。
+2. **DNS 查询**：浏览器先查自己和操作系统的缓存，没有就问 DNS 服务器，得到服务器的 IP 地址。
+3. **建立 TCP 连接**：与该 IP 的 443 端口三次握手。
+4. **TLS 加密握手**：HTTPS 中的 S。双方验证证书、商量好密钥，之后的内容都加密传输，路上的人看不懂也改不了。
+5. **发送 HTTP 请求**：如 `GET /index.html`，附带浏览器信息、Cookie 等。
+6. **服务器处理并响应**：返回状态码（200 表示成功，404 表示找不到，500 表示服务器出错）和网页的 HTML。
+7. **浏览器渲染**：解析 HTML，发现还需要 CSS、JavaScript、图片，再发出更多请求，最后把页面画出来。
+
+这一切通常在一两秒内完成，其中每个数据包都经历了上面说的层层打包、转发和拆包。
+
+## 常见误解
+
+- 以为域名就是网站本身：域名只是名字，DNS 把它对应到 IP 地址，换了服务器只需改 DNS 记录。
+- 以为 UDP 没用：对实时性要求高的应用，晚到的数据还不如不要。
+- 以为 HTTPS 隐藏了你访问的网站：内容加密了，但你连接的是哪个服务器，网络运营方仍然能知道。
+
+### 自测
+
+1. 一台电脑上同时开着浏览器和聊天软件，收到的数据怎样分给正确的程序？
+2. 在线视频通话通常用 TCP 还是 UDP？为什么？
+3. 访问网站时，第一步需要把什么转换成什么？
+
+答案：1. 靠端口号，每个程序使用不同的端口。2. 通常用 UDP，丢失少量数据只是画面略有瑕疵，而等待重传会造成卡顿。3. 通过 DNS 把域名转换成 IP 地址。
+""",
+        "数据库": """## 当 Excel 不够用的时候
+
+Excel 记小账很方便；可几百万用户的网站，数据多到表格打不开，成千上万人同时读写，转账做到一半还可能断电。这要靠**数据库**，最常见的是**关系型数据库**，如 MySQL、PostgreSQL、SQLite。
+
+## 用表存放数据
+
+数据存在一张张**表**里：每一**行**是一条记录（一个学生），每一**列**是一个属性（姓名、班级），每列类型固定。
+
+**主键**：值在整张表中唯一的列，用来准确地指出某一行，就像身份证号。学生表的 id 就是主键；姓名会重名，不适合。
+
+**表之间的关联**：成绩表不必重复写姓名和班级，只记学生的 id。这一列叫**外键**，指向学生表的主键，需要时把两张表**连接**（JOIN）起来查。每个信息只存一份，改名字只改一处。
+
+<svg viewBox="0 0 600 218" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="d35" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<text x="30" y="24" fill="#1d2a25">students 学生表</text>
+<g fill="#ffffff" stroke="#1d2a25"><rect x="30" y="36" width="60" height="28" fill="#fdf3e3"/><rect x="90" y="36" width="80" height="28" fill="#eef0f2"/><rect x="170" y="36" width="60" height="28" fill="#eef0f2"/><rect x="30" y="64" width="60" height="28"/><rect x="90" y="64" width="80" height="28"/><rect x="170" y="64" width="60" height="28"/><rect x="30" y="92" width="60" height="28"/><rect x="90" y="92" width="80" height="28"/><rect x="170" y="92" width="60" height="28"/><rect x="30" y="120" width="60" height="28"/><rect x="90" y="120" width="80" height="28"/><rect x="170" y="120" width="60" height="28"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="60" y="55">id</text><text x="130" y="55">name</text><text x="200" y="55">class</text><text x="60" y="83">1</text><text x="130" y="83">小明</text><text x="200" y="83">1</text><text x="60" y="111">2</text><text x="130" y="111">小红</text><text x="200" y="111">2</text><text x="60" y="139">3</text><text x="130" y="139">小刚</text><text x="200" y="139">1</text></g>
+<text x="60" y="170" text-anchor="middle" fill="#d08a1d">主键</text>
+<text x="330" y="24" fill="#1d2a25">scores 成绩表</text>
+<g fill="#ffffff" stroke="#1d2a25"><rect x="330" y="36" width="100" height="28" fill="#fbeeec"/><rect x="430" y="36" width="80" height="28" fill="#eef0f2"/><rect x="510" y="36" width="60" height="28" fill="#eef0f2"/><rect x="330" y="64" width="100" height="28"/><rect x="430" y="64" width="80" height="28"/><rect x="510" y="64" width="60" height="28"/><rect x="330" y="92" width="100" height="28"/><rect x="430" y="92" width="80" height="28"/><rect x="510" y="92" width="60" height="28"/><rect x="330" y="120" width="100" height="28"/><rect x="430" y="120" width="80" height="28"/><rect x="510" y="120" width="60" height="28"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="380" y="55">student_id</text><text x="470" y="55">subject</text><text x="540" y="55">score</text><text x="380" y="83">1</text><text x="470" y="83">数学</text><text x="540" y="83">92</text><text x="380" y="111">2</text><text x="470" y="111">数学</text><text x="540" y="111">78</text><text x="380" y="139">3</text><text x="470" y="139">数学</text><text x="540" y="139">88</text></g>
+<text x="380" y="172" text-anchor="middle" fill="#d0453a">外键：指向学生表的 id</text>
+<path d="M330,106 L234,106" fill="none" stroke="#d0453a" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#d35)"/>
+<text x="300" y="206" text-anchor="middle" fill="#1d2a25">成绩表只存学生 id，姓名和班级只在学生表里存一份</text>
+</svg>
+
+## SQL 的增删改查
+
+操作数据库用 **SQL** 语言。Python 自带 SQLite（`sqlite3` 模块），不用安装就能练习。`":memory:"` 表示建在内存里；换成文件名就存到硬盘上。
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, class INTEGER)")
+db.execute("CREATE TABLE scores (student_id INTEGER REFERENCES students(id), subject TEXT, score INTEGER)")
+db.executemany("INSERT INTO students VALUES (?, ?, ?)", [(1, "小明", 1), (2, "小红", 2), (3, "小刚", 1)])
+db.executemany("INSERT INTO scores VALUES (?, ?, ?)", [(1, "数学", 92), (2, "数学", 78), (3, "数学", 88)])
+
+print(db.execute("SELECT name FROM students WHERE class = 1 ORDER BY id").fetchall())
+db.execute("UPDATE scores SET score = 81 WHERE student_id = 2 AND subject = '数学'")
+rows = db.execute('''
+    SELECT s.name, c.subject, c.score
+    FROM students s JOIN scores c ON s.id = c.student_id
+    WHERE c.score >= 80 ORDER BY c.score DESC''').fetchall()
+print(rows)
+print(db.execute("SELECT AVG(score), MAX(score) FROM scores").fetchone())
+```
+
+- `CREATE TABLE` 建表；`PRIMARY KEY` 指定主键，`REFERENCES` 声明外键。
+- **增** `INSERT INTO 表 VALUES (...)`，`?` 是占位符，值单独传入。
+- **查** `SELECT 列 FROM 表 WHERE 条件 ORDER BY 列`：查出 1 班的小明、小刚。
+- **改** `UPDATE 表 SET 列 = 值 WHERE 条件`；**删** `DELETE FROM 表 WHERE 条件`。忘写 WHERE 会改掉或删掉**整张表**！
+- `JOIN ... ON` 按外键把两张表连起来，得到小明 92、小刚 88、小红 81 三行。
+- `AVG`、`MAX`、`COUNT` 等汇总函数：平均 87.0，最高 92。
+
+## 索引为什么让查询变快
+
+没有索引时，`WHERE student_id = 2` 只能把整张表从头扫到尾，O(n)。**索引**像书后的索引页：数据库另外维护一个按 student_id 排好序的结构（通常是 B 树，一种多叉的平衡搜索树），查找变成 O(log n)，100 万行只需比较二十来次。
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE scores (student_id INTEGER, score INTEGER)")
+db.executemany("INSERT INTO scores VALUES (?, ?)", [(i, i % 100) for i in range(100000)])
+plan = "EXPLAIN QUERY PLAN SELECT score FROM scores WHERE student_id = 4242"
+print(db.execute(plan).fetchall()[0][-1])
+db.execute("CREATE INDEX idx_student ON scores(student_id)")
+print(db.execute(plan).fetchall()[0][-1])
+```
+
+`EXPLAIN QUERY PLAN` 让数据库说出执行计划：建索引前是 `SCAN scores`（全表扫描），建索引后变成 `SEARCH scores USING INDEX idx_student (student_id=?)`。索引要占空间，每次插入、修改也要更新它，所以只给常在 WHERE、JOIN 里出现的列建；主键自带索引。
+
+## 事务
+
+转账要甲减 80、乙加 80，只做一半就出错，钱就凭空消失或多出来。**事务**把几条操作打包：要么**全部成功**（提交，commit），要么**全部撤销**（回滚，rollback）。
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, balance INTEGER CHECK (balance >= 0))")
+db.executemany("INSERT INTO accounts VALUES (?, ?)", [("甲", 100), ("乙", 50)])
+db.commit()
+
+for amount in (150, 80):
+    try:
+        with db:
+            db.execute("UPDATE accounts SET balance = balance + ? WHERE name = '乙'", (amount,))
+            db.execute("UPDATE accounts SET balance = balance - ? WHERE name = '甲'", (amount,))
+    except sqlite3.IntegrityError:
+        print("余额不足，已回滚")
+    print(db.execute("SELECT * FROM accounts").fetchall())
+```
+
+`CHECK (balance >= 0)` 规定余额不能为负；`(amount,)` 是只有一个元素的元组。第一次转 150：乙先加了 150，甲减 150 违反规则而报错，`with db:` 自动回滚，乙加的钱也被撤销，仍是 100 和 50。第二次转 80 成功，变成 20 和 130。事务还保证**隔离**（多人同时操作互不干扰）和**持久**（提交后断电不丢）。
+
+## 常见错误
+
+- 把用户输入拼接进 SQL 字符串，造成“SQL 注入”漏洞；一律用 `?` 占位符。
+- 同一信息存在多张表里，改了一处忘了另一处，数据前后矛盾。
+
+### 自测
+
+1. 写出 SQL：查出 scores 表中分数低于 60 的所有记录。
+2. 为什么学生表的主键用 id 而不用姓名？
+3. 事务中的第二条语句失败了，第一条语句的修改会怎样？
+
+答案：1. `SELECT * FROM scores WHERE score < 60;` 2. 姓名可能重复，主键必须唯一。3. 被回滚，数据库回到事务开始前的状态。
+""",
+        "并发": """## 一边烧水一边切菜
+
+做饭时，你会先把水烧上，趁水还没开去切菜。一个人同时推进几件事，这就是**并发**。关键在于：很多任务的大部分时间在**等待**（等水开、等网页响应、等硬盘），等待时可以去做别的事。
+
+- **并发**：在一段时间内同时推进多个任务，可以是一个人轮流做（单核上的轮流运行）。
+- **并行**：真正在同一时刻做多件事，需要多个人（多个处理器核心）。
+
+程序里常用**多线程**实现并发：几个线程共享同一个进程的内存，各自执行一段代码。
+
+## 多线程的基本用法
+
+```python
+import threading
+import time
+
+def download(name, seconds):
+    time.sleep(seconds)
+    print("下载完成", name)
+
+start = time.perf_counter()
+threads = [threading.Thread(target=download, args=(f"文件{i}", 0.3)) for i in range(3)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(f"共用时 {time.perf_counter() - start:.1f} 秒")
+```
+
+`Thread(target=函数, args=参数)` 创建线程，`start()` 开始运行，`join()` 等它结束，`sleep` 模拟等待网络。三个下载各等 0.3 秒，但同时在等，总共约 0.3 秒而不是 0.9 秒。
+
+注意：标准的 Python 解释器有一把“全局解释器锁”（GIL），同一时刻只有一个线程在执行 Python 代码。所以多线程适合**等待多**的任务；要让多个核心同时做**大量计算**，用 `multiprocessing` 模块开多个进程。
+
+## 共享数据时的竞争问题
+
+线程共享内存，方便又危险。模拟两人同时从余额 100 元的账户各取 80 元：
+
+```python
+import threading
+import time
+
+balance = 100
+
+def withdraw(amount):
+    global balance
+    if balance >= amount:
+        time.sleep(0.01)
+        balance -= amount
+        print("取出", amount)
+
+t1 = threading.Thread(target=withdraw, args=(80,))
+t2 = threading.Thread(target=withdraw, args=(80,))
+t1.start(); t2.start()
+t1.join(); t2.join()
+print("余额：", balance)
+```
+
+`global balance` 表示修改函数外面的 balance；分号把两条短语句写在一行。`sleep(0.01)` 模拟“查完余额、扣款之前”的耽搁。两个线程都看到余额 100 ≥ 80，都放行，取走 160 元，余额 -60。
+
+这叫**竞争条件**：结果取决于线程执行的先后。现实中问题出现得很随机，可能一万次才出一次错，极难调试。连 `count += 1` 也不安全，它其实是“读出、加 1、写回”三步，两个线程的步骤可能交错。
+
+<svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="24" fill="#1d2a25">没有锁：两个线程的步骤交错</text>
+<g fill="#1d2a25"><text x="20" y="62">线程 1</text><text x="20" y="112">线程 2</text></g>
+<g fill="#eaf1fb" stroke="#3a7bd5" stroke-width="1.5"><rect x="90" y="44" width="130" height="28" rx="4"/><rect x="370" y="44" width="130" height="28" rx="4"/></g>
+<g fill="#e9f5ee" stroke="#2f8f5b" stroke-width="1.5"><rect x="230" y="94" width="130" height="28" rx="4"/><rect x="440" y="94" width="130" height="28" rx="4"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="13"><text x="155" y="63">查余额：100 够</text><text x="435" y="63">扣 80 → 20</text><text x="295" y="113">查余额：100 够</text><text x="505" y="113">扣 80 → -60</text></g>
+<line x1="90" y1="140" x2="580" y2="140" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="580" y="158" text-anchor="end" font-size="13" fill="#1d2a25">时间 →</text>
+<text x="20" y="190" fill="#d0453a">两个线程都在对方扣款之前查了余额，都以为“够”</text>
+<text x="20" y="212" fill="#2f8f5b">加锁后，“查余额 + 扣款”成为一个整体，另一个线程只能等它做完</text>
+</svg>
+
+## 锁
+
+办法是给“检查并修改”这段代码加一把**锁**（互斥锁）：同一时刻只有一个线程能拿到锁，其他线程走到这里就排队等着。
+
+```python
+import threading
+import time
+
+balance = 100
+lock = threading.Lock()
+
+def withdraw(amount):
+    global balance
+    with lock:
+        if balance >= amount:
+            time.sleep(0.01)
+            balance -= amount
+            print("取出", amount)
+        else:
+            print("余额不足")
+
+threads = [threading.Thread(target=withdraw, args=(80,)) for _ in range(2)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print("余额：", balance)
+```
+
+`with lock:` 进入时拿锁、离开时自动释放。现在一个线程取出 80，另一个看到余额只剩 20，打印“余额不足”，最终余额 20。被锁保护的代码段应尽量短，否则大家都在排队，并发就失去了意义。
+
+## 死锁
+
+锁也会带来新问题。线程 1 拿着锁 A、等锁 B；线程 2 拿着锁 B、等锁 A。两人互相等对方先放手，谁也动不了，这就是**死锁**。下面的程序给等待设了时限来暴露它：
+
+```python
+import threading
+import time
+
+lock_a = threading.Lock()
+lock_b = threading.Lock()
+
+def worker(first, second, name, wait):
+    with first:
+        time.sleep(0.1)
+        if second.acquire(timeout=wait):
+            second.release()
+            print(name, "完成")
+        else:
+            print(name, "等不到第二把锁")
+
+t1 = threading.Thread(target=worker, args=(lock_a, lock_b, "线程1", 1))
+t2 = threading.Thread(target=worker, args=(lock_b, lock_a, "线程2", 3))
+t1.start(); t2.start()
+t1.join(); t2.join()
+```
+
+线程 1 等了 1 秒拿不到锁 B，打印“等不到第二把锁”，放弃并放开锁 A；线程 2 这才拿到 A，打印“完成”。真正的死锁没有超时，两个线程会永远卡住。避免死锁最简单的规则：**所有线程都按同一个顺序拿锁**（都先拿 A 再拿 B）。更根本的是尽量不共享数据，用 `queue.Queue` 在线程间传递消息。
+
+## 异步编程的思路
+
+开成千上万个线程代价太大。对大量“等网络”的任务，还有一种思路：**异步**。只用一个线程，任务遇到等待就主动交出控制权，由**事件循环**去运行别的任务。就像一个服务员照看很多桌：点完菜交给厨房，转身去招呼下一桌。
+
+```python
+import asyncio
+import time
+
+async def fetch(name, seconds):
+    await asyncio.sleep(seconds)
+    return f"{name} 完成"
+
+async def main():
+    start = time.perf_counter()
+    results = await asyncio.gather(fetch("网页A", 0.3), fetch("网页B", 0.3), fetch("网页C", 0.3))
+    print(results, f"{time.perf_counter() - start:.1f} 秒")
+
+asyncio.run(main())
+```
+
+`async def` 定义可以暂停的函数；`await` 表示“在这里等，等的时候让别人先跑”；`asyncio.gather` 让几个任务同时进行，约 0.3 秒全部完成。异步任务只在 `await` 处切换，竞争问题少得多；但某个任务若做长时间计算、不 await，就会把大家都堵住。
+
+## 常见错误
+
+- 多个线程修改同一个变量却不加锁。
+- 嵌套使用多把锁，拿锁的顺序不一致，导致死锁。
+
+### 自测
+
+1. 单核电脑能实现并发吗？能实现并行吗？
+2. 两个线程各执行 1000 次 `count += 1`，不加锁，结果一定是 2000 吗？
+3. 线程 1 先拿锁 A 再拿锁 B，线程 2 应该按什么顺序拿锁才能避免死锁？
+
+答案：1. 能并发（轮流运行），不能并行。2. 不一定，可能因为竞争而小于 2000。3. 也先拿 A 再拿 B。
+""",
+        "编译与解释": """## 两种翻译方式
+
+一本英文小说要给中文读者看，有两种办法：请人把整本书**事先翻译**好，印成中文版，读者拿到就读；或者请一位**同声传译**，读者读到哪里，他翻译到哪里。前者读得快，但改一个字就要重新排版印刷；后者随时可改，但每次阅读都要现场翻译，慢一些。
+
+程序也是这样。第一课讲过，处理器只认机器码，源代码必须翻译：
+
+- **编译型语言**（C、C++、Go、Rust）：用**编译器**事先把整个程序翻译成机器码，生成可执行文件。运行快；但每改一次都要重新编译，而且生成的文件只能在特定的处理器和操作系统上运行。很多错误在编译时就能发现。
+- **解释型语言**（Python、JavaScript、Ruby）：由**解释器**一边读一边执行。改完马上就能运行，同一份代码到处都能跑；但执行时要做翻译工作，比较慢。
+
+这不是语言本身的属性，而是实现方式。实际上两者之间还有很多中间形态，下面会看到。
+
+## 编译的三个主要步骤
+
+无论编译器还是解释器，读懂源代码的过程都大同小异。以 `y = 2 * (7 - 3) + 10 / 5` 为例：
+
+**1. 词法分析**：把一串字符切成一个个有意义的“词”，叫**记号**（token），去掉空格和注释。
+
+```python
+import io
+import tokenize
+
+src = "y = 2 * (7 - 3) + 10 / 5"
+tokens = [t.string for t in tokenize.generate_tokens(io.StringIO(src).readline) if t.string.strip()]
+print(tokens, len(tokens))
+```
+
+用 Python 自带的 tokenize 模块，得到 y、=、2、*、(、7、-、3、)、+、10、/、5，共 13 个记号。拼错的变量名在这一步还看不出问题，但 `2 $ 3` 这样不认识的符号就会报错。
+
+**2. 语法分析**：按语法规则把记号组织成一棵**语法树**，体现运算的结构和优先级：乘除比加减先算，括号里的最先算。少了一个右括号这类 SyntaxError，就是在这一步发现的。
+
+<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="300" y1="40" x2="180" y2="94"/><line x1="300" y1="40" x2="420" y2="94"/><line x1="420" y1="94" x2="330" y2="152"/><line x1="420" y1="94" x2="510" y2="152"/><line x1="330" y1="152" x2="270" y2="210"/><line x1="330" y1="152" x2="390" y2="210"/><line x1="510" y1="152" x2="470" y2="210"/><line x1="510" y1="152" x2="550" y2="210"/><line x1="390" y1="210" x2="350" y2="266"/><line x1="390" y1="210" x2="430" y2="266"/></g>
+<g fill="#f6e3c4" stroke="#d08a1d" stroke-width="2"><circle cx="300" cy="40" r="17"/><circle cx="420" cy="94" r="17"/><circle cx="330" cy="152" r="17"/><circle cx="510" cy="152" r="17"/><circle cx="390" cy="210" r="17"/></g>
+<g fill="#eaf1fb" stroke="#3a7bd5" stroke-width="2"><circle cx="180" cy="94" r="17"/><circle cx="270" cy="210" r="17"/><circle cx="470" cy="210" r="17"/><circle cx="550" cy="210" r="17"/><circle cx="350" cy="266" r="17"/><circle cx="430" cy="266" r="17"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="16"><text x="300" y="46">=</text><text x="420" y="100">+</text><text x="330" y="158">*</text><text x="510" y="158">/</text><text x="390" y="216">-</text><text x="180" y="100">y</text><text x="270" y="216">2</text><text x="470" y="215">10</text><text x="550" y="216">5</text><text x="350" y="272">7</text><text x="430" y="272">3</text></g>
+<g fill="#1d2a25"><text x="20" y="150">从下往上算：</text><text x="20" y="174">7 - 3 = 4</text><text x="20" y="198">2 * 4 = 8</text><text x="20" y="222">10 / 5 = 2.0</text><text x="20" y="246">8 + 2.0 = 10.0</text><text x="20" y="270">存入 y</text></g>
+<text x="20" y="30" fill="#d08a1d">橙色：运算</text>
+<text x="20" y="54" fill="#3a7bd5">蓝色：变量和数</text>
+<text x="470" y="40" fill="#1d2a25">括号不见了：</text>
+<text x="470" y="62" fill="#1d2a25">结构本身就</text>
+<text x="470" y="84" fill="#1d2a25">表示了先后</text>
+</svg>
+
+**3. 生成代码**：遍历语法树，生成目标代码——编译器生成机器码，Python 生成**字节码**。生成之前，编译器通常还会做**优化**，比如发现 `7 - 3` 全是常数，直接算成 4。
+
+## 自己写一个小计算器
+
+用学过的递归，就能写出词法分析和语法分析。下面的计算器支持加减乘除和括号，边分析边计算：
+
+```python
+import re
+
+def tokenize(src):
+    return re.findall(r"\\d+\\.?\\d*|[-+*/()]", src)
+
+def evaluate(src):
+    tokens = tokenize(src)
+    pos = 0
+
+    def peek():
+        return tokens[pos] if pos < len(tokens) else None
+
+    def take():
+        nonlocal pos
+        pos += 1
+        return tokens[pos - 1]
+
+    def expr():
+        value = term()
+        while peek() in ("+", "-"):
+            value = value + term() if take() == "+" else value - term()
+        return value
+
+    def term():
+        value = factor()
+        while peek() in ("*", "/"):
+            value = value * factor() if take() == "*" else value / factor()
+        return value
+
+    def factor():
+        tok = take()
+        if tok == "(":
+            value = expr()
+            take()
+            return value
+        return float(tok)
+
+    return expr()
+
+print(evaluate("2 * (7 - 3) + 10 / 5"), evaluate("(1 + 2) * (3 + 4)"))
+```
+
+三个函数对应三条语法规则：**表达式**是若干**项**用加减连起来；**项**是若干**因子**用乘除连起来；**因子**是一个数或者括号里的表达式。因为乘除在更深的一层处理，自然比加减先算；括号又回到 expr，自然最先算。`nonlocal pos` 表示要修改外层函数的变量 pos。打印 `10.0 21.0`。真正的编译器只是规则多得多，原理相同。
+
+## 虚拟机和即时编译
+
+Python 其实是“先编译、再解释”：先把源代码编译成字节码（存在 `__pycache__` 文件夹里的 .pyc 文件就是它），再由 **Python 虚拟机**一条条执行。字节码是为一台“虚构的机器”设计的指令，不依赖具体的处理器，所以同一份字节码到哪里都能跑。
+
+```python
+import dis
+
+def f(x):
+    return x * 2 + 1
+
+dis.dis(f)
+```
+
+`dis` 模块能显示一个函数的字节码，大致是：`LOAD_FAST x`（把 x 放上栈）、`LOAD_CONST 2`、`BINARY_OP *`（取出两个数相乘，结果放回栈）、`LOAD_CONST 1`、`BINARY_OP +`、`RETURN_VALUE`。这台虚拟机是用栈来计算的，不同的 Python 版本，指令名称会略有差别。
+
+Java 和 C# 也是编译成字节码、在虚拟机上运行。虚拟机还能使用**即时编译**（JIT）：在运行时监视哪些代码被反复执行（“热点”），把它们编译成真正的机器码，之后直接运行机器码。这样既保留了“一次编译、到处运行”的方便，速度又接近编译型语言。浏览器里的 JavaScript 引擎、Java 虚拟机、Python 的另一个实现 PyPy 都用了 JIT，较新版本的 Python 也在尝试加入它。
+
+## 常见误解
+
+- 以为解释型语言写的程序没法发布：可以连同解释器一起打包，或者发布字节码。
+- 以为编译通过就没有错误：编译器只能查出语法和部分类型错误，逻辑错误照样存在，所以仍然需要测试。
+- 以为 Python 慢就不能做大事：真正耗时的部分（如 numpy 的数值计算）往往是用 C 编写、编译好的库在执行。
+
+### 自测
+
+1. `x = (1 + 2` 少了右括号，会在哪个阶段被发现？
+2. 为什么同一个 .exe 文件不能直接在 Mac 上运行，而同一个 .py 文件可以？
+3. 即时编译编译的是哪些代码？
+
+答案：1. 语法分析阶段，报 SyntaxError。2. .exe 是为特定处理器和操作系统生成的机器码；.py 由各个平台上的 Python 解释器各自翻译执行。3. 运行时被反复执行的热点代码。
 """,
     },
 }
