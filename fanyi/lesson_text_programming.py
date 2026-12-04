@@ -1646,5 +1646,1754 @@ git pull
 
 答案：1. 只 `git add` 那一个文件，再 commit。2. 没有，直到合并之前 main 都保持不变。3. 先 `git pull` 把远程的提交拉下来合并（有冲突就解决），再 push。
 """,
+        "时间与空间复杂度": """## 秒表靠不住
+
+同一个程序，在新电脑上跑 1 秒，在旧电脑上可能跑 5 秒；同一台电脑，处理 100 条数据和 100 万条数据，用时更是天差地别。所以说“这个算法要 0.3 秒”没有多大意义。真正有用的问题是：**数据量变成 10 倍时，用时变成几倍？**
+
+为此，我们不数秒，而是数**基本操作的次数**（一次比较、一次加法、一次赋值），看它怎样随数据规模 n 增长。
+
+## 大 O 记号
+
+假设数出来某段代码要做 `T(n) = 3*n^2 + 5*n + 2` 次操作。n 很大时，`n^2` 这一项远远压过其他项，系数 3 也只是把时间放大固定的倍数，不改变增长的“形状”。于是只保留增长最快的一项、去掉系数，记作 **O(n^2)**，读作“大 O n 平方”，意思是“操作次数的增长不超过 n^2 的某个常数倍”。
+
+通常说的复杂度指**最坏情况**：保证再倒霉也不会比这更慢。
+
+## 常见的几种量级
+
+<svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="70" y1="260" x2="552" y2="260" stroke="#1d2a25" stroke-width="2"/>
+<line x1="70" y1="260" x2="70" y2="30" stroke="#1d2a25" stroke-width="2"/>
+<text x="76" y="24" fill="#1d2a25">操作次数</text>
+<text x="315" y="286" text-anchor="middle" fill="#1d2a25">数据规模 n →</text>
+<polyline points="70,254 205,254 304,254 402,254 550,254" fill="none" stroke="#2f8f5b" stroke-width="2.5"/>
+<polyline points="70,260 82,254 95,251 107,249 119,247 132,246 150,244 175,242 205,240 255,238 304,236 353,235 402,234 452,232 501,232 550,231" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
+<polyline points="70,254 550,40" fill="none" stroke="#1d2a25" stroke-width="2.5"/>
+<polyline points="70,260 76,255 82,249 88,242 95,234 101,225 107,216 113,206 119,196 125,186 132,175 138,163 144,152 150,140 156,128 162,116 168,103 175,90 181,77 187,64 193,51 198,40" fill="none" stroke="#d08a1d" stroke-width="2.5"/>
+<polyline points="70,254 76,248 82,238 88,226 95,210 101,193 107,172 113,149 119,122 125,94 132,62 136,40" fill="none" stroke="#d0453a" stroke-width="2.5"/>
+<polyline points="70,249 76,244 82,238 88,229 95,216 101,198 107,172 113,136 119,84 123,40" fill="none" stroke="#8a3ab9" stroke-width="2.5"/>
+<text x="114" y="66" text-anchor="end" fill="#8a3ab9">O(2^n)</text>
+<text x="142" y="44" fill="#d0453a">O(n^2)</text>
+<text x="206" y="48" fill="#d08a1d">O(n log n)</text>
+<text x="452" y="56" fill="#1d2a25">O(n)</text>
+<text x="556" y="226" fill="#3a7bd5">O(log n)</text>
+<text x="556" y="258" fill="#2f8f5b">O(1)</text>
+<text x="240" y="212" fill="#1d2a25">n 稍一变大，上面几条就冲出图外</text>
+</svg>
+
+假设每秒能做 1 亿次基本操作，n = 1000000（一百万）时：
+
+- **O(1) 常数**：按下标取列表元素、字典按键查值。不管数据多少，一步到位。
+- **O(log n) 对数**：每次把范围减半，约 20 步。下一课的二分查找就是这样。
+- **O(n) 线性**：求一个列表的和、用 `x in 列表` 查找，100 万次，0.01 秒。
+- **O(n log n)**：好的排序算法，如 `sorted()`，约 2000 万次，0.2 秒。
+- **O(n^2) 平方**：把每两个元素都比较一次，10^12 次，约 2.8 小时。
+- **O(2^n) 指数**：列出 n 件物品的所有组合方式。n = 50 时已有约 10^15 种，要算 4 个月；n = 100 就算到宇宙终结也算不完。
+
+可见量级的差别远比机器快慢重要：把 O(n^2) 换成 O(n log n)，比换一台快 100 倍的电脑管用得多。
+
+## 怎样数出一段代码的复杂度
+
+几条规则：
+
+1. **一段接一段**：相加，然后只留最大的。O(n) 之后接 O(n^2)，整体是 O(n^2)。
+2. **循环套循环**：相乘。外层 n 次、内层 n 次，就是 O(n^2)；内层固定 10 次，仍是 O(n)。
+3. **每轮把规模减半**：O(log n)。
+4. **别漏了函数内部的代价**：`x in 列表` 是 O(n)，`sorted` 是 O(n log n)，`列表.insert(0, x)` 要挪动所有元素，也是 O(n)。
+
+例子：判断列表里有没有重复的数，两种写法：
+
+```python
+import random
+import time
+
+def has_dup_slow(nums):
+    n = len(nums)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if nums[i] == nums[j]:
+                return True
+    return False
+
+def has_dup_fast(nums):
+    seen = set()
+    for x in nums:
+        if x in seen:
+            return True
+        seen.add(x)
+    return False
+
+for n in [1000, 2000, 4000]:
+    nums = random.sample(range(10 ** 7), n)
+    t0 = time.perf_counter()
+    has_dup_slow(nums)
+    t1 = time.perf_counter()
+    has_dup_fast(nums)
+    t2 = time.perf_counter()
+    print(n, f"慢：{t1 - t0:.4f} 秒  快：{t2 - t1:.5f} 秒")
+```
+
+`random.sample` 取出 n 个互不相同的数，所以两个函数都要查到底。慢的版本两两比较，约 `n*(n-1)/2` 次，是 O(n^2)：n 每翻一倍，用时约变成 4 倍。快的版本每个数只看一次，集合的 `in` 和 `add` 都是 O(1)，整体 O(n)：n 翻倍，用时约翻倍。具体秒数因电脑而异，但这个倍数关系不变。
+
+再看一个“减半”的循环：
+
+```python
+n = 1000000
+steps = 0
+while n > 1:
+    n = n // 2
+    steps += 1
+print(steps)
+```
+
+打印 19：一百万只要减半 19 次就到 1，这就是 O(log n)。
+
+## 空间复杂度
+
+除了时间，还要看**额外占用多少内存**，用同样的记号。`has_dup_slow` 只用了几个变量，是 O(1)；`has_dup_fast` 的集合最多装下 n 个数，是 O(n)。快的版本是**用空间换时间**，这在编程中非常常见。
+
+## 常见错误
+
+- 只数循环层数，忘了循环里调用的函数本身也有代价：循环 n 次、每次 `x in 列表`，实际是 O(n^2)。
+- 以为 O(n) 一定比 O(n^2) 快：n 很小时，常数和细节可能更重要，大 O 说的是 n 变大以后的趋势。
+- 把 O(n) 理解成“正好 n 步”：它只说明增长的量级。
+
+### 自测
+
+1. `for i in range(n): for j in range(10): ...` 的时间复杂度是多少？
+2. 某个 O(n^2) 算法处理 1000 条数据用 1 秒，处理 10000 条大约要多久？
+3. `i = 1`，`while i < n: i = i * 2`，循环大约执行几次？
+
+答案：1. O(n)，内层次数固定。2. 约 100 秒，n 变 10 倍，时间变 100 倍。3. 约 log2(n) 次，是 O(log n)。
+""",
+        "查找": """## 翻字典的智慧
+
+在一本没有顺序的通讯录里找人，只能从第一页一页页往后翻。可是查字典时，没有人从第一页翻起：你会翻到中间，看看要找的字在前面还是后面，再翻到那一半的中间……因为字典是**按顺序排好的**。这两种做法就是两种基本的查找算法。
+
+## 顺序查找
+
+从头到尾逐个比较，找到就返回下标，找完都没有就返回 -1：
+
+```python
+def linear_search(a, target):
+    for i in range(len(a)):
+        if a[i] == target:
+            return i
+    return -1
+
+print(linear_search([7, 3, 9, 3], 9), linear_search([7, 3, 9, 3], 5))
+```
+
+打印 `2 -1`。它对列表没有任何要求，乱序也行；但最坏要比较 n 次，平均约 n/2 次，是 O(n)。列表的 `in` 和 `index` 方法内部就是顺序查找。
+
+## 二分查找
+
+**前提：列表必须已经从小到大排好序。**
+
+用两个下标 lo 和 hi 圈住“目标可能在的范围”，开始时是整个列表：
+
+1. 取中间位置 `mid = (lo + hi) // 2`。
+2. 若 `a[mid]` 等于目标，找到了。
+3. 若 `a[mid]` 小于目标，目标只可能在右边：`lo = mid + 1`。
+4. 若 `a[mid]` 大于目标，目标只可能在左边：`hi = mid - 1`。
+5. 只要 `lo <= hi`，范围里还有元素，就回到第 1 步；否则说明找不到。
+
+```python
+def binary_search(a, target):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == target:
+            return mid
+        elif a[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+a = [3, 8, 15, 21, 29, 37, 44, 52, 60, 71, 85]
+print(binary_search(a, 52), binary_search(a, 30))
+```
+
+`lo, hi = 0, len(a) - 1` 是同时给两个变量赋值。程序打印 `7 -1`。
+
+## 手工走一遍
+
+在上面 11 个数里找 52：
+
+<svg viewBox="0 0 600 325" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="22" fill="#1d2a25">在有序列表中找 52：每次比较 mid，排除一半（灰色）</text>
+<text x="20" y="76" fill="#1d2a25">第1次</text>
+<rect x="90" y="50" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="112" y="73" text-anchor="middle" fill="#1d2a25">3</text>
+<rect x="134" y="50" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="156" y="73" text-anchor="middle" fill="#1d2a25">8</text>
+<rect x="178" y="50" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="200" y="73" text-anchor="middle" fill="#1d2a25">15</text>
+<rect x="222" y="50" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="244" y="73" text-anchor="middle" fill="#1d2a25">21</text>
+<rect x="266" y="50" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="288" y="73" text-anchor="middle" fill="#1d2a25">29</text>
+<rect x="310" y="50" width="44" height="36" fill="#d08a1d" fill-opacity="0.45" stroke="#1d2a25"/>
+<text x="332" y="73" text-anchor="middle" fill="#1d2a25">37</text>
+<rect x="354" y="50" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="376" y="73" text-anchor="middle" fill="#1d2a25">44</text>
+<rect x="398" y="50" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="420" y="73" text-anchor="middle" fill="#1d2a25">52</text>
+<rect x="442" y="50" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="464" y="73" text-anchor="middle" fill="#1d2a25">60</text>
+<rect x="486" y="50" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="508" y="73" text-anchor="middle" fill="#1d2a25">71</text>
+<rect x="530" y="50" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="552" y="73" text-anchor="middle" fill="#1d2a25">85</text>
+<text x="112" y="102" text-anchor="middle" font-size="13" fill="#3a7bd5">lo</text>
+<text x="552" y="102" text-anchor="middle" font-size="13" fill="#3a7bd5">hi</text>
+<text x="332" y="102" text-anchor="middle" font-size="13" fill="#3a7bd5">mid</text>
+<text x="20" y="138" fill="#1d2a25">第2次</text>
+<rect x="90" y="112" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="112" y="135" text-anchor="middle" fill="#9a9a9a">3</text>
+<rect x="134" y="112" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="156" y="135" text-anchor="middle" fill="#9a9a9a">8</text>
+<rect x="178" y="112" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="200" y="135" text-anchor="middle" fill="#9a9a9a">15</text>
+<rect x="222" y="112" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="244" y="135" text-anchor="middle" fill="#9a9a9a">21</text>
+<rect x="266" y="112" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="288" y="135" text-anchor="middle" fill="#9a9a9a">29</text>
+<rect x="310" y="112" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="332" y="135" text-anchor="middle" fill="#9a9a9a">37</text>
+<rect x="354" y="112" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="376" y="135" text-anchor="middle" fill="#1d2a25">44</text>
+<rect x="398" y="112" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="420" y="135" text-anchor="middle" fill="#1d2a25">52</text>
+<rect x="442" y="112" width="44" height="36" fill="#d08a1d" fill-opacity="0.45" stroke="#1d2a25"/>
+<text x="464" y="135" text-anchor="middle" fill="#1d2a25">60</text>
+<rect x="486" y="112" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="508" y="135" text-anchor="middle" fill="#1d2a25">71</text>
+<rect x="530" y="112" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="552" y="135" text-anchor="middle" fill="#1d2a25">85</text>
+<text x="376" y="164" text-anchor="middle" font-size="13" fill="#3a7bd5">lo</text>
+<text x="552" y="164" text-anchor="middle" font-size="13" fill="#3a7bd5">hi</text>
+<text x="464" y="164" text-anchor="middle" font-size="13" fill="#3a7bd5">mid</text>
+<text x="20" y="200" fill="#1d2a25">第3次</text>
+<rect x="90" y="174" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="112" y="197" text-anchor="middle" fill="#9a9a9a">3</text>
+<rect x="134" y="174" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="156" y="197" text-anchor="middle" fill="#9a9a9a">8</text>
+<rect x="178" y="174" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="200" y="197" text-anchor="middle" fill="#9a9a9a">15</text>
+<rect x="222" y="174" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="244" y="197" text-anchor="middle" fill="#9a9a9a">21</text>
+<rect x="266" y="174" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="288" y="197" text-anchor="middle" fill="#9a9a9a">29</text>
+<rect x="310" y="174" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="332" y="197" text-anchor="middle" fill="#9a9a9a">37</text>
+<rect x="354" y="174" width="44" height="36" fill="#d08a1d" fill-opacity="0.45" stroke="#1d2a25"/>
+<text x="376" y="197" text-anchor="middle" fill="#1d2a25">44</text>
+<rect x="398" y="174" width="44" height="36" fill="#ffffff" stroke="#1d2a25"/>
+<text x="420" y="197" text-anchor="middle" fill="#1d2a25">52</text>
+<rect x="442" y="174" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="464" y="197" text-anchor="middle" fill="#9a9a9a">60</text>
+<rect x="486" y="174" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="508" y="197" text-anchor="middle" fill="#9a9a9a">71</text>
+<rect x="530" y="174" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="552" y="197" text-anchor="middle" fill="#9a9a9a">85</text>
+<text x="376" y="226" text-anchor="middle" font-size="13" fill="#3a7bd5">lo=mid</text>
+<text x="420" y="226" text-anchor="middle" font-size="13" fill="#3a7bd5">hi</text>
+<text x="20" y="262" fill="#1d2a25">第4次</text>
+<rect x="90" y="236" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="112" y="259" text-anchor="middle" fill="#9a9a9a">3</text>
+<rect x="134" y="236" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="156" y="259" text-anchor="middle" fill="#9a9a9a">8</text>
+<rect x="178" y="236" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="200" y="259" text-anchor="middle" fill="#9a9a9a">15</text>
+<rect x="222" y="236" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="244" y="259" text-anchor="middle" fill="#9a9a9a">21</text>
+<rect x="266" y="236" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="288" y="259" text-anchor="middle" fill="#9a9a9a">29</text>
+<rect x="310" y="236" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="332" y="259" text-anchor="middle" fill="#9a9a9a">37</text>
+<rect x="354" y="236" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="376" y="259" text-anchor="middle" fill="#9a9a9a">44</text>
+<rect x="398" y="236" width="44" height="36" fill="#2f8f5b" fill-opacity="0.45" stroke="#1d2a25"/>
+<text x="420" y="259" text-anchor="middle" fill="#1d2a25">52</text>
+<rect x="442" y="236" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="464" y="259" text-anchor="middle" fill="#9a9a9a">60</text>
+<rect x="486" y="236" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="508" y="259" text-anchor="middle" fill="#9a9a9a">71</text>
+<rect x="530" y="236" width="44" height="36" fill="#e4e4e4" stroke="#1d2a25"/>
+<text x="552" y="259" text-anchor="middle" fill="#9a9a9a">85</text>
+<text x="420" y="288" text-anchor="middle" font-size="13" fill="#3a7bd5">lo=hi=mid</text>
+<text x="90" y="316" fill="#2f8f5b">第 4 次：a[7] = 52，找到；11 个元素最多比较 4 次</text>
+</svg>
+
+再找一个不存在的数 30：
+
+1. lo = 0，hi = 10，mid = 5，a[5] = 37 > 30，hi = 4。
+2. lo = 0，hi = 4，mid = 2，a[2] = 15 < 30，lo = 3。
+3. lo = 3，hi = 4，mid = 3，a[3] = 21 < 30，lo = 4。
+4. lo = 4，hi = 4，mid = 4，a[4] = 29 < 30，lo = 5。
+5. 此时 lo = 5 > hi = 4，范围空了，返回 -1。
+
+每比较一次，范围就缩小一半，所以最多比较约 `log2(n) + 1` 次：11 个数最多 4 次，100 万个数最多 20 次，10 亿个数最多 30 次。这就是上一课说的 O(log n)。
+
+## 常见的边界错误
+
+二分查找思路简单，却以“很难一次写对”出名，错误几乎都在边界上：
+
+- **循环条件写成 `lo < hi`**：当范围只剩一个元素（lo 等于 hi）时就退出了，这个元素没被检查。
+- **写成 `lo = mid` 或 `hi = mid`**：mid 已经检查过，不排除它，范围可能再也缩不小，陷入死循环。比如 lo = 3、hi = 4 时 mid = 3，`lo = mid` 后还是 3。
+- **hi 的初值混乱**：这里约定 hi 是最后一个**有效**下标 `len(a) - 1`。另一种写法约定 hi 是 `len(a)`（不含），那么条件和更新方式都要相应改变，两种约定不能混用。
+- **忘了前提**：对没排序的列表做二分查找，不会报错，只会悄悄给出错误的结果。
+
+写完后用边界情况测一测：空列表、只有一个元素、目标是第一个或最后一个、目标比所有数都小或都大。
+
+## 实际怎么用
+
+Python 自带 `bisect` 模块：`bisect.bisect_left(a, x)` 用二分法找出 x 在有序列表 a 中应该插入的位置，比自己写更可靠。
+
+要不要为了二分查找先排序？排序一次要 O(n log n)。只查一次的话，直接顺序查找 O(n) 更划算；要反复查很多次，先排一次序就值得了。如果只是判断“在不在”，用上一阶段学的集合或字典更快，平均 O(1)。
+
+### 自测
+
+1. 在 [2, 4, 6, 8, 10, 12, 14] 中二分查找 6，第一次的 mid 是几？共比较几次？
+2. 1024 个有序元素，二分查找最多比较几次？
+3. 对 [5, 1, 4, 2, 3] 直接二分查找 1，会怎样？
+
+答案：1. mid = 3（a[3] = 8 > 6，hi = 2）；第二次 mid = 1（4 < 6，lo = 2）；第三次 mid = 2，找到。共 3 次。2. 11 次（log2(1024) = 10，再加 1）。3. 列表无序，前提不成立：mid = 2 时 a[2] = 4 > 1，于是去左半边找 [5, 1]，接着 mid = 0，5 > 1，范围缩成空，返回 -1。1 明明在列表里，却报告找不到。
+""",
+        "排序": """## 为什么要排序
+
+排行榜、按价格从低到高、通讯录按姓名……排好序的数据人看着方便，程序用着也方便：上一课的二分查找就要求先排序；找重复、找中位数，排序后都变得简单。排序是被研究得最透彻的一类算法。
+
+## 三种简单排序
+
+都把列表分成“已排好”和“未排好”两部分，每一轮让已排好的部分多一个元素。
+
+- **冒泡排序**：从左到右比较相邻两个数，左边大就交换，一趟下来最大的数“沉”到最右边。下面的例题会一步步演示。
+- **选择排序**：每一轮在未排好的部分里**选出最小的**，和未排好部分的第一个交换。
+- **插入排序**：像打牌时理手里的牌，每次拿起下一张，**插进**左边已经排好的牌中合适的位置。
+
+```python
+def selection_sort(a):
+    n = len(a)
+    for i in range(n - 1):
+        m = i
+        for j in range(i + 1, n):
+            if a[j] < a[m]:
+                m = j
+        a[i], a[m] = a[m], a[i]
+
+def insertion_sort(a):
+    for i in range(1, len(a)):
+        card = a[i]
+        j = i - 1
+        while j >= 0 and a[j] > card:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = card
+
+x = [5, 2, 4, 6, 1, 3]
+y = x[:]
+selection_sort(x)
+insertion_sort(y)
+print(x, y)
+```
+
+`a[i], a[m] = a[m], a[i]` 一句交换两个元素。插入排序里，比 card 大的元素依次右移一格，腾出位置放 card。两个函数直接修改传进来的列表，打印两遍 `[1, 2, 3, 4, 5, 6]`。
+
+<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="22" fill="#1d2a25">插入排序：左边绿色部分始终有序，每轮把下一张“牌”插进去</text>
+<text x="20" y="61" fill="#1d2a25">开始</text>
+<rect x="90" y="38" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="112" y="60" text-anchor="middle" fill="#1d2a25">5</text>
+<rect x="134" y="38" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="156" y="60" text-anchor="middle" fill="#1d2a25">2</text>
+<rect x="178" y="38" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="200" y="60" text-anchor="middle" fill="#1d2a25">4</text>
+<rect x="222" y="38" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="244" y="60" text-anchor="middle" fill="#1d2a25">6</text>
+<rect x="266" y="38" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="288" y="60" text-anchor="middle" fill="#1d2a25">1</text>
+<rect x="310" y="38" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="332" y="60" text-anchor="middle" fill="#1d2a25">3</text>
+<text x="370" y="61" fill="#d0453a"></text>
+<text x="20" y="103" fill="#1d2a25">第1轮</text>
+<rect x="90" y="80" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#d0453a" stroke-width="3"/>
+<text x="112" y="102" text-anchor="middle" fill="#1d2a25">2</text>
+<rect x="134" y="80" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="156" y="102" text-anchor="middle" fill="#1d2a25">5</text>
+<rect x="178" y="80" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="200" y="102" text-anchor="middle" fill="#1d2a25">4</text>
+<rect x="222" y="80" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="244" y="102" text-anchor="middle" fill="#1d2a25">6</text>
+<rect x="266" y="80" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="288" y="102" text-anchor="middle" fill="#1d2a25">1</text>
+<rect x="310" y="80" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="332" y="102" text-anchor="middle" fill="#1d2a25">3</text>
+<text x="370" y="103" fill="#d0453a">2 插到 5 前面</text>
+<text x="20" y="145" fill="#1d2a25">第2轮</text>
+<rect x="90" y="122" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="112" y="144" text-anchor="middle" fill="#1d2a25">2</text>
+<rect x="134" y="122" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#d0453a" stroke-width="3"/>
+<text x="156" y="144" text-anchor="middle" fill="#1d2a25">4</text>
+<rect x="178" y="122" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="200" y="144" text-anchor="middle" fill="#1d2a25">5</text>
+<rect x="222" y="122" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="244" y="144" text-anchor="middle" fill="#1d2a25">6</text>
+<rect x="266" y="122" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="288" y="144" text-anchor="middle" fill="#1d2a25">1</text>
+<rect x="310" y="122" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="332" y="144" text-anchor="middle" fill="#1d2a25">3</text>
+<text x="370" y="145" fill="#d0453a">4 插到 5 前面</text>
+<text x="20" y="187" fill="#1d2a25">第3轮</text>
+<rect x="90" y="164" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="112" y="186" text-anchor="middle" fill="#1d2a25">2</text>
+<rect x="134" y="164" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="156" y="186" text-anchor="middle" fill="#1d2a25">4</text>
+<rect x="178" y="164" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="200" y="186" text-anchor="middle" fill="#1d2a25">5</text>
+<rect x="222" y="164" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#d0453a" stroke-width="3"/>
+<text x="244" y="186" text-anchor="middle" fill="#1d2a25">6</text>
+<rect x="266" y="164" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="288" y="186" text-anchor="middle" fill="#1d2a25">1</text>
+<rect x="310" y="164" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="332" y="186" text-anchor="middle" fill="#1d2a25">3</text>
+<text x="370" y="187" fill="#d0453a">6 不用动</text>
+<text x="20" y="229" fill="#1d2a25">第4轮</text>
+<rect x="90" y="206" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#d0453a" stroke-width="3"/>
+<text x="112" y="228" text-anchor="middle" fill="#1d2a25">1</text>
+<rect x="134" y="206" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="156" y="228" text-anchor="middle" fill="#1d2a25">2</text>
+<rect x="178" y="206" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="200" y="228" text-anchor="middle" fill="#1d2a25">4</text>
+<rect x="222" y="206" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="244" y="228" text-anchor="middle" fill="#1d2a25">5</text>
+<rect x="266" y="206" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="288" y="228" text-anchor="middle" fill="#1d2a25">6</text>
+<rect x="310" y="206" width="44" height="34" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="332" y="228" text-anchor="middle" fill="#1d2a25">3</text>
+<text x="370" y="229" fill="#d0453a">1 插到最前面</text>
+<text x="20" y="271" fill="#1d2a25">第5轮</text>
+<rect x="90" y="248" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="112" y="270" text-anchor="middle" fill="#1d2a25">1</text>
+<rect x="134" y="248" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="156" y="270" text-anchor="middle" fill="#1d2a25">2</text>
+<rect x="178" y="248" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#d0453a" stroke-width="3"/>
+<text x="200" y="270" text-anchor="middle" fill="#1d2a25">3</text>
+<rect x="222" y="248" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="244" y="270" text-anchor="middle" fill="#1d2a25">4</text>
+<rect x="266" y="248" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="288" y="270" text-anchor="middle" fill="#1d2a25">5</text>
+<rect x="310" y="248" width="44" height="34" fill="#2f8f5b" fill-opacity="0.25" stroke="#1d2a25" stroke-width="1"/>
+<text x="332" y="270" text-anchor="middle" fill="#1d2a25">6</text>
+<text x="370" y="271" fill="#d0453a">3 插到 2 后面</text>
+</svg>
+
+这三种排序都有两层循环，最坏是 O(n^2)。插入排序有个优点：数据已经**基本有序**时，内层 while 几乎不动，接近 O(n)。
+
+## 归并排序
+
+思路：把列表从中间分成两半，分别排好序，再把两个有序的半边**合并**起来。每一半又可以继续对半分，直到只剩 1 个元素（1 个元素自然是有序的）。
+
+合并两个有序列表很容易：比较两边的第一个，较小的拿出来放进结果，重复下去：
+
+```python
+def merge(left, right):
+    result = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result + left[i:] + right[j:]
+
+print(merge([3, 27, 38, 43], [9, 10, 82]))
+```
+
+打印 `[3, 9, 10, 27, 38, 43, 82]`。一边拿完后，另一边剩下的已经有序，直接接在后面。“一直对半分下去”要用到函数调用自己，学完下一课的递归后，在“分治”一课写出完整的归并排序。它总共要对半分约 log2(n) 层，每层合并共处理 n 个元素，所以是 **O(n log n)**，而且最坏也是这样；代价是合并时需要 O(n) 的额外空间。
+
+## 快速排序
+
+思路：从列表中挑一个数作为**基准**（pivot），把比它小的放左边、比它大的放右边，基准就落在了最终位置；然后对左右两部分用同样的办法继续排。
+
+例如 [5, 2, 8, 1, 9, 3] 以 5 为基准，分成 [2, 1, 3]、5、[8, 9]，再分别处理两边。
+
+基准选得好、每次大致平分时是 O(n log n)，而且不需要额外的列表、常数很小，实际中往往最快。但如果每次都选到最小或最大的数（比如对已经排好序的列表总是选第一个），两边一边空一边满，就退化成 O(n^2)。所以实际实现会随机选基准，或者取几个数的中间值。
+
+## 快慢对比
+
+对 100 万个数排序，按每秒 1 亿次操作估算：
+
+- 冒泡、选择、插入：O(n^2)，约 10^12 次，要几个小时。
+- 归并、快速：O(n log n)，约 2×10^7 次，不到 1 秒。
+
+## 实际中直接用语言自带的排序
+
+自己写排序是为了理解原理。真正写程序时，用 Python 自带的：
+
+```python
+nums = [5, 2, 9, 1]
+nums.sort()
+print(nums, sorted([3, 1, 2], reverse=True))
+students = [("小明", 88), ("小红", 95), ("小刚", 88), ("小丽", 72)]
+print(sorted(students, key=lambda s: s[1], reverse=True))
+print(sorted(["banana", "Apple", "cherry"], key=str.lower))
+```
+
+- `列表.sort()` 原地排序，不返回新列表；`sorted(...)` 返回一个新列表，原来的不动。`reverse=True` 从大到小。
+- 圆括号括起的一组值 `("小明", 88)` 叫**元组**，像一个不能修改的小列表。`key` 告诉 sorted “按什么比较”：`lambda s: s[1]` 是一个没有名字的小函数，相当于 `def f(s): return s[1]`，即按成绩比较。
+- Python 的排序是**稳定的**：成绩相同的小明和小刚，保持原来的先后顺序。结果是小红、小明、小刚、小丽。
+- 它用的是一种叫 Timsort 的算法，结合了归并和插入排序，最坏 O(n log n)，对基本有序的数据特别快。
+
+## 常见错误
+
+- 写 `nums = nums.sort()`：sort 返回 None，nums 就丢了。
+- 对数字字符串排序：`sorted(["10", "9", "100"])` 得到 `['10', '100', '9']`，因为字符串是逐个字符比较的。应先转成数，或用 `key=int`。
+- 列表里混着数字和字符串，排序时报 TypeError。
+
+### 自测
+
+1. 用选择排序处理 [4, 1, 3, 2]，第一轮结束后列表是什么？
+2. 哪种简单排序在数据基本有序时特别快？
+3. 已有序的列表 [1, 2, 3, 4, 5, 6, 7, 8]，快速排序每次都选第一个数作基准，会怎样？
+
+答案：1. [1, 4, 3, 2]，最小的 1 与第一个位置的 4 交换。2. 插入排序。3. 每次左边为空、右边只少一个，要分 n 层，退化成 O(n^2)。
+""",
+        "递归": """## 套娃里的套娃
+
+打开一个俄罗斯套娃，里面是一个小一号的套娃；再打开，又是一个更小的……直到最小的那个打不开了。很多问题也有这种结构：**大问题里包含一个同样形状、但小一号的问题**。解决这类问题最自然的写法，就是让函数调用它自己，这叫**递归**。
+
+## 函数调用自己：阶乘
+
+n 的阶乘 `n! = n × (n-1) × … × 1`，例如 4! = 24。换个角度看：`n! = n × (n-1)!`——要算 n!，先算出小一号的 (n-1)!，再乘以 n。
+
+```python
+def fact(n):
+    if n <= 1:
+        return 1
+    return n * fact(n - 1)
+
+print(fact(4), fact(10))
+```
+
+打印 `24 3628800`。
+
+## 必须有终止条件
+
+上面的 `if n <= 1: return 1` 叫**终止条件**（基本情况）：问题小到可以直接给出答案，不再调用自己。写递归要同时满足两条：
+
+1. **有终止条件**；
+2. **每次调用都更接近它**：fact(n) 调用 fact(n - 1)，n 一路减小，必然到达 1。
+
+缺了任何一条，函数就会无穷无尽地调用下去。
+
+## 调用栈：一层层展开，再一层层返回
+
+每次调用函数，Python 都为这次调用开一块新的“工作区”，记下它自己的参数和局部变量，以及“算完后回到哪里”。这些工作区像盘子一样叠在一起，叫**调用栈**——正是前面学的栈：最后开始的调用最先结束。
+
+```python
+def show(n):
+    if n == 0:
+        print("到底了")
+        return
+    print("进入", n)
+    show(n - 1)
+    print("返回", n)
+
+show(3)
+```
+
+输出依次是：进入 3、进入 2、进入 1、到底了、返回 1、返回 2、返回 3。调用 show(3) 时，它还没执行完就去调用 show(2)，于是 show(3) 的工作区留在栈里等着；show(2) 又等着 show(1)……最深处有 4 层。show(0) 返回后，栈顶弹出，show(1) 从刚才停下的地方继续，打印“返回 1”，再弹出……每一层的 n 互不干扰，因为各在各的工作区里。
+
+## 斐波那契数列
+
+0, 1, 1, 2, 3, 5, 8, 13……从第三项起，每一项等于前两项之和。定义本身就是递归的：
+
+```python
+def fib(n):
+    if n <= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print([fib(i) for i in range(10)])
+```
+
+打印 `[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]`。这里 fib(0) = 0、fib(1) = 1 是终止条件。代码简洁优美，但有个大问题：
+
+<svg viewBox="0 0 600 312" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="86" y1="208" x2="50" y2="264" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="86" y1="208" x2="121" y2="264" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="139" y1="152" x2="86" y2="208" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="139" y1="152" x2="192" y2="208" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="298" y1="152" x2="263" y2="208" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="298" y1="152" x2="334" y2="208" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="219" y1="96" x2="139" y2="152" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="219" y1="96" x2="298" y2="152" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="440" y1="152" x2="405" y2="208" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="440" y1="152" x2="476" y2="208" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="494" y1="96" x2="440" y2="152" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="494" y1="96" x2="547" y2="152" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="356" y1="40" x2="219" y2="96" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="356" y1="40" x2="494" y2="96" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="329" y="27" width="54" height="26" rx="13" fill="#ffffff" stroke="#1d2a25"/>
+<text x="356" y="45" text-anchor="middle" fill="#1d2a25">fib(5)</text>
+<rect x="192" y="83" width="54" height="26" rx="13" fill="#ffffff" stroke="#1d2a25"/>
+<text x="219" y="101" text-anchor="middle" fill="#1d2a25">fib(4)</text>
+<rect x="112" y="139" width="54" height="26" rx="13" fill="#d6e4f7" stroke="#1d2a25"/>
+<text x="139" y="157" text-anchor="middle" fill="#1d2a25">fib(3)</text>
+<rect x="58" y="195" width="54" height="26" rx="13" fill="#f6e3c4" stroke="#1d2a25"/>
+<text x="86" y="213" text-anchor="middle" fill="#1d2a25">fib(2)</text>
+<rect x="23" y="251" width="54" height="26" rx="13" fill="#ffffff" stroke="#1d2a25"/>
+<text x="50" y="269" text-anchor="middle" fill="#1d2a25">fib(1)</text>
+<rect x="94" y="251" width="54" height="26" rx="13" fill="#ffffff" stroke="#1d2a25"/>
+<text x="121" y="269" text-anchor="middle" fill="#1d2a25">fib(0)</text>
+<rect x="165" y="195" width="54" height="26" rx="13" fill="#ffffff" stroke="#1d2a25"/>
+<text x="192" y="213" text-anchor="middle" fill="#1d2a25">fib(1)</text>
+<rect x="272" y="139" width="54" height="26" rx="13" fill="#f6e3c4" stroke="#1d2a25"/>
+<text x="298" y="157" text-anchor="middle" fill="#1d2a25">fib(2)</text>
+<rect x="236" y="195" width="54" height="26" rx="13" fill="#ffffff" stroke="#1d2a25"/>
+<text x="263" y="213" text-anchor="middle" fill="#1d2a25">fib(1)</text>
+<rect x="307" y="195" width="54" height="26" rx="13" fill="#ffffff" stroke="#1d2a25"/>
+<text x="334" y="213" text-anchor="middle" fill="#1d2a25">fib(0)</text>
+<rect x="467" y="83" width="54" height="26" rx="13" fill="#d6e4f7" stroke="#1d2a25"/>
+<text x="494" y="101" text-anchor="middle" fill="#1d2a25">fib(3)</text>
+<rect x="414" y="139" width="54" height="26" rx="13" fill="#f6e3c4" stroke="#1d2a25"/>
+<text x="440" y="157" text-anchor="middle" fill="#1d2a25">fib(2)</text>
+<rect x="378" y="195" width="54" height="26" rx="13" fill="#ffffff" stroke="#1d2a25"/>
+<text x="405" y="213" text-anchor="middle" fill="#1d2a25">fib(1)</text>
+<rect x="449" y="195" width="54" height="26" rx="13" fill="#ffffff" stroke="#1d2a25"/>
+<text x="476" y="213" text-anchor="middle" fill="#1d2a25">fib(0)</text>
+<rect x="520" y="139" width="54" height="26" rx="13" fill="#ffffff" stroke="#1d2a25"/>
+<text x="547" y="157" text-anchor="middle" fill="#1d2a25">fib(1)</text>
+<text x="20" y="300" fill="#1d2a25">fib(5) 共调用 15 次：fib(3) 算了 2 次（蓝），fib(2) 算了 3 次（橙）</text>
+</svg>
+
+每次调用分出两个调用，同一个值被反复计算。fib(30) 要调用 2692537 次，fib(50) 在普通电脑上要算几个小时，调用次数大约按 1.6 的 n 次方增长。改用循环，从小往大推，只需 n 步：
+
+```python
+def fib_loop(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+print(fib_loop(50))
+```
+
+`a, b = b, a + b` 同时更新两个变量：右边先全部算好，再一起赋值。打印 12586269025，瞬间完成。`_` 是一个普通的变量名，习惯上表示“这个值用不到”。“把算过的结果记下来”的思路，后面学动态规划时会系统地讲。
+
+## 递归太深的问题
+
+调用栈占内存，不能无限长。Python 默认最多大约 1000 层，超过就报错：
+
+```python
+def count_down(n):
+    if n == 0:
+        return 0
+    return count_down(n - 1)
+
+try:
+    count_down(5000)
+except RecursionError as e:
+    print("出错：", e)
+```
+
+打印“出错： maximum recursion depth exceeded”。所以：
+
+- 递归层数会随数据线性增长时（比如对长列表一个个递归），最好改成循环。
+- 每次把问题**减半**的递归，层数只有 log2(n)，100 万的数据也才 20 层，不用担心。
+- `sys.setrecursionlimit` 可以调高上限，但调得太高可能让程序直接崩溃，不推荐依赖它。
+
+## 常见错误
+
+- 忘了终止条件，或者参数没有朝终止条件变化，如 `fact(n)` 里写成 `fact(n)` 或 `fact(n + 1)`。
+- 只调用了递归却没有 `return` 它的结果，上层拿到的是 None。
+- 把会重复计算大量子问题的递归直接用在大数据上，慢到无法接受。
+
+### 自测
+
+1. `def f(n): return 0 if n == 0 else n + f(n - 1)`，f(4) 是多少？
+2. 调用 fact(5) 时，调用栈最深有几层？
+3. 用上面的 fib 计算 fib(4)，fib(2) 被调用了几次？
+
+答案：1. 4 + 3 + 2 + 1 + 0 = 10。2. 5 层：fact(5) 到 fact(1)。3. 2 次（一次来自 fib(4) 调用的 fib(3)，一次是 fib(4) 直接调用的 fib(2)）。
+""",
+        "分治": """## 一个人排不完，分给大家
+
+老师要把 1000 份试卷按分数排好。一个人排太慢，于是分给两个助教各 500 份；助教又各分给两个学生……每个人只排一小叠，排好后再两两合并成一大叠。这就是**分治**（分而治之）。
+
+## 三步：分、治、合
+
+1. **分**：把大问题拆成几个**形状相同**、规模更小的子问题；
+2. **治**：子问题足够小就直接解决，否则用同样的办法继续拆——这正是上一课的递归；
+3. **合**：把子问题的答案合并成大问题的答案。
+
+适用的条件是：子问题和原问题是同一类问题，而且**彼此独立**，各算各的，不重复。前面的二分查找也是分治：每次只需进入一半，另一半直接丢掉，“合”这一步什么都不用做。
+
+## 归并排序
+
+排序一课已经写好了合并两个有序列表的 merge，现在用递归把它补完整：
+
+```python
+def merge(left, right):
+    result = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result + left[i:] + right[j:]
+
+def merge_sort(a):
+    if len(a) <= 1:
+        return a
+    mid = len(a) // 2
+    left = merge_sort(a[:mid])
+    right = merge_sort(a[mid:])
+    return merge(left, right)
+
+print(merge_sort([38, 27, 43, 3, 9, 82, 10, 15]))
+```
+
+三步对应得清清楚楚：`a[:mid]` 和 `a[mid:]` 是“分”；两个递归调用是“治”，终止条件是长度不超过 1；`merge` 是“合”。打印 `[3, 9, 10, 15, 27, 38, 43, 82]`。
+
+<svg viewBox="0 0 600 305" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g fill="#ffffff" stroke="#3a7bd5" stroke-width="1.5">
+<rect x="178" y="20" width="38" height="26"/>
+<rect x="216" y="20" width="38" height="26"/>
+<rect x="254" y="20" width="38" height="26"/>
+<rect x="292" y="20" width="38" height="26"/>
+<rect x="330" y="20" width="38" height="26"/>
+<rect x="368" y="20" width="38" height="26"/>
+<rect x="406" y="20" width="38" height="26"/>
+<rect x="444" y="20" width="38" height="26"/>
+</g>
+<text x="20" y="38" fill="#3a7bd5">拆分 ↓</text>
+<g fill="#ffffff" stroke="#3a7bd5" stroke-width="1.5">
+<rect x="169" y="58" width="38" height="26"/>
+<rect x="207" y="58" width="38" height="26"/>
+<rect x="245" y="58" width="38" height="26"/>
+<rect x="283" y="58" width="38" height="26"/>
+<rect x="339" y="58" width="38" height="26"/>
+<rect x="377" y="58" width="38" height="26"/>
+<rect x="415" y="58" width="38" height="26"/>
+<rect x="453" y="58" width="38" height="26"/>
+</g>
+<g fill="#ffffff" stroke="#3a7bd5" stroke-width="1.5">
+<rect x="151" y="96" width="38" height="26"/>
+<rect x="189" y="96" width="38" height="26"/>
+<rect x="245" y="96" width="38" height="26"/>
+<rect x="283" y="96" width="38" height="26"/>
+<rect x="339" y="96" width="38" height="26"/>
+<rect x="377" y="96" width="38" height="26"/>
+<rect x="433" y="96" width="38" height="26"/>
+<rect x="471" y="96" width="38" height="26"/>
+</g>
+<g fill="#ffffff" stroke="#d08a1d" stroke-width="1.5">
+<rect x="115" y="134" width="38" height="26"/>
+<rect x="171" y="134" width="38" height="26"/>
+<rect x="227" y="134" width="38" height="26"/>
+<rect x="283" y="134" width="38" height="26"/>
+<rect x="339" y="134" width="38" height="26"/>
+<rect x="395" y="134" width="38" height="26"/>
+<rect x="451" y="134" width="38" height="26"/>
+<rect x="507" y="134" width="38" height="26"/>
+</g>
+<g fill="#ffffff" stroke="#2f8f5b" stroke-width="1.5">
+<rect x="151" y="172" width="38" height="26"/>
+<rect x="189" y="172" width="38" height="26"/>
+<rect x="245" y="172" width="38" height="26"/>
+<rect x="283" y="172" width="38" height="26"/>
+<rect x="339" y="172" width="38" height="26"/>
+<rect x="377" y="172" width="38" height="26"/>
+<rect x="433" y="172" width="38" height="26"/>
+<rect x="471" y="172" width="38" height="26"/>
+</g>
+<text x="20" y="190" fill="#2f8f5b">合并 ↓</text>
+<g fill="#ffffff" stroke="#2f8f5b" stroke-width="1.5">
+<rect x="169" y="210" width="38" height="26"/>
+<rect x="207" y="210" width="38" height="26"/>
+<rect x="245" y="210" width="38" height="26"/>
+<rect x="283" y="210" width="38" height="26"/>
+<rect x="339" y="210" width="38" height="26"/>
+<rect x="377" y="210" width="38" height="26"/>
+<rect x="415" y="210" width="38" height="26"/>
+<rect x="453" y="210" width="38" height="26"/>
+</g>
+<g fill="#ffffff" stroke="#2f8f5b" stroke-width="1.5">
+<rect x="178" y="248" width="38" height="26"/>
+<rect x="216" y="248" width="38" height="26"/>
+<rect x="254" y="248" width="38" height="26"/>
+<rect x="292" y="248" width="38" height="26"/>
+<rect x="330" y="248" width="38" height="26"/>
+<rect x="368" y="248" width="38" height="26"/>
+<rect x="406" y="248" width="38" height="26"/>
+<rect x="444" y="248" width="38" height="26"/>
+</g>
+<g text-anchor="middle" fill="#1d2a25"><text x="197" y="38">38</text><text x="235" y="38">27</text><text x="273" y="38">43</text><text x="311" y="38">3</text><text x="349" y="38">9</text><text x="387" y="38">82</text><text x="425" y="38">10</text><text x="463" y="38">15</text><text x="188" y="76">38</text><text x="226" y="76">27</text><text x="264" y="76">43</text><text x="302" y="76">3</text><text x="358" y="76">9</text><text x="396" y="76">82</text><text x="434" y="76">10</text><text x="472" y="76">15</text><text x="170" y="114">38</text><text x="208" y="114">27</text><text x="264" y="114">43</text><text x="302" y="114">3</text><text x="358" y="114">9</text><text x="396" y="114">82</text><text x="452" y="114">10</text><text x="490" y="114">15</text><text x="134" y="152">38</text><text x="190" y="152">27</text><text x="246" y="152">43</text><text x="302" y="152">3</text><text x="358" y="152">9</text><text x="414" y="152">82</text><text x="470" y="152">10</text><text x="526" y="152">15</text><text x="170" y="190">27</text><text x="208" y="190">38</text><text x="264" y="190">3</text><text x="302" y="190">43</text><text x="358" y="190">9</text><text x="396" y="190">82</text><text x="452" y="190">10</text><text x="490" y="190">15</text><text x="188" y="228">3</text><text x="226" y="228">27</text><text x="264" y="228">38</text><text x="302" y="228">43</text><text x="358" y="228">9</text><text x="396" y="228">10</text><text x="434" y="228">15</text><text x="472" y="228">82</text><text x="197" y="266">3</text><text x="235" y="266">9</text><text x="273" y="266">10</text><text x="311" y="266">15</text><text x="349" y="266">27</text><text x="387" y="266">38</text><text x="425" y="266">43</text><text x="463" y="266">82</text></g>
+<text x="20" y="152" fill="#d08a1d">只剩 1 个</text>
+<text x="300" y="298" text-anchor="middle" fill="#1d2a25">共 log2(8) = 3 层拆分、3 层合并，每层合并共处理 8 个数</text>
+</svg>
+
+**为什么是 O(n log n)？** 从上往下看：每次对半分，n 个数分到只剩 1 个，要分 log2(n) 层。每一层的所有 merge 加起来，正好把 n 个数各处理一次，是 O(n)。总共 `n × log2(n)`。100 万个数约 20 层，每层 100 万次，共约 2000 万次。对比插入排序的约 10^12 次，这就是分治的威力。
+
+## 快速幂
+
+计算 a 的 n 次方，最直接的是连乘 n - 1 次。分治的想法是：
+
+- n 是偶数时，`a^n = (a^(n/2))^2`；
+- n 是奇数时，`a^n = (a^(n//2))^2 × a`。
+
+只要算出一半的结果，平方一下就行了，问题规模每次减半：
+
+```python
+def power(a, n):
+    if n == 0:
+        return 1
+    half = power(a, n // 2)
+    if n % 2 == 0:
+        return half * half
+    return half * half * a
+
+print(power(2, 10), power(3, 5), power(2, 100) == 2 ** 100)
+```
+
+以 2^10 为例：2^10 = (2^5)^2，2^5 = (2^2)^2 × 2，2^2 = (2^1)^2，2^1 = (2^0)^2 × 2 = 2。往回算：2^2 = 4，2^5 = 16 × 2 = 32，2^10 = 32 × 32 = 1024。程序打印 `1024 243 True`。
+
+递归层数约 log2(n)，每层最多 2 次乘法，所以只需约 2 × log2(n) 次乘法：n = 100 万时约 40 次，而连乘要 999999 次。注意这里 `half` 只算一次就用两遍；如果写成 `power(a, n // 2) * power(a, n // 2)`，每层分出两个调用，又回到 O(n) 了。
+
+快速幂在密码学里天天用：加密时要计算“很大的数的很大次方再取余数”，Python 自带的 `pow(a, n, m)` 就是用这个方法算 `a^n % m` 的。
+
+## 什么时候分治不合适
+
+如果拆出来的子问题**大量重复**，比如上一课的斐波那契递归，fib(n - 1) 和 fib(n - 2) 里有大量相同的计算，那么分治会反复算同样的东西。这种情况要把算过的结果记下来，那是后面动态规划的内容。
+
+## 常见错误
+
+- 忘了终止条件，或者终止条件写成 `len(a) == 0`，长度为 1 的列表永远拆不下去（拆成空和自己）。
+- 拆得不均匀：总是拆成“1 个”和“其余”，层数变成 n，效率退化成 O(n^2)。
+- 合并时漏掉某一边剩下的元素。
+
+### 自测
+
+1. 对 16 个数做归并排序，要对半分几层？
+2. 用快速幂计算 a^8，依次要先算出哪些幂？
+3. 二分查找算分治吗？它的“合”是什么？
+
+答案：1. 4 层（16 → 8 → 4 → 2 → 1）。2. 依次算出 a^1、a^2、a^4，最后平方得 a^8；从 a^1 起只需平方 3 次。3. 算；它只需解决一个子问题，不需要合并，子问题的答案就是最终答案。
+""",
+        "贪心": """## 收银员怎样找零
+
+找给顾客 286 元，收银员不会去算各种组合，而是很自然地：先拿最大的 100 元，能拿几张拿几张；剩下的用 50 元，再 20 元……
+
+```python
+def make_change(amount, notes):
+    result = []
+    for note in notes:
+        while amount >= note:
+            amount -= note
+            result.append(note)
+    return result
+
+r = make_change(286, [100, 50, 20, 10, 5, 1])
+print(r, len(r))
+```
+
+打印 `[100, 100, 50, 20, 10, 5, 1] 7`，一共 7 张。这就是**贪心算法**：每一步都选**眼前看起来最好**的那个，选了就不再反悔。
+
+## 贪心的特点
+
+- **简单、快**：不用尝试所有可能，通常排个序再扫一遍就完了。
+- **不回头**：一旦做出选择，以后不再改。
+- 问题是：每一步都局部最好，**拼起来未必全局最好**。
+
+## 什么时候不行
+
+把面值换成 1、5、11，用同一个函数凑 15：
+
+```python
+def make_change(amount, notes):
+    result = []
+    for note in notes:
+        while amount >= note:
+            amount -= note
+            result.append(note)
+    return result
+
+r = make_change(15, [11, 5, 1])
+print(r, len(r))
+```
+
+贪心先拿 11，剩下 4 只能用 4 张 1，共 5 张：`[11, 1, 1, 1, 1] 5`。可是 5 + 5 + 5 只要 3 张！第一步拿 11 看起来最划算，却把后面的路堵死了。
+
+人民币面值能用贪心，是因为面值之间的特殊关系（每种大面值都能被较小面值“很好地”组合出来），对任意面值并不成立。
+
+就像爬山时总往最陡的上坡走，可能登上一个小山头就无路可走了，而真正的最高峰在另一边。贪心得到的是“局部最优”，未必是“全局最优”。
+
+## 活动安排问题
+
+一个会议室，有 11 个活动申请，每个有开始和结束时间（单位：时）。同一时间只能办一个，最多能安排几个？
+
+贪心规则：**按结束时间从早到晚排序，依次检查，能接上就选**（开始时间不早于上一个选中活动的结束时间）。
+
+<svg viewBox="0 0 600 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="22" fill="#1d2a25">按结束时间排好序，能选就选：绿色是选中的 4 个活动</text>
+<text x="40" y="50" text-anchor="middle" fill="#1d2a25">A</text>
+<rect x="100" y="38" width="90" height="16" rx="3" fill="#2f8f5b" fill-opacity="0.85"/>
+<text x="196" y="51" font-size="13" fill="#1d2a25">1–4</text>
+<text x="40" y="72" text-anchor="middle" fill="#1d2a25">B</text>
+<rect x="160" y="60" width="60" height="16" rx="3" fill="#c9c9c9" fill-opacity="0.6"/>
+<text x="226" y="73" font-size="13" fill="#1d2a25">3–5</text>
+<text x="40" y="94" text-anchor="middle" fill="#1d2a25">C</text>
+<rect x="70" y="82" width="180" height="16" rx="3" fill="#c9c9c9" fill-opacity="0.6"/>
+<text x="256" y="95" font-size="13" fill="#1d2a25">0–6</text>
+<text x="40" y="116" text-anchor="middle" fill="#1d2a25">D</text>
+<rect x="220" y="104" width="60" height="16" rx="3" fill="#2f8f5b" fill-opacity="0.85"/>
+<text x="286" y="117" font-size="13" fill="#1d2a25">5–7</text>
+<text x="40" y="138" text-anchor="middle" fill="#1d2a25">E</text>
+<rect x="160" y="126" width="180" height="16" rx="3" fill="#c9c9c9" fill-opacity="0.6"/>
+<text x="346" y="139" font-size="13" fill="#1d2a25">3–9</text>
+<text x="40" y="160" text-anchor="middle" fill="#1d2a25">F</text>
+<rect x="220" y="148" width="120" height="16" rx="3" fill="#c9c9c9" fill-opacity="0.6"/>
+<text x="346" y="161" font-size="13" fill="#1d2a25">5–9</text>
+<text x="40" y="182" text-anchor="middle" fill="#1d2a25">G</text>
+<rect x="250" y="170" width="120" height="16" rx="3" fill="#c9c9c9" fill-opacity="0.6"/>
+<text x="376" y="183" font-size="13" fill="#1d2a25">6–10</text>
+<text x="40" y="204" text-anchor="middle" fill="#1d2a25">H</text>
+<rect x="310" y="192" width="90" height="16" rx="3" fill="#2f8f5b" fill-opacity="0.85"/>
+<text x="406" y="205" font-size="13" fill="#1d2a25">8–11</text>
+<text x="40" y="226" text-anchor="middle" fill="#1d2a25">I</text>
+<rect x="310" y="214" width="120" height="16" rx="3" fill="#c9c9c9" fill-opacity="0.6"/>
+<text x="436" y="227" font-size="13" fill="#1d2a25">8–12</text>
+<text x="40" y="248" text-anchor="middle" fill="#1d2a25">J</text>
+<rect x="130" y="236" width="360" height="16" rx="3" fill="#c9c9c9" fill-opacity="0.6"/>
+<text x="496" y="249" font-size="13" fill="#1d2a25">2–14</text>
+<text x="40" y="270" text-anchor="middle" fill="#1d2a25">K</text>
+<rect x="430" y="258" width="120" height="16" rx="3" fill="#2f8f5b" fill-opacity="0.85"/>
+<text x="556" y="271" font-size="13" fill="#1d2a25">12–16</text>
+<line x1="70" y1="286" x2="560" y2="286" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="70" y1="286" x2="70" y2="292" stroke="#1d2a25"/>
+<text x="70" y="308" text-anchor="middle" font-size="13" fill="#1d2a25">0</text>
+<line x1="130" y1="286" x2="130" y2="292" stroke="#1d2a25"/>
+<text x="130" y="308" text-anchor="middle" font-size="13" fill="#1d2a25">2</text>
+<line x1="190" y1="286" x2="190" y2="292" stroke="#1d2a25"/>
+<text x="190" y="308" text-anchor="middle" font-size="13" fill="#1d2a25">4</text>
+<line x1="250" y1="286" x2="250" y2="292" stroke="#1d2a25"/>
+<text x="250" y="308" text-anchor="middle" font-size="13" fill="#1d2a25">6</text>
+<line x1="310" y1="286" x2="310" y2="292" stroke="#1d2a25"/>
+<text x="310" y="308" text-anchor="middle" font-size="13" fill="#1d2a25">8</text>
+<line x1="370" y1="286" x2="370" y2="292" stroke="#1d2a25"/>
+<text x="370" y="308" text-anchor="middle" font-size="13" fill="#1d2a25">10</text>
+<line x1="430" y1="286" x2="430" y2="292" stroke="#1d2a25"/>
+<text x="430" y="308" text-anchor="middle" font-size="13" fill="#1d2a25">12</text>
+<line x1="490" y1="286" x2="490" y2="292" stroke="#1d2a25"/>
+<text x="490" y="308" text-anchor="middle" font-size="13" fill="#1d2a25">14</text>
+<line x1="550" y1="286" x2="550" y2="292" stroke="#1d2a25"/>
+<text x="550" y="308" text-anchor="middle" font-size="13" fill="#1d2a25">16</text>
+<text x="575" y="308" text-anchor="end" font-size="13" fill="#1d2a25">时</text>
+<line x1="190" y1="34" x2="190" y2="286" stroke="#2f8f5b" stroke-dasharray="3,3"/>
+<line x1="280" y1="34" x2="280" y2="286" stroke="#2f8f5b" stroke-dasharray="3,3"/>
+<line x1="400" y1="34" x2="400" y2="286" stroke="#2f8f5b" stroke-dasharray="3,3"/>
+</svg>
+
+```python
+acts = [("A", 1, 4), ("B", 3, 5), ("C", 0, 6), ("D", 5, 7),
+        ("E", 3, 9), ("F", 5, 9), ("G", 6, 10), ("H", 8, 11),
+        ("I", 8, 12), ("J", 2, 14), ("K", 12, 16)]
+chosen = []
+end = 0
+for name, s, e in sorted(acts, key=lambda a: a[2]):
+    if s >= end:
+        chosen.append(name)
+        end = e
+print(chosen)
+```
+
+每个活动是一个元组（名字, 开始, 结束），`key=lambda a: a[2]` 表示按结束时间排序。打印 `['A', 'D', 'H', 'K']`，共 4 个，这是最多的。
+
+**为什么“最早结束”是对的？** 设想任意一个最优方案，把其中第一个活动换成“结束最早的那个”：它结束得不比原来晚，不会和后面的活动冲突，个数也不变。所以总有一个最优方案以“结束最早的活动”开头；选定它之后，剩下的又是同样的问题，一步步换下去，贪心的结果就是最优的。这种“交换论证”是证明贪心正确的常用方法。
+
+换别的贪心规则就不行了：
+
+- **最早开始**：先选 C（0–6），接着 G（6–10）、K（12–16），只有 3 个。
+- **持续时间最短**：活动 (0, 5)、(4, 7)、(6, 11) 中最短的是 (4, 7)，选了它，另外两个都冲突，只能办 1 个；而选 (0, 5) 和 (6, 11) 能办 2 个。
+
+## 怎样判断贪心是否可靠
+
+1. 先用小例子找**反例**：凭直觉觉得对的贪心规则，常常几个数就能推翻。
+2. 想得出交换论证，才放心使用。
+3. 找到反例、或证明不了时，改用能考虑所有可能的方法，比如后面要学的动态规划。
+
+## 常见错误
+
+- 想当然地认为贪心一定最优，不去找反例。
+- 贪心的排序依据选错了，如活动安排按开始时间或长度排序。
+- 判断“能否接上”时把等号弄错：上一个 7 点结束、下一个 7 点开始，是可以接上的。
+
+### 自测
+
+1. 面值 100、50、20、10、5、1，用贪心法找 78 元，要几张？
+2. 面值 1、7、10，凑 14，贪心法要几枚？最少几枚？
+3. 活动安排问题中，贪心应该按什么排序？
+
+答案：1. 50 + 20 + 5 + 1 + 1 + 1，共 6 张。2. 贪心 10 + 1 + 1 + 1 + 1 共 5 枚；最少是 7 + 7，2 枚。3. 按结束时间从早到晚。
+""",
+        "链表": """## 寻宝游戏
+
+寻宝游戏里，每张纸条上写着一个线索和“下一张纸条藏在哪里”。拿到第一张，就能一张张找下去。**链表**就是这样存数据的：每个**节点**存一个值，外加一个指向下一个节点的**引用**（在 C 语言里叫指针）。节点可以散落在内存的任何地方，靠这根“链子”串起来。
+
+这和列表（数组）完全不同：数组的元素在内存里一个挨一个紧密排列，所以能凭下标直接算出第 k 个元素在哪。
+
+## 用类表示节点
+
+```python
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+head = Node(3, Node(7, Node(1)))
+
+def show(head):
+    items = []
+    cur = head
+    while cur is not None:
+        items.append(str(cur.value))
+        cur = cur.next
+    print(" -> ".join(items) + " -> None")
+
+show(head)
+```
+
+`head` 指向第一个节点，最后一个节点的 next 是 `None`，表示链子到头了。遍历时用一个变量 cur 从 head 出发，一步步 `cur = cur.next`，直到 None。打印 `3 -> 7 -> 1 -> None`。
+
+<svg viewBox="0 0 600 265" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="l16" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker><marker id="l16r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<text x="20" y="28" fill="#1d2a25">每个节点 = 值 + 指向下一个节点的引用</text>
+<text x="20" y="72" fill="#3a7bd5">head</text>
+<line x1="56" y1="67" x2="86" y2="67" stroke="#3a7bd5" stroke-width="2" marker-end="url(#l16)"/>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="2"><rect x="90" y="50" width="44" height="34"/><rect x="134" y="50" width="26" height="34"/><rect x="230" y="50" width="44" height="34"/><rect x="274" y="50" width="26" height="34"/><rect x="370" y="50" width="44" height="34"/><rect x="414" y="50" width="26" height="34"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="16"><text x="112" y="73">3</text><text x="252" y="73">7</text><text x="392" y="73">1</text></g>
+<g fill="#1d2a25"><circle cx="147" cy="67" r="4"/><circle cx="287" cy="67" r="4"/><circle cx="427" cy="67" r="4"/></g>
+<g stroke="#1d2a25" stroke-width="2" marker-end="url(#l16)"><line x1="147" y1="67" x2="226" y2="67"/><line x1="287" y1="67" x2="366" y2="67"/><line x1="427" y1="67" x2="496" y2="67"/></g>
+<text x="502" y="72" fill="#1d2a25">None</text>
+<text x="20" y="128" fill="#d0453a">在 3 后面插入 5：只改两个引用</text>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="2"><rect x="90" y="145" width="44" height="34"/><rect x="134" y="145" width="26" height="34"/><rect x="290" y="145" width="44" height="34"/><rect x="334" y="145" width="26" height="34"/><rect x="430" y="145" width="44" height="34"/><rect x="474" y="145" width="26" height="34"/></g>
+<rect x="190" y="210" width="44" height="34" fill="#fbeeec" stroke="#d0453a" stroke-width="2"/>
+<rect x="234" y="210" width="26" height="34" fill="#fbeeec" stroke="#d0453a" stroke-width="2"/>
+<g fill="#1d2a25" text-anchor="middle" font-size="16"><text x="112" y="168">3</text><text x="312" y="168">7</text><text x="452" y="168">1</text><text x="212" y="233">5</text></g>
+<g fill="#1d2a25"><circle cx="147" cy="162" r="4"/><circle cx="347" cy="162" r="4"/><circle cx="487" cy="162" r="4"/><circle cx="247" cy="227" r="4"/></g>
+<line x1="147" y1="162" x2="286" y2="162" stroke="#9a9a9a" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="210" y="155" text-anchor="middle" fill="#9a9a9a">原来的</text>
+<g stroke="#1d2a25" stroke-width="2" marker-end="url(#l16)"><line x1="347" y1="162" x2="426" y2="162"/><line x1="487" y1="162" x2="540" y2="162"/></g>
+<text x="546" y="167" fill="#1d2a25">None</text>
+<g stroke="#d0453a" stroke-width="2.5" marker-end="url(#l16r)"><path d="M147,166 Q150,226 186,227" fill="none"/><path d="M247,224 Q270,190 288,176" fill="none"/></g>
+<text x="290" y="240" fill="#d0453a">① 5.next = 7   ② 3.next = 5</text>
+</svg>
+
+## 插入和删除
+
+知道了要在哪个节点后面动手，插入和删除都只需要改一两个引用，**与链表多长无关**，是 O(1)：
+
+```python
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.value)
+        head = head.next
+    return out
+
+head = Node(3, Node(7, Node(1)))
+head = Node(9, head)
+node3 = head.next
+node3.next = Node(5, node3.next)
+print(to_list(head))
+
+cur = head
+while cur.next and cur.next.value != 7:
+    cur = cur.next
+if cur.next:
+    cur.next = cur.next.next
+print(to_list(head))
+```
+
+- **在头部插入**：新节点的 next 指向原来的头，再让 head 指向新节点。得 9、3、7、1。
+- **在某节点后插入**：注意顺序，先让新节点指向原来的下一个，再让当前节点指向新节点；顺序反了，后半条链就丢了。得 9、3、5、7、1。
+- **删除**：找到要删节点的**前一个**，让它直接跳过被删的节点：`cur.next = cur.next.next`。被跳过的节点没人再引用，Python 会自动回收它的内存。删掉 7 后得 `[9, 3, 5, 1]`。
+
+## 反转链表
+
+把 1 → 2 → 3 反转成 3 → 2 → 1，是链表最经典的练习。思路：沿着链子走，把每个节点的 next 改为指向它前面的节点。要用三个变量，防止链子断掉后找不到后面的节点：
+
+```python
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def reverse(head):
+    prev = None
+    cur = head
+    while cur:
+        nxt = cur.next
+        cur.next = prev
+        prev = cur
+        cur = nxt
+    return prev
+
+head = reverse(Node("A", Node("B", Node("C"))))
+while head:
+    print(head.value, end=" ")
+    head = head.next
+```
+
+每一轮：先用 nxt 记住下一个，再把当前节点的箭头掉头指向 prev，然后 prev、cur 都前进一步。cur 走到 None 时，prev 就是新的头。打印 `C B A`。只走一遍，O(n) 时间，O(1) 额外空间。
+
+## 链表和数组的对比
+
+- **按位置访问第 k 个**：数组 O(1)，直接算出地址；链表 O(n)，必须从头一个个数过去。
+- **在开头插入或删除**：数组 O(n)，后面的元素全要挪；链表 O(1)。
+- **在已知节点后插入或删除**：链表 O(1)；数组要挪动后面的元素。
+- **内存**：数组紧凑，读起来对硬件缓存很友好；链表每个节点多存一个引用，散落各处。
+
+所以，随机访问多就用数组（Python 的列表）；频繁在两端或中间增删、很少按位置访问时，链表更合适。前面用的 `collections.deque` 内部就是用链接起来的小块实现的，所以两头操作都很快。
+
+链表还有变种：每个节点同时记着前一个和后一个，叫**双向链表**，可以向两个方向走，删除时也不必先找前一个节点。
+
+## 常见错误
+
+- 插入时先改了 `cur.next`，原来的后续节点就再也找不到了。
+- 遍历时忘了 `cur = cur.next`，陷入死循环。
+- 没有处理空链表（head 是 None）或只有一个节点的情况，访问 `None.next` 报 AttributeError。
+- 删除头节点时忘了更新 head。
+
+### 自测
+
+1. 在长度为 100 万的链表中取第 50 万个元素，大约要走多少步？
+2. 删除链表中某个节点时，为什么要找到它前面的那个节点？
+3. 反转只有一个节点的链表，结果是什么？
+
+答案：1. 约 50 万步，必须从头数过去。2. 要改的是前一个节点的 next，让它跳过被删的节点。3. 还是它自己；循环执行一次，prev 指向它，它的 next 为 None。
+""",
+        "树与二叉搜索树": """## 倒过来长的树
+
+公司的组织结构、电脑里的文件夹、家谱，都是一层层分叉的结构，画出来像一棵倒着长的树。数据结构中的**树**就是这样：最上面一个起点，每个节点可以有几个下级，但每个节点只有一个上级。
+
+## 树的术语
+
+<svg viewBox="0 0 600 270" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="70" y="80" width="250" height="168" rx="12" fill="none" stroke="#3a7bd5" stroke-dasharray="6,4"/>
+<text x="76" y="262" fill="#3a7bd5">以 3 为根的左子树</text>
+<g stroke="#1d2a25" stroke-width="2"><line x1="300" y1="40" x2="170" y2="100"/><line x1="300" y1="40" x2="430" y2="100"/><line x1="170" y1="100" x2="100" y2="160"/><line x1="170" y1="100" x2="240" y2="160"/><line x1="430" y1="100" x2="500" y2="160"/><line x1="240" y1="160" x2="200" y2="220"/><line x1="240" y1="160" x2="280" y2="220"/><line x1="500" y1="160" x2="460" y2="220"/></g>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="2"><circle cx="430" cy="100" r="18"/><circle cx="100" cy="160" r="18"/><circle cx="500" cy="160" r="18"/><circle cx="200" cy="220" r="18"/><circle cx="460" cy="220" r="18"/></g>
+<g fill="#f6e3c4" stroke="#d08a1d" stroke-width="2.5"><circle cx="300" cy="40" r="18"/><circle cx="170" cy="100" r="18"/><circle cx="240" cy="160" r="18"/><circle cx="280" cy="220" r="18"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="15"><text x="300" y="45">8</text><text x="170" y="105">3</text><text x="430" y="105">10</text><text x="100" y="165">1</text><text x="240" y="165">6</text><text x="500" y="165">14</text><text x="200" y="225">4</text><text x="280" y="225">7</text><text x="460" y="225">13</text></g>
+<text x="326" y="36" fill="#1d2a25">根</text>
+<text x="40" y="190" fill="#1d2a25">叶子</text>
+<text x="456" y="74" fill="#1d2a25">3 的父节点是 8</text>
+<text x="400" y="262" fill="#d08a1d">查找 7：8 → 3 → 6 → 7</text>
+<text x="540" y="104" fill="#1d2a25">第 2 层</text>
+<text x="540" y="224" fill="#1d2a25">第 4 层</text>
+</svg>
+
+- **节点**：树中的每个元素；连接两个节点的线叫**边**。
+- **根**：最上面的节点（图中的 8），它没有父节点。
+- **父节点、子节点**：3 是 8 的子节点，8 是 3 的父节点。
+- **叶子**：没有子节点的节点（1、4、7、13）。
+- **子树**：某个节点和它下面的所有节点，本身也是一棵树——所以树天然适合用递归处理。
+- **深度、高度**：节点在第几层；整棵树的高度是最深的层数，这棵树有 4 层。
+
+每个节点最多有两个子节点（左孩子、右孩子）的树叫**二叉树**。
+
+## 二叉树的三种遍历
+
+“遍历”就是每个节点访问一次。按访问根的时机不同，分三种，都可以用递归写得很短：
+
+```python
+class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return TreeNode(key)
+    if key < root.key:
+        root.left = insert(root.left, key)
+    else:
+        root.right = insert(root.right, key)
+    return root
+
+def preorder(t):
+    return [] if t is None else [t.key] + preorder(t.left) + preorder(t.right)
+
+def inorder(t):
+    return [] if t is None else inorder(t.left) + [t.key] + inorder(t.right)
+
+def postorder(t):
+    return [] if t is None else postorder(t.left) + postorder(t.right) + [t.key]
+
+root = None
+for k in [8, 3, 10, 1, 6, 14, 4, 7, 13]:
+    root = insert(root, k)
+print(preorder(root))
+print(inorder(root))
+print(postorder(root))
+```
+
+`x if 条件 else y` 是一行写完的 if：条件成立取 x，否则取 y。对图中的树：
+
+- **前序**（根、左、右）：8, 3, 1, 6, 4, 7, 10, 14, 13。先处理自己再处理下属，适合复制一棵树、打印目录结构。
+- **中序**（左、根、右）：1, 3, 4, 6, 7, 8, 10, 13, 14。
+- **后序**（左、右、根）：1, 4, 7, 6, 3, 13, 14, 10, 8。先处理完下属再处理自己，适合统计文件夹大小、删除整棵树。
+
+## 二叉搜索树：查找和插入
+
+上面的 `insert` 建出的是一棵**二叉搜索树**（BST）：对每个节点，**左子树的所有键都比它小，右子树的所有键都比它大**。所以中序遍历正好从小到大。
+
+**查找**像二分查找：从根开始，比当前节点小就往左，大就往右，相等就找到，走到空位就说明不存在。
+
+```python
+class TreeNode:
+    def __init__(self, key, left=None, right=None):
+        self.key = key
+        self.left = left
+        self.right = right
+
+def search(t, key):
+    steps = 0
+    while t is not None:
+        steps += 1
+        if key == t.key:
+            return True, steps
+        t = t.left if key < t.key else t.right
+    return False, steps
+
+root = TreeNode(8, TreeNode(3, TreeNode(1), TreeNode(6, TreeNode(4), TreeNode(7))),
+                TreeNode(10, None, TreeNode(14, TreeNode(13))))
+print(search(root, 7), search(root, 5))
+```
+
+找 7：8 → 3 → 6 → 7，4 次比较。找 5：8 → 3 → 6 → 4，4 的右边是空的，不存在。打印 `(True, 4) (False, 4)`。
+
+**插入**也是同样地往下走，走到空位就把新节点挂上，前面的 `insert` 就是这样。比如插入 5，会挂在 4 的右边。查找和插入都只走一条从根到叶子的路，花的时间取决于**树的高度**。
+
+## 树不平衡时会怎样
+
+如果树长得“匀称”，n 个节点的高度约为 log2(n)，100 万个节点只有约 20 层，查找飞快。但树的形状取决于插入的顺序：按 1, 2, 3, 4, 5 的顺序插入，每个新节点都挂在上一个的右边，树退化成一条斜线——其实就是一个链表，高度是 n，查找变成 O(n)。
+
+为了避免这种情况，实际使用的是**平衡二叉搜索树**，如 AVL 树、红黑树：每次插入、删除后自动做一些“旋转”调整，始终把高度保持在 O(log n)。许多语言的有序映射、数据库的索引都建立在这类平衡树之上。
+
+## 常见错误
+
+- 把二叉搜索树的规则理解成“左孩子比自己小”就够了：其实是整棵左子树都要比自己小。
+- 递归遍历时忘了处理空节点（None），报 AttributeError。
+- 以为二叉搜索树一定是 O(log n)：只有平衡时才是。
+
+### 自测
+
+1. 图中的树里，6 的子节点是哪两个？哪些是叶子？
+2. 向图中的树插入 12，它会挂在哪里？
+3. 对一棵二叉搜索树做中序遍历，结果有什么特点？
+
+答案：1. 4 和 7；叶子是 1、4、7、13。2. 12 > 8 往右，12 > 10 往右，12 < 14 往左，12 < 13 往左，挂在 13 的左边。3. 从小到大排好序。
+""",
+        "堆": """## 急诊室的排队
+
+医院急诊不按先来后到，而是病情最重的先看；新病人随时到来，医生每次都要找出“当前最紧急的那位”。如果每次都把所有人比较一遍，是 O(n)；如果每来一人都重新排序，又太费事。**堆**就是专门为“反复取出最大（或最小）的那个”设计的结构：取出和加入都只要 O(log n)。
+
+## 堆是什么
+
+堆是一棵**完全二叉树**：从上到下、从左到右一层层填满，只有最后一层可以不满，而且靠左排列。它满足**堆性质**：
+
+- **小顶堆**：每个节点都不大于它的子节点，所以根（堆顶）就是最小值。
+- **大顶堆**：每个节点都不小于它的子节点，堆顶是最大值。
+
+注意堆只管“上下”关系，不管左右：兄弟之间谁大谁小没有规定，所以堆不是排好序的。
+
+因为是完全二叉树，堆可以直接存放在**数组**里，不用节点和引用。下标为 i 的节点：
+
+- 父节点下标是 `(i - 1) // 2`；
+- 左孩子是 `2*i + 1`，右孩子是 `2*i + 2`。
+
+<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g stroke="#1d2a25" stroke-width="2"><line x1="300" y1="40" x2="180" y2="95"/><line x1="300" y1="40" x2="420" y2="95"/><line x1="180" y1="95" x2="120" y2="150"/><line x1="180" y1="95" x2="240" y2="150"/><line x1="420" y1="95" x2="360" y2="150"/><line x1="420" y1="95" x2="480" y2="150"/><line x1="120" y1="150" x2="90" y2="205"/></g>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="2"><circle cx="420" cy="95" r="18"/><circle cx="240" cy="150" r="18"/><circle cx="360" cy="150" r="18"/><circle cx="480" cy="150" r="18"/></g>
+<g fill="#f6e3c4" stroke="#d08a1d" stroke-width="2.5"><circle cx="300" cy="40" r="18"/><circle cx="180" cy="95" r="18"/><circle cx="120" cy="150" r="18"/><circle cx="90" cy="205" r="18"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="15"><text x="300" y="45">1</text><text x="180" y="100">2</text><text x="420" y="100">3</text><text x="120" y="155">4</text><text x="240" y="155">7</text><text x="360" y="155">8</text><text x="480" y="155">10</text><text x="90" y="210">9</text></g>
+<text x="330" y="36" fill="#d0453a">新加入的 1 一路上浮到堆顶</text>
+<text x="130" y="210" fill="#1d2a25">先放到末尾（下标 7）</text>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"><rect x="100" y="240" width="50" height="32"/><rect x="150" y="240" width="50" height="32"/><rect x="200" y="240" width="50" height="32"/><rect x="250" y="240" width="50" height="32"/><rect x="300" y="240" width="50" height="32"/><rect x="350" y="240" width="50" height="32"/><rect x="400" y="240" width="50" height="32"/><rect x="450" y="240" width="50" height="32"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="125" y="261">1</text><text x="175" y="261">2</text><text x="225" y="261">3</text><text x="275" y="261">4</text><text x="325" y="261">7</text><text x="375" y="261">8</text><text x="425" y="261">10</text><text x="475" y="261">9</text></g>
+<g fill="#3a7bd5" text-anchor="middle" font-size="13"><text x="125" y="290">0</text><text x="175" y="290">1</text><text x="225" y="290">2</text><text x="275" y="290">3</text><text x="325" y="290">4</text><text x="375" y="290">5</text><text x="425" y="290">6</text><text x="475" y="290">7</text></g>
+<text x="20" y="261" fill="#1d2a25">数组</text>
+<text x="20" y="290" fill="#3a7bd5">下标</text>
+</svg>
+
+## 上浮和下沉
+
+以小顶堆 [2, 4, 3, 9, 7, 8, 10] 为例。
+
+**加入新元素：上浮。** 加入 1：先放到数组末尾（下标 7），它的父节点是下标 3 的 9。1 比 9 小，违反了堆性质，交换；再和新的父节点（下标 1 的 4）比，还是更小，交换；再和堆顶 2 比，交换。到了堆顶，停止。结果 [1, 2, 3, 4, 7, 8, 10, 9]，正是上图。
+
+**取出堆顶：下沉。** 取走堆顶 1 后，把数组最后一个元素 9 搬到堆顶，然后让它往下沉：和两个孩子中**较小的**那个比较，比它大就交换（孩子 2 和 3，与 2 交换；孩子 4 和 7，与 4 交换），直到没有孩子比它小。结果回到 [2, 4, 3, 9, 7, 8, 10]。
+
+上浮和下沉都只沿着一条从根到叶子的路走，而完全二叉树的高度约为 log2(n)，所以都是 **O(log n)**；查看堆顶是 O(1)。
+
+## 用 heapq 实现优先队列
+
+Python 自带的 `heapq` 模块把普通列表当作小顶堆来操作：
+
+```python
+import heapq
+
+h = [2, 4, 3, 9, 7, 8, 10]
+heapq.heappush(h, 1)
+print(h)
+print(heapq.heappop(h), h)
+
+tasks = []
+heapq.heappush(tasks, (3, "回复邮件"))
+heapq.heappush(tasks, (1, "修复线上故障"))
+heapq.heappush(tasks, (2, "开会"))
+while tasks:
+    priority, name = heapq.heappop(tasks)
+    print(priority, name)
+```
+
+前两行打印的正是上面手工推出的两个数组。**优先队列**是“每次取出优先级最高的元素”的队列，用堆实现最合适。把（优先级, 任务）这样的元组放进堆，元组按第一项比较，所以数字越小越先出来：依次处理“修复线上故障”“开会”“回复邮件”。操作系统调度任务、地图导航找最短路，都离不开优先队列。
+
+`heapq.heapify(列表)` 能把一个现成的列表原地整理成堆，只需 O(n)；`heapq.nlargest(3, 数据)` 找出最大的 3 个，比整体排序更省事。
+
+## 堆排序
+
+把所有元素建成堆，再一次次取出堆顶，取出的顺序就是从小到大：
+
+```python
+import heapq
+
+def heap_sort(nums):
+    h = list(nums)
+    heapq.heapify(h)
+    return [heapq.heappop(h) for _ in range(len(h))]
+
+print(heap_sort([5, 3, 8, 1, 9, 2]))
+```
+
+打印 `[1, 2, 3, 5, 8, 9]`。建堆 O(n)，n 次取出各 O(log n)，总共 **O(n log n)**，而且最坏也是如此。经典的堆排序直接在原数组上用大顶堆完成，不需要额外空间。
+
+## 常见错误
+
+- 以为堆数组是排好序的：[1, 2, 3, 4, 7, 8, 10, 9] 中 9 就排在 10 后面。
+- 想要大顶堆，但 heapq 只有小顶堆：常用的办法是存入相反数 `-x`，取出时再取反。
+- 直接修改堆数组中间的元素，破坏了堆性质。
+
+### 自测
+
+1. 数组存放的堆中，下标 5 的节点的父节点下标是多少？左孩子呢？
+2. 往小顶堆 [1, 3, 2] 中加入 0，最终数组是什么？
+3. 从 100 万个数中反复取最小值，为什么用堆而不是每次排序？
+
+答案：1. 父节点 (5 - 1) // 2 = 2；左孩子 2 × 5 + 1 = 11。2. 0 先放在下标 3，父节点是 3，交换；再和 1 交换，得 [0, 1, 2, 3]。3. 每次排序 O(n log n)，堆的取出只要 O(log n)。
+""",
+        "哈希表原理": """## 储物柜和号码牌
+
+去游泳馆，管理员给你一个号码牌，你直接走到那个号码的柜子，不用一个个柜子打开找。如果能根据“名字”直接**算出**柜子的号码，就能做到一步找到——这就是**哈希表**（散列表）的思想。前面学过的 Python 字典和集合，背后都是哈希表。
+
+## 哈希函数：把键算成位置
+
+哈希表底层是一个数组，每个格子叫一个**桶**。**哈希函数**把任意的键变成一个整数，再对桶的个数取余数，就得到这个键应该放在哪个桶：
+
+`位置 = hash(键) % 桶数`
+
+举一个简单（但不太好）的哈希函数：把字符串里每个字符的编码加起来。设有 8 个桶：
+
+```python
+def h(key, size=8):
+    return sum(ord(c) for c in key) % size
+
+for k in ["cat", "dog", "bird", "act", "fish"]:
+    print(k, h(k))
+```
+
+"cat" 的编码和是 99 + 97 + 116 = 312，312 % 8 = 0，放进 0 号桶。依次得到：cat 0，dog 2，bird 1，act 0，fish 2。
+
+查找时也一样：算出 h("bird") = 1，直接去 1 号桶看，不必检查其他桶。计算哈希只与键本身的长度有关，与表里有多少数据无关。
+
+好的哈希函数要满足：同一个键每次算出同样的结果；不同的键尽量**均匀地**分散到各个桶里；计算要快。
+
+## 冲突怎样处理
+
+桶的数量有限，键却可能无穷多，不同的键算出同一个位置是避免不了的，这叫**冲突**。上面 cat 和 act 都落在 0 号桶（字母相同，编码和就相同），dog 和 fish 都落在 2 号桶。两种常用的解决办法：
+
+<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="h19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="20" y="24" fill="#1d2a25">拉链法：同一个桶里的键串成一条链</text>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"><rect x="60" y="36" width="44" height="30"/><rect x="60" y="66" width="44" height="30"/><rect x="60" y="96" width="44" height="30"/><rect x="60" y="126" width="44" height="30"/><rect x="60" y="156" width="44" height="30"/><rect x="60" y="186" width="44" height="30"/><rect x="60" y="216" width="44" height="30"/><rect x="60" y="246" width="44" height="30"/></g>
+<g fill="#3a7bd5" text-anchor="end" font-size="13"><text x="50" y="56">0</text><text x="50" y="86">1</text><text x="50" y="116">2</text><text x="50" y="146">3</text><text x="50" y="176">4</text><text x="50" y="206">5</text><text x="50" y="236">6</text><text x="50" y="266">7</text></g>
+<g fill="#e9f5ee" stroke="#2f8f5b" stroke-width="1.5"><rect x="140" y="38" width="60" height="26" rx="4"/><rect x="230" y="38" width="60" height="26" rx="4"/><rect x="140" y="68" width="60" height="26" rx="4"/><rect x="140" y="98" width="60" height="26" rx="4"/><rect x="230" y="98" width="60" height="26" rx="4"/></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="170" y="56">cat</text><text x="260" y="56">act</text><text x="170" y="86">bird</text><text x="170" y="116">dog</text><text x="260" y="116">fish</text></g>
+<g stroke="#1d2a25" stroke-width="1.5" marker-end="url(#h19)"><line x1="82" y1="51" x2="137" y2="51"/><line x1="200" y1="51" x2="227" y2="51"/><line x1="82" y1="81" x2="137" y2="81"/><line x1="82" y1="111" x2="137" y2="111"/><line x1="200" y1="111" x2="227" y2="111"/></g>
+<line x1="320" y1="30" x2="320" y2="280" stroke="#1d2a25" stroke-dasharray="4,4"/>
+<text x="340" y="24" fill="#1d2a25">开放寻址：被占了就往后找空位</text>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"><rect x="380" y="36" width="70" height="30"/><rect x="380" y="66" width="70" height="30"/><rect x="380" y="96" width="70" height="30"/><rect x="380" y="126" width="70" height="30"/><rect x="380" y="156" width="70" height="30"/><rect x="380" y="186" width="70" height="30"/><rect x="380" y="216" width="70" height="30"/><rect x="380" y="246" width="70" height="30"/></g>
+<g fill="#3a7bd5" text-anchor="end" font-size="13"><text x="370" y="56">0</text><text x="370" y="86">1</text><text x="370" y="116">2</text><text x="370" y="146">3</text><text x="370" y="176">4</text><text x="370" y="206">5</text><text x="370" y="236">6</text><text x="370" y="266">7</text></g>
+<g fill="#1d2a25" text-anchor="middle"><text x="415" y="56">cat</text><text x="415" y="86">bird</text><text x="415" y="116">dog</text><text x="415" y="146" fill="#d0453a">act</text><text x="415" y="176" fill="#d0453a">fish</text></g>
+<text x="470" y="136" fill="#d0453a">act 想去 0：</text>
+<text x="470" y="156" fill="#d0453a">0、1、2 都满，</text>
+<text x="470" y="176" fill="#d0453a">放进 3；fish</text>
+<text x="470" y="196" fill="#d0453a">想去 2，放进 4</text>
+</svg>
+
+- **拉链法**：每个桶里放一个小列表（或链表），落到同一个桶的键都挂在里面。查找时先算出桶号，再在这个桶的小列表里逐个比较。
+- **开放寻址**：每个桶只放一个；算出的位置被占了，就按规则往后找下一个空位（最简单的是一格格往后找，叫线性探测）。查找时也沿同样的路线找，直到找到或遇到空桶。
+
+用拉链法写一个最简单的哈希表：
+
+```python
+class HashTable:
+    def __init__(self, size=8):
+        self.buckets = [[] for _ in range(size)]
+
+    def _index(self, key):
+        return hash(key) % len(self.buckets)
+
+    def put(self, key, value):
+        bucket = self.buckets[self._index(key)]
+        for pair in bucket:
+            if pair[0] == key:
+                pair[1] = value
+                return
+        bucket.append([key, value])
+
+    def get(self, key):
+        for k, v in self.buckets[self._index(key)]:
+            if k == key:
+                return v
+        raise KeyError(key)
+
+t = HashTable()
+t.put("苹果", 6.5)
+t.put("香蕉", 3.0)
+t.put("苹果", 7.0)
+print(t.get("苹果"), t.get("香蕉"))
+```
+
+`hash()` 是 Python 自带的哈希函数，比字符编码求和好得多。同一个键再 put 会覆盖旧值。打印 `7.0 3.0`。
+
+## 为什么查找平均只要常数时间
+
+元素个数除以桶数叫**装载因子**。如果哈希函数分散得均匀，每个桶里平均只有“装载因子”那么多个元素。只要把装载因子控制在 1 左右或以下，每次查找只需算一次哈希、再比较一两次，与总数据量无关，所以**平均是 O(1)**。
+
+数据越来越多时怎么办？装载因子超过某个界限（比如 2/3），就新建一个大一倍的数组，把所有元素按新的桶数重新放一遍，叫**扩容**。扩容一次要 O(n)，但因为每次翻倍，平摊到每次插入上仍是 O(1)。
+
+最坏情况是所有键都挤进同一个桶，退化成 O(n)。好的哈希函数让这种情况几乎不会发生。
+
+## 字典就是哈希表
+
+Python 的 `dict` 和 `set` 都是用开放寻址的哈希表实现的。这解释了前面学到的几条规则：
+
+- **键必须是不可修改的类型**（字符串、数字、元组）：如果键在放进去之后被修改，它的哈希值就变了，再也找不到原来的桶。所以 `{[1, 2]: "x"}` 会报 TypeError: unhashable type: 'list'。
+- **`in` 查字典和集合飞快**，查列表却要逐个比较。
+- 为了安全，Python 每次运行时字符串的 `hash()` 结果都不同（加入了随机数），所以不要把 hash 值保存下来下次再用。
+
+## 常见错误
+
+- 以为哈希表任何情况都是 O(1)：说的是平均情况，而且前提是哈希函数好。
+- 用可变对象当键，或者修改了已放进集合的对象。
+- 以为哈希表里的元素有顺序：早期的 Python 字典是无序的；现在的 dict 会记住插入顺序，但那是额外的设计，集合仍然没有顺序。
+
+### 自测
+
+1. 有 10 个桶，哈希函数是 `k % 10`，依次插入 12、22、35，用拉链法，各在哪个桶？
+2. 一个哈希表有 1000 个桶，存了 1500 个元素，装载因子是多少？
+3. 为什么列表不能作为字典的键？
+
+答案：1. 12 和 22 都在 2 号桶（冲突，串成一条链），35 在 5 号桶。2. 1500 ÷ 1000 = 1.5。3. 列表可以修改，修改后哈希值会变，就找不到原来的位置了，所以 Python 不允许用它当键。
+""",
+        "图与遍历": """## 到处都是“图”
+
+地铁线路图、朋友关系、网页之间的链接、城市之间的公路，都是“一些东西，以及它们之间的联系”。数学和计算机里把这种结构叫**图**（graph）。
+
+## 顶点和边
+
+- **顶点**（节点）：图中的“东西”，如车站、人、网页。
+- **边**：两个顶点之间的联系。
+- **无向图**：边没有方向，A 和 B 是朋友，B 和 A 也是。**有向图**：边有方向，A 关注了 B，B 不一定关注 A。
+- **带权图**：边上有数字，如距离、时间、费用。
+- 两个顶点之间有边相连，就说它们**相邻**，互为**邻居**。
+
+树其实是一种特殊的图：连通、没有环。图比树更自由：可以有环，可以分成互不相连的几块。
+
+<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g stroke="#1d2a25" stroke-width="2"><line x1="70" y1="140" x2="190" y2="60"/><line x1="70" y1="140" x2="190" y2="220"/><line x1="190" y1="60" x2="320" y2="140"/><line x1="190" y1="220" x2="320" y2="140"/><line x1="190" y1="220" x2="320" y2="260"/><line x1="320" y1="260" x2="440" y2="200"/><line x1="480" y1="70" x2="560" y2="70"/></g>
+<g fill="#eaf1fb" stroke="#3a7bd5" stroke-width="2"><circle cx="70" cy="140" r="20"/><circle cx="190" cy="60" r="20"/><circle cx="190" cy="220" r="20"/><circle cx="320" cy="140" r="20"/><circle cx="320" cy="260" r="20"/><circle cx="440" cy="200" r="20"/></g>
+<g fill="#fdf3e3" stroke="#d08a1d" stroke-width="2"><circle cx="480" cy="70" r="20"/><circle cx="560" cy="70" r="20"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="16"><text x="70" y="146">A</text><text x="190" y="66">B</text><text x="190" y="226">C</text><text x="320" y="146">D</text><text x="320" y="266">E</text><text x="440" y="206">F</text><text x="480" y="76">G</text><text x="560" y="76">H</text></g>
+<g fill="#d0453a" font-size="13"><text x="40" y="112">第0层</text><text x="216" y="48">第1层</text><text x="160" y="258">第1层</text><text x="346" y="124">第2层</text><text x="268" y="290">第2层</text><text x="462" y="232">第3层</text></g>
+<text x="520" y="110" text-anchor="middle" fill="#d08a1d">另一块</text>
+<text x="20" y="24" fill="#1d2a25">从 A 出发的广度优先：按“离 A 几步”一层层访问</text>
+</svg>
+
+## 邻接表与邻接矩阵
+
+程序里存图有两种常见方式。以图中 8 个顶点、7 条边的无向图为例：
+
+**邻接表**：每个顶点记下自己的邻居列表，用字典最方便。
+
+```python
+graph = {
+    "A": ["B", "C"],
+    "B": ["A", "D"],
+    "C": ["A", "D", "E"],
+    "D": ["B", "C"],
+    "E": ["C", "F"],
+    "F": ["E"],
+    "G": ["H"],
+    "H": ["G"],
+}
+print(len(graph), sum(len(v) for v in graph.values()) // 2)
+```
+
+打印 `8 7`：8 个顶点；每条无向边在两端各记一次，所以邻居总数除以 2 才是边数。
+
+**邻接矩阵**：一个 n 行 n 列的表格，第 i 行第 j 列为 1 表示 i 和 j 之间有边，否则为 0。查“两点之间有没有边”是 O(1)，但无论边多少，都要占 n^2 个格子。
+
+现实中的图大多很“稀疏”：一个人有几百个朋友，而不是几亿个。所以通常用邻接表，占用空间与“顶点数 + 边数”成正比；顶点不多而边很密时才用矩阵。
+
+## 广度优先遍历（BFS）
+
+像水波一样一圈圈往外扩：先访问起点，再访问所有离它 1 步的顶点，再访问所有 2 步的……用**队列**来实现，再用一个“已访问”集合，避免在环里兜圈子、重复访问：
+
+```python
+from collections import deque
+
+graph = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D", "E"],
+         "D": ["B", "C"], "E": ["C", "F"], "F": ["E"], "G": ["H"], "H": ["G"]}
+
+def bfs(start):
+    seen = {start}
+    queue = deque([start])
+    order = []
+    while queue:
+        v = queue.popleft()
+        order.append(v)
+        for w in graph[v]:
+            if w not in seen:
+                seen.add(w)
+                queue.append(w)
+    return order
+
+print(bfs("A"))
+```
+
+手工走一遍：队列 [A]。取出 A，邻居 B、C 入队。取出 B，邻居 A 已见过，D 入队。取出 C，A、D 已见过，E 入队。取出 D，没有新邻居。取出 E，F 入队。取出 F。顺序是 `['A', 'B', 'C', 'D', 'E', 'F']`，正是图上一层层往外的顺序。
+
+## 深度优先遍历（DFS）
+
+像走迷宫：沿着一条路一直走到底，走不下去了再退回上一个岔路口，换一条路。用递归（也就是调用栈）实现最自然：
+
+```python
+graph = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D", "E"],
+         "D": ["B", "C"], "E": ["C", "F"], "F": ["E"], "G": ["H"], "H": ["G"]}
+
+def dfs(v, seen, order):
+    seen.add(v)
+    order.append(v)
+    for w in graph[v]:
+        if w not in seen:
+            dfs(w, seen, order)
+    return order
+
+print(dfs("A", set(), []))
+```
+
+手工走一遍：A → B（A 的第一个邻居）→ D（B 的新邻居）→ C（D 的新邻居）→ C 的邻居 A、D 都去过，E 没去过 → E → F。F 走到头，一层层退回，没有新的路了。顺序是 `['A', 'B', 'D', 'C', 'E', 'F']`。
+
+两种遍历都访问每个顶点一次、每条边两次，时间是 O(顶点数 + 边数)。BFS 能找到“最少几步”，适合找最近的东西；DFS 写起来短，适合找路径、检测环、走迷宫。
+
+## 判断连通
+
+从 A 出发，无论 BFS 还是 DFS 都只能到达 A、B、C、D、E、F，到不了 G 和 H，所以这个图**不连通**。数一数有几块：对每个还没访问过的顶点做一次遍历，做了几次就有几块。
+
+```python
+graph = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D", "E"],
+         "D": ["B", "C"], "E": ["C", "F"], "F": ["E"], "G": ["H"], "H": ["G"]}
+
+def count_parts():
+    seen = set()
+    parts = 0
+    for v in graph:
+        if v not in seen:
+            parts += 1
+            stack = [v]
+            seen.add(v)
+            while stack:
+                u = stack.pop()
+                for w in graph[u]:
+                    if w not in seen:
+                        seen.add(w)
+                        stack.append(w)
+    return parts
+
+print(count_parts())
+```
+
+这里用一个栈代替递归做深度优先，不怕递归太深。打印 2：{A, B, C, D, E, F} 和 {G, H}。“社交网络里两个人之间有没有联系”“断开一条线路后地铁还通不通”，都是连通性问题。
+
+## 常见错误
+
+- 忘了“已访问”集合：遇到环（如 A-B-D-C-A）就无限循环。
+- BFS 在取出时才标记已访问：同一个顶点可能被多次放进队列。应在放入队列时就标记。
+- 有向图的邻接表只记一个方向，却当成无向图来处理。
+
+### 自测
+
+1. 无向图有 5 个顶点、6 条边，邻接表里所有邻居列表的长度之和是多少？
+2. 去掉图中的边 C-E，从 A 出发的 BFS 会访问哪些顶点？
+3. 想知道从 A 到 F 最少经过几条边，用 BFS 还是 DFS？
+
+答案：1. 12，每条边记两次。2. A、B、C、D，E 和 F 与 A 不再连通。3. BFS，它按层访问，第一次到达 F 时走的就是最少的步数（这里是 3 步）。
+""",
+        "最短路径": """## 导航软件在算什么
+
+打开地图软件输入目的地，几乎立刻就能得到推荐路线。它面对的是一张巨大的图：路口是顶点，道路是边，边上的数字是距离或预计用时。“最快的路线”就是图上的**最短路径**——从起点到终点、边权之和最小的路。
+
+## 无权图：广度优先就够了
+
+如果每条边都一样长（比如地铁只数站数），最短路径就是“边数最少”的路。上一课的 BFS 按层访问，第一次到达某个顶点时走的步数就是最少的。只要再记下每个顶点“是从谁那里来的”，就能把路线倒推出来：
+
+```python
+from collections import deque
+
+graph = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D", "E"],
+         "D": ["B", "C"], "E": ["C", "F"], "F": ["E"]}
+
+def shortest_path(start, goal):
+    came_from = {start: None}
+    queue = deque([start])
+    while queue:
+        v = queue.popleft()
+        if v == goal:
+            break
+        for w in graph[v]:
+            if w not in came_from:
+                came_from[w] = v
+                queue.append(w)
+    if goal not in came_from:
+        return None
+    path = []
+    while goal is not None:
+        path.append(goal)
+        goal = came_from[goal]
+    return path[::-1]
+
+print(shortest_path("A", "F"))
+```
+
+`came_from` 既充当“已访问”集合，又记录来路。从终点沿着来路倒推回起点，再反转，打印 `['A', 'C', 'E', 'F']`：3 步。
+
+## 带权图：迪杰斯特拉算法
+
+边的长度不同时，边数最少的路不一定最短。下图从 S 到 T，直接走 S-B 是 5，绕道 S-A-B 却只有 3。
+
+<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g stroke="#c9c9c9" stroke-width="2"><line x1="50" y1="150" x2="170" y2="240"/><line x1="170" y1="60" x2="320" y2="150"/><line x1="170" y1="240" x2="450" y2="240"/><line x1="320" y1="150" x2="560" y2="150"/></g>
+<g stroke="#2f8f5b" stroke-width="5"><line x1="50" y1="150" x2="170" y2="60"/><line x1="170" y1="60" x2="170" y2="240"/><line x1="170" y1="240" x2="320" y2="150"/><line x1="320" y1="150" x2="450" y2="240"/><line x1="450" y1="240" x2="560" y2="150"/></g>
+<g fill="#1d2a25" font-size="15"><text x="98" y="94">2</text><text x="96" y="214">5</text><text x="178" y="155">1</text><text x="248" y="92">4</text><text x="250" y="186">1</text><text x="310" y="234">6</text><text x="394" y="186">2</text><text x="436" y="142">7</text><text x="514" y="210">3</text></g>
+<g fill="#ffffff" stroke="#1d2a25" stroke-width="2"><circle cx="50" cy="150" r="20"/><circle cx="170" cy="60" r="20"/><circle cx="170" cy="240" r="20"/><circle cx="320" cy="150" r="20"/><circle cx="450" cy="240" r="20"/><circle cx="560" cy="150" r="20"/></g>
+<g fill="#1d2a25" text-anchor="middle" font-size="16"><text x="50" y="156">S</text><text x="170" y="66">A</text><text x="170" y="246">B</text><text x="320" y="156">C</text><text x="450" y="246">D</text><text x="560" y="156">T</text></g>
+<g fill="#d0453a" text-anchor="middle" font-size="14"><text x="50" y="190">0</text><text x="146" y="44">2</text><text x="140" y="278">3</text><text x="320" y="120">4</text><text x="480" y="278">6</text><text x="560" y="120">9</text></g>
+<text x="20" y="24" fill="#1d2a25">绿色是 S 到 T 的最短路，总长 9；红字是从 S 出发的最短距离</text>
+</svg>
+
+**迪杰斯特拉（Dijkstra）算法**的步骤：
+
+1. 起点距离设为 0，其余设为无穷大。所有顶点都“未确定”。
+2. 在未确定的顶点中，取出当前距离**最小**的那个 u，把它标记为“确定”——它的最短距离不会再变了。
+3. 对 u 的每个邻居 v：如果“u 的距离 + 边 u-v 的长度”比 v 现在的距离小，就更新 v 的距离（叫**松弛**），并记下 v 是从 u 来的。
+4. 重复第 2、3 步，直到所有顶点都确定，或者终点被确定。
+
+在上图上走一遍：
+
+- 取 S（0）：A 更新为 2，B 更新为 5。
+- 取 A（2）：经 A 到 B 是 2 + 1 = 3 < 5，B 更新为 3；C 更新为 2 + 4 = 6。
+- 取 B（3）：经 B 到 C 是 3 + 1 = 4 < 6，C 更新为 4；D 更新为 3 + 6 = 9。
+- 取 C（4）：经 C 到 D 是 4 + 2 = 6 < 9，D 更新为 6；T 更新为 4 + 7 = 11。
+- 取 D（6）：经 D 到 T 是 6 + 3 = 9 < 11，T 更新为 9。
+- 取 T（9），结束。最短路 S → A → B → C → D → T，长 9。
+
+“取出距离最小的那个”正是前面学的优先队列的拿手好戏，用 heapq 实现：
+
+```python
+import heapq
+
+edges = [("S", "A", 2), ("S", "B", 5), ("A", "B", 1), ("A", "C", 4), ("B", "C", 1),
+         ("B", "D", 6), ("C", "D", 2), ("C", "T", 7), ("D", "T", 3)]
+graph = {}
+for a, b, w in edges:
+    graph.setdefault(a, []).append((b, w))
+    graph.setdefault(b, []).append((a, w))
+
+def dijkstra(start):
+    dist = {start: 0}
+    done = set()
+    heap = [(0, start)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u in done:
+            continue
+        done.add(u)
+        for v, w in graph[u]:
+            if d + w < dist.get(v, float("inf")):
+                dist[v] = d + w
+                heapq.heappush(heap, (d + w, v))
+    return dist
+
+print(dijkstra("S"))
+```
+
+`setdefault(键, [])` 在键不存在时先放一个空列表。`float("inf")` 表示无穷大。同一个顶点可能因多次更新被放进堆好几次，取出时如果已确定就跳过。打印各点的最短距离：S 0、A 2、B 3、C 4、D 6、T 9。用堆实现时，时间约为 O((顶点数 + 边数) × log 顶点数)。
+
+## 地图导航中的应用
+
+- 边权可以是距离，也可以是“按当前路况估计的用时”，于是同一对起点终点，早高峰和深夜给出的路线可能不同。
+- 全国道路有上亿个路口，直接跑迪杰斯特拉太慢。实际系统会用 A* 算法（优先朝终点的方向搜索），以及提前算好的“高速公路骨架”等技巧，但核心思想仍然是迪杰斯特拉。
+- 网络路由器选择数据包的转发路径、游戏角色寻路，用的也是同类算法。
+
+## 负权边的问题
+
+迪杰斯特拉有一个前提：**所有边权都不是负数**。它的关键一步是“当前距离最小的顶点，最短距离已经确定”，理由是再绕别的路只会更长。有了负权边，这个理由就不成立了。
+
+例：有向边 S→A 长 2，S→B 长 3，B→A 长 -2。算法先确定 A 的距离为 2；但 S → B → A 的长度是 3 + (-2) = 1，更短，而 A 已经被“确定”，不会再改了，结果出错。
+
+负权在现实中也有，比如某段路程能拿到补贴。有负权边时要用**贝尔曼-福特（Bellman-Ford）算法**：把所有边反复松弛（顶点数减 1）轮，慢一些，但能正确处理负权，还能发现“绕一圈总长为负”的环——那种情况下最短路根本不存在，可以无限绕下去越来越短。
+
+## 常见错误
+
+- 用 BFS 求带权图的最短路：它只保证边数最少。
+- 顶点一旦“确定”后又去更新它；或者反过来，还没确定就提前结束。
+- 只算出了最短距离，忘了记录来路，无法给出具体路线。
+
+### 自测
+
+1. 在上图中，如果边 B-C 的长度从 1 改成 5，S 到 C 的最短距离是多少？
+2. 迪杰斯特拉算法每一步选取哪个顶点？
+3. 为什么迪杰斯特拉不能处理负权边？
+
+答案：1. 6：S → A → C = 2 + 4 = 6，比 S → A → B → C = 2 + 1 + 5 = 8 短。2. 未确定的顶点中当前距离最小的那个。3. 它假设当前最近的顶点不可能再经别的路变得更近，负权边会打破这个假设。
+""",
     },
 }

@@ -1398,5 +1398,581 @@ print(np.polyfit(x, y, 1))   # [ 46. 720.]
 3. 数据点 (1, 3)、(2, 5)、(3, 7)，最好的直线是什么？MSE 是多少？
 
 答案：1. 46 × 70 + 720 = 3940 元。2. 正负误差会互相抵消，平方后都为正，而且大误差受到更重的惩罚。3. 三点恰好在 `y = 2*x + 1` 上，MSE 为 0。""",
+        "梯度下降": """## 蒙着眼睛下山
+
+想象你被蒙住眼睛，站在一座山的半山腰，要走到谷底。你看不见全貌，但能用脚感觉脚下哪边往下倾斜。最朴素的办法是：**朝最陡的下坡方向迈一小步，停下来再感觉一次，再迈一步**……一直走到四周都平了为止。
+
+这就是**梯度下降**。“山”是损失函数，你站的位置是当前的参数，“高度”是损失的大小。前面学过：梯度指向上升最快的方向，所以它的反方向就是下坡最快的方向。
+
+上一课的线性回归可以用公式一步解出最好的参数，但神经网络有成千上万甚至几千亿个参数，没有这样的公式可用。梯度下降却对任何能求梯度的模型都管用，是几乎所有深度学习训练的基础。
+
+## 更新规则
+
+每一步，对每个参数都这样改：
+
+`新参数 = 旧参数 - 学习率 × 损失对这个参数的偏导数`
+
+- 偏导数为正：参数增大会让损失变大，所以把参数减小；为负则反过来。减号保证了总是往下坡走。
+- **学习率**（常写作 lr）是一个人为设定的小正数，控制每一步迈多大。
+- 越接近谷底，坡越缓，梯度越小，步子会自动变小。
+
+## 手算两步
+
+数据只有两个点：(1, 3) 和 (2, 5)。模型 `预测 = w*x + b`，损失用均方误差：
+
+`L = ((w*1 + b - 3)^2 + (w*2 + b - 5)^2) ÷ 2`
+
+用链式法则对 w、b 求偏导，可以得到（误差 = 预测 - 真实）：
+
+- `∂L/∂w = 各点 (2 × 误差 × x) 的平均`
+- `∂L/∂b = 各点 (2 × 误差) 的平均`
+
+（∂ 读作“偏”，∂L/∂w 就是 L 对 w 的偏导数。）从 w = 0、b = 0 出发，学习率 0.1。
+
+**第 1 步。**预测都是 0，误差为 -3 和 -5，损失 `(9 + 25) ÷ 2 = 17`。
+
+- `∂L/∂w = (2×(-3)×1 + 2×(-5)×2) ÷ 2 = (-6 - 20) ÷ 2 = -13`
+- `∂L/∂b = (2×(-3) + 2×(-5)) ÷ 2 = -8`
+- `w = 0 - 0.1 × (-13) = 1.3`，`b = 0 - 0.1 × (-8) = 0.8`
+
+**第 2 步。**预测为 2.1 和 3.4，误差 -0.9 和 -1.6，损失 `(0.81 + 2.56) ÷ 2 = 1.685`。
+
+- `∂L/∂w = (2×(-0.9)×1 + 2×(-1.6)×2) ÷ 2 = (-1.8 - 6.4) ÷ 2 = -4.1`
+- `∂L/∂b = (-1.8 - 3.2) ÷ 2 = -2.5`
+- `w = 1.3 + 0.41 = 1.71`，`b = 0.8 + 0.25 = 1.05`
+
+此时预测为 2.76 和 4.47，损失约 0.169。两步之内损失从 17 降到 1.685，再降到 0.169。两点正好在直线 `y = 2*x + 1` 上，继续走下去，w 和 b 会越来越接近 2 和 1。
+
+## 学习率：步子迈多大
+
+<svg viewBox="0 0 610 285" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs>
+<marker id="g161" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f5b"/></marker>
+<marker id="g162" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker>
+</defs>
+<polyline points="17,33 25,65 33,93 41,119 49,142 57,161 65,178 73,191 81,202 89,209 97,214 105,215 113,214 121,209 129,202 137,191 145,178 153,161 161,142 169,119 177,94 185,65 193,33" fill="none" stroke="#1d2a25" stroke-width="1.5"/>
+<polyline points="29,80 37,105 43,126 50,143 55,157 60,168 65,177" fill="none" stroke="#d08a1d" stroke-width="1.5"/>
+<g fill="#d08a1d"><circle cx="29" cy="80" r="4"/><circle cx="37" cy="105" r="4"/><circle cx="43" cy="126" r="4"/><circle cx="50" cy="143" r="4"/><circle cx="55" cy="157" r="4"/><circle cx="60" cy="168" r="4"/><circle cx="65" cy="177" r="4"/></g>
+<text x="105" y="250" text-anchor="middle" fill="#d08a1d" font-size="15">学习率太小</text>
+<text x="105" y="272" text-anchor="middle" fill="#1d2a25" font-size="13">步子小，走得极慢</text>
+<polyline points="217,33 225,65 233,93 241,119 249,142 257,161 265,178 273,191 281,202 289,209 297,214 305,215 313,214 321,209 329,202 337,191 345,178 353,161 361,142 369,119 377,94 385,65 393,33" fill="none" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="229" y1="80" x2="273" y2="189" stroke="#2f8f5b" stroke-width="1.5" marker-end="url(#g161)"/>
+<line x1="275" y1="193" x2="291" y2="210" stroke="#2f8f5b" stroke-width="1.5" marker-end="url(#g161)"/>
+<g fill="#2f8f5b"><circle cx="229" cy="80" r="4"/><circle cx="275" cy="193" r="4"/><circle cx="293" cy="212" r="4"/><circle cx="300" cy="214" r="4"/></g>
+<text x="305" y="250" text-anchor="middle" fill="#2f8f5b" font-size="15">学习率合适</text>
+<text x="305" y="272" text-anchor="middle" fill="#1d2a25" font-size="13">几步就到谷底</text>
+<polyline points="417,33 425,65 433,93 441,119 449,142 457,161 465,178 473,191 481,202 489,209 497,214 505,215 513,214 521,209 529,202 537,191 545,178 553,161 561,142 569,119 577,94 585,65 593,33" fill="none" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="449" y1="142" x2="564" y2="124" stroke="#d0453a" stroke-width="1.5" marker-end="url(#g162)"/>
+<line x1="568" y1="123" x2="439" y2="100" stroke="#d0453a" stroke-width="1.5" marker-end="url(#g162)"/>
+<line x1="435" y1="99" x2="580" y2="71" stroke="#d0453a" stroke-width="1.5" marker-end="url(#g162)"/>
+<g fill="#d0453a"><circle cx="449" cy="142" r="4"/><circle cx="568" cy="123" r="4"/><circle cx="435" cy="99" r="4"/><circle cx="584" cy="70" r="4"/></g>
+<text x="505" y="250" text-anchor="middle" fill="#d0453a" font-size="15">学习率太大</text>
+<text x="505" y="272" text-anchor="middle" fill="#1d2a25" font-size="13">越过谷底，越跳越高</text>
+</svg>
+
+图中黑色曲线是损失随参数变化的样子，圆点是每一步走到的位置。
+
+- **太小**：每步只挪一点点，要走成千上万步才到谷底，训练慢得难以忍受。
+- **合适**：开始大步走，接近谷底时因为梯度变小，步子自动变小，平稳到达。
+- **太大**：一步跨过了谷底，落到对面更高的地方；那里坡更陡，下一步跨得更远……损失越来越大，最后变成天文数字，这叫**发散**。
+
+实践中，学习率常从 0.1、0.01、0.001 这样的数试起。看到损失突然变大或变成 nan（不是一个数），首先怀疑学习率太大。
+
+## 用 NumPy 跑起来
+
+```python
+import numpy as np
+
+x = np.array([1.0, 2.0])     # 两个数据点：(1, 3) 和 (2, 5)
+y = np.array([3.0, 5.0])
+
+def train(lr, steps):
+    w, b = 0.0, 0.0
+    for step in range(steps):
+        err = w * x + b - y              # 预测值 - 真实值
+        grad_w = (2 * err * x).mean()    # 损失对 w 的偏导数
+        grad_b = (2 * err).mean()        # 损失对 b 的偏导数
+        w = w - lr * grad_w              # 朝梯度的反方向走一小步
+        b = b - lr * grad_b
+    loss = ((w * x + b - y) ** 2).mean()
+    print(f'学习率 {lr}，{steps} 步：w = {w:.4g}，b = {b:.4g}，损失 = {loss:.4g}')
+
+train(0.1, 2)       # 和手算的两步对照
+train(0.1, 300)     # 合适：接近 w = 2，b = 1
+train(0.01, 300)    # 太小：同样 300 步，还差得远
+train(0.35, 20)     # 太大：才 20 步就越走越远，发散
+```
+
+输出的四行大致是：两步后 w = 1.71、b = 1.05，与手算一致；学习率 0.1 走 300 步，w = 1.999、b = 1.002；学习率 0.01 走 300 步，w = 1.932、b = 1.11，还没到；学习率 0.35 走 20 步，w 变成 -1559，损失上千万。
+
+## 常见错误
+
+- **忘了减号**：写成“加上梯度”，就成了往山顶爬，损失越来越大。
+- **先改 w 再用新 w 去算 b 的梯度**：所有偏导数应该用同一组旧参数算完，再一起更新。上面的代码先算好 `grad_w` 和 `grad_b`，再更新，就是这个道理。
+- **以为一定能走到最低点**：线性回归的损失像一只碗，只有一个谷底；复杂模型的损失地形坑坑洼洼，梯度下降可能停在某个不错但非最低的地方。好在实践中这通常已经够用。
+
+### 自测
+
+1. 某参数当前为 2，损失对它的偏导数为 -4，学习率 0.05，更新后是多少？
+2. 训练时损失每一步都在变大，最可能的原因是什么？
+3. 为什么越接近最低点，梯度下降的步子越小？
+
+答案：1. 2 - 0.05 × (-4) = 2.2。2. 学习率太大，参数在谷底两边来回越跳越远（也可能是更新时符号写反）。3. 步长等于学习率乘梯度，越接近谷底坡越平，梯度越小。""",
+        "分类与逻辑回归": """## 从“多少”到“是不是”
+
+线性回归回答“多少”：月租多少、销量多少。可很多问题要回答“是不是”：这封邮件是不是垃圾邮件？这笔交易是不是盗刷？这个学生能不能及格？答案只有两类，这叫**二分类**。
+
+一个自然的想法是：仍然算 `z = w*x + b`，但不直接把 z 当答案，而是把它变成“属于正类的**概率**”。问题在于 z 可以是任何数，-100 或 37 都有可能，而概率必须在 0 和 1 之间。需要一个“压缩”函数。
+
+## sigmoid：把任意数变成 0 到 1
+
+`sigmoid(z) = 1 / (1 + e^(-z))`
+
+e ≈ 2.718。它的性质：
+
+- z = 0 时，结果正好是 0.5；
+- z 越大越接近 1（z = 2 时约 0.881，z = 4 时约 0.982）；
+- z 越小越接近 0（z = -2 时约 0.119，z = -4 时约 0.018）；
+- 无论 z 多大多小，结果都严格在 0 和 1 之间。
+
+于是**逻辑回归**的模型就是：
+
+`p = sigmoid(w*x + b)`
+
+p 是“属于正类（标签 1）的概率”，`1 - p` 是属于负类（标签 0）的概率。名字里虽然有“回归”，它做的却是分类。
+
+## 一个例子：复习时间与及格
+
+十个学生的复习小时数和是否及格（1 是及格）：
+
+- 复习小时数：0.5、1、1.5、2、2.5、3、3.5、4、4.5、5
+- 是否及格：0、0、0、0、1、0、1、1、1、1
+
+注意 2.5 小时那位及格了，3 小时那位却没及格：真实数据总有例外，所以用概率来表达很合适。训练出来的模型（下面的代码）是 `p = sigmoid(2.60*x - 7.16)`。
+
+<svg viewBox="0 0 600 290" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="c17a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<line x1="70" y1="230" x2="560" y2="230" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c17a)"/>
+<line x1="70" y1="240" x2="70" y2="30" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#c17a)"/>
+<line x1="70" y1="50" x2="550" y2="50" stroke="#e0e0e0"/>
+<line x1="70" y1="140" x2="550" y2="140" stroke="#d08a1d" stroke-dasharray="5,4"/>
+<g fill="#1d2a25" font-size="13" text-anchor="end"><text x="62" y="234">0</text><text x="62" y="144">0.5</text><text x="62" y="54">1</text></g>
+<g fill="#1d2a25" font-size="13" text-anchor="middle"><text x="150" y="250">1</text><text x="230" y="250">2</text><text x="310" y="250">3</text><text x="390" y="250">4</text><text x="470" y="250">5</text></g>
+<text x="315" y="280" text-anchor="middle" fill="#1d2a25">复习小时数 x</text>
+<text x="78" y="24" fill="#1d2a25">及格的概率 p</text>
+<polyline points="70,230 90,230 110,229 130,229 150,228 170,226 190,223 210,218 230,208 250,192 270,169 290,140 310,112 330,89 350,73 370,63 390,57 410,54 430,52 450,51 470,51 490,50 510,50 530,50 550,50" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
+<line x1="290" y1="40" x2="290" y2="230" stroke="#d0453a" stroke-width="2" stroke-dasharray="6,4"/>
+<g fill="#1d2a25"><circle cx="110" cy="230" r="5"/><circle cx="150" cy="230" r="5"/><circle cx="190" cy="230" r="5"/><circle cx="230" cy="230" r="5"/><circle cx="310" cy="230" r="5"/></g>
+<g fill="#2f8f5b"><circle cx="270" cy="50" r="5"/><circle cx="350" cy="50" r="5"/><circle cx="390" cy="50" r="5"/><circle cx="430" cy="50" r="5"/><circle cx="470" cy="50" r="5"/></g>
+<text x="282" y="84" text-anchor="end" fill="#d0453a" font-size="13">决策边界 x ≈ 2.75</text>
+<text x="100" y="196" fill="#1d2a25" font-size="13">左边判“不及格”</text>
+<text x="420" y="100" fill="#1d2a25" font-size="13">右边判“及格”</text>
+<text x="410" y="160" fill="#d08a1d" font-size="13">p = 0.5</text>
+</svg>
+
+## 决策边界
+
+要给出明确的判断，通常定一个门槛：p ≥ 0.5 判为正类，否则判为负类。p = 0.5 恰好对应 z = 0，所以分界处满足：
+
+`w*x + b = 0`，即 `x = -b / w = 7.16 / 2.60 ≈ 2.75`
+
+复习超过约 2.75 小时判“及格”，否则判“不及格”。这个分界叫**决策边界**。
+
+有两个输入时（比如复习时间 x1 和睡眠时间 x2），`w1*x1 + w2*x2 + b = 0` 是平面上的一条**直线**，一边是一类，另一边是另一类：
+
+<svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="60" y1="210" x2="330" y2="210" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="60" y1="210" x2="60" y2="20" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="250" y="232" fill="#1d2a25" font-size="13">x1 复习时间</text>
+<text x="66" y="30" fill="#1d2a25" font-size="13">x2 睡眠时间</text>
+<polygon points="200,20 330,20 330,210 90,210" fill="#2f8f5b" fill-opacity="0.08"/>
+<line x1="200" y1="20" x2="90" y2="210" stroke="#d0453a" stroke-width="2.5"/>
+<g fill="#2f8f5b"><circle cx="230" cy="60" r="5"/><circle cx="270" cy="110" r="5"/><circle cx="300" cy="70" r="5"/><circle cx="200" cy="150" r="5"/><circle cx="290" cy="170" r="5"/><circle cx="250" cy="190" r="5"/></g>
+<g fill="#1d2a25"><circle cx="90" cy="70" r="5"/><circle cx="120" cy="120" r="5"/><circle cx="80" cy="160" r="5"/><circle cx="150" cy="60" r="5"/><circle cx="70" cy="195" r="5"/></g>
+<text x="360" y="60" fill="#d0453a">红线：w1*x1 + w2*x2 + b = 0</text>
+<text x="360" y="100" fill="#2f8f5b">右上方 z &gt; 0，p &gt; 0.5，判及格</text>
+<text x="360" y="130" fill="#1d2a25">左下方 z &lt; 0，判不及格</text>
+<text x="360" y="170" fill="#1d2a25" font-size="13">训练改变 w1、w2、b，</text>
+<text x="360" y="190" fill="#1d2a25" font-size="13">就是在移动、转动这条线</text>
+</svg>
+
+## 用交叉熵训练
+
+前面讲过，分类问题用交叉熵损失：模型给**正确类别**的概率是多少，损失就是它的 `-ln`。对二分类，每个样本的损失是：
+
+- 标签为 1：`-ln(p)`；
+- 标签为 0：`-ln(1 - p)`。
+
+把所有样本的损失求平均，再用上一课的梯度下降去减小它。好消息是，对 sigmoid 加交叉熵用链式法则求导，结果出奇地简单：
+
+`∂L/∂w = (p - 标签) × x 的平均`，`∂L/∂b = (p - 标签) 的平均`
+
+`p - 标签` 就是“预测的概率差了多少”，和线性回归的形式几乎一样。
+
+```python
+import numpy as np
+
+hours = np.array([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5])   # 复习小时数
+passed = np.array([0, 0, 0, 0, 1, 0, 1, 1, 1, 1])            # 1 = 及格
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+w, b, lr = 0.0, 0.0, 0.5
+for step in range(5000):
+    p = sigmoid(w * hours + b)               # 每个人及格的概率
+    grad_w = ((p - passed) * hours).mean()   # 交叉熵对 w 的偏导数
+    grad_b = (p - passed).mean()             # 交叉熵对 b 的偏导数
+    w = w - lr * grad_w
+    b = b - lr * grad_b
+
+p = sigmoid(w * hours + b)
+loss = -(passed * np.log(p) + (1 - passed) * np.log(1 - p)).mean()
+print(f'w = {w:.2f}，b = {b:.2f}，平均交叉熵 = {loss:.3f}')
+print(f'决策边界：复习 {-b / w:.2f} 小时')
+print(f'复习 4 小时及格的概率：{sigmoid(w * 4 + b):.2f}')
+```
+
+输出：`w = 2.60，b = -7.16，平均交叉熵 = 0.251`，决策边界 2.75 小时，复习 4 小时及格的概率约 0.96。
+
+## 常见错误
+
+- 把逻辑回归当成预测数值的方法。它输出概率，用来分类。
+- 以为门槛必须是 0.5。筛查疾病时宁可多报，可以把门槛降到 0.3；门槛怎么定，要看错判的代价。
+- 用均方误差训练分类模型。可以算，但效果通常不如交叉熵：交叉熵对“自信地判错”罚得重，梯度也更好用。
+- 决策边界是直线，所以逻辑回归分不开“绕成一圈”的两类数据，那需要更复杂的模型。
+
+### 自测
+
+1. sigmoid(0) 是多少？z 很大时 sigmoid(z) 接近多少？
+2. 模型 `p = sigmoid(3*x - 6)`，决策边界在哪里？x = 3 时判为哪一类？
+3. 一个样本标签为 0，模型给出 p = 0.8，交叉熵损失是多少？
+
+答案：1. 0.5；接近 1。2. `3*x - 6 = 0`，x = 2；x = 3 时 z = 3 > 0，p ≈ 0.953，判为正类。3. `-ln(1 - 0.8) = -ln(0.2) ≈ 1.609`。""",
+        "训练集、验证集、测试集": """## 背答案的学生
+
+一个学生把练习册上每道题的答案都背了下来，做练习册时次次满分。可是一到考试，题目稍微换个数字，他就不会了。他的满分只说明“记住了”，不说明“学会了”。
+
+模型也会这样。参数多的模型有足够的“记忆力”，能把训练数据连同里面的偶然误差一起记住。所以**判断模型好不好，必须用它训练时没见过的数据**。
+
+## 三份数据，各管一件事
+
+<svg viewBox="0 0 600 170" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="20" y="30" width="400" height="44" fill="#eef5f0" stroke="#2f8f5b" stroke-width="2"/>
+<rect x="420" y="30" width="80" height="44" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/>
+<rect x="500" y="30" width="80" height="44" fill="#fbf0de" stroke="#d08a1d" stroke-width="2"/>
+<text x="220" y="57" text-anchor="middle" fill="#1d2a25">训练集 约 70%～80%</text>
+<text x="460" y="57" text-anchor="middle" fill="#1d2a25">验证集</text>
+<text x="540" y="57" text-anchor="middle" fill="#1d2a25">测试集</text>
+<text x="20" y="20" fill="#1d2a25" font-size="13">全部数据先随机打乱，再切成三份</text>
+<text x="220" y="100" text-anchor="middle" fill="#2f8f5b">练习题：用来调参数</text>
+<text x="460" y="100" text-anchor="middle" fill="#3a7bd5" font-size="13">模拟考</text>
+<text x="460" y="118" text-anchor="middle" fill="#3a7bd5" font-size="13">用来选模型</text>
+<text x="540" y="100" text-anchor="middle" fill="#d08a1d" font-size="13">正式考试</text>
+<text x="540" y="118" text-anchor="middle" fill="#d08a1d" font-size="13">最后只用一次</text>
+<text x="20" y="156" fill="#1d2a25" font-size="13">比例常用 8:1:1 或 7:1.5:1.5；数据很多时，验证集和测试集各取几千条往往就够了</text>
+</svg>
+
+- **训练集**：模型用来学习、调整参数的数据，相当于练习题。
+- **验证集**：训练过程中用来检查效果、做选择的数据，相当于模拟考。选哪种模型、模型多大、学习率取多少、训练多少轮，这类人为决定的设置叫**超参数**，都靠验证集的成绩来定。
+- **测试集**：一切都定下来之后，最后用一次，报告模型的真实水平，相当于正式考试。
+
+为什么要验证集和测试集两份？因为你在验证集上反复比较、挑选，挑出来的模型在验证集上的成绩会偏乐观，就像反复做同一套模拟卷，分数会虚高。测试集从头到尾不参与任何决定，它的成绩才是对“没见过的新数据”的诚实估计。
+
+## 过拟合和欠拟合
+
+用多项式去拟合一组带噪声的点（真实规律是一条正弦曲线），三种情况：
+
+<svg viewBox="0 0 610 285" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="10" y="10" width="190" height="215" rx="8" fill="none" stroke="#c8c8c8"/>
+<polyline points="30,81 40,87 50,92 60,97 70,102 80,107 90,112 100,117 110,122 120,127 130,132 140,137 150,143 160,148 170,153 180,158" fill="none" stroke="#d08a1d" stroke-width="2.5"/>
+<g fill="#1d2a25"><circle cx="30" cy="114" r="4"/><circle cx="51" cy="82" r="4"/><circle cx="73" cy="50" r="4"/><circle cx="94" cy="100" r="4"/><circle cx="116" cy="137" r="4"/><circle cx="137" cy="190" r="4"/><circle cx="159" cy="161" r="4"/><circle cx="180" cy="123" r="4"/></g>
+<text x="105" y="248" text-anchor="middle" fill="#d08a1d" font-size="15">欠拟合</text>
+<text x="105" y="270" text-anchor="middle" fill="#1d2a25" font-size="13">直线太简单，抓不住弯</text>
+<rect x="210" y="10" width="190" height="215" rx="8" fill="none" stroke="#c8c8c8"/>
+<polyline points="230,120 235,108 240,96 245,85 250,75 255,68 260,63 265,60 270,60 275,63 280,68 285,75 290,85 295,96 300,108 305,120 310,132 315,144 320,155 325,165 330,172 335,177 340,180 345,180 350,177 355,172 360,165 365,155 370,144 375,132 380,120" fill="none" stroke="#2f8f5b" stroke-width="2.5"/>
+<g fill="#1d2a25"><circle cx="230" cy="114" r="4"/><circle cx="251" cy="82" r="4"/><circle cx="273" cy="50" r="4"/><circle cx="294" cy="100" r="4"/><circle cx="316" cy="137" r="4"/><circle cx="337" cy="190" r="4"/><circle cx="359" cy="161" r="4"/><circle cx="380" cy="123" r="4"/></g>
+<text x="305" y="248" text-anchor="middle" fill="#2f8f5b" font-size="15">刚好</text>
+<text x="305" y="270" text-anchor="middle" fill="#1d2a25" font-size="13">抓住了大趋势</text>
+<rect x="410" y="10" width="190" height="215" rx="8" fill="none" stroke="#c8c8c8"/>
+<polyline points="430,114 432,145 435,158 438,159 440,152 442,139 445,123 448,106 450,91 452,76 455,64 458,55 460,48 462,44 465,42 468,43 470,45 472,49 475,54 478,60 480,66 482,72 485,79 488,85 490,91 492,96 495,101 498,106 500,110 502,114 505,118 508,122 510,126 512,131 515,136 518,141 520,146 522,153 525,159 528,166 530,173 532,179 535,186 538,191 540,196 542,198 545,199 548,198 550,194 552,188 555,179 558,167 560,153 562,137 565,120 568,104 570,90 572,82 575,82 578,94 580,123" fill="none" stroke="#d0453a" stroke-width="2.5"/>
+<g fill="#1d2a25"><circle cx="430" cy="114" r="4"/><circle cx="451" cy="82" r="4"/><circle cx="473" cy="50" r="4"/><circle cx="494" cy="100" r="4"/><circle cx="516" cy="137" r="4"/><circle cx="537" cy="190" r="4"/><circle cx="559" cy="161" r="4"/><circle cx="580" cy="123" r="4"/></g>
+<text x="505" y="248" text-anchor="middle" fill="#d0453a" font-size="15">过拟合</text>
+<text x="505" y="270" text-anchor="middle" fill="#1d2a25" font-size="13">穿过每个点，却乱拐弯</text>
+</svg>
+
+- **欠拟合**：模型太简单，连训练数据的规律都没抓住。表现：**训练误差和验证误差都高**。
+- **过拟合**：模型把训练数据里的噪声也当成了规律来记。表现：**训练误差很低，验证误差却高得多**。
+- **刚好**：两者都低，而且相差不大。
+
+用代码验证一下：12 个点做训练集，另取 50 个点做验证集，分别用 1 次、3 次、9 次多项式拟合。
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+def make(n):                                  # 真实规律是一条正弦曲线，再加点噪声
+    x = rng.uniform(0, 1, n)
+    return x, np.sin(2 * np.pi * x) + rng.normal(0, 0.2, n)
+
+x_train, y_train = make(12)     # 训练集
+x_val, y_val = make(50)         # 验证集
+
+for degree in [1, 3, 9]:
+    coef = np.polyfit(x_train, y_train, degree)     # 用 degree 次多项式拟合
+    mse_train = ((np.polyval(coef, x_train) - y_train) ** 2).mean()
+    mse_val = ((np.polyval(coef, x_val) - y_val) ** 2).mean()
+    print(f'{degree} 次：训练误差 {mse_train:.3f}，验证误差 {mse_val:.3f}')
+```
+
+结果：1 次时训练误差 0.211、验证误差 0.493（欠拟合）；3 次时 0.036 和 0.066（刚好）；9 次时训练误差降到 0.015，验证误差却升到 0.271（过拟合）。**只看训练误差，会以为 9 次最好**，这正是需要验证集的原因。
+
+## 训练过程中怎么发现
+
+训练神经网络时，每过一轮就在验证集上算一次损失，画成曲线：
+
+<svg viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="t18a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<line x1="70" y1="240" x2="540" y2="240" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#t18a)"/>
+<line x1="70" y1="240" x2="70" y2="20" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#t18a)"/>
+<text x="480" y="262" fill="#1d2a25" font-size="13">训练轮数</text>
+<text x="78" y="22" fill="#1d2a25" font-size="13">损失</text>
+<polyline points="70,45 81,66 92,85 103,101 114,116 125,129 136,140 147,150 158,159 169,167 180,173 191,179 202,185 213,190 224,194 235,197 246,201 257,204 268,206 279,208 290,210 301,212 312,213 323,215 334,216 345,217 356,218 367,219 378,220 389,220 400,221 411,221 422,222 433,222 444,222 455,223 466,223 477,223 488,223 499,224 510,224" fill="none" stroke="#2f8f5b" stroke-width="2.5"/>
+<polyline points="70,38 81,57 92,74 103,88 114,101 125,112 136,121 147,129 158,136 169,142 180,146 191,150 202,153 213,155 224,156 235,157 246,157 257,157 268,156 279,155 290,153 301,151 312,148 323,146 334,142 345,139 356,135 367,131 378,127 389,122 400,118 411,113 422,107 433,102 444,96 455,90 466,84 477,78 488,71 499,64 510,57" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
+<line x1="246" y1="40" x2="246" y2="240" stroke="#d0453a" stroke-dasharray="5,4"/>
+<text x="252" y="54" fill="#d0453a" font-size="13">验证损失最低：在这里停下</text>
+<text x="420" y="214" fill="#2f8f5b">训练损失</text>
+<text x="420" y="56" fill="#3a7bd5">验证损失</text>
+<text x="100" y="200" fill="#1d2a25" font-size="13">左段：都在降</text>
+<text x="330" y="190" fill="#1d2a25" font-size="13">右段：差距越拉越大，开始过拟合</text>
+</svg>
+
+训练损失几乎总在下降；验证损失先降后升。转折点之后，模型在“背”训练数据了。在验证损失最低处停下（或保存那一轮的参数），叫**早停**。
+
+对症下药：
+
+- 欠拟合：换更大更复杂的模型、增加有用的特征、多训练几轮。
+- 过拟合：增加训练数据、换简单一点的模型、早停，以及后面会学到的正则化等方法。
+
+## 常见错误
+
+- **不打乱就切分**：数据若按类别或日期排好，前 80% 和后 20% 可能完全是两种东西。一般先随机打乱；但预测未来的任务（如股价、销量）要反过来，按时间切，用过去训练、用将来验证。
+- **同一来源跨集合**：同一个人的十张照片，有的进训练集、有的进测试集，模型可能只是认出了“这个人”，成绩虚高。
+- **偷看测试集**：根据测试成绩回头调模型，测试集就变成了第二个验证集，不再诚实。
+
+### 自测
+
+1. 模型训练准确率 70%、验证准确率 69%，可能是什么问题？该怎么办？
+2. 学习率、模型层数这类设置，应该根据哪份数据来选？
+3. 为什么不能只用训练误差来判断模型好坏？
+
+答案：1. 两者都低且接近，是欠拟合；换更强的模型、加特征或多训练。2. 验证集。3. 模型可能把训练数据背下来了（过拟合），训练误差很低但在新数据上表现很差。""",
+        "评估指标": """## 一个“准确率 99%”的笑话
+
+某种病在人群中只有 1% 的人患有。有人做了一个“诊断模型”，不管谁来都说“你没病”。它的准确率是多少？99%！可它一个病人也找不出来，毫无用处。
+
+损失是给训练用的；模型训练好之后，要用人能看懂、与实际用途挂钩的数来评价它，这叫**评估指标**。只看准确率会被骗，这一课学另外两个关键指标：精确率和召回率。
+
+## 四个格子：混淆矩阵
+
+二分类的每一次判断，结果只有四种。以体检查病为例，“阳性”指模型说“有病”：
+
+<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="330" y="22" text-anchor="middle" fill="#1d2a25" font-size="15">模型的判断</text>
+<text x="250" y="48" text-anchor="middle" fill="#1d2a25">阳性（说有病）</text>
+<text x="410" y="48" text-anchor="middle" fill="#1d2a25">阴性（说没病）</text>
+<text x="40" y="118" fill="#1d2a25">实际有病</text>
+<text x="40" y="208" fill="#1d2a25">实际没病</text>
+<rect x="170" y="60" width="160" height="90" fill="#eef5f0" stroke="#1d2a25"/>
+<rect x="330" y="60" width="160" height="90" fill="#fbf0de" stroke="#1d2a25"/>
+<rect x="170" y="150" width="160" height="90" fill="#f8e6e4" stroke="#1d2a25"/>
+<rect x="330" y="150" width="160" height="90" fill="#f4f4f4" stroke="#1d2a25"/>
+<text x="250" y="96" text-anchor="middle" fill="#2f8f5b">真阳性 TP</text>
+<text x="250" y="120" text-anchor="middle" fill="#1d2a25">找对了病人</text>
+<text x="410" y="96" text-anchor="middle" fill="#d08a1d">假阴性 FN</text>
+<text x="410" y="120" text-anchor="middle" fill="#1d2a25">漏诊</text>
+<text x="250" y="186" text-anchor="middle" fill="#d0453a">假阳性 FP</text>
+<text x="250" y="210" text-anchor="middle" fill="#1d2a25">误报</text>
+<text x="410" y="186" text-anchor="middle" fill="#1d2a25">真阴性 TN</text>
+<text x="410" y="210" text-anchor="middle" fill="#1d2a25">正确排除</text>
+<rect x="164" y="54" width="172" height="192" fill="none" stroke="#3a7bd5" stroke-width="3" stroke-dasharray="8,4"/>
+<rect x="160" y="64" width="340" height="82" fill="none" stroke="#2f8f5b" stroke-width="3"/>
+<text x="20" y="272" fill="#3a7bd5">蓝虚框（左列）：精确率 = TP ÷ (TP + FP)，报出来的有多少是真的</text>
+<text x="20" y="294" fill="#2f8f5b">绿框（上行）：召回率 = TP ÷ (TP + FN)，真病人找出了多少</text>
+</svg>
+
+- **准确率** = (TP + TN) ÷ 总人数：所有判断里对了多少。
+- **精确率** = TP ÷ (TP + FP)：模型说“有病”的人里，真有病的比例。衡量“报得准不准”。
+- **召回率** = TP ÷ (TP + FN)：真有病的人里，被找出来的比例。衡量“找得全不全”。
+
+## 算一个例子
+
+某项癌症筛查，10000 人参加，其中 100 人真的患病。模型报阳性 300 人，其中 90 人确实患病。
+
+- TP = 90；FP = 300 - 90 = 210；FN = 100 - 90 = 10；TN = 10000 - 90 - 210 - 10 = 9690。
+- 准确率 = (90 + 9690) ÷ 10000 = 97.8%。
+- 精确率 = 90 ÷ 300 = 30%：报阳性的人里只有三成真有病。
+- 召回率 = 90 ÷ 100 = 90%：一百个病人找出了九十个。
+
+精确率只有 30% 听起来很差，但对**初筛**来说可以接受：报阳性的 300 人再做进一步检查，就能排除那 210 个误报；而漏掉的 10 个病人，可能就耽误了治疗。
+
+## 什么场合看哪个
+
+- **召回率更重要**：漏掉的代价大，误报的代价小。疾病筛查、机场安检、信用卡盗刷预警，宁可多报几个让人复查，也不能放过真的。
+- **精确率更重要**：误报的代价大。垃圾邮件过滤（把重要邮件误判成垃圾，用户可能错过面试通知）、推荐系统首页（推荐的东西不对，用户就走了）。
+- **准确率够用**：各类别数量差不多、两种错误代价相近时，比如判断照片是猫还是狗。
+
+精确率和召回率通常此消彼长。上一课的逻辑回归输出的是概率，把门槛从 0.5 降到 0.2，会报出更多阳性：召回率上升，精确率下降；门槛提高则相反。想用一个数兼顾两者，可以用 **F1 分数** `F1 = 2 × 精确率 × 召回率 ÷ (精确率 + 召回率)`，上例为 2 × 0.3 × 0.9 ÷ 1.2 = 0.45。
+
+## 用代码数格子
+
+```python
+y_true = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0]   # 1 = 真的有病
+y_pred = [1, 1, 1, 0, 1, 1, 0, 0, 0, 0]   # 1 = 模型报阳性
+
+tp = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 1)
+fp = sum(1 for t, p in zip(y_true, y_pred) if t == 0 and p == 1)
+fn = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 0)
+tn = sum(1 for t, p in zip(y_true, y_pred) if t == 0 and p == 0)
+print('TP FP FN TN =', tp, fp, fn, tn)
+print('准确率', (tp + tn) / len(y_true))
+print('精确率', tp / (tp + fp))
+print('召回率', tp / (tp + fn))
+```
+
+输出：TP、FP、FN、TN 分别为 3、2、1、4；准确率 0.7，精确率 0.6，召回率 0.75。`zip` 把两个列表一对一对配起来。
+
+## 常见错误
+
+- 在类别很不平衡的数据上只报准确率。先看看“全猜多数类”能得多少分，那是最低的基线。
+- 把精确率和召回率的分母弄混。记法：精确率看**模型报出的**，召回率看**实际存在的**。
+- 指标要在测试集上算，不能在训练集上算。
+
+### 自测
+
+1. 一个模型从不报阳性，它的召回率是多少？
+2. 垃圾邮件过滤器，最该关心精确率还是召回率？为什么？
+3. 100 个真正的盗刷交易，模型报了 50 笔，其中 40 笔是真盗刷。精确率和召回率各是多少？
+
+答案：1. 0，TP 为 0。2. 精确率（指“判为垃圾的邮件里真是垃圾的比例”），因为把正常邮件误判为垃圾的代价更大。3. 精确率 40 ÷ 50 = 80%，召回率 40 ÷ 100 = 40%。""",
+        "经典方法一览": """## 神经网络之前
+
+还没有深度学习的时候，机器学习已经发展出一批好用的方法，今天仍被大量使用：在银行、电商、医院那些“一行一条记录、每列一个特征”的**表格数据**上，它们常常训练更快、需要的数据更少、结果更容易解释，效果也不输神经网络。这一课认识其中四种：决策树、随机森林、k 近邻、聚类。
+
+## 决策树：一连串的是非题
+
+银行审批贷款时，信贷员心里有一套问答：月收入够不够？负债重不重？工作稳不稳？决策树就是把这种问答画成一棵倒着长的树：
+
+<svg viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<g stroke="#1d2a25" stroke-width="1.5"><line x1="300" y1="64" x2="160" y2="120"/><line x1="300" y1="64" x2="440" y2="120"/><line x1="160" y1="164" x2="90" y2="220"/><line x1="160" y1="164" x2="230" y2="220"/><line x1="440" y1="164" x2="370" y2="220"/><line x1="440" y1="164" x2="510" y2="220"/></g>
+<rect x="200" y="20" width="200" height="44" rx="8" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/>
+<text x="300" y="47" text-anchor="middle" fill="#1d2a25">月收入 ≥ 8000 元？</text>
+<rect x="60" y="120" width="200" height="44" rx="8" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/>
+<text x="160" y="147" text-anchor="middle" fill="#1d2a25">月还款超过收入一半？</text>
+<rect x="350" y="120" width="180" height="44" rx="8" fill="#e8eef9" stroke="#3a7bd5" stroke-width="2"/>
+<text x="440" y="147" text-anchor="middle" fill="#1d2a25">同一单位满 2 年？</text>
+<g font-size="13" fill="#1d2a25"><text x="210" y="90">是</text><text x="380" y="90">否</text><text x="105" y="196">是</text><text x="205" y="196">否</text><text x="385" y="196">是</text><text x="485" y="196">否</text></g>
+<rect x="40" y="220" width="100" height="38" rx="19" fill="#f8e6e4" stroke="#d0453a"/><text x="90" y="244" text-anchor="middle" fill="#d0453a">拒绝</text>
+<rect x="180" y="220" width="100" height="38" rx="19" fill="#eef5f0" stroke="#2f8f5b"/><text x="230" y="244" text-anchor="middle" fill="#2f8f5b">批准</text>
+<rect x="320" y="220" width="100" height="38" rx="19" fill="#fbf0de" stroke="#d08a1d"/><text x="370" y="244" text-anchor="middle" fill="#d08a1d">人工复核</text>
+<rect x="460" y="220" width="100" height="38" rx="19" fill="#f8e6e4" stroke="#d0453a"/><text x="510" y="244" text-anchor="middle" fill="#d0453a">拒绝</text>
+</svg>
+
+从树根出发，每个节点问一个“某特征是否大于某值”的问题，按答案走左边或右边，走到叶子就得到结论。
+
+**它是怎么学出来的？**训练时，算法在所有特征、所有可能的分界值里，挑出能把数据分得**最“纯”**的那个问题（分开后每一组尽量都是同一类），然后对每一组重复这个过程。
+
+- 优点：结果一目了然，可以直接给人看“为什么拒绝”；不在乎特征的单位和大小。
+- 缺点：树长得太深，会把每个特例都记住，严重过拟合。通常要限制深度。
+
+## 随机森林：很多棵树投票
+
+一棵树容易被个别数据带偏。**随机森林**训练几十到几百棵树，每棵树只看随机抽出的一部分样本、每次分叉只考虑随机的一部分特征，于是每棵树都略有不同。预测时让所有树投票（回归问题就取平均）。
+
+一个人的判断可能有偏差，一群想法各不相同的人投票，偏差会相互抵消。随机森林比单棵树准确、稳定得多，几乎不用怎么调参就能有不错的结果，是表格数据上最常用的“第一个模型”之一。代价是失去了单棵树那种一眼可读的解释。
+
+## k 近邻：看看邻居是什么
+
+<svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="10" y="10" width="280" height="220" rx="8" fill="none" stroke="#c8c8c8"/>
+<circle cx="150" cy="120" r="58" fill="none" stroke="#1d2a25" stroke-dasharray="5,4"/>
+<g fill="#d0453a"><circle cx="70" cy="70" r="6"/><circle cx="100" cy="60" r="6"/><circle cx="90" cy="100" r="6"/><circle cx="120" cy="90" r="6"/><circle cx="60" cy="120" r="6"/><circle cx="125" cy="135" r="6"/><circle cx="105" cy="115" r="6"/></g>
+<g fill="#3a7bd5"><circle cx="180" cy="150" r="6"/><circle cx="210" cy="180" r="6"/><circle cx="190" cy="200" r="6"/><circle cx="160" cy="170" r="6"/><circle cx="230" cy="150" r="6"/><circle cx="250" cy="190" r="6"/></g>
+<rect x="143" y="113" width="14" height="14" fill="#fff" stroke="#1d2a25" stroke-width="2"/>
+<text x="164" y="108" fill="#1d2a25" font-size="13">新样本</text>
+<text x="150" y="30" text-anchor="middle" fill="#1d2a25" font-size="13">k = 5：圈里 3 红 2 蓝，判红</text>
+<rect x="310" y="10" width="280" height="220" rx="8" fill="none" stroke="#c8c8c8"/>
+<g fill="#2f8f5b"><circle cx="350" cy="70" r="6"/><circle cx="375" cy="55" r="6"/><circle cx="390" cy="85" r="6"/><circle cx="360" cy="100" r="6"/><circle cx="340" cy="90" r="6"/></g>
+<g fill="#3a7bd5"><circle cx="510" cy="70" r="6"/><circle cx="540" cy="85" r="6"/><circle cx="520" cy="105" r="6"/><circle cx="550" cy="60" r="6"/><circle cx="495" cy="95" r="6"/></g>
+<g fill="#d08a1d"><circle cx="430" cy="180" r="6"/><circle cx="455" cy="195" r="6"/><circle cx="470" cy="170" r="6"/><circle cx="445" cy="160" r="6"/><circle cx="420" cy="200" r="6"/></g>
+<g stroke="#1d2a25" stroke-width="3"><line x1="358" y1="73" x2="372" y2="87"/><line x1="372" y1="73" x2="358" y2="87"/><line x1="516" y1="76" x2="530" y2="90"/><line x1="530" y1="76" x2="516" y2="90"/><line x1="437" y1="174" x2="451" y2="188"/><line x1="451" y1="174" x2="437" y2="188"/></g>
+<text x="450" y="30" text-anchor="middle" fill="#1d2a25" font-size="13">聚类：没有标签，按远近自动分成 3 堆</text>
+<text x="450" y="135" text-anchor="middle" fill="#1d2a25" font-size="13">× 是每一堆的中心</text>
+</svg>
+
+**k 近邻**的想法最朴素：要判断一个新样本，就在训练数据里找离它最近的 k 个样本，它们多数是什么类，新样本就判成什么类。“近朱者赤”。
+
+- 几乎不需要训练，只要把数据存起来；但每次预测都要和所有数据比距离，数据一大就慢。
+- **特征必须先缩放到相近的范围**。如果一列是年收入（几万）、一列是年龄（几十），距离几乎全由收入决定，年龄形同虚设。
+- k 太小容易被个别噪声点左右，k 太大又会被远处的点拉偏，要用验证集来选。
+
+## 聚类：没有答案时自己分组
+
+前面的方法都需要标签（答案），这叫**监督学习**。如果只有数据、没有标签，比如一大批顾客的消费记录，想知道他们大致分成哪几类人，就用**聚类**，它属于**无监督学习**。
+
+最常用的是 **k 均值**（k-means）：
+
+1. 先定要分成 k 堆，随便选 k 个点当作各堆的中心；
+2. 每个数据点归到离它最近的中心那一堆；
+3. 把每堆的中心挪到这堆点的平均位置；
+4. 重复第 2、3 步，直到各堆不再变化。
+
+用途：客户分群、把相似的新闻归在一起、发现与众不同的异常点。注意聚出来的每一堆是什么意思，要人去看、去解释，算法只负责“分”。
+
+## 动手比较
+
+scikit-learn 是经典机器学习最常用的库（`pip install scikit-learn`），各种方法用法几乎一样：`fit` 训练，`score` 评估。
+
+```python
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.cluster import KMeans
+
+X, y = load_iris(return_X_y=True)     # 150 朵鸢尾花，4 个特征，3 个品种
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)
+
+models = {
+    '决策树': DecisionTreeClassifier(max_depth=3, random_state=0),
+    '随机森林': RandomForestClassifier(n_estimators=100, random_state=0),
+    'k 近邻': KNeighborsClassifier(n_neighbors=5),
+}
+for name, model in models.items():
+    model.fit(X_train, y_train)                    # 训练
+    print(name, '测试准确率', model.score(X_test, y_test))
+
+km = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X)   # 聚类：不看品种标签
+print('每一簇的花朵数', [list(km.labels_).count(k) for k in range(3)])
+```
+
+在这份简单的数据上，三种分类方法的测试准确率都约为 0.98；k 均值不看品种，也自动分出了大小为 62、50、38 的三堆（真实的三个品种各 50 朵）。
+
+## 怎样选
+
+- 想要能解释的规则：决策树。
+- 表格数据、想要一个又稳又准的基线：随机森林。
+- 数据量不大、“相似的东西结果也相似”：k 近邻。
+- 没有标签、想看数据自然分成几类：聚类。
+- 图像、声音、文字这类原始数据：后面要学的神经网络。
+
+### 自测
+
+1. 决策树长得很深时，训练准确率 100%、测试准确率很低，这是什么问题？
+2. 用 k 近邻时，一个特征是身高（米，1.5 到 1.9），另一个是体重（克，5 万到 9 万），会出什么问题？
+3. 手里有一万个用户的行为数据，没有任何标签，想把他们分成几类以便做不同的推送，用哪种方法？
+
+答案：1. 过拟合，应限制树的深度，或改用随机森林。2. 距离几乎全由体重决定，身高的作用被淹没；应先把各特征缩放到相近的范围。3. 聚类，例如 k 均值。""",
     },
 }
