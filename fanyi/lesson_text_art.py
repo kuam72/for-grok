@@ -824,7 +824,7 @@ TEXTS = {
 - 约 4 个头：腿根，大致是身高的一半；
 - 手臂自然下垂，指尖到大腿中部；膝盖大约在第 5 到 6 个头之间。
 
-这些是平均比例，是用来检查的参考，具体的人要以观察为准。儿童的头相对更大，一个三岁孩子大约只有四个头高。
+这些是平均比例，是用来检查的参考，具体的人要以观察为准。儿童的头相对更大，一岁左右的孩子大约只有四个头高。
 
 <svg viewBox="0 0 640 390" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <line x1="50" y1="30" x2="250" y2="30" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
@@ -1199,22 +1199,22 @@ TEXTS = {
 在建筑上，罗马人掌握了**混凝土**和**拱**，能造出希腊人造不出的大空间。**万神庙**由哈德良皇帝重建，约在公元 125 年完成：
 
 - 圆形大厅的穹顶直径 43.3 米，从地面到穹顶最高点也是 43.3 米，一个完整的球正好能放进去。
-- 穹顶中央开着一个约 9 米宽的圆眼，是室内唯一的光源，光斑随着太阳在墙上和地上缓缓移动。
+- 穹顶中央开着一个直径约 8 米的圆眼，是室内唯一的光源，光斑随着太阳在墙上和地上缓缓移动。
 - 混凝土越往上越轻，掺了浮石之类的轻骨料。近两千年后，它仍是世界上最大的无钢筋混凝土穹顶。
 
 <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <line x1="240" y1="290" x2="580" y2="290" stroke="#1d2a25" stroke-width="2"/>
 <rect x="261.8" y="181.8" width="30" height="108.2" fill="#d9d2c3" stroke="#1d2a25"/>
 <rect x="508.2" y="181.8" width="30" height="108.2" fill="#d9d2c3" stroke="#1d2a25"/>
-<path d="M291.8,181.8 A108.2,108.2 0 0 1 377.5,75.9" fill="none" stroke="#1d2a25" stroke-width="3"/>
-<path d="M422.5,75.9 A108.2,108.2 0 0 1 508.2,181.8" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<path d="M291.8,181.8 A108.2,108.2 0 0 1 379.5,75.5" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<path d="M420.5,75.5 A108.2,108.2 0 0 1 508.2,181.8" fill="none" stroke="#1d2a25" stroke-width="3"/>
 <path d="M291.8,181.8 A108.2,108.2 0 0 0 508.2,181.8" fill="none" stroke="#3a7bd5" stroke-width="1.5" stroke-dasharray="6,4"/>
-<polygon points="377.5,75.9 422.5,75.9 460,288 410,288" fill="#f3d98a" opacity="0.6"/>
+<polygon points="379.5,75.5 420.5,75.5 460,288 410,288" fill="#f3d98a" opacity="0.6"/>
 <line x1="291.8" y1="304" x2="508.2" y2="304" stroke="#d0453a" stroke-width="1.2"/>
 <text x="400" y="322" text-anchor="middle" fill="#d0453a" font-size="13">直径 43.3 米</text>
 <line x1="556.2" y1="290" x2="556.2" y2="73.5" stroke="#d0453a" stroke-width="1.2"/>
 <text x="564.2" y="171.8" fill="#d0453a" font-size="13">高 43.3 米</text>
-<text x="400" y="65.9" text-anchor="middle" fill="#1d2a25" font-size="13">圆眼（约 9 米）</text>
+<text x="400" y="65.5" text-anchor="middle" fill="#1d2a25" font-size="13">圆眼（约 8 米）</text>
 <text x="20" y="110" fill="#1d2a25" font-size="15" font-weight="bold">万神庙剖面示意</text>
 <text x="20" y="140" fill="#3a7bd5" font-size="13">蓝虚线：一个完整的球</text>
 <text x="20" y="160" fill="#3a7bd5" font-size="13">正好放进这个空间</text>
@@ -1764,7 +1764,7 @@ TEXTS = {
 - 正中一对突出的大眼，上有弯曲的角，下有张开的口；
 - 空白处填满细密的回旋纹，叫**云雷纹**，作为“地纹”，主纹则凸起在上。
 
-它像一张没有身体、只有头的兽脸，威严神秘，适合沟通鬼神的祭器。湖南宁乡出土的四羊方尊，四角各伸出一只羊头，是器形与雕塑结合的杰作。西周以后，长篇的铭文越来越重要，记载册命和战功，纹饰则逐渐变得疏朗。
+它像一张没有身体、只有头的兽脸，威严神秘，适合沟通鬼神的祭器。湖南宁乡出土的四羊方尊，四角各伸出一只羊头，是器形与雕塑结合的杰作。到了西周，长篇的铭文越来越重要，记载册命和战功，纹饰则逐渐变得疏朗。
 
 <svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <polygon points="30,40 230,40 230,120 175,120 175,300 85,300 85,120 30,120" fill="#efe1c2" stroke="#1d2a25" stroke-width="2"/>
@@ -2087,7 +2087,7 @@ TEXTS = {
 
 ## 黄公望《富春山居图》：元代的平远
 
-元代的文人大多不愿或不能做官，隐居山林，以画寄情。**黄公望**（1269—1354）七十多岁时，花了几年时间画成《富春山居图》长卷：富春江两岸的山峦、村舍、渔舟，用淡墨和干笔从容写出，平远开阔，气息平和。明末这幅画被收藏者临终焚烧殉葬，幸被救出，但已烧成两段：前段《剩山图》藏浙江省博物馆，后段《无用师卷》藏台北故宫博物院，2011 年曾在台北合璧展出。黄公望与吴镇、倪瓒、王蒙合称“元四家”。
+元代的文人大多不愿或不能做官，隐居山林，以画寄情。**黄公望**（1269—1354）将近八十岁时开始画《富春山居图》长卷，前后用了几年：富春江两岸的山峦、村舍、渔舟，用淡墨和干笔从容写出，平远开阔，气息平和。清初（1650 年）这幅画的收藏者临终要把它焚烧殉葬，幸被救出，但已烧成两段：前段《剩山图》藏浙江省博物馆，后段《无用师卷》藏台北故宫博物院，2011 年曾在台北合璧展出。黄公望与吴镇、倪瓒、王蒙合称“元四家”。
 
 <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <text x="20" y="26" fill="#1d2a25" font-size="14">按同一比例画出的三件名作（1 厘米 = 0.9 个单位）</text>
@@ -2119,7 +2119,7 @@ TEXTS = {
 2. 苏轼“论画以形似，见与儿童邻”反对的是什么？
 3. 《富春山居图》为什么分成两段？
 
-答案：1. 高远是从山下仰望山顶，深远是从山前窥看山后，平远是从近山望远山。2. 反对只用像不像来评价绘画，主张表达作者的胸襟和意趣。3. 明末收藏者临终要把它焚烧殉葬，被救出时已烧断成两段。""",
+答案：1. 高远是从山下仰望山顶，深远是从山前窥看山后，平远是从近山望远山。2. 反对只用像不像来评价绘画，主张表达作者的胸襟和意趣。3. 清初的收藏者临终要把它焚烧殉葬，被救出时已烧断成两段。""",
         "明清到近现代": """## 一个“传统”是怎样形成的
 
 今天说“中国画”，很多人想到的是水墨山水、梅兰竹菊、题诗盖印。这套面貌并不是从来就有的，它在宋元文人画中萌芽，在明清两代被总结、争论、继承和反叛，到了 20 世纪又遭遇西方艺术的冲击。这一节看这五六百年里的几次关键转折。
@@ -3827,5 +3827,607 @@ TEXTS = {
 3. 小津安二郎的摄影机通常放在什么高度？
 
 答案：1. 战后片厂被毁、资金匮乏，也因为导演们想直接记录普通人的现实生活。2. 导演是电影真正的作者，其作品会体现一贯的个人主题和风格。3. 很低，大约是人跪坐在榻榻米上时眼睛的高度。""",
+        "战后到当代艺术": """## “这也算艺术？”
+
+走进一家当代美术馆，你可能看到一面墙上挂着几根日光灯管，地上整齐地铺着一排砖，一个空房间里只有录像在循环播放，或者一位艺术家坐在椅子上一动不动。很多人的第一反应是：“这也算艺术？”这个问题本身，正是二战以后艺术的核心问题之一。上一阶段讲过的杜尚《泉》提出了它，战后的艺术家们用各种方式继续回答。
+
+## 波洛克与抽象表现主义
+
+二战以后，世界艺术的中心从巴黎移到了纽约。**波洛克**（1912—1956）从 1947 年起，把巨大的画布铺在地上，绕着它走动，用木棍和硬化的画笔把颜料滴、甩、泼到画布上，形成密密交织的线网。画面没有中心，也没有上下，像一片能量场。批评家罗森伯格称这种画为“**行动绘画**”：画布成了画家行动的场地，留下的是动作的痕迹。与他同属**抽象表现主义**的罗斯科，则用几块边缘模糊的大色块，营造出沉静、近乎宗教的气氛。
+
+## 沃霍尔与波普
+
+1950 年代后期到 60 年代，英国和美国的一些艺术家把目光转向广告、漫画、明星照片和超市里的商品，这就是**波普艺术**。**沃霍尔**（1928—1987）1962 年展出了 32 幅《金宝汤罐头》，每幅画一种口味；他用丝网印刷大量复制梦露、猫王的照片，还把自己的工作室叫作“工厂”。他故意取消手工的痕迹和个人的情感，让艺术像商品一样被批量生产。这既是对消费社会的反映，也是对“艺术必须独一无二”的挑战。
+
+## 极简主义与观念艺术
+
+- **极简主义**（1960 年代）：贾德的一排排金属盒子，安德烈铺在地上的砖块，弗拉文的日光灯管。它们使用工业材料，常由工厂制作，形状简单、重复排列，不表现任何东西，只是它们自己。画家斯特拉的话概括了这种态度：“你看到的就是你看到的。”
+- **观念艺术**（1960 年代后期）：勒维特说，在观念艺术里，“想法成为制造艺术的机器”。他的墙面绘画只写下一套指令，由别人照着画。科苏斯的《一把和三把椅子》（1965）并排展出一把真椅子、一张这把椅子的照片和词典里“椅子”的定义，追问哪一个才是“椅子”。作品的核心从物品转到了概念。
+
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah50" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="14" y="40" width="114" height="140" rx="8" fill="#f7ecd9" stroke="#1d2a25"/>
+<text x="71" y="66" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">行动绘画</text>
+<text x="71" y="92" text-anchor="middle" fill="#d0453a" font-size="13">波洛克</text>
+<text x="71" y="112" text-anchor="middle" fill="#1d2a25" font-size="13">1947 起</text>
+<text x="71" y="142" text-anchor="middle" fill="#2f8f5b" font-size="13">画布上留下的动作</text>
+<line x1="129" y1="110" x2="137" y2="110" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah50)"/>
+<rect x="138" y="40" width="114" height="140" rx="8" fill="#f5dedb" stroke="#1d2a25"/>
+<text x="195" y="66" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">图像与商品</text>
+<text x="195" y="92" text-anchor="middle" fill="#d0453a" font-size="13">沃霍尔</text>
+<text x="195" y="112" text-anchor="middle" fill="#1d2a25" font-size="13">1962 起</text>
+<text x="195" y="142" text-anchor="middle" fill="#2f8f5b" font-size="13">大众图像</text>
+<text x="195" y="160" text-anchor="middle" fill="#2f8f5b" font-size="13">机器复制</text>
+<line x1="253" y1="110" x2="261" y2="110" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah50)"/>
+<rect x="262" y="40" width="114" height="140" rx="8" fill="#e6e6e6" stroke="#1d2a25"/>
+<text x="319" y="66" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">物体本身</text>
+<text x="319" y="92" text-anchor="middle" fill="#d0453a" font-size="13">极简主义</text>
+<text x="319" y="112" text-anchor="middle" fill="#1d2a25" font-size="13">1960 年代</text>
+<text x="319" y="142" text-anchor="middle" fill="#2f8f5b" font-size="13">工业材料</text>
+<text x="319" y="160" text-anchor="middle" fill="#2f8f5b" font-size="13">所见即所见</text>
+<line x1="377" y1="110" x2="385" y2="110" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah50)"/>
+<rect x="386" y="40" width="114" height="140" rx="8" fill="#dce8f7" stroke="#1d2a25"/>
+<text x="443" y="66" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">观念</text>
+<text x="443" y="92" text-anchor="middle" fill="#d0453a" font-size="13">观念艺术</text>
+<text x="443" y="112" text-anchor="middle" fill="#1d2a25" font-size="13">1960 年代后期</text>
+<text x="443" y="142" text-anchor="middle" fill="#2f8f5b" font-size="13">想法比制作重要</text>
+<line x1="501" y1="110" x2="509" y2="110" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah50)"/>
+<rect x="510" y="40" width="114" height="140" rx="8" fill="#e3efe8" stroke="#1d2a25"/>
+<text x="567" y="66" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">身体与空间</text>
+<text x="567" y="92" text-anchor="middle" fill="#d0453a" font-size="13">装置·行为·影像</text>
+<text x="567" y="112" text-anchor="middle" fill="#1d2a25" font-size="13">1960 年代起</text>
+<text x="567" y="142" text-anchor="middle" fill="#2f8f5b" font-size="13">观众走进作品</text>
+<line x1="30" y1="210" x2="610" y2="210" stroke="#3a7bd5" stroke-width="2" marker-end="url(#artah50)"/>
+<text x="320" y="234" text-anchor="middle" fill="#3a7bd5" font-size="13">从“画面上的东西”走向“观念与经验”：艺术越来越不依赖一件手工完成的物品</text>
+</svg>
+
+## 装置、行为与影像
+
+- **装置艺术**：用各种材料布置一个空间，观众走进去，用身体去体验，而不是站在画框前看。
+- **行为艺术**：艺术家用自己的身体和行动作为作品，在一段时间里发生，只留下照片、录像和记录。2010 年，阿布拉莫维奇在纽约现代艺术博物馆的《艺术家在场》中，三个月里每天静坐数小时，与对面轮流坐下的观众默默对视。
+- **影像艺术**：1960 年代便携式摄像机出现后，韩裔艺术家白南准等人开始用电视机和录像创作，他被称为“影像艺术之父”。
+
+## 博伊斯：人人都是艺术家
+
+德国艺术家**博伊斯**（1921—1986）提出“**社会雕塑**”：塑造社会本身就是一种艺术，因此“人人都是艺术家”。他常用毛毡、油脂这些与他个人经历有关的材料。1982 年，他在德国卡塞尔文献展上发起《7000 棵橡树》，每种一棵树，旁边立一根玄武岩石柱，这个项目在他去世后的 1987 年才完成，今天这些树仍然长在城市里。艺术在这里成了一个持续多年、众人参与的社会行动。
+
+## 徐冰与蔡国强
+
+1980 年代中期，中国出现了“八五新潮”，年轻艺术家大量吸收西方现代艺术，探索新的表达方式。其中两位后来享誉国际：
+
+- **徐冰**（1955— ）的《天书》（1987—1991）用四千多个自己设计的、谁也不认识的“伪汉字”，刻成活字印成书籍和长卷，铺满展厅。下面的例题对它作了完整的分析。他后来又做了只用国际通用标识符号写成、谁都能读懂的《地书》，与《天书》正好相反。
+- **蔡国强**（1957— ）以**火药**为主要材料：在纸上铺设火药、点燃，留下爆炸的痕迹，叫“火药草图”；也在户外实施大型的爆破计划。他担任 2008 年北京奥运会开幕式视觉特效的艺术总设计，沿北京中轴线升起的“大脚印”烟火就是他的方案。2015 年，他在家乡泉州的海边用气球把一条五百米长的“火梯”升上夜空，作品名为《天梯》。他把中国古代的发明、宇宙观和当代的观念艺术结合在一起。
+
+## 常见错误
+
+- 用“像不像”“难不难”来衡量当代艺术。许多作品的价值在于它提出的问题和带来的经验。
+- 以为当代艺术“什么都可以”。好的作品同样有严密的构思，并能放在艺术史的问题中被讨论。
+- 把观念艺术和装置艺术混为一谈：前者强调观念，后者强调空间体验，两者常常重叠，但不相同。
+
+### 自测
+
+1. 为什么波洛克的画被称为“行动绘画”？
+2. 沃霍尔为什么用丝网印刷大量复制图像？
+3. 博伊斯说“人人都是艺术家”，与他的哪个概念有关？
+
+答案：1. 他在铺在地上的画布周围走动，滴洒颜料，画面记录的是作画的动作。2. 他要取消手工和个人情感的痕迹，让艺术像商品一样被批量生产，以此反映消费社会、挑战“独一无二”的观念。3. 社会雕塑：塑造社会本身就是艺术。""",
+        "美学与艺术理论": """## 什么是艺术，什么是美
+
+前面几节，我们一次次遇到这样的问题：杜尚的小便器、沃霍尔的盒子、一排砖，凭什么是艺术？一幅画“像”就好吗？一首歌让我哭了，它就是好歌吗？这些问题属于**美学**（也叫艺术哲学）。美学不会给出一个标准答案，但它提供了几副“眼镜”，让你在评价作品时知道自己站在哪里。
+
+## 三种传统理论：模仿、表现、形式
+
+**模仿论**：艺术是对现实的模仿。古希腊的柏拉图认为，真实的“床”是理念中的床，木匠做的床模仿了理念，画家画的床又模仿木匠的床，离真理隔了两层，所以他对绘画评价不高。他的学生亚里士多德则肯定模仿：人天生爱模仿，从模仿中学习和得到快乐；悲剧通过模仿引起怜悯和恐惧，使情感得到“净化”。模仿论能解释写实绘画，却解释不了抽象画和音乐。
+
+<svg viewBox="0 0 640 155" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah52" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="20" y="20" width="180" height="90" rx="8" fill="#dce8f7" stroke="#1d2a25"/>
+<text x="110" y="52" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">理念的床</text>
+<text x="110" y="80" text-anchor="middle" fill="#1d2a25" font-size="13">唯一真实，只能用理性把握</text>
+<line x1="202" y1="65" x2="228" y2="65" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah52)"/>
+<rect x="230" y="20" width="180" height="90" rx="8" fill="#efe6d6" stroke="#1d2a25"/>
+<text x="320" y="52" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">木匠做的床</text>
+<text x="320" y="80" text-anchor="middle" fill="#1d2a25" font-size="13">模仿理念，隔了一层</text>
+<line x1="412" y1="65" x2="438" y2="65" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah52)"/>
+<rect x="440" y="20" width="180" height="90" rx="8" fill="#f5dedb" stroke="#1d2a25"/>
+<text x="530" y="52" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">画家画的床</text>
+<text x="530" y="80" text-anchor="middle" fill="#1d2a25" font-size="13">模仿木匠的床，隔了两层</text>
+<text x="320" y="140" text-anchor="middle" fill="#1d2a25" font-size="13">柏拉图：模仿的模仿，所以他对绘画评价不高</text>
+</svg>
+
+**表现论**：艺术是情感的表达和传递。俄国作家托尔斯泰在《什么是艺术》（1897）中说，艺术家把自己体验过的感情，用线条、色彩、声音、文字传达出去，使别人也体验到同样的感情。表现论能解释凡·高、表现主义和大多数音乐，但难以说明冷静的、不带个人感情的作品，比如极简主义。
+
+**形式论**：艺术的价值在于形式本身。英国批评家克莱夫·贝尔在《艺术》（1914）里提出“**有意味的形式**”：线条和色彩以某种特殊的方式组合，就能激起审美情感，与画的是什么无关。形式论为塞尚和抽象艺术辩护，也正是我们第一阶段用线条、明暗、色彩、构图来分析作品的基础，但它忽略了题材、历史和社会意义。
+
+## 康德：审美无利害
+
+德国哲学家**康德**在《判断力批判》（1790）中分析了“觉得某物美”这种判断的特点：
+
+- **无利害**：审美的愉快与占有、使用、欲望无关。你欣赏画里的苹果，并不想吃它；你看到一座山很美，并不是因为它属于你。
+- **普遍性**：说“这是美的”，我们期待别人也同意，不像说“我喜欢甜食”只是个人口味；但这种普遍性又不靠概念和证明得来。
+- **无目的的合目的性**：美的东西看起来恰到好处、仿佛有设计，却不服务于某个具体目的。
+
+康德的理论把审美从实用和道德中独立出来，深刻影响了现代艺术“为艺术而艺术”的观念。
+
+## 本雅明论机械复制
+
+德国思想家**本雅明**在《机械复制时代的艺术作品》（1935 年起写成）中指出：传统艺术品有一种“灵韵”，即它在此时此地、独一无二的存在，带着仪式和崇拜的光环。照相和电影可以无限复制图像，灵韵随之衰退，艺术从“膜拜价值”转向“展示价值”，从少数人的珍藏变成大众的东西。今天我们在手机上看名画，正是他所说的处境。这也解释了为什么人们仍然愿意排长队看一幅原作。
+
+## 丹托与迪基：艺术界与制度论
+
+当一件作品和日常物品看起来一模一样时，前三种理论都失灵了。美国哲学家**丹托**在 1964 年的文章《艺术界》中提出：使一件东西成为艺术的，不是眼睛能看到的特征，而是一种“艺术理论的氛围、艺术史的知识”，即**艺术界**。美国哲学家**迪基**在此基础上提出**制度论**：一件人工制品，被代表艺术界（艺术家、策展人、美术馆、批评家等）的人授予了“供人欣赏的候选者”的地位，它就是艺术品。批评者说这是循环定义：用艺术界定义艺术，艺术界又要用艺术来定义。丹托用《布里洛盒子》讨论问题的过程，见下面的例题。
+
+<svg viewBox="0 0 640 335" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah51" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="20" y="20" width="600" height="300" rx="10" fill="#fbf8f1" stroke="#d08a1d" stroke-width="2" stroke-dasharray="8,5"/>
+<text x="36" y="44" fill="#9a6a1a" font-size="13">艺术界与制度：丹托、迪基（作品被放在什么语境里）</text>
+<rect x="260" y="152" width="120" height="56" rx="8" fill="#e6e6e6" stroke="#1d2a25" stroke-width="2"/>
+<text x="320" y="176" text-anchor="middle" fill="#1d2a25" font-size="16" font-weight="bold">作品</text>
+<text x="320" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">形式论：看形式</text>
+<rect x="250" y="50" width="140" height="52" rx="8" fill="#ffffff" stroke="#2f8f5b" stroke-width="2"/>
+<text x="320" y="72" text-anchor="middle" fill="#2f8f5b" font-size="15" font-weight="bold">世界</text>
+<text x="320" y="92" text-anchor="middle" fill="#1d2a25" font-size="13">模仿论：像不像</text>
+<rect x="40" y="154" width="140" height="52" rx="8" fill="#ffffff" stroke="#d0453a" stroke-width="2"/>
+<text x="110" y="176" text-anchor="middle" fill="#d0453a" font-size="15" font-weight="bold">艺术家</text>
+<text x="110" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">表现论：传达情感</text>
+<rect x="460" y="154" width="140" height="52" rx="8" fill="#ffffff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="530" y="176" text-anchor="middle" fill="#3a7bd5" font-size="15" font-weight="bold">观众</text>
+<text x="530" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">审美经验：康德</text>
+<line x1="320" y1="102" x2="320" y2="150" stroke="#2f8f5b" stroke-width="1.5" marker-end="url(#artah51)"/>
+<line x1="180" y1="180" x2="258" y2="180" stroke="#d0453a" stroke-width="1.5" marker-end="url(#artah51)"/>
+<line x1="382" y1="180" x2="460" y2="180" stroke="#3a7bd5" stroke-width="1.5" marker-end="url(#artah51)"/>
+<text x="320" y="290" text-anchor="middle" fill="#1d2a25" font-size="13">每种理论把“艺术的价值”放在一个不同的地方</text>
+</svg>
+
+## 意境与气韵
+
+中国美学有自己的核心概念：
+
+- **气韵**：前面讲谢赫六法时已经遇到，“气韵生动”指作品要有生命的气息和节奏，后来扩展到书法、音乐、诗文的评价。它关注的不是像不像，而是“活不活”。
+- **意境**：唐代王昌龄的《诗格》分出物境、情境、意境；近代王国维在《人间词话》中以“境界”论词，区分“有我之境”和“无我之境”。意境是情与景交融而形成的、能引人想象和回味的空间，“言有尽而意无穷”。马远的一叶孤舟、大片留白，留下的正是意境。
+
+它们和西方的表现论、形式论都有相通之处，但更强调主客交融、虚实相生。
+
+## 常见错误
+
+- 以为某一种理论是“对的”，其他都是“错的”。每种理论都抓住了艺术的一部分，也都有解释不了的作品。
+- 把康德的“无利害”理解为“不感兴趣”。它指的是不出于占有和实用的兴趣。
+- 把制度论理解为“美术馆说是就是”。它讨论的是艺术身份如何被赋予，而不是作品的好坏。
+
+### 自测
+
+1. 柏拉图为什么说画家画的床“离真理隔了两层”？
+2. 康德说的“审美无利害”是什么意思？
+3. 本雅明所说的“灵韵”指什么？为什么会衰退？
+
+答案：1. 画家的床模仿木匠的床，木匠的床又模仿理念的床。2. 审美的愉快与占有、使用、欲望无关。3. 艺术品在此时此地、独一无二的存在及其光环；照相和电影等机械复制使图像可以无限复制，灵韵因而衰退。""",
+        "艺术世界怎样运转": """## 一幅画为什么值四亿美元
+
+2017 年，一幅被认为是达·芬奇所画的《救世主》在纽约佳士得拍卖，以约 4.5 亿美元成交，创下艺术品拍卖的最高纪录。可这幅画的作者归属至今仍有争议，它也几乎没有公开展出过。一件作品的价格、名声、在艺术史上的地位，并不只由它本身决定，而是由一整套机构和人共同塑造的。上一节讲的丹托和迪基称之为“艺术界”，这一节看它怎样实际运转。
+
+## 艺术界里的角色
+
+- **美术馆、博物馆**：收藏、研究、展览和教育，通常是非营利机构。它们决定把什么作品放进“历史”，对艺术家的声誉影响最大。中国大陆的公立美术馆和博物馆，自 2008 年起逐步免费开放。
+- **画廊**：代理艺术家，第一次出售艺术家的新作品，这叫**一级市场**。画廊通常与艺术家分成，各得一半左右，同时负责推广、办展、联系藏家。
+- **拍卖行**：转卖已经售出过的作品，这叫**二级市场**。苏富比（1744 年创办于伦敦）和佳士得（1766 年）是最大的两家。拍卖的价格公开，常被媒体当作作品“价值”的指标，但拍卖价也会受到炒作和少数买家的影响。
+- **艺博会**：许多画廊在几天内集中展销，比如 1970 年创办的巴塞尔艺术博览会。
+- **双年展**：每两年举办一次的大型国际展览，展示最新的艺术。威尼斯双年展创办于 1895 年，按国家设立展馆；德国卡塞尔文献展从 1955 年开始，每五年一届；上海双年展始于 1996 年。
+- **策展人**：选择作品、确定主题、组织展览的人。1969 年，瑞士策展人泽曼在伯尔尼策划了《当态度成为形式》，展出了观念艺术、过程艺术等新作品，让策展人从“管理员”变成了有自己观点的“作者”。
+- **批评家**：在报刊、网络上评论展览和作品，解释、判断、引发讨论。
+
+<svg viewBox="0 0 640 370" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah53" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="55.5" y="150" width="69" height="40" rx="8" fill="#f4f7f5" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="90" y="175" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">艺术家</text>
+<rect x="273.0" y="50" width="54" height="40" rx="8" fill="#f7ecd9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="300" y="75" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">画廊</text>
+<rect x="503.0" y="50" width="54" height="40" rx="8" fill="#f4f7f5" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="530" y="75" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">藏家</text>
+<rect x="495.5" y="250" width="69" height="40" rx="8" fill="#f7ecd9" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="530" y="275" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">拍卖行</text>
+<rect x="265.5" y="250" width="69" height="40" rx="8" fill="#f4f7f5" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="300" y="275" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">美术馆</text>
+<rect x="25.5" y="280" width="129" height="40" rx="8" fill="#f4f7f5" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="90" y="305" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">策展人、双年展</text>
+<rect x="243.0" y="150" width="114" height="40" rx="8" fill="#f4f7f5" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="300" y="175" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">批评家、媒体</text>
+<line x1="131.5" y1="158.8" x2="254.9" y2="81.2" stroke="#d08a1d" stroke-width="2" marker-end="url(#artah53)"/><text x="145" y="120" text-anchor="middle" fill="#d08a1d" font-size="13">作品（一级市场）</text>
+<line x1="346" y1="70" x2="480" y2="70" stroke="#d08a1d" stroke-width="2" marker-end="url(#artah53)"/><text x="415" y="62" text-anchor="middle" fill="#d08a1d" font-size="13">出售</text>
+<line x1="530" y1="96" x2="530" y2="244" stroke="#d08a1d" stroke-width="2" marker-end="url(#artah53)"/><text x="586" y="170" text-anchor="middle" fill="#d08a1d" font-size="13">转卖（二级市场）</text>
+<line x1="484" y1="270" x2="350" y2="270" stroke="#d08a1d" stroke-width="2" marker-end="url(#artah53)"/><text x="415" y="290" text-anchor="middle" fill="#d08a1d" font-size="13">收购或捐赠</text>
+<line x1="90" y1="274" x2="90" y2="196" stroke="#3a7bd5" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#artah53)"/><text x="50" y="235" text-anchor="middle" fill="#3a7bd5" font-size="13">邀请展出</text>
+<line x1="254" y1="170" x2="140" y2="170" stroke="#3a7bd5" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#artah53)"/><text x="195" y="160" text-anchor="middle" fill="#3a7bd5" font-size="13">评论</text>
+<line x1="300" y1="244" x2="300" y2="196" stroke="#3a7bd5" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#artah53)"/>
+<text x="306" y="225" fill="#3a7bd5" font-size="13">展览</text>
+<line x1="30" y1="352" x2="60" y2="352" stroke="#d08a1d" stroke-width="2"/>
+<text x="66" y="357" fill="#1d2a25" font-size="13">作品与金钱的流动</text>
+<line x1="230" y1="352" x2="260" y2="352" stroke="#3a7bd5" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="266" y="357" fill="#1d2a25" font-size="13">名声与评价的流动</text>
+</svg>
+
+## 批评与市场
+
+理想的情况是：批评家和美术馆根据艺术上的价值作出判断，市场随后跟进。现实却复杂得多：
+
+- **市场越来越强势**：大藏家、大画廊和拍卖行的影响力，常常超过批评家。一位年轻艺术家的作品在拍卖会上价格飙升，比一篇好评更能改变他的命运。
+- **利益交织**：有的藏家同时是美术馆的理事，他收藏的艺术家在美术馆办展，作品就会升值；有的批评家也为画廊写宣传文字。
+- **价格不等于价值**：凡·高生前几乎卖不出画；许多当年天价的沙龙画家，今天已被遗忘。
+
+所以，看到“天价”新闻时，要问：是谁在买，为什么买，有没有独立的批评和学术研究支持它？而批评的独立性，正是一个健康艺术界的标志。
+
+## 文物返还的争论
+
+世界各大博物馆里，有许多文物是在战争、殖民统治时期被掠夺或以不平等方式带走的。
+
+- 1860 年，英法联军焚掠圆明园，大量文物流散海外。圆明园十二生肖兽首中的鼠首、兔首，2013 年由法国一个家族捐还中国；马首 2019 年由澳门企业家捐赠给国家，次年回到圆明园展出。
+- 前面讲过的贝宁青铜器，1897 年被英军掠走；2022 年，德国把一千一百多件贝宁青铜器的所有权移交给尼日利亚。
+- 1970 年，联合国教科文组织通过公约，禁止和防止文化财产的非法进出口和所有权转让，但它原则上不追溯此前发生的事。
+
+主张返还的一方强调文物与来源地人民的文化认同和历史正义；主张保留的一方则强调当时取得的合法性、大型博物馆保护和向全世界展示文物的作用。每一个案例的历史都不同，需要具体分析。帕特农神庙雕刻的争论，见下面的例题。
+
+## 练习：为一个展览写八百字评论
+
+去看一个展览（线上展览也可以），写一篇八百字左右的评论，可以参考这个结构：
+
+1. **导语**（约 100 字）：展览名称、地点、时间、策展人，一句话说出你的总体判断。
+2. **描述**（约 250 字）：展览的主题、规模、展陈方式，挑两三件重点作品具体描述。
+3. **分析与解释**（约 250 字）：展览想说什么？作品的选择和排列是否支持了这个主题？
+4. **评价**（约 150 字）：好在哪里，不足在哪里，你的依据是什么。
+5. **结尾**（约 50 字）：值不值得看，适合什么样的观众。
+
+这其实就是第一课的四步法，用在了整个展览上。
+
+## 常见错误
+
+- 把拍卖价当成艺术价值的唯一标准。
+- 以为美术馆是“中立”的。收藏什么、展出什么，本身就是一种选择和判断。
+- 评论只写“我喜欢”或者照抄新闻稿，没有自己的描述和分析。
+
+### 自测
+
+1. 一级市场和二级市场有什么区别？
+2. 策展人的工作是什么？
+3. 写展览评论时，为什么要先描述再评价？
+
+答案：1. 一级市场是画廊第一次出售艺术家的新作品；二级市场是转卖已售出过的作品，主要通过拍卖行。2. 确定展览主题，选择作品，组织和安排展览。3. 描述为评价提供依据，读者也能据此判断你的评价是否可信。""",
+        "数字与 AI 艺术前沿": """## 输入一句话，得到一幅画
+
+今天，在图像生成工具里输入“月光下的江南水乡，水墨风格”，几秒钟就能得到几张像模像样的画。很多人既兴奋又不安：画画的人会失业吗？这些图算谁的作品？它们是艺术吗？上一节讲了艺术界怎样运转，这一节看技术怎样冲击它。其实，计算机进入艺术已经有六十年了。
+
+## 生成艺术与创意编程
+
+**生成艺术**是指艺术家设计一套规则（常常是计算机程序），由规则自动生成作品，每次运行的结果可以不同。
+
+- 1965 年，德国的内斯、纳克等人在斯图加特展出了用计算机和绘图仪画出的几何图形，这是最早的计算机艺术展之一。匈牙利裔法国艺术家莫尔纳从 1968 年起用计算机系统地变化方块和线条。
+- 2001 年，里斯和弗莱发布了编程工具 Processing，2013 年又出现了在网页上运行的 p5.js，让艺术家和设计师可以用简单的代码创作，这叫**创意编程**。
+
+生成艺术的创作，在于设计规则、参数和随机性：比如“画一千条线，每条线的方向在 0 到 30 度之间随机”。艺术家不是画出每一笔，而是决定可能性的范围，再从结果中挑选。这和前面讲的勒维特“想法成为制造艺术的机器”一脉相承。
+
+## 沉浸式与交互装置
+
+投影、传感器和计算机让装置艺术可以“回应”观众。日本的 teamLab（2001 年成立）把整个展馆变成投影的花海和瀑布，花会随观众的触碰而凋落。伦敦艺术团体“随机国际”的《雨屋》（2012）让观众走进一片人工降雨中，传感器感知人的位置，人走到哪里，哪里的雨就停下。作品不再是一件被观看的物品，而是一个和观众共同完成的事件。要注意：“沉浸”本身不等于艺术价值，有些商业展览只是好看的灯光秀。
+
+## NFT 的兴衰
+
+**NFT**（非同质化代币）是区块链上一条独一无二的记录，可以用来证明某个数字文件的“所有权”。2021 年 3 月，数字艺术家 Beeple 的拼贴作品《每一天：最初的 5000 天》在佳士得以约 6900 万美元成交，NFT 热潮达到顶峰。但 2022 年起，市场急剧降温，交易额暴跌九成以上，许多作品几乎无人问津。人们发现：买到的往往只是指向一个文件的记录，而不是文件或版权本身；炒作和投机多于艺术上的认可。它是一次关于“数字作品能否稀缺”的大规模实验。
+
+## 扩散模型怎样生成图像
+
+2022 年前后流行起来的图像生成工具，大多基于**扩散模型**：
+
+1. **训练**：拿海量带文字说明的真实图片，一步步往上加随机噪声，直到变成一片雪花；模型反复练习预测“这一步加了什么噪声”。
+2. **生成**：从一张纯噪声出发，模型根据文字提示，一步步预测并去掉噪声，几十步之后，一张新图像就“显影”出来了。
+
+<svg viewBox="0 0 640 265" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah54" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="30" y="60" width="96" height="96" fill="#dce8f7"/><polygon points="30,156 64,106 88,130 104,114 126,142 126,156" fill="#5f7059"/><circle cx="98" cy="86" r="12" fill="#d08a1d"/>
+<rect x="30" y="60" width="96" height="96" fill="none" stroke="#1d2a25"/>
+<rect x="150" y="60" width="96" height="96" fill="#dce8f7"/><polygon points="150,156 184,106 208,130 224,114 246,142 246,156" fill="#5f7059"/><circle cx="218" cy="86" r="12" fill="#d08a1d"/>
+<path d="M167,132h8v8h-8zM158,92h8v8h-8zM165,123h8v8h-8z" fill="#1d2a25"/><path d="M207,120h8v8h-8zM233,108h8v8h-8zM176,72h8v8h-8z" fill="#888888"/><path d="M212,63h8v8h-8zM199,115h8v8h-8zM227,60h8v8h-8z" fill="#ffffff"/><path d="M207,94h8v8h-8zM179,135h8v8h-8zM163,100h8v8h-8z" fill="#c9a43a"/><path d="M153,62h8v8h-8zM153,143h8v8h-8zM219,61h8v8h-8z" fill="#3a7bd5"/>
+<rect x="150" y="60" width="96" height="96" fill="none" stroke="#1d2a25"/>
+<rect x="270" y="60" width="96" height="96" fill="#dce8f7"/><polygon points="270,156 304,106 328,130 344,114 366,142 366,156" fill="#5f7059"/><circle cx="338" cy="86" r="12" fill="#d08a1d"/>
+<path d="M277,71h8v8h-8zM280,106h8v8h-8zM291,145h8v8h-8zM309,92h8v8h-8zM347,87h8v8h-8zM347,64h8v8h-8zM344,147h8v8h-8zM290,115h8v8h-8z" fill="#1d2a25"/><path d="M351,110h8v8h-8zM335,107h8v8h-8zM339,116h8v8h-8zM334,94h8v8h-8zM274,63h8v8h-8zM316,119h8v8h-8zM310,108h8v8h-8zM324,127h8v8h-8z" fill="#888888"/><path d="M291,131h8v8h-8zM292,90h8v8h-8zM299,63h8v8h-8zM292,101h8v8h-8zM292,77h8v8h-8zM335,125h8v8h-8zM316,125h8v8h-8zM356,131h8v8h-8z" fill="#ffffff"/><path d="M293,117h8v8h-8zM323,127h8v8h-8zM316,135h8v8h-8zM315,106h8v8h-8zM327,80h8v8h-8zM321,119h8v8h-8zM353,127h8v8h-8zM301,122h8v8h-8z" fill="#c9a43a"/><path d="M305,123h8v8h-8zM334,125h8v8h-8zM315,144h8v8h-8zM328,119h8v8h-8zM314,132h8v8h-8zM341,118h8v8h-8zM332,144h8v8h-8zM298,101h8v8h-8z" fill="#3a7bd5"/>
+<rect x="270" y="60" width="96" height="96" fill="none" stroke="#1d2a25"/>
+<rect x="390" y="60" width="96" height="96" fill="#dce8f7"/><polygon points="390,156 424,106 448,130 464,114 486,142 486,156" fill="#5f7059"/><circle cx="458" cy="86" r="12" fill="#d08a1d"/>
+<path d="M420,135h8v8h-8zM459,76h8v8h-8zM437,137h8v8h-8zM450,140h8v8h-8zM464,68h8v8h-8zM467,61h8v8h-8zM450,93h8v8h-8zM460,89h8v8h-8zM414,120h8v8h-8zM459,130h8v8h-8zM450,110h8v8h-8zM471,79h8v8h-8zM419,141h8v8h-8zM409,126h8v8h-8zM439,61h8v8h-8zM475,68h8v8h-8z" fill="#1d2a25"/><path d="M410,135h8v8h-8zM395,98h8v8h-8zM393,94h8v8h-8zM450,136h8v8h-8zM439,114h8v8h-8zM440,133h8v8h-8zM446,77h8v8h-8zM436,72h8v8h-8zM394,77h8v8h-8zM453,87h8v8h-8zM423,146h8v8h-8zM445,140h8v8h-8zM428,113h8v8h-8zM454,109h8v8h-8zM463,104h8v8h-8zM458,134h8v8h-8z" fill="#888888"/><path d="M442,134h8v8h-8zM419,103h8v8h-8zM477,63h8v8h-8zM425,137h8v8h-8zM475,80h8v8h-8zM431,129h8v8h-8zM463,132h8v8h-8zM403,143h8v8h-8zM417,141h8v8h-8zM463,94h8v8h-8zM426,75h8v8h-8zM398,121h8v8h-8zM471,121h8v8h-8zM401,104h8v8h-8zM398,112h8v8h-8zM409,62h8v8h-8z" fill="#ffffff"/><path d="M427,114h8v8h-8zM443,75h8v8h-8zM395,137h8v8h-8zM468,65h8v8h-8zM438,135h8v8h-8zM432,130h8v8h-8zM425,124h8v8h-8zM420,64h8v8h-8zM429,60h8v8h-8zM399,73h8v8h-8zM466,128h8v8h-8zM394,85h8v8h-8zM442,97h8v8h-8zM468,93h8v8h-8zM409,148h8v8h-8zM395,103h8v8h-8z" fill="#c9a43a"/><path d="M430,106h8v8h-8zM407,108h8v8h-8zM438,118h8v8h-8zM456,109h8v8h-8zM472,136h8v8h-8zM477,131h8v8h-8zM403,139h8v8h-8zM454,94h8v8h-8zM445,141h8v8h-8zM420,98h8v8h-8zM445,93h8v8h-8zM456,98h8v8h-8zM460,103h8v8h-8zM391,113h8v8h-8zM464,100h8v8h-8zM392,108h8v8h-8z" fill="#3a7bd5"/>
+<rect x="390" y="60" width="96" height="96" fill="none" stroke="#1d2a25"/>
+<rect x="510" y="60" width="96" height="96" fill="#999999"/>
+<path d="M561,108h8v8h-8zM535,136h8v8h-8zM532,89h8v8h-8zM541,77h8v8h-8zM521,92h8v8h-8zM559,127h8v8h-8zM597,128h8v8h-8zM521,139h8v8h-8zM572,85h8v8h-8zM563,138h8v8h-8zM585,87h8v8h-8zM557,109h8v8h-8zM597,87h8v8h-8zM529,119h8v8h-8zM594,82h8v8h-8zM582,103h8v8h-8zM520,127h8v8h-8zM596,71h8v8h-8zM570,100h8v8h-8zM561,65h8v8h-8zM544,131h8v8h-8zM510,114h8v8h-8z" fill="#1d2a25"/><path d="M536,106h8v8h-8zM578,70h8v8h-8zM569,126h8v8h-8zM535,137h8v8h-8zM569,66h8v8h-8zM555,76h8v8h-8zM537,80h8v8h-8zM566,136h8v8h-8zM532,124h8v8h-8zM594,82h8v8h-8zM514,74h8v8h-8zM512,81h8v8h-8zM570,147h8v8h-8zM563,70h8v8h-8zM564,140h8v8h-8zM521,78h8v8h-8zM549,139h8v8h-8zM510,108h8v8h-8zM552,77h8v8h-8zM576,111h8v8h-8zM535,67h8v8h-8zM591,87h8v8h-8z" fill="#888888"/><path d="M566,92h8v8h-8zM579,111h8v8h-8zM526,105h8v8h-8zM598,120h8v8h-8zM517,76h8v8h-8zM586,79h8v8h-8zM587,112h8v8h-8zM525,72h8v8h-8zM525,78h8v8h-8zM547,82h8v8h-8zM532,112h8v8h-8zM528,86h8v8h-8zM581,100h8v8h-8zM573,89h8v8h-8zM542,75h8v8h-8zM556,83h8v8h-8zM596,69h8v8h-8zM574,96h8v8h-8zM511,134h8v8h-8zM516,103h8v8h-8zM537,108h8v8h-8zM561,103h8v8h-8z" fill="#ffffff"/><path d="M561,109h8v8h-8zM563,107h8v8h-8zM578,71h8v8h-8zM533,64h8v8h-8zM557,111h8v8h-8zM566,89h8v8h-8zM549,143h8v8h-8zM538,143h8v8h-8zM549,73h8v8h-8zM598,100h8v8h-8zM537,146h8v8h-8zM541,109h8v8h-8zM547,116h8v8h-8zM520,116h8v8h-8zM563,92h8v8h-8zM518,124h8v8h-8zM547,147h8v8h-8zM551,121h8v8h-8zM578,76h8v8h-8zM542,115h8v8h-8zM547,112h8v8h-8zM594,138h8v8h-8z" fill="#c9a43a"/><path d="M530,96h8v8h-8zM558,146h8v8h-8zM596,137h8v8h-8zM589,145h8v8h-8zM566,84h8v8h-8zM558,103h8v8h-8zM535,104h8v8h-8zM510,145h8v8h-8zM555,148h8v8h-8zM547,84h8v8h-8zM595,145h8v8h-8zM531,141h8v8h-8zM543,144h8v8h-8zM563,89h8v8h-8zM562,104h8v8h-8zM594,111h8v8h-8zM510,74h8v8h-8zM574,128h8v8h-8zM535,60h8v8h-8zM576,99h8v8h-8zM596,81h8v8h-8zM575,116h8v8h-8z" fill="#3a7bd5"/>
+<rect x="510" y="60" width="96" height="96" fill="none" stroke="#1d2a25"/>
+<line x1="40" y1="40" x2="600" y2="40" stroke="#d0453a" stroke-width="2" marker-end="url(#artah54)"/>
+<text x="320" y="30" text-anchor="middle" fill="#d0453a" font-size="13">训练：给真实图片一步步加噪声，让模型学会“这一步加了什么噪声”</text>
+<line x1="600" y1="180" x2="40" y2="180" stroke="#3a7bd5" stroke-width="2" marker-end="url(#artah54)"/>
+<text x="320" y="204" text-anchor="middle" fill="#3a7bd5" font-size="13">生成：从纯噪声出发，按文字提示一步步去掉噪声，图像逐渐显现</text>
+<rect x="440" y="222" width="180" height="30" rx="6" fill="#eef3fa" stroke="#3a7bd5"/>
+<text x="530" y="242" text-anchor="middle" fill="#3a7bd5" font-size="13">提示：“山上的太阳”</text>
+<line x1="530" y1="222" x2="540" y2="190" stroke="#3a7bd5" stroke-width="1.2" marker-end="url(#artah54)"/>
+</svg>
+
+模型并不储存和拼贴原图，而是学到了图像的统计规律。但它的能力完全来自训练数据，而这些数据里有大量未经作者许可收集的作品，这正是争论的焦点。
+
+## 著作权与原创性之争
+
+- **谁是作者？** 多数国家的著作权法要求作者是人。2023 年，美国版权局在一个漫画登记案中认定：书中的文字和图文编排受保护，但用图像生成工具做出的图片本身不受保护。同年，北京互联网法院在一个案件中认为，使用者通过反复设计提示词、调整参数并选择结果，投入了智力劳动，生成的图片可以构成作品。可见各地的判断并不一致。
+- **训练是否侵权？** 2023 年起，图片库公司和一些艺术家在美国、英国起诉图像模型的开发公司，认为未经许可用他们的作品训练模型构成侵权；开发方则主张这属于合理使用。这些诉讼仍在进行中。
+- **算不算原创？** 能快速模仿某位在世艺术家的风格，对他是否公平？风格本身不受著作权保护，但这在伦理上仍有争议。
+
+稳妥的做法是：了解所在地的规则，尊重他人的作品，并如实说明自己的创作过程。下面的例题整理了一个获奖争议中的主要观点。
+
+## 练习：做一组人机协作小稿
+
+选一个主题，做四张小稿：
+
+1. 先用铅笔手绘一张草图；
+2. 用图像生成工具，以你的草图思路写提示词，生成十几张图，挑出一张；
+3. 在打印出来的生成图上，用手绘或拼贴修改、再创作；
+4. 最后，完全不看生成图，凭记忆重画一张。
+
+每一步都记录下来：你写了什么提示词，为什么选这张，你改了什么。最后比较四张图，写一段话：哪些决定是你做的，哪些是机器做的？
+
+## 常见错误
+
+- 以为 AI 生成的图片是从数据库里“拼”出来的。它是从学到的统计规律中重新生成的。
+- 以为生成艺术就是 AI 艺术。生成艺术有六十年历史，规则可以非常简单。
+- 把 NFT 的价格当作数字艺术价值的证明。
+
+### 自测
+
+1. 生成艺术中，艺术家主要做什么？
+2. 扩散模型生成图像的基本过程是什么？
+3. 关于 AI 生成图像的著作权，争论的焦点有哪些？
+
+答案：1. 设计规则、参数和随机性，并从结果中挑选。2. 从纯噪声出发，按文字提示一步步预测并去掉噪声，逐渐得到图像。3. 谁是作者（人的贡献是否足够）、训练数据的使用是否侵权、模仿风格是否算原创。""",
+        "培养自己的眼光": """## “我不懂艺术，但我知道我喜欢什么”
+
+这句话很常见，听起来也很谦虚。可是，“喜欢”本身是可以变化、可以培养的。十年前觉得“看不懂”的画，今天也许会让你久久站在它前面。眼光不是天生的，而是看得多、看得仔细、想得清楚之后慢慢长出来的。这一阶段已经学了当代艺术、美学理论和艺术界的运转，现在把这些知识落到你自己身上。
+
+## 多看原作
+
+屏幕上的图片和原作是两回事：
+
+- **尺寸**：《蒙娜丽莎》只有 77 × 53 厘米，许多人第一次见到都很惊讶它这么小；罗斯科的大色块画有两三米高，站在前面，颜色会包围你，这在手机上无法体会。
+- **质地**：油画的笔触厚薄、宣纸上墨的渗化、青铜器表面的锈色，图片都会抹平。
+- **颜色**：屏幕和印刷都会改变颜色。
+- **空间**：装置和雕塑必须绕着走、在其中走，才能感受。
+
+所以，尽量去美术馆、博物馆看原作。一次只认真看几件，比匆匆走完一整个馆更有收获。这也正是前面讲的本雅明所说的“灵韵”。
+
+## 建立图像收藏库并做标注
+
+在手机或电脑里建一个自己的图像库，但不要只是“收藏”，要**标注**：
+
+- 基本信息：作者、标题、年代、材料、尺寸、收藏地；
+- 用前面学过的词做标签：构图（三分法、对角线）、色彩（互补、冷暖）、线条、题材、时期；
+- 一句话写下：**我为什么收它**？
+
+半年后回头看这些标签，你会发现自己反复被什么吸引，那就是你眼光的“形状”。
+
+## 临摹与大师研习
+
+**临摹**是最深的一种观看。只看一幅画，你会觉得懂了；动手临摹，才发现画家在哪里犹豫、在哪里大胆、颜色是怎样调出来的。中国书画讲究临摹，有对着原作临的“对临”，凭记忆临的“背临”，取其精神而不求形似的“意临”。卢浮宫至今允许登记过的临摹者在展厅里支起画架作画。
+
+**大师研习**不必完整复制，可以只研究一个问题：比如用三种颜色复制一幅画的色调关系，或者只用线条勾出一幅画的构图。
+
+## 写观看日记
+
+每看一件让你有感触的作品，写一则日记：日期、地点、作品；用第一课的四步法写几句描述和分析；写下一个让你困惑的问题；画一张小草图。不需要写得很长，重要的是坚持和具体。
+
+## 区分“我喜欢”与“它好”
+
+“我喜欢”是关于你的，“它好”是关于作品的。两者可以不一致：
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="120" y="30" width="440" height="260" fill="#fafafa" stroke="#1d2a25"/>
+<line x1="340" y1="30" x2="340" y2="290" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="120" y1="160" x2="560" y2="160" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="450" y="100" text-anchor="middle" fill="#2f8f5b" font-size="13">喜欢，也说得出好在哪</text>
+<text x="230" y="100" text-anchor="middle" fill="#d08a1d" font-size="13">喜欢，但承认不算出色</text>
+<text x="450" y="230" text-anchor="middle" fill="#3a7bd5" font-size="13">不喜欢，但承认它好</text>
+<text x="230" y="230" text-anchor="middle" fill="#1d2a25" font-size="13">不喜欢，也有依据认为不好</text>
+<text x="340" y="316" text-anchor="middle" fill="#1d2a25" font-size="13">→ 有依据的评价：它好不好</text>
+<text x="110" y="46" text-anchor="end" fill="#1d2a25" font-size="13">我喜欢</text>
+<text x="110" y="284" text-anchor="end" fill="#1d2a25" font-size="13">我不喜欢</text>
+<text x="110" y="165" text-anchor="end" fill="#d0453a" font-size="13">个人喜好</text>
+<text x="130" y="180" fill="#1d2a25" font-size="13">不好</text>
+<text x="550" y="180" text-anchor="end" fill="#1d2a25" font-size="13">好</text>
+</svg>
+
+18 世纪英国哲学家休谟在《论趣味的标准》中说，好的批评家需要几种品质：敏锐的感受、大量的实践、广泛的比较、摆脱偏见、清楚的判断。说一件作品“好”，要说出看得见的依据和你用的标准；说“喜欢”，也可以追问自己：我喜欢的是题材、颜色，还是它唤起的回忆？两者都诚实地说出来，才是成熟的眼光。下面的例题有三句评语供你练习区分。
+
+## 练习：策划一个十件作品的小展
+
+用你的图像库，策划一个十件作品的虚拟小展：
+
+1. **定主题**：比如“窗”“城市的夜晚”“一种蓝色”，主题要具体，能把作品串起来，又有一个你想说的观点。
+2. **选作品**：从几十件候选中挑出十件，写下每件入选的理由，删掉“好看但跑题”的。
+3. **排顺序**：开头用什么吸引人？哪里是转折？结尾用哪一件？画一张平面图，标出位置和参观路线。
+4. **写文字**：一段两三百字的前言，每件作品配一段一百字左右的说明。说明要帮助观众看，而不是替他们看。
+
+<svg viewBox="0 0 640 332" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="60" y="30" width="520" height="250" fill="#fbf8f1" stroke="#1d2a25" stroke-width="3"/>
+<rect x="300" y="200" width="20" height="80" fill="#e6e6e6" stroke="#1d2a25"/>
+<rect x="60" y="270" width="50" height="14" fill="#ffffff"/>
+<text x="85" y="300" text-anchor="middle" fill="#1d2a25" font-size="13">入口</text>
+<rect x="120" y="244" width="60" height="12" fill="#d08a1d"/>
+<text x="150" y="236" text-anchor="middle" fill="#9a6a1a" font-size="13">前言墙</text>
+<rect x="67.0" y="90.0" width="10" height="40" fill="#3a7bd5"/>
+<text x="92" y="115" text-anchor="middle" fill="#3a7bd5" font-size="13" font-weight="bold">1</text>
+<rect x="67.0" y="170.0" width="10" height="40" fill="#3a7bd5"/>
+<text x="92" y="195" text-anchor="middle" fill="#3a7bd5" font-size="13" font-weight="bold">2</text>
+<rect x="130.0" y="35.0" width="40" height="10" fill="#3a7bd5"/>
+<text x="150" y="66" text-anchor="middle" fill="#3a7bd5" font-size="13" font-weight="bold">3</text>
+<rect x="230.0" y="35.0" width="40" height="10" fill="#3a7bd5"/>
+<text x="250" y="66" text-anchor="middle" fill="#3a7bd5" font-size="13" font-weight="bold">4</text>
+<rect x="330.0" y="35.0" width="40" height="10" fill="#3a7bd5"/>
+<text x="350" y="66" text-anchor="middle" fill="#3a7bd5" font-size="13" font-weight="bold">5</text>
+<rect x="430.0" y="35.0" width="40" height="10" fill="#3a7bd5"/>
+<text x="450" y="66" text-anchor="middle" fill="#3a7bd5" font-size="13" font-weight="bold">6</text>
+<rect x="563.0" y="90.0" width="10" height="40" fill="#3a7bd5"/>
+<text x="548" y="115" text-anchor="middle" fill="#3a7bd5" font-size="13" font-weight="bold">7</text>
+<rect x="563.0" y="170.0" width="10" height="40" fill="#3a7bd5"/>
+<text x="548" y="195" text-anchor="middle" fill="#3a7bd5" font-size="13" font-weight="bold">8</text>
+<rect x="440.0" y="265.0" width="40" height="10" fill="#3a7bd5"/>
+<text x="460" y="256" text-anchor="middle" fill="#3a7bd5" font-size="13" font-weight="bold">9</text>
+<rect x="340.0" y="265.0" width="40" height="10" fill="#3a7bd5"/>
+<text x="360" y="256" text-anchor="middle" fill="#3a7bd5" font-size="13" font-weight="bold">10</text>
+<polyline points="90,262 110,150 140,90 300,80 500,90 530,150 520,220 430,240 340,236 330,200" fill="none" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="320" y="318" text-anchor="middle" fill="#1d2a25" font-size="13">蓝：十件作品的位置；红虚线：参观路线；中间的隔墙让后半段成为“转折”</text>
+</svg>
+
+## 常见错误
+
+- 只在手机上“刷”作品，从不看原作。
+- 收藏了几千张图，却没有一张写过标注。
+- 用“我喜欢”代替评价，或者反过来，不敢承认自己喜欢一件“不够高级”的作品。
+- 策展时只挑名作，没有主题和观点。
+
+### 自测
+
+1. 为什么说看原作和看图片不同？请举两个方面。
+2. “这幅画的冷暖对比很大胆，空间推得很深”是在说“我喜欢”还是“它好”？
+3. 策划小展时，作品说明应当起什么作用？
+
+答案：1. 尺寸、质地、颜色、空间感等，图片都无法完整传达。2. 是在说“它好”，因为给出了画面上看得见的依据。3. 帮助观众观看，提供线索，而不是替观众下结论。""",
+        "完成一个作品系列": """## 从“画一张”到“做一组”
+
+这门课走到这里，你已经学会了看、动手画、读美术史和音乐史、理解设计和电影、思考当代艺术。最后一课要把这些汇集成一件属于你自己的事：完成**六件一组的作品**。为什么是一组而不是一张？因为一张可能是偶然，一组才看得出你在追问什么。莫奈画了二十多幅干草堆，意大利画家莫兰迪几十年只画桌上的几只瓶子，北斋从三十六个角度看富士山。系列让一个想法得到充分展开。
+
+## 选主题与找参考
+
+**主题**要小而具体，最好来自你自己的生活：“我家的窗”“地铁里低头的人”“菜市场的颜色”“外婆的手”。太大的主题（“生命”“时间”）容易空泛；太小又展不开。可以先写下十个候选，问自己：我对它有没有持续的好奇？能不能从六个角度去做？
+
+**找参考**：
+
+- 生活参考：拍照、写生、记笔记，积累第一手材料；
+- 艺术参考：从你的图像库中找处理过类似题材或形式的作品，研究它们是怎样做的；
+- 把参考图和你想要的颜色、质感、关键词拼成一张“情绪板”，贴在墙上。
+
+参考是为了打开思路，不是为了照搬。
+
+## 从草图、小稿到成品
+
+1. **草图**：大量、快速、小尺寸，用铅笔或钢笔在速写本上画，每张几分钟，探索构图和想法。
+2. **小稿**：从草图中挑出有希望的，画成明信片大小的小稿，确定构图、明暗和色彩关系。每件成品至少做两三张小稿比较。前面色彩写生中的晨昏小色稿，就是这种工作。
+3. **试作**：用正式的材料和尺寸试做，检验技术上是否可行。
+4. **成品**：确定以后再完成。做完一件，把它和其他已完成的放在一起看，再决定下一件怎么调。
+
+<svg viewBox="0 0 640 140" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah58" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="14" y="30" width="92" height="44" rx="8" fill="#f7ecd9" stroke="#1d2a25"/>
+<text x="60" y="57" text-anchor="middle" fill="#1d2a25" font-size="14">选主题</text>
+<line x1="107" y1="52" x2="117" y2="52" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah58)"/>
+<rect x="118" y="30" width="92" height="44" rx="8" fill="#f7ecd9" stroke="#1d2a25"/>
+<text x="164" y="57" text-anchor="middle" fill="#1d2a25" font-size="14">找参考</text>
+<line x1="211" y1="52" x2="221" y2="52" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah58)"/>
+<rect x="222" y="30" width="92" height="44" rx="8" fill="#dce8f7" stroke="#1d2a25"/>
+<text x="268" y="57" text-anchor="middle" fill="#1d2a25" font-size="14">小稿</text>
+<line x1="315" y1="52" x2="325" y2="52" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah58)"/>
+<rect x="326" y="30" width="92" height="44" rx="8" fill="#dce8f7" stroke="#1d2a25"/>
+<text x="372" y="57" text-anchor="middle" fill="#1d2a25" font-size="14">试作</text>
+<line x1="419" y1="52" x2="429" y2="52" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah58)"/>
+<rect x="430" y="30" width="92" height="44" rx="8" fill="#e3efe8" stroke="#1d2a25"/>
+<text x="476" y="57" text-anchor="middle" fill="#1d2a25" font-size="14">成品</text>
+<line x1="523" y1="52" x2="533" y2="52" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah58)"/>
+<rect x="534" y="30" width="92" height="44" rx="8" fill="#f5dedb" stroke="#1d2a25"/>
+<text x="580" y="57" text-anchor="middle" fill="#1d2a25" font-size="14">自述与讲评</text>
+<path d="M430,78 C400,120 260,120 230,78" fill="none" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#artah58)"/>
+<text x="330" y="128" text-anchor="middle" fill="#d0453a" font-size="13">试作不满意，就回到小稿</text>
+</svg>
+
+## 系列的统一与变化
+
+系列要像一家人：**大的方面统一，小的方面变化**。
+
+- **统一**：可以固定尺寸、媒介、色调、构图方式、观看距离中的几项，让六件作品一看就是一组。
+- **变化**：只让一两个因素有次序地变化，比如时间、天气、季节、视角、人物。变化要有方向，最好能构成一种“叙事”或“演变”。
+
+下图是一个以“窗”为主题的六件系列的示意：同一扇窗、同一个构图，光线和色调从清晨变到夜晚。前面学过的莫奈干草堆，用的正是这种思路。下面的例题给出了这个系列的时间和小稿安排。
+
+<svg viewBox="0 0 640 350" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="20" y="30" width="190" height="120" fill="#e9e2d4" stroke="#1d2a25"/>
+<rect x="70" y="44" width="90" height="92" fill="#f2d1b8" stroke="#1d2a25" stroke-width="3"/>
+<line x1="115" y1="44" x2="115" y2="136" stroke="#1d2a25" stroke-width="3"/>
+<line x1="70" y1="90" x2="160" y2="90" stroke="#1d2a25" stroke-width="3"/>
+<circle cx="100" cy="114" r="7" fill="#d08a1d"/>
+<rect x="40" y="136" width="150" height="8" fill="#8a6a44"/>
+<text x="115" y="166" text-anchor="middle" fill="#1d2a25" font-size="13">1. 清晨</text>
+<rect x="225" y="30" width="190" height="120" fill="#e9e2d4" stroke="#1d2a25"/>
+<rect x="275" y="44" width="90" height="92" fill="#cfe0ee" stroke="#1d2a25" stroke-width="3"/>
+<line x1="320" y1="44" x2="320" y2="136" stroke="#1d2a25" stroke-width="3"/>
+<line x1="275" y1="90" x2="365" y2="90" stroke="#1d2a25" stroke-width="3"/>
+<circle cx="315" cy="78" r="7" fill="#f6e27a"/>
+<rect x="245" y="136" width="150" height="8" fill="#8a6a44"/>
+<text x="320" y="166" text-anchor="middle" fill="#1d2a25" font-size="13">2. 上午</text>
+<rect x="430" y="30" width="190" height="120" fill="#e9e2d4" stroke="#1d2a25"/>
+<rect x="480" y="44" width="90" height="92" fill="#a9c8ea" stroke="#1d2a25" stroke-width="3"/>
+<line x1="525" y1="44" x2="525" y2="136" stroke="#1d2a25" stroke-width="3"/>
+<line x1="480" y1="90" x2="570" y2="90" stroke="#1d2a25" stroke-width="3"/>
+<circle cx="540" cy="66" r="7" fill="#f6e27a"/>
+<rect x="450" y="136" width="150" height="8" fill="#8a6a44"/>
+<text x="525" y="166" text-anchor="middle" fill="#1d2a25" font-size="13">3. 正午</text>
+<rect x="20" y="180" width="190" height="120" fill="#e9e2d4" stroke="#1d2a25"/>
+<rect x="70" y="194" width="90" height="92" fill="#f0b27a" stroke="#1d2a25" stroke-width="3"/>
+<line x1="115" y1="194" x2="115" y2="286" stroke="#1d2a25" stroke-width="3"/>
+<line x1="70" y1="240" x2="160" y2="240" stroke="#1d2a25" stroke-width="3"/>
+<circle cx="150" cy="234" r="7" fill="#d08a1d"/>
+<rect x="40" y="286" width="150" height="8" fill="#8a6a44"/>
+<text x="115" y="316" text-anchor="middle" fill="#1d2a25" font-size="13">4. 下午</text>
+<rect x="225" y="180" width="190" height="120" fill="#e9e2d4" stroke="#1d2a25"/>
+<rect x="275" y="194" width="90" height="92" fill="#8a7aa8" stroke="#1d2a25" stroke-width="3"/>
+<line x1="320" y1="194" x2="320" y2="286" stroke="#1d2a25" stroke-width="3"/>
+<line x1="275" y1="240" x2="365" y2="240" stroke="#1d2a25" stroke-width="3"/>
+<circle cx="363" cy="264" r="7" fill="#d08a1d"/>
+<rect x="245" y="286" width="150" height="8" fill="#8a6a44"/>
+<text x="320" y="316" text-anchor="middle" fill="#1d2a25" font-size="13">5. 黄昏</text>
+<rect x="430" y="180" width="190" height="120" fill="#e9e2d4" stroke="#1d2a25"/>
+<rect x="480" y="194" width="90" height="92" fill="#2c3a5a" stroke="#1d2a25" stroke-width="3"/>
+<line x1="525" y1="194" x2="525" y2="286" stroke="#1d2a25" stroke-width="3"/>
+<line x1="480" y1="240" x2="570" y2="240" stroke="#1d2a25" stroke-width="3"/>
+<circle cx="550" cy="214" r="6" fill="#f2f2e0"/>
+<rect x="450" y="286" width="150" height="8" fill="#8a6a44"/>
+<text x="525" y="316" text-anchor="middle" fill="#1d2a25" font-size="13">6. 夜</text>
+<text x="320" y="336" text-anchor="middle" fill="#2f8f5b" font-size="13">统一：同一扇窗、同一尺寸、同一构图；变化：只让光和颜色按时间顺序改变</text>
+</svg>
+
+## 作品集与创作自述
+
+**作品集**：
+
+- 拍摄或扫描要清晰、颜色准确、光线均匀，背景干净，同一系列的拍法一致；
+- 每件作品附上标题、年份、媒介、尺寸；
+- 挑最好的放在开头和结尾，宁少勿滥。
+
+**创作自述**是一两百字到三百字的说明，回答三个问题：**做了什么**（题材和形式）、**怎样做**（材料和方法）、**为什么做**（你的问题和动机）。用平实的话写，避免空洞的大词。“探讨了存在与虚无的关系”不如“我用六个月时间，每天同一时刻画我家朝东的窗，想看清楚光怎样改变一个熟悉的地方”。
+
+## 接受讲评
+
+把作品挂起来，请老师、同学或朋友讲评：
+
+- **先听**，不要急着解释和辩护，把意见记下来；
+- 追问具体：“你说构图有点乱，是哪一部分？”
+- 区分两类意见：针对你的目标的（“光线变化不够明显”），和针对个人口味的（“我不喜欢蓝色”），前者更值得重视；
+- 给别人讲评时，用“我看到……我感到……我想知道……”的句式，从描述出发，这和第一课的四步法是一致的。
+
+## 项目：完成六件一组的作品
+
+1. 第一周：确定主题，写下一句话的“问题”，收集参考，做情绪板。
+2. 第二、三周：每件至少两三张小稿，确定统一和变化的规则。
+3. 第四、五周：完成六件成品，每完成两件，把所有作品摆在一起检查。
+4. 第六周：拍照整理成作品集，写创作自述，组织一次小型讲评，根据意见做最后调整。
+
+## 常见错误
+
+- 六件作品各画各的，摆在一起不像一组。
+- 一开始就做成品，没有草图和小稿，改起来代价很大。
+- 自述写成空洞的口号，或者干脆写成技法说明书。
+- 讲评时一直辩护，听不进意见。
+
+### 自测
+
+1. 系列作品的统一与变化，一般怎样安排？
+2. 创作自述要回答哪三个问题？
+3. 讲评中有人说“我不喜欢这种颜色”，你应当怎样对待？
+
+答案：1. 固定尺寸、媒介、色调、构图等大的方面，只让一两个因素有次序地变化。2. 做了什么、怎样做、为什么做。3. 先记下，再判断它是针对你的创作目标还是个人口味；后者可以参考，但不必照改。""",
     },
 }
