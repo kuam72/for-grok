@@ -2335,5 +2335,870 @@ TEXTS = {
 3. 青花瓷的蓝色是怎样烧出来的？
 
 答案：1. 重量由柱和梁组成的木构架承担，墙不承重。2. 借景中的远借。3. 用含钴的颜料在坯上绘画，罩透明釉后高温烧成，蓝色在釉下。""",
+        "声音与节奏": """## 你其实早就会
+
+听到一首歌，脚会不自觉地跟着打拍子；广场舞的音乐一响，大家的步子就整齐了。你还能分辨出这是妈妈的声音还是同事的声音，能听出一首歌唱得高了还是低了。这些都是音乐的基本要素，你早就会“听”，这一阶段要学会“说”出来，并且能读、能拍。上一阶段看美术用的是线条、明暗、色彩、构图；听音乐，先从四个要素和节奏开始。
+
+## 声音的四要素
+
+- **音高**：声音的高低，由振动的**频率**决定，单位是赫兹（Hz），即每秒振动的次数。频率越高，音越高。国际通行的标准音是钢琴中央 C 上方的 A，频率 440 Hz。频率加倍，音高升高一个八度，比如 880 Hz 是高八度的 A。人耳大约能听到 20 到 20000 Hz 的声音。
+- **时值**：声音持续的长短。乐谱中用不同的音符表示：全音符、二分音符、四分音符、八分音符、十六分音符，每一种是前一种的一半长。
+- **力度**：声音的强弱，由振动的幅度决定。乐谱上用意大利文缩写标记，从弱到强：pp（很弱）、p（弱）、mp（中弱）、mf（中强）、f（强）、ff（很强）；渐强、渐弱用开口或收口的“发卡”符号。
+- **音色**：同样的音高和力度，小提琴和钢琴听起来不一样，这就是音色。它取决于声音中除了基本频率以外，还混有哪些“泛音”以及它们的强弱，好比同一个色相，饱和度和明度不同，看起来就不一样。
+
+## 拍子与拍号
+
+音乐里有一种均匀的脉搏，叫**拍**。拍有强有弱，按固定的规律循环，就形成了**拍子**。乐谱开头的**拍号**写成分数的样子：上面的数是每小节几拍，下面的数是以几分音符为一拍。
+
+- **2/4 拍**：强、弱。像走路、像进行曲，一二一。
+- **3/4 拍**：强、弱、弱。像圆舞曲，“嘭、嚓、嚓”。
+- **4/4 拍**：强、弱、次强、弱。最常见，大多数流行歌都是 4/4 拍。
+
+还有 6/8 拍，每小节六个八分音符，分成两组，感觉是两个大拍，每拍里摇三下，像摇篮曲。
+
+**速度**用每分钟多少拍（BPM）表示：60 左右是慢速，120 左右是中快速。节拍器就是按设定的速度均匀地发出“嗒嗒”声的工具，手机上就有免费的节拍器程序。
+
+## 节奏与切分音
+
+**拍**是均匀的脉搏，**节奏**是在拍上排列的长长短短的音。同样是 4/4 拍，可以有千变万化的节奏。
+
+**切分音**是一种特殊的节奏：一个音从弱拍或弱的位置开始，并延续到下一个强的位置，使重音落在了本来是弱的地方。它造成一种“抢先一步”、向前推动的感觉，在民歌、爵士、流行音乐里极其常见。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="26" fill="#1d2a25" font-size="14">一小节 4/4 拍，分成 16 个小格（每格是一个十六分音符）</text>
+<text x="208" y="56" text-anchor="middle" fill="#1d2a25" font-size="13">第 1 拍</text>
+<text x="208" y="76" text-anchor="middle" fill="#d0453a" font-size="14" font-weight="bold">强</text>
+<text x="324" y="56" text-anchor="middle" fill="#1d2a25" font-size="13">第 2 拍</text>
+<text x="324" y="76" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">弱</text>
+<text x="440" y="56" text-anchor="middle" fill="#1d2a25" font-size="13">第 3 拍</text>
+<text x="440" y="76" text-anchor="middle" fill="#d08a1d" font-size="14" font-weight="bold">次强</text>
+<text x="556" y="56" text-anchor="middle" fill="#1d2a25" font-size="13">第 4 拍</text>
+<text x="556" y="76" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">弱</text>
+<text x="20" y="118" fill="#1d2a25" font-size="14">四分音符</text>
+<rect x="150" y="96" width="116" height="32" fill="#f2f2f2" stroke="#c8c8c8" stroke-width="0.6"/>
+<rect x="266" y="96" width="116" height="32" fill="#fbfbfb" stroke="#c8c8c8" stroke-width="0.6"/>
+<rect x="382" y="96" width="116" height="32" fill="#f2f2f2" stroke="#c8c8c8" stroke-width="0.6"/>
+<rect x="498" y="96" width="116" height="32" fill="#fbfbfb" stroke="#c8c8c8" stroke-width="0.6"/>
+<path d="M179,96v32 M208,96v32 M237,96v32 M295,96v32 M324,96v32 M353,96v32 M411,96v32 M440,96v32 M469,96v32 M527,96v32 M556,96v32 M585,96v32" stroke="#d8d8d8" stroke-width="0.6"/>
+<rect x="152" y="100" width="112" height="24" rx="5" fill="#2f8f5b" opacity="0.85"/>
+<rect x="268" y="100" width="112" height="24" rx="5" fill="#2f8f5b" opacity="0.85"/>
+<rect x="384" y="100" width="112" height="24" rx="5" fill="#2f8f5b" opacity="0.85"/>
+<rect x="500" y="100" width="112" height="24" rx="5" fill="#2f8f5b" opacity="0.85"/>
+<text x="20" y="166" fill="#1d2a25" font-size="14">八分音符</text>
+<rect x="150" y="144" width="116" height="32" fill="#f2f2f2" stroke="#c8c8c8" stroke-width="0.6"/>
+<rect x="266" y="144" width="116" height="32" fill="#fbfbfb" stroke="#c8c8c8" stroke-width="0.6"/>
+<rect x="382" y="144" width="116" height="32" fill="#f2f2f2" stroke="#c8c8c8" stroke-width="0.6"/>
+<rect x="498" y="144" width="116" height="32" fill="#fbfbfb" stroke="#c8c8c8" stroke-width="0.6"/>
+<path d="M179,144v32 M208,144v32 M237,144v32 M295,144v32 M324,144v32 M353,144v32 M411,144v32 M440,144v32 M469,144v32 M527,144v32 M556,144v32 M585,144v32" stroke="#d8d8d8" stroke-width="0.6"/>
+<rect x="152" y="148" width="54" height="24" rx="5" fill="#3a7bd5" opacity="0.85"/>
+<rect x="210" y="148" width="54" height="24" rx="5" fill="#3a7bd5" opacity="0.85"/>
+<rect x="268" y="148" width="54" height="24" rx="5" fill="#3a7bd5" opacity="0.85"/>
+<rect x="326" y="148" width="54" height="24" rx="5" fill="#3a7bd5" opacity="0.85"/>
+<rect x="384" y="148" width="54" height="24" rx="5" fill="#3a7bd5" opacity="0.85"/>
+<rect x="442" y="148" width="54" height="24" rx="5" fill="#3a7bd5" opacity="0.85"/>
+<rect x="500" y="148" width="54" height="24" rx="5" fill="#3a7bd5" opacity="0.85"/>
+<rect x="558" y="148" width="54" height="24" rx="5" fill="#3a7bd5" opacity="0.85"/>
+<text x="20" y="214" fill="#1d2a25" font-size="14">附点节奏</text>
+<rect x="150" y="192" width="116" height="32" fill="#f2f2f2" stroke="#c8c8c8" stroke-width="0.6"/>
+<rect x="266" y="192" width="116" height="32" fill="#fbfbfb" stroke="#c8c8c8" stroke-width="0.6"/>
+<rect x="382" y="192" width="116" height="32" fill="#f2f2f2" stroke="#c8c8c8" stroke-width="0.6"/>
+<rect x="498" y="192" width="116" height="32" fill="#fbfbfb" stroke="#c8c8c8" stroke-width="0.6"/>
+<path d="M179,192v32 M208,192v32 M237,192v32 M295,192v32 M324,192v32 M353,192v32 M411,192v32 M440,192v32 M469,192v32 M527,192v32 M556,192v32 M585,192v32" stroke="#d8d8d8" stroke-width="0.6"/>
+<rect x="152" y="196" width="170" height="24" rx="5" fill="#d08a1d" opacity="0.85"/>
+<rect x="326" y="196" width="54" height="24" rx="5" fill="#d08a1d" opacity="0.85"/>
+<rect x="384" y="196" width="170" height="24" rx="5" fill="#d08a1d" opacity="0.85"/>
+<rect x="558" y="196" width="54" height="24" rx="5" fill="#d08a1d" opacity="0.85"/>
+<text x="20" y="262" fill="#1d2a25" font-size="14">切分节奏</text>
+<rect x="150" y="240" width="116" height="32" fill="#f2f2f2" stroke="#c8c8c8" stroke-width="0.6"/>
+<rect x="266" y="240" width="116" height="32" fill="#fbfbfb" stroke="#c8c8c8" stroke-width="0.6"/>
+<rect x="382" y="240" width="116" height="32" fill="#f2f2f2" stroke="#c8c8c8" stroke-width="0.6"/>
+<rect x="498" y="240" width="116" height="32" fill="#fbfbfb" stroke="#c8c8c8" stroke-width="0.6"/>
+<path d="M179,240v32 M208,240v32 M237,240v32 M295,240v32 M324,240v32 M353,240v32 M411,240v32 M440,240v32 M469,240v32 M527,240v32 M556,240v32 M585,240v32" stroke="#d8d8d8" stroke-width="0.6"/>
+<rect x="152" y="244" width="54" height="24" rx="5" fill="#d0453a" opacity="0.85"/>
+<rect x="210" y="244" width="112" height="24" rx="5" fill="#d0453a" opacity="0.85"/>
+<rect x="326" y="244" width="54" height="24" rx="5" fill="#d0453a" opacity="0.85"/>
+<rect x="384" y="244" width="54" height="24" rx="5" fill="#d0453a" opacity="0.85"/>
+<rect x="442" y="244" width="112" height="24" rx="5" fill="#d0453a" opacity="0.85"/>
+<rect x="558" y="244" width="54" height="24" rx="5" fill="#d0453a" opacity="0.85"/>
+<line x1="150" y1="88" x2="150" y2="292" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="266" y1="88" x2="266" y2="292" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="382" y1="88" x2="382" y2="292" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="498" y1="88" x2="498" y2="292" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="614" y1="88" x2="614" y2="292" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="266" y="316" fill="#d0453a" font-size="13">红色长条从弱的位置开始、跨过强拍：重音被“挪”到了弱处</text>
+</svg>
+
+## 练习：跟着节拍器拍出四种节奏型
+
+把节拍器设为每分钟 80 拍，**脚踩拍子，手拍节奏**，脚始终均匀，手按上图的四行来拍：
+
+1. **四分音符**：一拍拍一下，嘴里念“哒、哒、哒、哒”。
+2. **八分音符**：一拍拍两下，念“嘀嘀、嘀嘀”。
+3. **附点节奏**：长、短，长、短，第一个音占一拍半，第二个占半拍，念“哒——嘀”。
+4. **切分节奏**：短、长、短，念“嘀—哒—嘀”，注意第二个音落在拍子的后半拍上，要拍得清楚，而且要撑满。
+
+每一种拍满八个小节、不出错，再把速度提到 100、120。拍熟以后，可以把四种节奏任意组合。速度和时值的换算，见下面的例题。
+
+## 常见错误
+
+- 把音高和力度混为一谈：唱“高”不等于唱“响”。
+- 拍子越拍越快。节拍器的作用正是纠正这一点。
+- 切分音的长音没有拍满，或者不自觉地把重音放回了强拍上。
+- 以为拍号的分母是“几拍”。分母表示以什么音符为一拍。
+
+### 自测
+
+1. 一个音的频率是 220 Hz，高八度的音是多少赫兹？
+2. 3/4 拍每小节几拍？强弱规律是什么？
+3. 什么样的节奏叫切分音？
+
+答案：1. 440 Hz，高八度频率加倍。2. 三拍，强、弱、弱。3. 一个音从弱的位置开始并延续过下一个强的位置，使重音落在本来弱的地方。""",
+        "音阶与旋律": """## 哆来咪从哪里来
+
+“哆、来、咪、发、嗦、啦、西”，几乎每个人都会唱。可为什么是这七个音？为什么“咪”到“发”听起来比“哆”到“来”近？为什么有的歌听起来明亮，有的听起来忧伤？这一节从钢琴键盘出发，弄清音阶、音程和两种记谱法。
+
+## 半音与全音
+
+钢琴上相邻的两个键（不分黑白）相差一个**半音**，两个半音是一个**全音**。一个八度（比如从一个 C 到高一个的 C）一共有 12 个半音。现代钢琴采用**十二平均律**，12 个半音之间的频率比完全相等，所以可以在任何一个音上开始同样的音阶。
+
+## 大调与小调音阶
+
+- **大调音阶**：相邻各音的距离是“全、全、半、全、全、全、半”。从 C 开始，正好全是白键：C D E F G A B C，这就是 C 大调音阶。大调听起来明亮、开朗。
+- **自然小调音阶**：距离是“全、半、全、全、半、全、全”。从 A 开始，同样全是白键：A B C D E F G A，这就是 a 小调音阶。小调听起来柔和、忧郁。
+
+决定“大”和“小”的，是音阶第三个音离主音（第一个音）的距离：大调是 4 个半音，小调是 3 个半音。
+
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="40" y="30" width="60" height="150" fill="#e3efe8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="70" y="168" text-anchor="middle" fill="#1d2a25" font-size="15">C</text>
+<text x="70" y="232" text-anchor="middle" fill="#1d2a25" font-size="16" font-weight="bold">1</text>
+<text x="70" y="144" text-anchor="middle" fill="#2f8f5b" font-size="15" font-weight="bold">宫</text>
+<rect x="100" y="30" width="60" height="150" fill="#e3efe8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="130" y="168" text-anchor="middle" fill="#1d2a25" font-size="15">D</text>
+<text x="130" y="232" text-anchor="middle" fill="#1d2a25" font-size="16" font-weight="bold">2</text>
+<text x="130" y="144" text-anchor="middle" fill="#2f8f5b" font-size="15" font-weight="bold">商</text>
+<rect x="160" y="30" width="60" height="150" fill="#e3efe8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="190" y="168" text-anchor="middle" fill="#1d2a25" font-size="15">E</text>
+<text x="190" y="232" text-anchor="middle" fill="#1d2a25" font-size="16" font-weight="bold">3</text>
+<text x="190" y="144" text-anchor="middle" fill="#2f8f5b" font-size="15" font-weight="bold">角</text>
+<rect x="220" y="30" width="60" height="150" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="250" y="168" text-anchor="middle" fill="#1d2a25" font-size="15">F</text>
+<text x="250" y="232" text-anchor="middle" fill="#1d2a25" font-size="16" font-weight="bold">4</text>
+<rect x="280" y="30" width="60" height="150" fill="#e3efe8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="310" y="168" text-anchor="middle" fill="#1d2a25" font-size="15">G</text>
+<text x="310" y="232" text-anchor="middle" fill="#1d2a25" font-size="16" font-weight="bold">5</text>
+<text x="310" y="144" text-anchor="middle" fill="#2f8f5b" font-size="15" font-weight="bold">徵</text>
+<rect x="340" y="30" width="60" height="150" fill="#e3efe8" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="370" y="168" text-anchor="middle" fill="#1d2a25" font-size="15">A</text>
+<text x="370" y="232" text-anchor="middle" fill="#1d2a25" font-size="16" font-weight="bold">6</text>
+<text x="370" y="144" text-anchor="middle" fill="#2f8f5b" font-size="15" font-weight="bold">羽</text>
+<rect x="400" y="30" width="60" height="150" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="430" y="168" text-anchor="middle" fill="#1d2a25" font-size="15">B</text>
+<text x="430" y="232" text-anchor="middle" fill="#1d2a25" font-size="16" font-weight="bold">7</text>
+<rect x="460" y="30" width="60" height="150" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="490" y="168" text-anchor="middle" fill="#1d2a25" font-size="15">C</text>
+<text x="490" y="232" text-anchor="middle" fill="#1d2a25" font-size="16" font-weight="bold">1</text>
+<circle cx="490.0" cy="214" r="2.5" fill="#1d2a25"/>
+<rect x="82" y="30" width="36" height="92" fill="#1d2a25"/>
+<rect x="142" y="30" width="36" height="92" fill="#1d2a25"/>
+<rect x="262" y="30" width="36" height="92" fill="#1d2a25"/>
+<rect x="322" y="30" width="36" height="92" fill="#1d2a25"/>
+<rect x="382" y="30" width="36" height="92" fill="#1d2a25"/>
+<text x="100" y="204" text-anchor="middle" fill="#3a7bd5" font-size="14" font-weight="bold">全</text>
+<text x="160" y="204" text-anchor="middle" fill="#3a7bd5" font-size="14" font-weight="bold">全</text>
+<text x="220" y="204" text-anchor="middle" fill="#d0453a" font-size="14" font-weight="bold">半</text>
+<text x="280" y="204" text-anchor="middle" fill="#3a7bd5" font-size="14" font-weight="bold">全</text>
+<text x="340" y="204" text-anchor="middle" fill="#3a7bd5" font-size="14" font-weight="bold">全</text>
+<text x="400" y="204" text-anchor="middle" fill="#3a7bd5" font-size="14" font-weight="bold">全</text>
+<text x="460" y="204" text-anchor="middle" fill="#d0453a" font-size="14" font-weight="bold">半</text>
+<text x="20" y="204" fill="#1d2a25" font-size="13">音距</text>
+<text x="20" y="232" fill="#1d2a25" font-size="13">简谱</text>
+<text x="536" y="60" fill="#3a7bd5" font-size="13">全：全音</text>
+<text x="536" y="78" fill="#3a7bd5" font-size="13">（2 个半音）</text>
+<text x="536" y="104" fill="#d0453a" font-size="13">半：半音</text>
+<text x="536" y="130" fill="#2f8f5b" font-size="13">绿色：以 C</text>
+<text x="536" y="148" fill="#2f8f5b" font-size="13">为宫的五声</text>
+<text x="536" y="166" fill="#2f8f5b" font-size="13">音阶</text>
+</svg>
+
+## 音程
+
+两个音之间的距离叫**音程**，用“度”来数。数法是：把起点和终点的音名都算进去。C 到 E，经过 C、D、E 三个音名，是三度。同样是三度，半音数可以不同，所以还要分“大、小、纯”：
+
+| 音程 | 半音数 | 例子 |
+|---|---|---|
+| 小二度 | 1 | E—F |
+| 大二度 | 2 | C—D |
+| 小三度 | 3 | A—C |
+| 大三度 | 4 | C—E |
+| 纯四度 | 5 | C—F |
+| 纯五度 | 7 | C—G |
+| 大六度 | 9 | C—A |
+| 纯八度 | 12 | C—高音 C |
+
+纯五度和纯八度听起来最“融合”；小二度最刺耳。音程的计算，见下面的例题。
+
+## 五声音阶：宫商角徵羽
+
+中国传统音乐最常用的是**五声音阶**，五个音分别叫**宫、商、角、徵、羽**，相当于简谱的 1、2、3、5、6（do、re、mi、sol、la）。以 C 为宫，就是 C、D、E、G、A，正好是钢琴上去掉 F 和 B 的白键。它没有半音，听起来开阔、平和。只弹钢琴的黑键，也能得到一个五声音阶。
+
+五个音都可以作主音，由此形成宫调式、商调式、角调式、徵调式、羽调式五种调式。江南民歌《茉莉花》、许多蒙古族和西北的民歌，都是五声的。五声音阶也广泛存在于日本、苏格兰、西非等地的民间音乐里。
+
+## 简谱与五线谱
+
+- **简谱**：用数字 1 到 7 表示音阶各音，“1=C”表示 1 唱 C。数字上方加点表示高八度，下方加点表示低八度；数字下面加一条横线，时值减半（八分音符），加两条为十六分音符；数字后面加短横线“—”，每条延长一拍；0 表示休止。简谱在中国普及极广，学起来快。
+- **五线谱**：五条平行线，音符的位置越高，音越高。开头的高音谱号规定了第二线是 G。中央 C 写在五线下方加出的一条短线上（下加一线）。五线谱能直观地看出旋律的起伏和多声部的关系，是国际通用的记谱法。
+
+<svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="30" y1="72" x2="610" y2="72" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="30" y1="84" x2="610" y2="84" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="30" y1="96" x2="610" y2="96" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="30" y1="108" x2="610" y2="108" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="30" y1="120" x2="610" y2="120" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="30" y="50" fill="#1d2a25" font-size="13">五线谱（高音谱表）</text>
+<line x1="96" y1="132" x2="124" y2="132" stroke="#1d2a25" stroke-width="1.2"/>
+<ellipse cx="110" cy="132" rx="7.5" ry="5.2" fill="#1d2a25" transform="rotate(-20 110 132)"/>
+<line x1="116.5" y1="130" x2="116.5" y2="96" stroke="#1d2a25" stroke-width="1.4"/>
+<text x="110" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">C4</text>
+<text x="110" y="186" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">1</text>
+<ellipse cx="174" cy="126" rx="7.5" ry="5.2" fill="#1d2a25" transform="rotate(-20 174 126)"/>
+<line x1="180.5" y1="124" x2="180.5" y2="90" stroke="#1d2a25" stroke-width="1.4"/>
+<text x="174" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">D4</text>
+<text x="174" y="186" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">2</text>
+<ellipse cx="238" cy="120" rx="7.5" ry="5.2" fill="#1d2a25" transform="rotate(-20 238 120)"/>
+<line x1="244.5" y1="118" x2="244.5" y2="84" stroke="#1d2a25" stroke-width="1.4"/>
+<text x="238" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">E4</text>
+<text x="238" y="186" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">3</text>
+<ellipse cx="302" cy="114" rx="7.5" ry="5.2" fill="#1d2a25" transform="rotate(-20 302 114)"/>
+<line x1="308.5" y1="112" x2="308.5" y2="78" stroke="#1d2a25" stroke-width="1.4"/>
+<text x="302" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">F4</text>
+<text x="302" y="186" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">4</text>
+<ellipse cx="366" cy="108" rx="7.5" ry="5.2" fill="#1d2a25" transform="rotate(-20 366 108)"/>
+<line x1="372.5" y1="106" x2="372.5" y2="72" stroke="#1d2a25" stroke-width="1.4"/>
+<text x="366" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">G4</text>
+<text x="366" y="186" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">5</text>
+<ellipse cx="430" cy="102" rx="7.5" ry="5.2" fill="#1d2a25" transform="rotate(-20 430 102)"/>
+<line x1="436.5" y1="100" x2="436.5" y2="66" stroke="#1d2a25" stroke-width="1.4"/>
+<text x="430" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">A4</text>
+<text x="430" y="186" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">6</text>
+<ellipse cx="494" cy="96" rx="7.5" ry="5.2" fill="#1d2a25" transform="rotate(-20 494 96)"/>
+<line x1="487.5" y1="98" x2="487.5" y2="132" stroke="#1d2a25" stroke-width="1.4"/>
+<text x="494" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">B4</text>
+<text x="494" y="186" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">7</text>
+<ellipse cx="558" cy="90" rx="7.5" ry="5.2" fill="#1d2a25" transform="rotate(-20 558 90)"/>
+<line x1="551.5" y1="92" x2="551.5" y2="126" stroke="#1d2a25" stroke-width="1.4"/>
+<text x="558" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">C5</text>
+<text x="558" y="186" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">1</text>
+<circle cx="558" cy="168" r="2.5" fill="#1d2a25"/>
+<text x="30" y="186" fill="#1d2a25" font-size="13">简谱</text>
+<text x="30" y="160" fill="#1d2a25" font-size="13">音名</text>
+<text x="110" y="214" text-anchor="middle" fill="#d0453a" font-size="13">中央 C 写在下加一线上</text>
+</svg>
+
+**旋律**就是一连串有高低、长短的音，按一定的节奏和走向组织起来。看旋律时注意三点：它的走向（上行、下行、波浪形），它的最高点在哪里（常是情绪的高潮），以及它是级进（一步一步走）还是跳进（大跨度地跳）。
+
+## 练习：弹 C 大调音阶并视唱一条旋律
+
+1. 在钢琴或手机上的键盘程序里，从中央 C 开始弹到高八度的 C，再弹回来。右手指法：1、2、3 指弹 C、D、E，拇指从 3 指下面穿过去弹 F，再用 1 到 5 指弹到 C。
+2. 一边弹，一边唱“1 2 3 4 5 6 7 1̇”，注意 3—4 和 7—1̇ 是半音，要唱得近。
+3. 视唱这条简谱旋律（1=C，4/4）：`5 3 5 — | 6 5 3 — | 2 3 5 3 | 2 1 2 — |`。先念节奏，再唱音高，最后用键盘检查。
+
+## 常见错误
+
+- 数音程时没有把起点算进去，把五度数成四度。
+- 以为大调就是“高兴”，小调就是“悲伤”。这只是大致的倾向，速度、节奏、配器同样重要。
+- 唱简谱时把 3—4、7—1̇ 唱成全音，音阶就“跑”了。
+
+### 自测
+
+1. 从 D 到 F 是几度？包含几个半音？
+2. 五声音阶的五个音，在简谱里是哪几个数字？
+3. 简谱中数字下面加一条横线是什么意思？
+
+答案：1. 三度（D、E、F），3 个半音，是小三度。2. 1、2、3、5、6。3. 时值减半，即八分音符。""",
+        "和声与织体": """## 一个人唱和一群人唱
+
+一个人清唱一首歌，你听到的是一条旋律；用吉他弹着和弦伴唱，同一首歌立刻丰满起来，有了“底”；合唱团分几个声部唱，各声部此起彼伏，又是另一种效果。旋律是横向的线，和声是纵向的厚度，织体是这些线和厚度怎样编织在一起。上一节学了音阶和音程，这一节把音“叠”起来。
+
+## 三和弦与七和弦
+
+三个或更多的音按三度叠在一起，就是**和弦**。
+
+**三和弦**由根音、三音、五音组成，按三度叠置。按两个三度的大小，分为四种：
+
+- **大三和弦**：下大三度（4 个半音）+ 上小三度（3 个半音），比如 C—E—G。明亮、稳定。
+- **小三和弦**：下小三度 + 上大三度，比如 A—C—E。柔和、略带忧郁。
+- **减三和弦**：两个小三度，比如 B—D—F。紧张、不稳定。
+- **增三和弦**：两个大三度，比如 C—E—G♯。悬而未决。
+
+在三和弦上再叠一个三度，就是**七和弦**，因为最上面的音离根音是七度。最重要的是**属七和弦**，比如 G—B—D—F：它包含一个三全音 B—F（6 个半音），听起来很想“解决”，B 往上走到 C，F 往下走到 E，就落到了主和弦上。流行和爵士里还常用大七和弦（C—E—G—B）、小七和弦（D—F—A—C），色彩更丰富。
+
+## 主、下属、属：和弦的功能
+
+在一个调里，以音阶的每个音为根音都能叠出一个三和弦，用罗马数字标出级数，大写表示大三和弦，小写表示小三和弦。
+
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="24" fill="#1d2a25" font-size="14">C 大调各级上的三和弦（从下往上：根音、三音、五音）</text>
+<rect x="100" y="40" width="60" height="30" rx="4" fill="#d9efe0" stroke="#2f8f5b"/>
+<text x="130" y="61" text-anchor="middle" fill="#1d2a25" font-size="15">G</text>
+<rect x="100" y="74" width="60" height="30" rx="4" fill="#d9efe0" stroke="#2f8f5b"/>
+<text x="130" y="95" text-anchor="middle" fill="#1d2a25" font-size="15">E</text>
+<rect x="100" y="108" width="60" height="30" rx="4" fill="#d9efe0" stroke="#2f8f5b"/>
+<text x="130" y="129" text-anchor="middle" fill="#1d2a25" font-size="15">C</text>
+<text x="130" y="164" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">I</text>
+<text x="130" y="184" text-anchor="middle" fill="#1d2a25" font-size="13">大三和弦</text>
+<text x="130" y="204" text-anchor="middle" fill="#2f8f5b" font-size="13" font-weight="bold">主</text>
+<rect x="174" y="40" width="60" height="30" rx="4" fill="#dce8f7" stroke="#3a7bd5"/>
+<text x="204" y="61" text-anchor="middle" fill="#1d2a25" font-size="15">A</text>
+<rect x="174" y="74" width="60" height="30" rx="4" fill="#dce8f7" stroke="#3a7bd5"/>
+<text x="204" y="95" text-anchor="middle" fill="#1d2a25" font-size="15">F</text>
+<rect x="174" y="108" width="60" height="30" rx="4" fill="#dce8f7" stroke="#3a7bd5"/>
+<text x="204" y="129" text-anchor="middle" fill="#1d2a25" font-size="15">D</text>
+<text x="204" y="164" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">ii</text>
+<text x="204" y="184" text-anchor="middle" fill="#1d2a25" font-size="13">小三和弦</text>
+<text x="204" y="204" text-anchor="middle" fill="#3a7bd5" font-size="13" font-weight="bold">下属</text>
+<rect x="248" y="40" width="60" height="30" rx="4" fill="#d9efe0" stroke="#2f8f5b"/>
+<text x="278" y="61" text-anchor="middle" fill="#1d2a25" font-size="15">B</text>
+<rect x="248" y="74" width="60" height="30" rx="4" fill="#d9efe0" stroke="#2f8f5b"/>
+<text x="278" y="95" text-anchor="middle" fill="#1d2a25" font-size="15">G</text>
+<rect x="248" y="108" width="60" height="30" rx="4" fill="#d9efe0" stroke="#2f8f5b"/>
+<text x="278" y="129" text-anchor="middle" fill="#1d2a25" font-size="15">E</text>
+<text x="278" y="164" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">iii</text>
+<text x="278" y="184" text-anchor="middle" fill="#1d2a25" font-size="13">小三和弦</text>
+<text x="278" y="204" text-anchor="middle" fill="#2f8f5b" font-size="13" font-weight="bold">主</text>
+<rect x="322" y="40" width="60" height="30" rx="4" fill="#dce8f7" stroke="#3a7bd5"/>
+<text x="352" y="61" text-anchor="middle" fill="#1d2a25" font-size="15">C</text>
+<rect x="322" y="74" width="60" height="30" rx="4" fill="#dce8f7" stroke="#3a7bd5"/>
+<text x="352" y="95" text-anchor="middle" fill="#1d2a25" font-size="15">A</text>
+<rect x="322" y="108" width="60" height="30" rx="4" fill="#dce8f7" stroke="#3a7bd5"/>
+<text x="352" y="129" text-anchor="middle" fill="#1d2a25" font-size="15">F</text>
+<text x="352" y="164" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">IV</text>
+<text x="352" y="184" text-anchor="middle" fill="#1d2a25" font-size="13">大三和弦</text>
+<text x="352" y="204" text-anchor="middle" fill="#3a7bd5" font-size="13" font-weight="bold">下属</text>
+<rect x="396" y="40" width="60" height="30" rx="4" fill="#f7dcd8" stroke="#d0453a"/>
+<text x="426" y="61" text-anchor="middle" fill="#1d2a25" font-size="15">D</text>
+<rect x="396" y="74" width="60" height="30" rx="4" fill="#f7dcd8" stroke="#d0453a"/>
+<text x="426" y="95" text-anchor="middle" fill="#1d2a25" font-size="15">B</text>
+<rect x="396" y="108" width="60" height="30" rx="4" fill="#f7dcd8" stroke="#d0453a"/>
+<text x="426" y="129" text-anchor="middle" fill="#1d2a25" font-size="15">G</text>
+<text x="426" y="164" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">V</text>
+<text x="426" y="184" text-anchor="middle" fill="#1d2a25" font-size="13">大三和弦</text>
+<text x="426" y="204" text-anchor="middle" fill="#d0453a" font-size="13" font-weight="bold">属</text>
+<rect x="470" y="40" width="60" height="30" rx="4" fill="#d9efe0" stroke="#2f8f5b"/>
+<text x="500" y="61" text-anchor="middle" fill="#1d2a25" font-size="15">E</text>
+<rect x="470" y="74" width="60" height="30" rx="4" fill="#d9efe0" stroke="#2f8f5b"/>
+<text x="500" y="95" text-anchor="middle" fill="#1d2a25" font-size="15">C</text>
+<rect x="470" y="108" width="60" height="30" rx="4" fill="#d9efe0" stroke="#2f8f5b"/>
+<text x="500" y="129" text-anchor="middle" fill="#1d2a25" font-size="15">A</text>
+<text x="500" y="164" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">vi</text>
+<text x="500" y="184" text-anchor="middle" fill="#1d2a25" font-size="13">小三和弦</text>
+<text x="500" y="204" text-anchor="middle" fill="#2f8f5b" font-size="13" font-weight="bold">主</text>
+<rect x="544" y="40" width="60" height="30" rx="4" fill="#f7dcd8" stroke="#d0453a"/>
+<text x="574" y="61" text-anchor="middle" fill="#1d2a25" font-size="15">F</text>
+<rect x="544" y="74" width="60" height="30" rx="4" fill="#f7dcd8" stroke="#d0453a"/>
+<text x="574" y="95" text-anchor="middle" fill="#1d2a25" font-size="15">D</text>
+<rect x="544" y="108" width="60" height="30" rx="4" fill="#f7dcd8" stroke="#d0453a"/>
+<text x="574" y="129" text-anchor="middle" fill="#1d2a25" font-size="15">B</text>
+<text x="574" y="164" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">vii°</text>
+<text x="574" y="184" text-anchor="middle" fill="#1d2a25" font-size="13">减三和弦</text>
+<text x="574" y="204" text-anchor="middle" fill="#d0453a" font-size="13" font-weight="bold">属</text>
+<text x="20" y="62" fill="#1d2a25" font-size="13">五音</text>
+<text x="20" y="96" fill="#1d2a25" font-size="13">三音</text>
+<text x="20" y="130" fill="#1d2a25" font-size="13">根音</text>
+<text x="20" y="164" fill="#1d2a25" font-size="13">级数</text>
+<text x="20" y="204" fill="#1d2a25" font-size="13">功能</text>
+</svg>
+
+其中三个最重要：
+
+- **主和弦（I，记作 T）**：以主音为根音，最稳定，像“家”，乐曲常以它开始和结束。
+- **下属和弦（IV，记作 S）**：离开家，有一种舒展、准备的感觉。
+- **属和弦（V，记作 D）**：最紧张，强烈地想回到主和弦。V 到 I 的进行叫**正格终止**，是最有“结束感”的进行。
+
+其他和弦按共同音归入这三组，比如 vi 常代替 I，ii 常代替 IV。
+
+## 常见的和弦进行
+
+- **I—IV—V—I**（C—F—G—C）：最基本的进行，无数民歌、儿歌、早期摇滚都用它。
+- **I—V—vi—IV**（C—G—Am—F）：当代流行歌曲最常用的进行之一，许多金曲的副歌都在循环它。
+- **ii—V—I**（Dm7—G7—Cmaj7）：爵士乐的核心进行。
+- **I—vi—IV—V**（C—Am—F—G）：上世纪 50 年代流行歌的标志。
+
+听歌时留心低音线条，它往往直接告诉你和弦在怎样移动。
+
+## 三种织体
+
+**织体**是指音乐中各声部的组合方式：
+
+- **单声部**：只有一条旋律，没有和声，比如一个人清唱、中世纪的格里高利圣咏。
+- **复调**：几条各自独立、同样重要的旋律同时进行，彼此交织。轮唱《两只老虎》就是最简单的复调：同一条旋律，几个人先后进入。巴赫的赋格是复调的高峰。
+- **主调**：一条主旋律突出在上面，其他声部用和弦衬托它。绝大多数流行歌曲、艺术歌曲都是主调织体。
+
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="20" y="30" width="192" height="150" fill="#fafafa" stroke="#1d2a25"/>
+<text x="116" y="204" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">单声部</text>
+<rect x="228" y="30" width="192" height="150" fill="#fafafa" stroke="#1d2a25"/>
+<text x="324" y="204" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">复调</text>
+<rect x="436" y="30" width="192" height="150" fill="#fafafa" stroke="#1d2a25"/>
+<text x="532" y="204" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">主调</text>
+<polyline points="30,121.1 34,121.8 38,119.4 42,115.5 46,111.9 50,110.1 54,110.1 58,111.2 62,111.6 66,109.9 70,105.4 74,98.7 78,91.5 82,86 86,84 90,86.1 94,91.6 98,98.8 102,105.5 106,109.9 110,111.6 114,111.1 118,110.1 122,110.1 126,112 130,115.5 134,119.5 138,121.9 142,121.1 146,116.6 150,109.2 154,100.6 158,93.2 162,88.8 166,88.2 170,90.6 174,94.6 178,98.1 182,100 186,99.9 190,98.8 194,98.4 198,100.2 202,104.7" fill="none" stroke="#1d2a25" stroke-width="2.5"/>
+<polyline points="238,71.2 242,71.6 246,70.2 250,68 254,66 258,64.9 262,64.9 266,65.5 270,65.8 274,64.8 278,62.2 282,58.4 286,54.3 290,51.2 294,50 298,51.2 302,54.4 306,58.5 310,62.3 314,64.8 318,65.8 322,65.5 326,64.9 330,64.9 334,66 338,68 342,70.3 346,71.6 350,71.2 354,68.6 358,64.4 362,59.5 366,55.3 370,52.8 374,52.4 378,53.8 382,56 386,58.1 390,59.1 394,59.1 398,58.5 402,58.2 406,59.2 410,61.8" fill="none" stroke="#d0453a" stroke-width="2.5"/>
+<polyline points="278,94.2 282,97.4 286,101.5 290,105.3 294,107.8 298,108.8 302,108.5 306,107.9 310,107.9 314,109 318,111 322,113.3 326,114.6 330,114.2 334,111.6 338,107.4 342,102.5 346,98.3 350,95.8 354,95.4 358,96.8 362,99 366,101.1 370,102.1 374,102.1 378,101.5 382,101.2 386,102.2 390,104.8 394,108.7 398,112.7 402,115.9 406,117 410,115.8" fill="none" stroke="#3a7bd5" stroke-width="2.5"/>
+<polyline points="318,150.4 322,145.5 326,141.3 330,138.8 334,138.4 338,139.8 342,142 346,144.1 350,145.1 354,145.1 358,144.5 362,144.2 366,145.2 370,147.8 374,151.7 378,155.7 382,158.9 386,160 390,158.8 394,155.6 398,151.5 402,147.7 406,145.2 410,144.2" fill="none" stroke="#2f8f5b" stroke-width="2.5"/>
+<polyline points="446,71.8 450,69.6 454,66.8 458,64.5 462,63.5 466,63.8 470,64.6 474,64.6 478,62.9 482,59.2 486,54.2 490,49.2 494,45.8 498,45.1 502,47.3 506,51.7 510,56.8 514,61.3 518,64 522,64.7 526,64.2 530,63.5 534,63.8 538,65.5 542,68.3 546,70.9 550,72.1 554,70.9 558,67.1 562,61.5 566,55.4 570,50.6 574,48.1 578,48.2 582,50.4 586,53.3 590,55.5 594,56.5 598,56.2 602,55.4 606,55.4 610,57.2 614,60.9 618,65.9" fill="none" stroke="#d0453a" stroke-width="3"/>
+<rect x="446" y="112" width="22" height="12" fill="#9fb9de"/>
+<rect x="446" y="128" width="22" height="12" fill="#9fb9de"/>
+<rect x="446" y="144" width="22" height="12" fill="#9fb9de"/>
+<rect x="475" y="112" width="22" height="12" fill="#9fb9de"/>
+<rect x="475" y="128" width="22" height="12" fill="#9fb9de"/>
+<rect x="475" y="144" width="22" height="12" fill="#9fb9de"/>
+<rect x="504" y="112" width="22" height="12" fill="#9fb9de"/>
+<rect x="504" y="128" width="22" height="12" fill="#9fb9de"/>
+<rect x="504" y="144" width="22" height="12" fill="#9fb9de"/>
+<rect x="533" y="112" width="22" height="12" fill="#9fb9de"/>
+<rect x="533" y="128" width="22" height="12" fill="#9fb9de"/>
+<rect x="533" y="144" width="22" height="12" fill="#9fb9de"/>
+<rect x="562" y="112" width="22" height="12" fill="#9fb9de"/>
+<rect x="562" y="128" width="22" height="12" fill="#9fb9de"/>
+<rect x="562" y="144" width="22" height="12" fill="#9fb9de"/>
+<rect x="591" y="112" width="22" height="12" fill="#9fb9de"/>
+<rect x="591" y="128" width="22" height="12" fill="#9fb9de"/>
+<rect x="591" y="144" width="22" height="12" fill="#9fb9de"/>
+<text x="124" y="226" text-anchor="middle" fill="#1d2a25" font-size="13">只有一条旋律</text>
+<text x="332" y="226" text-anchor="middle" fill="#1d2a25" font-size="13">几条独立的旋律，先后进入</text>
+<text x="540" y="226" text-anchor="middle" fill="#1d2a25" font-size="13">一条主旋律＋和弦伴奏</text>
+</svg>
+
+## 练习：为一首儿歌配上三个和弦
+
+选一首简单的儿歌，比如《小星星》或《两只老虎》，用 C 调，只用 C、F、G 三个和弦伴奏：
+
+1. 看每一小节的旋律主要由哪些音组成，选包含这些音最多的和弦。C 和弦是 1 3 5，F 和弦是 4 6 1，G 和弦是 5 7 2。
+2. 乐句的结尾，用 G 到 C（V 到 I）收住。
+3. 在键盘或吉他上一边弹和弦一边唱，听哪里“不对劲”，再换一个和弦试试。
+
+《小星星》的逐小节配法见下面的例题。
+
+## 常见错误
+
+- 只看每小节的第一个音来选和弦，忽略了重拍上的其他音。
+- 乐曲结尾停在属和弦上，听起来像话没说完。
+- 把“复调”理解为“声部多”。主调音乐也可以有很多声部，关键是各声部是否独立。
+
+### 自测
+
+1. G—B—D 是什么和弦？在 C 大调里是第几级，有什么功能？
+2. 属七和弦为什么特别想“解决”到主和弦？
+3. 轮唱《两只老虎》属于哪种织体？
+
+答案：1. 大三和弦，是 C 大调的 V 级，属功能。2. 它含有不稳定的三全音，B 倾向上行到 C，F 倾向下行到 E，正好落在主和弦上。3. 复调。""",
+        "西方音乐史聆听": """## 用耳朵读一部历史
+
+前面看世界美术史时，我们沿着时间看风格的变化：巴洛克的戏剧、古典的秩序、浪漫的激情、印象派的光、现代主义的反叛。西方音乐走过了几乎平行的道路，有些名字你已经熟悉。这一节选七位作曲家，每人听一部作品，学会听出音乐是怎样组织起来的。
+
+## 巴赫的赋格
+
+巴赫（1685—1750）是巴洛克音乐的集大成者。他的《平均律钢琴曲集》两卷（1722、1742），各用全部 24 个大小调写成前奏曲和赋格，也证明了十二平均律的好处。
+
+**赋格**是复调音乐最严谨的形式：
+
+- 开头一个声部单独奏出一个短小的**主题**；
+- 第二个声部在属调上模仿它，叫**答题**，同时第一个声部继续奏出与之配合的**对题**；
+- 其他声部依次进入，然后是不出现完整主题的**插部**，主题在不同的调上反复出现；
+- 接近结尾时，常有**紧接**：后一个声部不等前一个奏完主题就抢着进入，层层逼近。
+
+听赋格，就是追踪主题在各声部间的出没，像看几个人轮流接力又互相交谈。
+
+<svg viewBox="0 0 640 365" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah36" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="20" y="24" fill="#1d2a25" font-size="14" font-weight="bold">三声部赋格的开头（示意）</text>
+<text x="20" y="62" fill="#1d2a25" font-size="13">高声部</text>
+<line x1="90" y1="56" x2="620" y2="56" stroke="#c8c8c8" stroke-width="1"/>
+<text x="20" y="102" fill="#1d2a25" font-size="13">中声部</text>
+<line x1="90" y1="96" x2="620" y2="96" stroke="#c8c8c8" stroke-width="1"/>
+<text x="20" y="142" fill="#1d2a25" font-size="13">低声部</text>
+<line x1="90" y1="136" x2="620" y2="136" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="92" y="82" width="100" height="28" rx="5" fill="#cfe3d4" stroke="#2f8f5b"/>
+<text x="142" y="101" text-anchor="middle" fill="#1d2a25" font-size="13">主题（主调）</text>
+<rect x="196" y="42" width="100" height="28" rx="5" fill="#dce8f7" stroke="#3a7bd5"/>
+<text x="246" y="61" text-anchor="middle" fill="#1d2a25" font-size="13">答题（属调）</text>
+<rect x="196" y="82" width="100" height="28" rx="5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="246" y="101" text-anchor="middle" fill="#1d2a25" font-size="13">对题</text>
+<rect x="300" y="122" width="100" height="28" rx="5" fill="#cfe3d4" stroke="#2f8f5b"/>
+<text x="350" y="141" text-anchor="middle" fill="#1d2a25" font-size="13">主题</text>
+<rect x="300" y="42" width="100" height="28" rx="5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="350" y="61" text-anchor="middle" fill="#1d2a25" font-size="13">对题</text>
+<rect x="300" y="82" width="100" height="28" rx="5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="350" y="101" text-anchor="middle" fill="#1d2a25" font-size="13">自由对位</text>
+<rect x="404" y="42" width="100" height="28" rx="5" fill="#f7ecd9" stroke="#d08a1d"/>
+<text x="454" y="61" text-anchor="middle" fill="#1d2a25" font-size="13">插部</text>
+<rect x="404" y="82" width="100" height="28" rx="5" fill="#f7ecd9" stroke="#d08a1d"/>
+<text x="454" y="101" text-anchor="middle" fill="#1d2a25" font-size="13">插部</text>
+<rect x="404" y="122" width="100" height="28" rx="5" fill="#f7ecd9" stroke="#d08a1d"/>
+<text x="454" y="141" text-anchor="middle" fill="#1d2a25" font-size="13">插部</text>
+<rect x="508" y="82" width="100" height="28" rx="5" fill="#cfe3d4" stroke="#2f8f5b"/>
+<text x="558" y="101" text-anchor="middle" fill="#1d2a25" font-size="13">主题（新调）</text>
+<line x1="92" y1="172" x2="610" y2="172" stroke="#1d2a25" stroke-width="1.2" marker-end="url(#artah36)"/>
+<text x="610" y="192" text-anchor="end" fill="#1d2a25" font-size="13">时间</text>
+<line x1="40" y1="330" x2="615.2" y2="330" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="79" y1="326" x2="79" y2="334" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="79" y="350" text-anchor="middle" fill="#1d2a25" font-size="13">1700</text>
+<line x1="176.5" y1="326" x2="176.5" y2="334" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="176.5" y="350" text-anchor="middle" fill="#1d2a25" font-size="13">1750</text>
+<line x1="274" y1="326" x2="274" y2="334" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="274" y="350" text-anchor="middle" fill="#1d2a25" font-size="13">1800</text>
+<line x1="371.5" y1="326" x2="371.5" y2="334" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="371.5" y="350" text-anchor="middle" fill="#1d2a25" font-size="13">1850</text>
+<line x1="469" y1="326" x2="469" y2="334" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="469" y="350" text-anchor="middle" fill="#1d2a25" font-size="13">1900</text>
+<line x1="566.5" y1="326" x2="566.5" y2="334" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="566.5" y="350" text-anchor="middle" fill="#1d2a25" font-size="13">1950</text>
+<rect x="49.8" y="222" width="126.8" height="24" rx="4" fill="#efe6d6" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="113.1" y="239" text-anchor="middle" fill="#1d2a25" font-size="13">巴赫</text>
+<rect x="141.4" y="254" width="150.1" height="24" rx="4" fill="#efe6d6" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="216.5" y="271" text-anchor="middle" fill="#1d2a25" font-size="13">海顿</text>
+<rect x="188.2" y="286" width="68.2" height="24" rx="4" fill="#efe6d6" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="222.3" y="303" text-anchor="middle" fill="#1d2a25" font-size="13">莫扎特</text>
+<rect x="215.5" y="222" width="111.1" height="24" rx="4" fill="#efe6d6" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="271.1" y="239" text-anchor="middle" fill="#1d2a25" font-size="13">贝多芬</text>
+<rect x="293.5" y="254" width="76.1" height="24" rx="4" fill="#efe6d6" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="331.5" y="271" text-anchor="middle" fill="#1d2a25" font-size="13">肖邦</text>
+<rect x="394.9" y="286" width="109.2" height="24" rx="4" fill="#efe6d6" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="449.5" y="303" text-anchor="middle" fill="#1d2a25" font-size="13">德彪西</text>
+<rect x="433.9" y="222" width="173.5" height="24" rx="4" fill="#efe6d6" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="520.7" y="239" text-anchor="middle" fill="#1d2a25" font-size="13">斯特拉文斯基</text>
+</svg>
+
+## 海顿、莫扎特与奏鸣曲式
+
+18 世纪后半叶的**古典主义**音乐，追求清晰、平衡、优雅，与美术中的新古典主义同时代。**海顿**（1732—1809）写了 104 部交响曲，被称为“交响曲之父”；**莫扎特**（1756—1791）只活了 35 岁，却在歌剧、交响曲、协奏曲各方面留下了大量杰作。
+
+他们把**奏鸣曲式**发展成熟，它是交响曲、奏鸣曲第一乐章最常用的结构：
+
+1. **呈示部**：先在主调上提出第一主题（主部），经过连接，在另一个调（通常是属调）上提出性格对比的第二主题（副部）。
+2. **展开部**：把主题拆成片段，在不同的调上变化、发展，制造冲突和紧张。
+3. **再现部**：两个主题重新出现，这次都回到主调，矛盾得到解决。
+4. 最后常有一段**尾声**。
+
+它像一篇有开端、冲突和解决的故事。
+
+## 贝多芬第五交响曲
+
+**贝多芬**（1770—1827）站在古典和浪漫之间。第五交响曲（1808 年首演）以“短短短—长”四个音的动机开头，这个简单的动机贯穿整个第一乐章，甚至在后面的乐章中反复出现。全曲从 c 小调的阴暗紧张，走到末乐章 C 大调的辉煌胜利，被人们形容为“从黑暗走向光明”。下面的例题为第一乐章画出了曲式图。
+
+## 肖邦
+
+**肖邦**（1810—1849）是浪漫主义的“钢琴诗人”，生于波兰，后半生在巴黎度过。他几乎只为钢琴写作：夜曲、练习曲、叙事曲，还有带着波兰民间舞曲节奏的玛祖卡和波兰舞曲。他常用“自由速度”，在乐句中略微放慢或加快，让旋律像歌唱一样有呼吸。听他的夜曲，注意右手如歌的旋律和左手分解和弦的伴奏，这正是上一节讲的主调织体。
+
+## 德彪西
+
+**德彪西**（1862—1918）常被称为音乐中的“印象主义者”，尽管他本人不喜欢这个称呼。他的《牧神午后前奏曲》（1894）以一支长笛的独白开始，和声朦胧，节拍模糊，好像没有明确的方向。他使用**全音音阶**（全部由全音组成，没有半音）和五声音阶，让和弦平行移动而不急于解决。1889 年他在巴黎世界博览会上听到印尼的甘美兰音乐，深受启发。
+
+## 斯特拉文斯基《春之祭》
+
+1913 年 5 月 29 日，俄罗斯芭蕾舞团在巴黎首演斯特拉文斯基（1882—1971）的芭蕾舞剧《春之祭》，描绘远古部落献祭少女的仪式。不规则的强音、频繁变换的拍子、粗粝的不协和和弦、反复敲打的固定音型，让观众席里起哄、争吵，演出几乎无法进行。如今它被看作 20 世纪音乐的里程碑：**节奏**第一次成为音乐的主角。这和美术中的现代主义几乎同时发生。
+
+## 练习：画一张曲式图
+
+选一首莫扎特或海顿交响曲的第一乐章（比如莫扎特《第 40 号交响曲》），一边听一边画：横轴是时间，每听到一个新的段落，就在纸上画一个色块，写下它是哪个主题、情绪如何、大约在第几分钟。听两三遍以后，对照奏鸣曲式的四个部分检查自己的图。
+
+## 常见错误
+
+- 把“赋格”和“卡农”混为一谈：卡农是严格的全曲模仿，赋格有插部和调性的布局。
+- 以为奏鸣曲式就是“奏鸣曲”。它是一种结构，交响曲、协奏曲的乐章都常用。
+- 把音乐史和美术史的分期完全对齐。两者大致平行，但并不完全同步。
+
+### 自测
+
+1. 赋格中，第二个声部在属调上模仿主题，这叫什么？
+2. 奏鸣曲式的三个主要部分是什么？再现部中第二主题回到什么调？
+3. 《春之祭》首演时为什么引起骚动？
+
+答案：1. 答题。2. 呈示部、展开部、再现部；第二主题回到主调。3. 它的不规则节奏、频繁变换的拍子、尖锐的不协和音和原始的题材，与观众熟悉的芭蕾音乐差别太大。""",
+        "中国与世界音乐": """## 不只是“哆来咪”
+
+上一节听的是西方的艺术音乐，它以五线谱、大小调和功能和声为基础。可世界上大多数音乐传统并不这样组织：有的乐谱不记节奏，有的音阶不分半音，有的音乐没有和声却有几层交错的节奏。这一节听几种不同的传统，学会用它们自己的标准去听。
+
+## 古琴：《流水》与减字谱
+
+**古琴**有七根弦，琴面上镶着十三个圆点，叫**徽**，标出按音和泛音的位置。这十三个徽恰好在弦长的 1/8、1/6、1/5、1/4、1/3、2/5、1/2……这些简单的分数处，和物理学里弦振动的泛音位置一致。古琴的声音分三类：散音（空弦）浑厚如地，按音（手指按弦）如人语，泛音（轻点徽位）清亮如天。
+
+《流水》与“伯牙鼓琴、子期知音”的故事相连，最早见于明代朱权编的《神奇秘谱》（1425）。清代川派琴家张孔山的演奏本加入了一段用连续滚拂手法描绘奔流激荡的段落，影响最大。1977 年，管平湖演奏的《流水》被收入美国“旅行者号”探测器携带的金唱片，飞向太空。
+
+古琴用**减字谱**记录：把汉字的偏旁部首拼成一个复合符号，告诉你左手哪个手指按在哪个徽位，右手用什么指法弹哪根弦。它详细记录了指法，却几乎不记节奏。后人要把古谱弹出来，必须反复揣摩，叫“打谱”。2003 年，古琴艺术被列入联合国教科文组织的人类非物质文化遗产代表作。
+
+<svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="24" fill="#1d2a25" font-size="14" font-weight="bold">古琴的十三个徽：都在琴弦的简单分数位置上</text>
+<path d="M50,60 L590,60 L610,74 L610,104 L590,118 L50,118 L36,108 L36,70 z" fill="#8a5a3a" stroke="#1d2a25"/>
+<line x1="50" y1="80" x2="590" y2="80" stroke="#f5e6c8" stroke-width="1.5"/>
+<circle cx="522.5" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="522.5" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">1</text>
+<text x="522.5" y="162" text-anchor="middle" fill="#2f8f5b" font-size="13">1/8</text>
+<circle cx="500" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="500" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">2</text>
+<circle cx="482" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="482" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">3</text>
+<circle cx="455" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="455" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">4</text>
+<text x="455" y="162" text-anchor="middle" fill="#2f8f5b" font-size="13">1/4</text>
+<circle cx="410" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="410" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">5</text>
+<text x="410" y="162" text-anchor="middle" fill="#2f8f5b" font-size="13">1/3</text>
+<circle cx="374" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="374" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">6</text>
+<circle cx="320" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="320" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">7</text>
+<text x="320" y="162" text-anchor="middle" fill="#2f8f5b" font-size="13">1/2</text>
+<circle cx="266" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="266" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">8</text>
+<circle cx="230" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="230" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">9</text>
+<text x="230" y="162" text-anchor="middle" fill="#2f8f5b" font-size="13">2/3</text>
+<circle cx="185" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="185" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">10</text>
+<text x="185" y="162" text-anchor="middle" fill="#2f8f5b" font-size="13">3/4</text>
+<circle cx="158" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="158" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">11</text>
+<circle cx="140" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="140" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">12</text>
+<circle cx="117.5" cy="100" r="4.5" fill="#f2f2f2" stroke="#1d2a25"/>
+<text x="117.5" y="142" text-anchor="middle" fill="#1d2a25" font-size="13">13</text>
+<text x="117.5" y="162" text-anchor="middle" fill="#2f8f5b" font-size="13">7/8</text>
+<text x="600" y="52" text-anchor="middle" fill="#1d2a25" font-size="13">岳山</text>
+<text x="46" y="52" text-anchor="middle" fill="#1d2a25" font-size="13">龙龈</text>
+<text x="20" y="142" fill="#1d2a25" font-size="13">徽位</text>
+<text x="20" y="162" fill="#2f8f5b" font-size="13">距岳山</text>
+<text x="20" y="190" fill="#1d2a25" font-size="13">在七徽（正中）轻点弦再弹，弦分成两等份振动，发出高八度的泛音。</text>
+</svg>
+
+## 琵琶：《十面埋伏》
+
+**琵琶**有四根弦，竖抱弹奏，音色清脆，表现力极强。传统琵琶曲分“文曲”和“武曲”。《十面埋伏》是最著名的武曲，描写公元前 202 年楚汉垓下之战，刘邦的军队重重包围项羽。乐曲用密集的**轮指**、急促的扫弦、绞弦等手法，模仿战鼓、号角、刀剑相击和人马嘶鸣，最后项羽兵败。它最早见于 1818 年刊印的《华秋苹琵琶谱》。和古琴写意的《流水》对照着听，下面的例题有详细分析。
+
+## 昆曲与京剧
+
+- **昆曲**：起源于元末明初江苏昆山一带，明代嘉靖年间经魏良辅改革，唱腔细腻婉转，称为“水磨调”，以笛子为主要伴奏乐器。汤显祖的《牡丹亭》（1598）是代表剧目。昆曲是**曲牌体**：用许多现成的曲调（曲牌）填词连缀成套。2001 年，昆曲成为第一批人类非物质文化遗产代表作。
+- **京剧**：1790 年，安徽的戏班进京为乾隆皇帝祝寿，后来与湖北的汉调等融合，在北京形成了京剧。它的唱腔主要是西皮和二黄，属于**板腔体**：以几种基本腔调为骨干，通过改变板式（节奏和速度）来表现不同的情绪。京胡是主奏乐器。角色分生、旦、净、丑四个行当，表演讲究唱、念、做、打。梅兰芳曾把京剧带到日本、美国和苏联演出。
+
+## 各地民歌
+
+中国民歌因地域不同而风格迥异：陕北的信天游高亢辽阔，句子长短自由；江南小调婉转细腻，《茉莉花》后来被普契尼用进歌剧《图兰朵》；蒙古族长调拖着长长的音，带有特殊的颤动装饰；贵州侗族大歌是多声部合唱，没有指挥、没有伴奏，模仿蝉鸣和流水。多数民歌建立在上一节学过的五声音阶上。
+
+## 印度拉格、印尼甘美兰、西非复节奏
+
+- **印度拉格**：拉格不只是一个音阶，而是一套旋律框架，规定了用哪些音、上行和下行的走法、特征乐句、强调的音，甚至适合演奏的时辰和要表达的情绪。演奏者在框架内即兴。北印度的演出常由一段没有固定节拍的缓慢展开开始，再加入塔布拉鼓，进入称为“塔拉”的节奏循环，比如十六拍一循环。背景始终有坦布拉琴的持续低音。
+- **印尼甘美兰**：爪哇和巴厘岛的合奏，以铜锣和金属排琴为主。它是**循环结构**：最大的锣在一个循环的结尾敲响，标志着回到起点；中间各层乐器以不同的速度装饰同一条核心旋律，像一层层同心圆。它的音律与钢琴不同，每一套乐器的调音也各不相同。
+- **西非复节奏**：几面鼓和一个铁钟同时演奏，每一件乐器的节奏型都很简单，叠在一起却形成复杂交错的“节奏网”。常见的是“三对二”“四对三”：一层按三分，一层按二分或四分。领鼓即兴，众人呼应。这种节奏思维后来通过美洲的黑人音乐，深刻影响了爵士和流行音乐。
+
+<svg viewBox="0 0 640 236" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="24" fill="#1d2a25" font-size="14" font-weight="bold">西非鼓乐的 12 格循环（同时演奏，各自都很简单）</text>
+<text x="20" y="68" fill="#1d2a25" font-size="13">钟（标准型）</text>
+<rect x="150" y="44" width="34" height="34" rx="4" fill="#d0453a" stroke="#bbbbbb"/>
+<rect x="188" y="44" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="226" y="44" width="34" height="34" rx="4" fill="#d0453a" stroke="#bbbbbb"/>
+<rect x="264" y="44" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="302" y="44" width="34" height="34" rx="4" fill="#d0453a" stroke="#bbbbbb"/>
+<rect x="340" y="44" width="34" height="34" rx="4" fill="#d0453a" stroke="#bbbbbb"/>
+<rect x="378" y="44" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="416" y="44" width="34" height="34" rx="4" fill="#d0453a" stroke="#bbbbbb"/>
+<rect x="454" y="44" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="492" y="44" width="34" height="34" rx="4" fill="#d0453a" stroke="#bbbbbb"/>
+<rect x="530" y="44" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="568" y="44" width="34" height="34" rx="4" fill="#d0453a" stroke="#bbbbbb"/>
+<text x="20" y="114" fill="#1d2a25" font-size="13">四拍：每 3 格</text>
+<rect x="150" y="90" width="34" height="34" rx="4" fill="#3a7bd5" stroke="#bbbbbb"/>
+<rect x="188" y="90" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="226" y="90" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="264" y="90" width="34" height="34" rx="4" fill="#3a7bd5" stroke="#bbbbbb"/>
+<rect x="302" y="90" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="340" y="90" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="378" y="90" width="34" height="34" rx="4" fill="#3a7bd5" stroke="#bbbbbb"/>
+<rect x="416" y="90" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="454" y="90" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="492" y="90" width="34" height="34" rx="4" fill="#3a7bd5" stroke="#bbbbbb"/>
+<rect x="530" y="90" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="568" y="90" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<text x="20" y="160" fill="#1d2a25" font-size="13">三拍：每 4 格</text>
+<rect x="150" y="136" width="34" height="34" rx="4" fill="#2f8f5b" stroke="#bbbbbb"/>
+<rect x="188" y="136" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="226" y="136" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="264" y="136" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="302" y="136" width="34" height="34" rx="4" fill="#2f8f5b" stroke="#bbbbbb"/>
+<rect x="340" y="136" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="378" y="136" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="416" y="136" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="454" y="136" width="34" height="34" rx="4" fill="#2f8f5b" stroke="#bbbbbb"/>
+<rect x="492" y="136" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="530" y="136" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<rect x="568" y="136" width="34" height="34" rx="4" fill="#f2f2f2" stroke="#bbbbbb"/>
+<text x="167" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">1</text>
+<text x="205" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">2</text>
+<text x="243" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">3</text>
+<text x="281" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">4</text>
+<text x="319" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">5</text>
+<text x="357" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">6</text>
+<text x="395" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">7</text>
+<text x="433" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">8</text>
+<text x="471" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">9</text>
+<text x="509" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">10</text>
+<text x="547" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">11</text>
+<text x="585" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">12</text>
+<text x="320" y="222" text-anchor="middle" fill="#1d2a25" font-size="13">蓝、绿两行同时进行就是“四对三”，钟声是全队共同参照的时间线</text>
+</svg>
+
+## 常见错误
+
+- 用西方的标准去衡量其他传统，说它们“没有和声”“乐谱不完整”。它们有各自的重点。
+- 以为京剧和昆曲差不多。两者的音乐结构（曲牌体和板腔体）、主奏乐器和风格都不同。
+- 把拉格当成一个固定的曲子。拉格是即兴的框架。
+
+### 自测
+
+1. 古琴的减字谱记录了什么，没有记录什么？
+2. 昆曲和京剧在音乐结构上的主要区别是什么？
+3. 甘美兰音乐中，最大的锣起什么作用？
+
+答案：1. 记录了左右手的指法、弦位和徽位，几乎不记节奏。2. 昆曲是曲牌体，用现成的曲牌填词连缀；京剧是板腔体，以西皮、二黄等腔调变换板式。3. 标志一个循环的结束和新循环的开始。""",
+        "爵士、流行与电子": """## 每天都在听的音乐
+
+地铁里、短视频里、商场里，我们每天听得最多的，是 20 世纪以来的流行音乐。它看似简单，背后却有一条清楚的历史线索：从美国南方黑人的布鲁斯，到爵士、摇滚、嘻哈，再到用电脑和合成器做出来的电子音乐。每一步都和一种新的技术或新的社会群体有关。
+
+## 十二小节布鲁斯
+
+**布鲁斯**（蓝调）19 世纪末产生于美国南方的黑人社区，带着西非音乐的节奏和呼应传统。它最常见的结构是**十二小节布鲁斯**：十二个小节一循环，只用 I、IV、V 三个和弦，按固定的顺序排列。歌词常用 AAB 形式：第一句唱两遍，第三句回应。
+
+布鲁斯的旋律常把大调音阶的第三、第七音（有时还有第五音）唱低一点，叫**布鲁斯音**，带来一种既明亮又忧伤的味道。和弦的顺序和一遍的时长，见下面的例题。
+
+## 爵士：即兴与摇摆
+
+20 世纪初，爵士乐在新奥尔良诞生，融合了布鲁斯、拉格泰姆和铜管乐队的传统。
+
+- **即兴**：爵士乐手常按“主题—即兴—主题”的顺序演奏：先奏一遍原曲旋律，然后每个乐手轮流在同样的和弦进行上即兴独奏，最后回到原曲。即兴不是乱弹，而是在和弦框架里实时作曲。小号手路易斯·阿姆斯特朗在 1920 年代让个人独奏成为爵士的中心。
+- **摇摆**：爵士里的八分音符不是平均地“嘀嘀”，而是长短交替，前长后短，大约 2:1，像三连音的前两个连起来。重音落在第二、第四拍上。这种律动感很难记在谱上，只能听和模仿。
+
+此后爵士不断变化：30 年代的大乐队摇摆乐，40 年代节奏快、和声复杂的比波普，1959 年迈尔斯·戴维斯的唱片《泛蓝调调》开创的调式爵士。
+
+## 摇滚与嘻哈采样
+
+- **摇滚**：1950 年代中期，查克·贝里、猫王等人把布鲁斯、乡村音乐和电吉他结合起来。鼓在第二、四拍上重重打下“反拍”，电吉他经过放大器失真，声音粗砺有力。60 年代的披头士乐队把录音棚当成乐器，不断实验。
+- **嘻哈**：1973 年前后，纽约布朗克斯区的 DJ 用两台唱机交替播放同一张唱片中只有鼓的段落（break），让舞者有无限长的节奏可跳；MC 在上面念押韵的说唱。后来用**采样器**截取旧唱片的片段，循环、切碎、重新组合，成为嘻哈的核心技法。1990 年代初，美国法院判定未经许可的采样构成侵权，此后采样都需要获得授权。
+
+## 录音技术与合成器
+
+**录音技术**改变了音乐本身：
+
+- 1877 年爱迪生发明留声机，音乐第一次能被保存和复制；
+- 1940 年代磁带出现，录音可以剪辑；50 年代起的**多轨录音**，让乐手可以分别录制、层层叠加，一个人就能录出整支乐队；
+- 今天，一台电脑上的数字音频工作站（DAW）就能完成录音、编辑、混音的全部工作。
+
+**合成器**用电路或程序直接生成声音。1960 年代，美国的穆格推出了模块化合成器。最常见的**减法合成**分三步：振荡器产生富含泛音的原始波形，滤波器削掉一部分泛音改变音色，放大器按**包络**控制音量随时间的变化（见下图）。1983 年的 MIDI 标准让不同厂家的电子乐器能互相通信。1980 年代的鼓机和低音合成器，催生了芝加哥的浩室（house）和底特律的科技舞曲（techno）。
+
+<svg viewBox="0 0 640 235" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah40" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<line x1="60" y1="200" x2="600" y2="200" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah40)"/>
+<line x1="60" y1="200" x2="60" y2="30" stroke="#1d2a25" stroke-width="1.5" marker-end="url(#artah40)"/>
+<text x="600" y="222" text-anchor="end" fill="#1d2a25" font-size="13">时间</text>
+<text x="66" y="34" fill="#1d2a25" font-size="13">音量</text>
+<polyline points="60,200 130,50 200,110 420,110 540,200" fill="none" stroke="#d0453a" stroke-width="3"/>
+<line x1="130" y1="40" x2="130" y2="200" stroke="#1d2a25" stroke-width="0.8" stroke-dasharray="3,3"/>
+<text x="95" y="222" text-anchor="middle" fill="#3a7bd5" font-size="13">A 起音</text>
+<line x1="200" y1="40" x2="200" y2="200" stroke="#1d2a25" stroke-width="0.8" stroke-dasharray="3,3"/>
+<text x="165" y="222" text-anchor="middle" fill="#3a7bd5" font-size="13">D 衰减</text>
+<line x1="420" y1="40" x2="420" y2="200" stroke="#1d2a25" stroke-width="0.8" stroke-dasharray="3,3"/>
+<text x="310" y="222" text-anchor="middle" fill="#3a7bd5" font-size="13">S 保持</text>
+<line x1="540" y1="40" x2="540" y2="200" stroke="#1d2a25" stroke-width="0.8" stroke-dasharray="3,3"/>
+<text x="480" y="222" text-anchor="middle" fill="#3a7bd5" font-size="13">R 释音</text>
+<text x="310" y="100" text-anchor="middle" fill="#1d2a25" font-size="13">按住琴键时</text>
+<text x="500" y="128" text-anchor="middle" fill="#1d2a25" font-size="13">松开琴键</text>
+</svg>
+
+## 练习：分析一首流行歌的段落结构与编曲层次
+
+选一首你熟悉的流行歌，一边听一边记录：
+
+1. **段落**：前奏、主歌、预副歌、副歌、桥段、尾奏，各在第几秒开始，各有几小节。副歌通常是全曲最高、最满、最容易记住的部分。
+2. **编曲层次**：每一段有哪些乐器在演奏？鼓什么时候进来？副歌是不是比主歌多了一层弦乐或合成器？桥段是不是故意“抽空”了？
+3. 像下图那样画成一张表。你会发现编曲就像构图：用“加”和“减”制造起伏，把听众的注意力引向副歌。
+
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="24" fill="#1d2a25" font-size="14" font-weight="bold">一首流行歌的段落与编曲层次（每格宽度按小节数）</text>
+<text x="136.7" y="52" text-anchor="middle" fill="#1d2a25" font-size="13">前奏</text>
+<rect x="121" y="62" width="31.3" height="26" fill="#f4f4f4"/>
+<rect x="121" y="92" width="31.3" height="26" fill="#f4f4f4"/>
+<rect x="121" y="122" width="31.3" height="26" fill="#f4f4f4"/>
+<rect x="121" y="152" width="31.3" height="26" fill="#a9c6ea"/>
+<rect x="121" y="182" width="31.3" height="26" fill="#a9c6ea"/>
+<text x="186.7" y="52" text-anchor="middle" fill="#1d2a25" font-size="13">主歌</text>
+<rect x="154.3" y="62" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="154.3" y="92" width="64.7" height="26" fill="#a9c6ea"/>
+<rect x="154.3" y="122" width="64.7" height="26" fill="#a9c6ea"/>
+<rect x="154.3" y="152" width="64.7" height="26" fill="#a9c6ea"/>
+<rect x="154.3" y="182" width="64.7" height="26" fill="#f4f4f4"/>
+<text x="236.7" y="52" text-anchor="middle" fill="#1d2a25" font-size="13">预副歌</text>
+<rect x="221" y="62" width="31.3" height="26" fill="#3a7bd5"/>
+<rect x="221" y="92" width="31.3" height="26" fill="#a9c6ea"/>
+<rect x="221" y="122" width="31.3" height="26" fill="#3a7bd5"/>
+<rect x="221" y="152" width="31.3" height="26" fill="#3a7bd5"/>
+<rect x="221" y="182" width="31.3" height="26" fill="#a9c6ea"/>
+<text x="286.7" y="52" text-anchor="middle" fill="#1d2a25" font-size="13">副歌</text>
+<rect x="254.3" y="62" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="254.3" y="92" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="254.3" y="122" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="254.3" y="152" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="254.3" y="182" width="64.7" height="26" fill="#3a7bd5"/>
+<text x="353.3" y="52" text-anchor="middle" fill="#1d2a25" font-size="13">主歌</text>
+<rect x="321" y="62" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="321" y="92" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="321" y="122" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="321" y="152" width="64.7" height="26" fill="#a9c6ea"/>
+<rect x="321" y="182" width="64.7" height="26" fill="#f4f4f4"/>
+<text x="420" y="52" text-anchor="middle" fill="#1d2a25" font-size="13">副歌</text>
+<rect x="387.7" y="62" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="387.7" y="92" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="387.7" y="122" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="387.7" y="152" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="387.7" y="182" width="64.7" height="26" fill="#3a7bd5"/>
+<text x="486.7" y="52" text-anchor="middle" fill="#1d2a25" font-size="13">桥段</text>
+<rect x="454.3" y="62" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="454.3" y="92" width="64.7" height="26" fill="#f4f4f4"/>
+<rect x="454.3" y="122" width="64.7" height="26" fill="#a9c6ea"/>
+<rect x="454.3" y="152" width="64.7" height="26" fill="#a9c6ea"/>
+<rect x="454.3" y="182" width="64.7" height="26" fill="#3a7bd5"/>
+<text x="553.3" y="52" text-anchor="middle" fill="#1d2a25" font-size="13">副歌</text>
+<rect x="521" y="62" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="521" y="92" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="521" y="122" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="521" y="152" width="64.7" height="26" fill="#3a7bd5"/>
+<rect x="521" y="182" width="64.7" height="26" fill="#3a7bd5"/>
+<text x="603.3" y="52" text-anchor="middle" fill="#1d2a25" font-size="13">尾奏</text>
+<rect x="587.7" y="62" width="31.3" height="26" fill="#f4f4f4"/>
+<rect x="587.7" y="92" width="31.3" height="26" fill="#f4f4f4"/>
+<rect x="587.7" y="122" width="31.3" height="26" fill="#f4f4f4"/>
+<rect x="587.7" y="152" width="31.3" height="26" fill="#a9c6ea"/>
+<rect x="587.7" y="182" width="31.3" height="26" fill="#a9c6ea"/>
+<text x="20" y="80" fill="#1d2a25" font-size="13">人声</text>
+<text x="20" y="110" fill="#1d2a25" font-size="13">鼓</text>
+<text x="20" y="140" fill="#1d2a25" font-size="13">贝斯</text>
+<text x="20" y="170" fill="#1d2a25" font-size="13">吉他/钢琴</text>
+<text x="20" y="200" fill="#1d2a25" font-size="13">弦乐/合成器</text>
+<rect x="120" y="222" width="18" height="14" fill="#a9c6ea"/>
+<text x="144" y="234" fill="#1d2a25" font-size="13">轻：少量、简单</text>
+<rect x="270" y="222" width="18" height="14" fill="#3a7bd5"/>
+<text x="294" y="234" fill="#1d2a25" font-size="13">满：完整演奏</text>
+</svg>
+
+## 常见错误
+
+- 以为爵士即兴是“想到什么弹什么”。它建立在对和弦进行的熟练掌握上。
+- 把“电子音乐”只理解为舞曲。电子技术已经渗透到几乎所有流行音乐的制作中。
+- 分析歌曲时只听人声，忽略了鼓、贝斯和背景层次的变化。
+
+### 自测
+
+1. 十二小节布鲁斯用到哪三个和弦？
+2. 爵士乐的“摇摆”感主要来自什么？
+3. 减法合成的三个基本环节是什么？
+
+答案：1. I、IV、V。2. 八分音符前长后短的不均匀演奏，以及重音落在第二、四拍。3. 振荡器产生声音，滤波器改变音色，放大器按包络控制音量。""",
     },
 }
