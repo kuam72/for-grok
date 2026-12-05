@@ -3386,10 +3386,12 @@ TEXTS = {
 <rect x="72" y="140" width="46" height="5" fill="#1d2a25"/>
 <circle cx="46" cy="62" r="9" fill="none" stroke="#d0453a" stroke-width="1.5"/>
 <circle cx="95" cy="142" r="12" fill="none" stroke="#d0453a" stroke-width="1.5"/>
-<text x="95" y="172" text-anchor="middle" fill="#1d2a25" font-size="13">衬线体：横细竖粗，笔画端有“脚”</text>
+<text x="95" y="172" text-anchor="middle" fill="#1d2a25" font-size="13">衬线体：横细竖粗，</text>
+<text x="95" y="190" text-anchor="middle" fill="#1d2a25" font-size="13">笔画端有“脚”</text>
 <rect x="200" y="44" width="110" height="14" fill="#1d2a25"/>
 <rect x="248" y="44" width="14" height="100" fill="#1d2a25"/>
-<text x="255" y="194" text-anchor="middle" fill="#1d2a25" font-size="13">无衬线体：粗细均匀，没有“脚”</text>
+<text x="255" y="172" text-anchor="middle" fill="#1d2a25" font-size="13">无衬线体：粗细均匀，</text>
+<text x="255" y="190" text-anchor="middle" fill="#1d2a25" font-size="13">没有“脚”</text>
 <text x="370" y="24" fill="#1d2a25" font-size="14" font-weight="bold">中文：宋体与黑体</text>
 <rect x="374" y="88" width="104" height="6" fill="#1d2a25"/>
 <polygon points="466,88 478,78 486,94 478,94" fill="#1d2a25"/>
@@ -3501,53 +3503,53 @@ TEXTS = {
 <text x="620" y="316" text-anchor="end" fill="#d0453a" font-size="13">也决定：噪点</text>
 <text x="620" y="334" text-anchor="end" fill="#d0453a" font-size="13">越高 → 越亮，噪点越多</text>
 <text x="20" y="376" fill="#1d2a25" font-size="13" font-weight="bold">光圈</text>
-<rect x="80" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="110" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/2</text>
-<rect x="144" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="174" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/2.8</text>
-<rect x="208" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="238" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/4</text>
-<rect x="272" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="302" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/5.6</text>
-<rect x="336" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="366" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/8</text>
-<rect x="400" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="430" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/11</text>
-<rect x="464" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="494" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/16</text>
-<text x="536" y="376" fill="#1d2a25" font-size="13">← 进光多，景深浅</text>
+<rect x="80" y="358" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="106" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/2</text>
+<rect x="136" y="358" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="162" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/2.8</text>
+<rect x="192" y="358" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="218" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/4</text>
+<rect x="248" y="358" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="274" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/5.6</text>
+<rect x="304" y="358" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="330" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/8</text>
+<rect x="360" y="358" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="386" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/11</text>
+<rect x="416" y="358" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="442" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/16</text>
+<text x="484" y="376" fill="#1d2a25" font-size="13">← 进光多，景深浅</text>
 <text x="20" y="408" fill="#1d2a25" font-size="13" font-weight="bold">快门</text>
-<rect x="80" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="110" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/1000</text>
-<rect x="144" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="174" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/500</text>
-<rect x="208" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="238" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/250</text>
-<rect x="272" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="302" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/125</text>
-<rect x="336" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="366" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/60</text>
-<rect x="400" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="430" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/30</text>
-<rect x="464" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="494" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/15</text>
-<text x="536" y="408" fill="#1d2a25" font-size="13">→ 进光多，易模糊</text>
+<rect x="80" y="390" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="106" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/1000</text>
+<rect x="136" y="390" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="162" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/500</text>
+<rect x="192" y="390" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="218" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/250</text>
+<rect x="248" y="390" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="274" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/125</text>
+<rect x="304" y="390" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="330" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/60</text>
+<rect x="360" y="390" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="386" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/30</text>
+<rect x="416" y="390" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="442" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/15</text>
+<text x="484" y="408" fill="#1d2a25" font-size="13">→ 进光多，易模糊</text>
 <text x="20" y="440" fill="#1d2a25" font-size="13" font-weight="bold">ISO</text>
-<rect x="80" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="110" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">100</text>
-<rect x="144" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="174" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">200</text>
-<rect x="208" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="238" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">400</text>
-<rect x="272" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="302" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">800</text>
-<rect x="336" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="366" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">1600</text>
-<rect x="400" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="430" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">3200</text>
-<rect x="464" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
-<text x="494" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">6400</text>
-<text x="536" y="440" fill="#1d2a25" font-size="13">→ 更亮，噪点多</text>
+<rect x="80" y="422" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="106" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">100</text>
+<rect x="136" y="422" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="162" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">200</text>
+<rect x="192" y="422" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="218" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">400</text>
+<rect x="248" y="422" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="274" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">800</text>
+<rect x="304" y="422" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="330" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">1600</text>
+<rect x="360" y="422" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="386" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">3200</text>
+<rect x="416" y="422" width="52" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="442" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">6400</text>
+<text x="484" y="440" fill="#1d2a25" font-size="13">→ 更亮，噪点多</text>
 <text x="320" y="474" text-anchor="middle" fill="#1d2a25" font-size="13">每相邻两格相差“一档”：进光量或亮度相差一倍</text>
 </svg>
 
@@ -3755,20 +3757,20 @@ TEXTS = {
 <text x="490" y="272" text-anchor="middle" fill="#1d2a25" font-size="13">1980</text>
 <line x1="590" y1="246" x2="590" y2="254" stroke="#1d2a25" stroke-width="1.5"/>
 <text x="590" y="272" text-anchor="middle" fill="#1d2a25" font-size="13">2000</text>
-<rect x="65.0" y="196" width="160.0" height="22" fill="#e6e6e6" stroke="#1d2a25" stroke-width="0.6"/>
-<text x="145" y="212" text-anchor="middle" fill="#1d2a25" font-size="13">默片</text>
-<rect x="225.0" y="196" width="165.0" height="22" fill="#dce8f7" stroke="#1d2a25" stroke-width="0.6"/>
-<text x="307.5" y="212" text-anchor="middle" fill="#1d2a25" font-size="13">古典好莱坞（有声片）</text>
-<rect x="315.0" y="170" width="35.0" height="22" fill="#f7ecd9" stroke="#1d2a25" stroke-width="0.6"/>
-<text x="332.5" y="186" text-anchor="middle" fill="#1d2a25" font-size="13">新现实主义</text>
-<rect x="340.0" y="144" width="65.0" height="22" fill="#f5dedb" stroke="#1d2a25" stroke-width="0.6"/>
-<text x="372.5" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">日本大师</text>
-<rect x="385.0" y="170" width="35.0" height="22" fill="#e3efe8" stroke="#1d2a25" stroke-width="0.6"/>
-<text x="402.5" y="186" text-anchor="middle" fill="#1d2a25" font-size="13">新浪潮</text>
-<rect x="500.0" y="144" width="90.0" height="22" fill="#f7ecd9" stroke="#1d2a25" stroke-width="0.6"/>
-<text x="545" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">台湾新电影等</text>
-<rect x="510.0" y="170" width="105.0" height="22" fill="#f5dedb" stroke="#1d2a25" stroke-width="0.6"/>
-<text x="562.5" y="186" text-anchor="middle" fill="#1d2a25" font-size="13">中国第五代</text>
+<rect x="65.0" y="52" width="160.0" height="22" fill="#e6e6e6" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="145" y="68" text-anchor="middle" fill="#1d2a25" font-size="13">默片</text>
+<rect x="225.0" y="78" width="165.0" height="22" fill="#dce8f7" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="307.5" y="94" text-anchor="middle" fill="#1d2a25" font-size="13">古典好莱坞（有声片）</text>
+<rect x="315.0" y="104" width="35.0" height="22" fill="#f7ecd9" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="356" y="120" fill="#1d2a25" font-size="13">新现实主义</text>
+<rect x="340.0" y="130" width="65.0" height="22" fill="#f5dedb" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="372.5" y="146" text-anchor="middle" fill="#1d2a25" font-size="13">日本大师</text>
+<rect x="385.0" y="156" width="35.0" height="22" fill="#e3efe8" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="426" y="172" fill="#1d2a25" font-size="13">新浪潮</text>
+<rect x="500.0" y="182" width="40.0" height="22" fill="#f7ecd9" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="546" y="198" fill="#1d2a25" font-size="13">台湾新电影</text>
+<rect x="510.0" y="208" width="105.0" height="22" fill="#f5dedb" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="562.5" y="224" text-anchor="middle" fill="#1d2a25" font-size="13">中国第五代</text>
 <line x1="65" y1="254" x2="65" y2="287" stroke="#999999" stroke-width="0.8"/>
 <circle cx="65.0" cy="250" r="3.5" fill="#d0453a"/>
 <text x="69" y="300" fill="#1d2a25" font-size="13">1895 卢米埃尔</text>
