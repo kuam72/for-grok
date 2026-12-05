@@ -55,8 +55,7 @@ TEXTS = {
 <text x="456" y="234" text-anchor="middle" fill="#1d2a25" font-size="13">8</text>
 <text x="560" y="234" text-anchor="middle" fill="#1d2a25" font-size="13">10</text>
 <text x="560" y="252" text-anchor="end" fill="#1d2a25" font-size="13">分钟</text>
-<line x1="560" y1="268" x2="560" y2="286" stroke="#d0453a" stroke-width="1.5"/>
-<text x="548" y="282" text-anchor="end" fill="#d0453a">到这里才去读说明牌</text>
+<text x="560" y="284" text-anchor="end" fill="#d0453a">十分钟以后，才去读说明牌</text>
 </svg>
 
 ## 先看作品，再读说明牌
@@ -307,8 +306,7 @@ TEXTS = {
 <path d="M80.8,90.8 A112,112 0 0 1 131,61.8 L146.5,119.8 A52,52 0 0 0 123.2,133.2 z" fill="#a3c23a" stroke="#ffffff"/>
 <text x="94" y="60.7" text-anchor="middle" fill="#1d2a25" font-size="13">黄绿</text>
 <line x1="203.3" y1="195" x2="116.7" y2="145" stroke="#1d2a25" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text x="160" y="164" text-anchor="middle" fill="#1d2a25" font-size="13">红—绿</text>
-<text x="160" y="182" text-anchor="middle" fill="#1d2a25" font-size="13">互补</text>
+<text x="160" y="146" text-anchor="middle" fill="#1d2a25" font-size="13">红绿互补</text>
 <text x="20" y="30" fill="#b5531d" font-size="13">暖色：黄橙到红一侧</text>
 <text x="20" y="330" fill="#2f5f9e" font-size="13">冷色：蓝绿到蓝紫一侧</text>
 <text x="470" y="30" text-anchor="middle" fill="#1d2a25" font-size="14">同时对比：两块灰是同一个颜色</text>
@@ -411,6 +409,7 @@ TEXTS = {
 <line x1="530" y1="82" x2="530" y2="132" stroke="#1d2a25" stroke-width="2"/>
 <polygon points="530,82 530,132 490,102.5 490,76.3" fill="#dce8f7" stroke="#1d2a25" stroke-width="1.5"/>
 <polygon points="530,82 530,132 570,102.5 570,76.3" fill="#c3d6ef" stroke="#1d2a25" stroke-width="1.5"/>
+<polygon points="530,82 490,76.3 530,74.3 570,76.3" fill="#eef3fa" stroke="#1d2a25" stroke-width="1.5"/>
 <line x1="530" y1="82" x2="446" y2="70" stroke="#1d2a25" stroke-width="0.8" stroke-dasharray="3,3"/>
 <line x1="530" y1="82" x2="614" y2="70" stroke="#1d2a25" stroke-width="0.8" stroke-dasharray="3,3"/>
 <line x1="530" y1="132" x2="446" y2="70" stroke="#1d2a25" stroke-width="0.8" stroke-dasharray="3,3"/>

@@ -1089,7 +1089,8 @@ P(A) 表示事件 A 的概率，取值在 0 到 1 之间。P(A|B) 读作“在 B
 <svg viewBox="0 0 620 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <defs><marker id="a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f5b"/></marker></defs>
 <rect x="450" y="20" width="160" height="235" fill="#fff8e1"/>
-<path d="M20,30 L450,30 L450,40 M450,120 L450,255 L20,255 Z" fill="#eef0ee" stroke="#1d2a25" stroke-width="2"/>
+<rect x="20" y="30" width="430" height="225" fill="#eef0ee"/>
+<path d="M450,30 L20,30 L20,255 L450,255 L450,120" fill="none" stroke="#1d2a25" stroke-width="2"/>
 <line x1="20" y1="30" x2="20" y2="255" stroke="#1d2a25" stroke-width="3"/>
 <circle cx="560" cy="55" r="22" fill="#f2c14e" stroke="#d08a1d" stroke-width="2"/>
 <g stroke="#d08a1d" stroke-width="1" stroke-dasharray="4,4"><line x1="370" y1="190" x2="24" y2="128"/><line x1="370" y1="190" x2="24" y2="165"/></g>
@@ -1099,7 +1100,7 @@ P(A) 表示事件 A 的概率，取值在 0 到 1 之间。P(A|B) 读作“在 B
 <polygon points="358,200 370,165 382,200" fill="#d0453a"/><polygon points="363,200 370,180 377,200" fill="#f2c14e"/>
 <g fill="#1d2a25"><circle cx="120" cy="205" r="9"/><circle cx="150" cy="205" r="9"/><circle cx="180" cy="205" r="9"/>
 <rect x="112" y="215" width="16" height="30"/><rect x="142" y="215" width="16" height="30"/><rect x="172" y="215" width="16" height="30"/></g>
-<path d="M400,240 L470,120 L520,90" fill="none" stroke="#2f8f5b" stroke-width="2.5" marker-end="url(#a12)"/>
+<path d="M400,240 L455,110 L488,82" fill="none" stroke="#2f8f5b" stroke-width="2.5" marker-end="url(#a12)"/>
 <g fill="#1d2a25" text-anchor="middle">
 <text x="70" y="70">影子</text>
 <text x="150" y="275">囚徒：只能看前方</text>
@@ -1107,7 +1108,7 @@ P(A) 表示事件 A 的概率，取值在 0 到 1 之间。P(A|B) 读作“在 B
 <text x="370" y="225">火</text>
 <text x="530" y="150">洞外的真实事物</text>
 <text x="530" y="172" fill="#3a7bd5">（理念）</text>
-<text x="545" y="100" fill="#d08a1d">太阳：善的理念</text>
+<text x="550" y="108" fill="#d08a1d">太阳：善的理念</text>
 <text x="415" y="175" fill="#2f8f5b" font-size="13">转向</text>
 </g>
 </svg>

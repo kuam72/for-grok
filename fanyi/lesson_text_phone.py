@@ -2297,5 +2297,195 @@ Wi-Fi 和蓝牙挤在同一段 2.4 GHz 频段里，微波炉加热食物用的�
 3. 照片数据从图像处理器交给应用时，为什么不整块复制？
 
 答案：1. 读写寄存器、接收中断、用直接内存访问搬运大量数据。2. 一个摄像头同时只能按一套参数工作；由相机服务负责分配和抢占。3. 照片数据量大，复制既慢又耗电，交出共享内存的“凭证”就够了。""",
+        "做一台简易手持设备": """## 把学过的东西装进一个盒子
+
+一部手机太复杂，但它的骨架你已经全见过了：处理器、无线、屏幕、电池、充电、电源管理、软件。这一课用几十到一百多元的零件，做一台能联网、能显示天气或消息的**简易手持设备**。它就是一部“迷你手机”：缺了蜂窝网络和相机，但电和信号的流动方式一模一样。
+
+## 选零件
+
+| 零件 | 常见选择 | 要注意 |
+|---|---|---|
+| 开发板 | 带 Wi-Fi 和蓝牙的单片机开发板（如 ESP32 系列），双核约 240 MHz | 最好选自带锂电池充电电路的型号，接线更少 |
+| 屏幕 | 1.3 到 2 英寸彩色液晶屏（240×240 或 240×320），或墨水屏 | 看清接口（多为 SPI）和工作电压 3.3 V |
+| 电池 | 单节 3.7 V 锂聚合物电池，1000 到 2000 mAh | **必须带保护板**，尺寸要量好再买 |
+| 充电模块 | Type-C 输入、带充电保护和放电保护的小模块 | 充电电流不超过电池容量对应的 0.5C 到 1C |
+| 其他 | 拨动开关、按键、几个电阻、杜邦线 | 按键接单片机引脚，用内部上拉 |
+
+单片机工作电压是 3.3 V，而锂电池在 3.0 到 4.2 V 之间变化，所以中间要有一个 3.3 V **稳压器**（开发板上通常自带）。线性稳压器有一个“压差”：输入至少要比 3.3 V 高零点几伏，电池电压低于约 3.5 V 后，输出就跟着往下掉，单片机可能重启。Wi-Fi 发射的瞬间电流可达几百毫安，所以稳压器要能输出 500 mA 以上，旁边再并一个大一些的电容，挡住电压的瞬间跌落。
+
+充电模块的充电电流通常由一个电阻设定。常见的一种充电芯片，`充电电流（mA）= 1200 / 设定电阻（kΩ）`：1.2 kΩ 对应 1000 mA，给 1000 mAh 的小电池就太猛了，换成 2.4 kΩ，电流为 500 mA，即 0.5C。
+
+## 怎样连接
+
+<svg viewBox="0 0 620 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="a27" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0453a"/></marker></defs>
+<text x="20" y="22" fill="#1d2a25">简易手持设备的连接（红：电，蓝：信号，示意）</text>
+<rect x="20" y="50" width="90" height="44" rx="6" fill="#e3e6e4" stroke="#1d2a25"/><text x="65" y="70" font-size="13" fill="#1d2a25" text-anchor="middle">Type-C 口</text><text x="65" y="86" font-size="13" fill="#1d2a25" text-anchor="middle">5 V 输入</text>
+<rect x="150" y="50" width="120" height="44" rx="6" fill="#d08a1d"/><text x="210" y="70" font-size="13" fill="#fff" text-anchor="middle">充电保护模块</text><text x="210" y="86" font-size="13" fill="#fff" text-anchor="middle">恒流、恒压</text>
+<rect x="150" y="150" width="120" height="50" rx="6" fill="#2f8f5b"/><text x="210" y="172" font-size="13" fill="#fff" text-anchor="middle">锂电池 3.7 V</text><text x="210" y="190" font-size="13" fill="#fff" text-anchor="middle">（带保护板）</text>
+<rect x="310" y="50" width="60" height="44" rx="6" fill="#e3e6e4" stroke="#1d2a25"/><text x="340" y="77" font-size="13" fill="#1d2a25" text-anchor="middle">开关</text>
+<rect x="410" y="40" width="190" height="130" rx="6" fill="#3a7bd5"/>
+<text x="505" y="66" fill="#fff" text-anchor="middle">开发板</text>
+<text x="505" y="88" font-size="13" fill="#fff" text-anchor="middle">3.3 V 稳压器</text><text x="505" y="106" font-size="13" fill="#fff" text-anchor="middle">单片机 + Wi-Fi 天线</text>
+<text x="505" y="124" font-size="13" fill="#fff" text-anchor="middle">SPI 引脚、GPIO、ADC</text>
+<rect x="410" y="230" width="190" height="70" rx="6" fill="#1d2a25"/><text x="505" y="260" fill="#fff" text-anchor="middle">屏幕</text><text x="505" y="282" font-size="13" fill="#fff" text-anchor="middle">SPI 接口</text>
+<rect x="250" y="250" width="80" height="44" rx="6" fill="#e3e6e4" stroke="#1d2a25"/><text x="290" y="277" font-size="13" fill="#1d2a25" text-anchor="middle">按键</text>
+<g stroke="#d0453a" stroke-width="3" fill="none">
+<line x1="110" y1="72" x2="148" y2="72" marker-end="url(#a27)"/>
+<line x1="210" y1="94" x2="210" y2="148" marker-end="url(#a27)"/>
+<line x1="270" y1="72" x2="308" y2="72" marker-end="url(#a27)"/>
+<line x1="370" y1="72" x2="408" y2="72" marker-end="url(#a27)"/>
+<line x1="450" y1="170" x2="450" y2="228" marker-end="url(#a27)"/>
+</g>
+<text x="222" y="128" font-size="13" fill="#d0453a">充电</text>
+<text x="456" y="192" font-size="13" fill="#d0453a">3.3 V</text>
+<g stroke="#3a7bd5" stroke-width="3"><line x1="560" y1="170" x2="560" y2="230"/><polyline points="290,250 290,215 430,215 430,170" fill="none"/></g>
+<text x="554" y="218" font-size="13" fill="#3a7bd5" text-anchor="end">6 根信号线</text>
+<line x1="270" y1="175" x2="410" y2="150" stroke="#3a7bd5" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="20" y="232" font-size="13" fill="#3a7bd5">虚线：两个电阻分压后</text><text x="20" y="250" font-size="13" fill="#3a7bd5">接 ADC，测电池电压</text>
+<text x="20" y="318" font-size="13" fill="#1d2a25">所有部件的“地”（负极）连在一起，图中省略。</text>
+</svg>
+
+- **电**：Type-C 的 5 V 进入充电模块，充电模块按恒流、恒压给电池充电；电池经模块的输出端、开关，送到开发板的电池（或 5 V）输入引脚，开发板上的稳压器再变成 3.3 V，同时供给屏幕。
+- **屏幕**：SPI 接口一般要 6 根信号线：时钟、数据、片选、数据/命令选择、复位、背光，外加 3.3 V 和地。
+- **按键**：一端接单片机引脚，一端接地，打开引脚的内部上拉电阻：没按时读到 1，按下读到 0。
+- **电量**：电池满电 4.2 V 超过单片机模数转换器能测的范围，用两个相同的电阻对半分压，4.2 V 变成 2.1 V 再去测，读数乘 2 就是电池电压。
+
+## 写程序：联网、取数据、显示
+
+用 MicroPython（一种跑在单片机上的 Python）写，主流程只有十几行：
+
+```python
+import network, urequests, time, machine
+wifi = network.WLAN(network.STA_IF)
+wifi.active(True)
+wifi.connect('WiFi名称', 'WiFi密码')
+while not wifi.isconnected():
+    time.sleep(0.5)
+data = urequests.get('https://某个天气接口/今天.json').json()
+screen.fill(0)                      # screen 是屏幕驱动库创建的对象
+screen.text('Temp: ' + str(data['temp']), 10, 20)
+screen.show()
+machine.deepsleep(10 * 60 * 1000)   # 睡 10 分钟，醒来从头再跑一遍
+```
+
+程序的骨架就是这个循环：连 Wi-Fi → 请求一个网址 → 解析返回的数据 → 画到屏幕上 → 深度睡眠。显示中文需要另外加载中文字库。也可以用 Arduino 等其他开发环境，步骤相同。
+
+**省电**是关键。保持 Wi-Fi 和屏幕常开，平均一百多毫安，一两千毫安时的电池只能用十来个小时（下面的例题会算）。如果每 10 分钟醒来 5 秒（约 120 mA），其余时间深度睡眠（整板约 0.2 mA），平均电流 = `(5 × 120 + 595 × 0.2) / 600 ≈ 1.2 mA`，2000 mAh 的电池按 85% 的转换效率能用 `2000 × 0.85 / 1.2 ≈ 1400` 小时，约两个月。前提是睡眠时屏幕不耗电：液晶屏的背光要关掉，而墨水屏断电后画面还能保持，最适合这种用法。
+
+## 3D 打印外壳
+
+<svg viewBox="0 0 620 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="22" fill="#1d2a25">外壳剖面：上壳、下壳、螺丝柱，电池单独一格（示意）</text>
+<path d="M40,60 L40,46 L180,46 M260,46 L400,46 L400,60" fill="none" stroke="#1d2a25" stroke-width="5"/>
+<rect x="150" y="54" width="140" height="12" fill="#1d2a25"/>
+<rect x="100" y="80" width="250" height="12" fill="#3a7bd5"/>
+<g fill="#d08a1d"><rect x="112" y="92" width="10" height="38"/><rect x="328" y="92" width="10" height="38"/></g>
+<rect x="60" y="150" width="200" height="30" rx="4" fill="#2f8f5b"/>
+<rect x="60" y="146" width="200" height="4" fill="#e8c9a8"/>
+<rect x="270" y="130" width="6" height="56" fill="#b9c2bd"/>
+<path d="M40,60 L40,196 L400,196 L400,60" fill="none" stroke="#1d2a25" stroke-width="5"/>
+<rect x="397" y="112" width="8" height="20" fill="#fff" stroke="#d0453a" stroke-width="2"/>
+<g stroke="#1d2a25" fill="none"><polyline points="220,48 430,48 440,48"/><polyline points="290,60 430,72 440,72"/><polyline points="350,86 430,96 440,96"/><polyline points="338,116 430,120 440,120"/><polyline points="405,122 430,144 440,144"/><polyline points="260,165 430,168 440,168"/><polyline points="276,186 430,192 440,192"/></g>
+<g font-size="13" fill="#1d2a25">
+<text x="446" y="52">屏幕窗口：比显示区略大</text><text x="446" y="76">屏幕</text><text x="446" y="100">开发板</text><text x="446" y="124">螺丝柱（热压铜螺母）</text>
+<text x="446" y="148" fill="#d0453a">Type-C 开孔</text><text x="446" y="172">电池，四周留间隙</text><text x="446" y="196">隔板：不让零件压到电池</text>
+</g>
+<text x="40" y="226" font-size="13" fill="#1d2a25">壁厚约 1.6～2 mm；需要嵌合的地方单边留 0.2～0.3 mm 间隙。</text>
+</svg>
+
+步骤：先用游标卡尺量好每个零件的尺寸和开孔位置（屏幕显示区、Type-C 口、按键、开关），在三维建模软件里画出上下两半外壳，导出给 3D 打印机（熔融沉积式，材料用 PLA 或耐热一些的 PETG）。
+
+- **公差**：打印件会有零点几毫米的误差，需要嵌合的地方单边留 0.2 到 0.3 mm 间隙；第一版通常要改一两次。
+- **固定**：开发板用螺丝固定在打印的螺丝柱上，柱里可以压入铜螺母，反复拆装也不会滑丝。
+- **电池舱**：电池单独一格，四周留出 1 毫米左右的余量给鼓胀，用泡棉或双面胶轻轻固定，**不能被螺丝、板子的尖角顶到或挤压**。
+- **散热和信号**：Wi-Fi 天线附近不要放金属，外壳不要做成全封闭的金属件。PLA 在 50 多摄氏度就会变软，别把设备留在暴晒的车里。
+
+## 常见误解
+
+- **“锂电池直接接开发板就行。”** 没有保护和专用充电电路，过充、过放、短路都可能出危险。
+- **“3D 打印尺寸照着零件画就能装进去。”** 必须留间隙，否则装不进或把零件挤坏。
+
+### 自测
+
+1. 为什么不能把 4.2 V 的电池电压直接接到单片机的模数转换引脚上测？
+2. 给 1500 mAh 的电池按 0.5C 充电，若充电电流 = 1200 / 电阻（kΩ），电阻约取多大？
+3. 设备只在醒来时联网，为什么平均电流能降到 1 mA 左右？
+
+答案：1. 超出了引脚能承受和测量的电压范围，要先分压。2. 0.5C 即 750 mA，电阻 = 1200 / 750 = 1.6 kΩ。3. 绝大部分时间处于深度睡眠，只耗零点几毫安；联网的大电流只持续几秒，平均下来很小。""",
+        "认证与量产": """## 做出来了，能直接卖吗
+
+上一课的手持设备在自己桌上能用，送给朋友也没问题。但如果想做几百台卖出去，就不能只看“能不能用”了。一台会发射无线电、装着锂电池、要插电充电的设备，卖给别人之前，法律要求先证明三件事：
+
+1. **不干扰别人**：无线电频率是大家共用的公共资源，你的设备如果在不该发射的频率上发射，或者功率超标，可能干扰别人的通信，甚至干扰航空、导航和应急通信；
+2. **不伤人**：不会触电、起火、烫伤，电池在运输和使用中不会出事，贴身使用的设备辐射在限值以内；
+3. **能和网络正常配合**：接入公共移动通信网的设备，不能因为自身缺陷影响整个网络。
+
+证明的方式就是**认证**：把样品送到有资质的实验室，按国家标准测试，合格后拿到证书，在产品和包装上标注相应的标志或编号。没有证书的产品不能合法上市销售，电商平台也会要求提供。
+
+## 主要有哪些认证（以中国为例，规定会更新）
+
+<svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="22" fill="#1d2a25">一台联网手持设备可能涉及的检测和认证（以实际适用的规定为准）</text>
+<rect x="230" y="125" width="160" height="56" rx="8" fill="#1d2a25"/><text x="310" y="150" fill="#fff" text-anchor="middle">联网手持设备</text><text x="310" y="170" fill="#fff" font-size="13" text-anchor="middle">Wi-Fi、锂电池、充电</text>
+<g stroke="#b9c2bd" stroke-width="2"><line x1="230" y1="140" x2="190" y2="70"/><line x1="230" y1="165" x2="190" y2="165"/><line x1="230" y1="175" x2="190" y2="250"/><line x1="390" y1="140" x2="430" y2="70"/><line x1="390" y1="165" x2="430" y2="165"/><line x1="390" y1="175" x2="430" y2="250"/></g>
+<rect x="20" y="40" width="170" height="60" rx="6" fill="#3a7bd5"/><text x="105" y="64" fill="#fff" text-anchor="middle">无线电</text><text x="105" y="84" fill="#fff" font-size="13" text-anchor="middle">型号核准：频率、功率</text>
+<rect x="20" y="135" width="170" height="60" rx="6" fill="#2f8f5b"/><text x="105" y="159" fill="#fff" text-anchor="middle">锂电池</text><text x="105" y="179" fill="#fff" font-size="13" text-anchor="middle">安全标准、运输测试</text>
+<rect x="20" y="220" width="170" height="60" rx="6" fill="#d0453a"/><text x="105" y="244" fill="#fff" text-anchor="middle">电气安全</text><text x="105" y="264" fill="#fff" font-size="13" text-anchor="middle">充电器、电池的 3C</text>
+<rect x="430" y="40" width="170" height="60" rx="6" fill="#d08a1d"/><text x="515" y="64" fill="#fff" text-anchor="middle">电磁兼容</text><text x="515" y="84" fill="#fff" font-size="13" text-anchor="middle">不乱发干扰、抗静电</text>
+<rect x="430" y="135" width="170" height="60" rx="6" fill="#7a5bb0"/><text x="515" y="159" fill="#fff" text-anchor="middle">入网许可</text><text x="515" y="179" fill="#fff" font-size="13" text-anchor="middle">接入移动网络时需要</text>
+<rect x="430" y="220" width="170" height="60" rx="6" fill="#e3e6e4" stroke="#1d2a25"/><text x="515" y="244" fill="#1d2a25" text-anchor="middle">贴身辐射</text><text x="515" y="264" fill="#1d2a25" font-size="13" text-anchor="middle">手机等贴近人体时测</text>
+</svg>
+
+- **无线电发射设备型号核准**：凡是会发射无线电的设备（Wi-Fi、蓝牙、蜂窝），销售前要通过工业和信息化部的型号核准，测发射频率、功率、带外杂散等，产品上标注核准代码。选用**已获核准的无线模块**能大大简化测试，但整机还要办哪些手续，要按当时的最新规定确认。
+- **电信设备进网许可**：直接接入公共移动通信网的设备（如手机、带蜂窝模块的设备）需要。只用 Wi-Fi 的设备一般不涉及。
+- **电池**：便携式电子产品用的锂离子电池要符合专门的国家安全标准，测试过充、短路、挤压、热冲击等；运输（尤其是空运）还要通过联合国规定的运输测试并提供相应文件，否则快递和航空公司不收。在中国，锂离子电池、充电宝和充电器还属于**3C 强制性产品认证**的范围。
+- **电磁兼容**：设备工作时产生的电磁干扰不能超标，自身也要能扛住静电、浪涌等干扰。
+- **比吸收率**：手机这类贴着头和身体使用的发射设备，要测人体组织每千克吸收的电磁功率，中国的限值是 2.0 W/kg（按 10 克组织平均）。
+
+卖到国外还要过当地的认证，例如美国的 FCC、欧盟的 CE。欧盟还规定，2024 年底起在当地销售的手机等设备必须使用 USB-C 充电口。
+
+**为什么必须做？** 除了法律要求，认证测试常常能发现你自己没想到的问题：开关电源的噪声干扰了 Wi-Fi，静电一打就死机，电池在高温下鼓胀。把这些问题留在实验室里，比留在用户手里便宜得多。
+
+## 小批量生产的途径
+
+几百到几千台的“小批量”，处在手工做和大工厂量产之间，常见做法是：
+
+- **电路板**：把设计文件交给在线打板贴片服务，几天就能收到贴好元件的板子，几十片起做，每片几十元量级；尽量选用常见元件，并且把无线部分交给现成的认证模块。
+- **外壳**：几十台用 3D 打印；几百到几千台用简易模具（铝模、硅胶复模）；上万台才值得开钢模注塑。
+- **组装和测试**：自己组装或交给小型组装厂；做一个简单的测试工装，每台上电自动检查屏幕、按键、联网、充电，不合格的挑出来。
+- **一次性投入**：模具、认证测试、测试工装、包装设计，都是不管做多少台都要花的钱。
+
+<svg viewBox="0 0 620 320" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="22" fill="#1d2a25">做外壳的每台成本随数量变化（数值为示意量级，两条轴都按 10 倍分格）</text>
+<line x1="70" y1="270" x2="570" y2="270" stroke="#1d2a25" stroke-width="2"/><line x1="70" y1="270" x2="70" y2="44" stroke="#1d2a25" stroke-width="2"/>
+<g stroke="#e3e6e4"><line x1="70" y1="197" x2="570" y2="197"/><line x1="70" y1="123" x2="570" y2="123"/><line x1="70" y1="50" x2="570" y2="50"/></g>
+<g font-size="13" fill="#1d2a25" text-anchor="end"><text x="62" y="274">1</text><text x="62" y="201">10</text><text x="62" y="127">100</text><text x="62" y="54">1000</text></g>
+<g font-size="13" fill="#1d2a25" text-anchor="middle"><text x="70" y="290">10</text><text x="192" y="290">100</text><text x="315" y="290">1000</text><text x="438" y="290">1 万</text><text x="560" y="290">10 万</text></g>
+<text x="570" y="312" font-size="13" fill="#1d2a25" text-anchor="end">生产数量（台）</text>
+<text x="20" y="40" font-size="13" fill="#1d2a25">每台成本（元）</text>
+<polyline points="70,162 131,162 192,162 254,162 315,162 376,162 438,162 499,162 560,162" fill="none" stroke="#2f8f5b" stroke-width="3"/>
+<polyline points="131,73 192,110 254,145 315,176 376,201 438,216 499,222 560,225" fill="none" stroke="#d08a1d" stroke-width="3"/>
+<polyline points="192,72 254,108 315,144 376,178 438,208 499,229 560,241" fill="none" stroke="#3a7bd5" stroke-width="3"/>
+<text x="352" y="154" font-size="13" fill="#2f8f5b">3D 打印：每台约 30 元，不用模具</text>
+<text x="150" y="70" font-size="13" fill="#d08a1d">简易模具：模具约 1.5 万 + 每台 4 元</text>
+<text x="272" y="80" font-size="13" fill="#3a7bd5">钢模注塑：模具约 5 万 + 每台 2 元</text>
+<text x="330" y="258" font-size="13" fill="#1d2a25">数量越大，模具费摊得越薄</text>
+</svg>
+
+每台成本 = 一次性投入 ÷ 数量 + 每台的材料和加工费。按图中的示意数字：3D 打印每台 30 元不变；简易模具在 `15000 / (30 - 4) ≈ 577` 台以上才比 3D 打印便宜；钢模要到 `(50000 - 15000) / (4 - 2) = 17500` 台以上才比简易模具划算。所以小批量的原则是：**能用现成的就不自己做，能用便宜的工艺就不急着开模**。认证费用也是一样的道理，从几千到几万元不等，摊到几百台上，每台就是几十到上百元，下面的例题会把这些费用算成每台的成本。
+
+## 常见误解
+
+- **“用了已认证的模块，整机就不用管认证了。”** 模块认证能省掉不少无线电测试，但电池、电气安全、电磁兼容等仍要看整机。
+- **“量小没人查。”** 电商平台、快递和海关都会查证书和标识，出了安全事故，责任在卖家。
+
+### 自测
+
+1. 一台只用 Wi-Fi 联网、内置锂电池的设备，至少要关注哪几方面的认证？
+2. 为什么做几百台时不应急着开钢模？
+3. 按上面的示意数字，做 1000 台时 3D 打印、简易模具、钢模的每台外壳成本各约多少？
+
+答案：1. 无线电型号核准、锂电池安全和运输测试、电磁兼容，以及配套充电器等的 3C 认证（具体以最新规定为准）。2. 钢模费用高，摊到几百台上每台成本远高于 3D 打印或简易模具，设计还可能要改，钢模改起来也贵。3. 3D 打印 30 元；简易模具 `15000/1000 + 4 = 19` 元；钢模 `50000/1000 + 2 = 52` 元。""",
     },
 }
