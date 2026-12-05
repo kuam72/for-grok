@@ -464,5 +464,1876 @@ TEXTS = {
 3. 《寒江独钓图》里大片的空白起了什么作用？
 
 答案：1. 移到上三分之一或下三分之一处，取决于想强调天空还是地面。2. 两点透视。3. 让人感到江面的辽阔、寒冷和寂静，也让画面透气，给观者留下想象的余地。""",
+        "工具与观察": """## 为什么“我画不像”
+
+很多人说自己“没有绘画天分”，其实问题常常不在手，而在眼睛。画一只杯子，脑子里先冒出的是“杯子的样子”：杯口是一个圆，杯底是一条直线。可你眼前的杯口其实是一个扁扁的椭圆，杯底也是弯的。**画看到的，而不是以为的**，是素描的第一课。工具和测量方法，都是帮眼睛摆脱“以为”的。
+
+## 工具：铅笔、炭笔与速写本
+
+**铅笔**按笔芯软硬分级。H 表示硬（hard），B 表示黑（black），常见从 9H 到 9B，中间是 HB 和 F（F 比 HB 略硬）。
+
+- H 越大，笔芯越硬，颜色越浅，线越细，适合起稿、画浅灰、画精细的线。
+- B 越大，笔芯越软，颜色越深，容易涂开，适合画暗部。
+- 入门备 HB、2B、4B、6B 四支就够用。再买一块可塑橡皮（能捏成尖角，用来“提亮”）和一把削笔刀，铅笔削出 2 到 3 厘米长的笔芯，方便侧锋铺调子。
+
+**炭笔**（包括炭条和炭精条）比铅笔更黑、不反光，适合大块明暗和快速的速写，但容易蹭脏，画完要喷定画液。
+
+**速写本**选 A5 或 A4、纸面略有纹理的，随身带。纸太光滑，铅笔就挂不上颜色。
+
+<svg viewBox="0 0 620 320" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="24" fill="#1d2a25" font-size="14">铅笔的软硬：H 越大越硬越浅，B 越大越软越深</text>
+<rect x="20" y="36" width="68" height="30" fill="#ececec" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="54" y="86" text-anchor="middle" fill="#1d2a25" font-size="13">6H</text>
+<rect x="94" y="36" width="68" height="30" fill="#dedede" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="128" y="86" text-anchor="middle" fill="#1d2a25" font-size="13">4H</text>
+<rect x="168" y="36" width="68" height="30" fill="#cbcbcb" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="202" y="86" text-anchor="middle" fill="#1d2a25" font-size="13">2H</text>
+<rect x="242" y="36" width="68" height="30" fill="#adadad" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="276" y="86" text-anchor="middle" fill="#1d2a25" font-size="13">HB</text>
+<rect x="316" y="36" width="68" height="30" fill="#8a8a8a" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="350" y="86" text-anchor="middle" fill="#1d2a25" font-size="13">2B</text>
+<rect x="390" y="36" width="68" height="30" fill="#666666" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="424" y="86" text-anchor="middle" fill="#1d2a25" font-size="13">4B</text>
+<rect x="464" y="36" width="68" height="30" fill="#454545" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="498" y="86" text-anchor="middle" fill="#1d2a25" font-size="13">6B</text>
+<rect x="538" y="36" width="68" height="30" fill="#262626" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="572" y="86" text-anchor="middle" fill="#1d2a25" font-size="13">8B</text>
+<text x="20" y="108" fill="#3a7bd5" font-size="13">起稿、浅灰</text>
+<text x="606" y="108" text-anchor="end" fill="#3a7bd5" font-size="13">深的暗部</text>
+<circle cx="40" cy="200" r="9" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="44" cy="200" r="3" fill="#1d2a25"/>
+<text x="24" y="232" fill="#1d2a25" font-size="13">眼睛</text>
+<text x="24" y="250" fill="#1d2a25" font-size="13">闭一只</text>
+<path d="M48,214 L164,230" stroke="#d08a1d" stroke-width="7" stroke-linecap="round"/>
+<text x="80" y="252" fill="#d08a1d" font-size="13">手臂伸直</text>
+<rect x="167" y="166" width="6" height="74" fill="#2f8f5b"/>
+<circle cx="170" cy="230" r="6" fill="none" stroke="#d0453a" stroke-width="2"/>
+<text x="96" y="152" fill="#2f8f5b" font-size="13">铅笔竖直</text>
+<line x1="44" y1="200" x2="340" y2="131" stroke="#1d2a25" stroke-width="0.8" stroke-dasharray="4,3"/>
+<line x1="44" y1="200" x2="340" y2="269" stroke="#1d2a25" stroke-width="0.8" stroke-dasharray="4,3"/>
+<path d="M333,131 L347,131 L347,168 L360,180 L360,269 L320,269 L320,180 L333,168 z" fill="#dce8f7" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="340" y="290" text-anchor="middle" fill="#1d2a25" font-size="13">远处的瓶子</text>
+<text x="182" y="286" fill="#d0453a" font-size="13">拇指卡住底部的位置</text>
+<text x="430" y="140" fill="#1d2a25" font-size="13">单向排线</text>
+<rect x="430" y="150" width="170" height="60" fill="none" stroke="#1d2a25" stroke-width="0.8"/>
+<line x1="436" y1="204" x2="466" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="446" y1="204" x2="476" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="456" y1="204" x2="486" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="466" y1="204" x2="496" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="476" y1="204" x2="506" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="486" y1="204" x2="516" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="496" y1="204" x2="526" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="506" y1="204" x2="536" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="516" y1="204" x2="546" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="526" y1="204" x2="556" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="536" y1="204" x2="566" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="546" y1="204" x2="576" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="556" y1="204" x2="586" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="566" y1="204" x2="596" y2="150" stroke="#1d2a25" stroke-width="1"/>
+<line x1="576" y1="204" x2="596" y2="168" stroke="#1d2a25" stroke-width="1"/>
+<line x1="586" y1="204" x2="596" y2="186" stroke="#1d2a25" stroke-width="1"/>
+<line x1="596" y1="204" x2="596" y2="204" stroke="#1d2a25" stroke-width="1"/>
+<text x="430" y="240" fill="#1d2a25" font-size="13">交叉排线：更深</text>
+<rect x="430" y="250" width="170" height="60" fill="none" stroke="#1d2a25" stroke-width="0.8"/>
+<line x1="436" y1="304" x2="466" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="596" y1="304" x2="566" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="446" y1="304" x2="476" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="586" y1="304" x2="556" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="456" y1="304" x2="486" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="576" y1="304" x2="546" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="466" y1="304" x2="496" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="566" y1="304" x2="536" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="476" y1="304" x2="506" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="556" y1="304" x2="526" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="486" y1="304" x2="516" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="546" y1="304" x2="516" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="496" y1="304" x2="526" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="536" y1="304" x2="506" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="506" y1="304" x2="536" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="526" y1="304" x2="496" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="516" y1="304" x2="546" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="516" y1="304" x2="486" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="526" y1="304" x2="556" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="506" y1="304" x2="476" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="536" y1="304" x2="566" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="496" y1="304" x2="466" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="546" y1="304" x2="576" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="486" y1="304" x2="456" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="556" y1="304" x2="586" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="476" y1="304" x2="446" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="566" y1="304" x2="596" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="466" y1="304" x2="436" y2="250" stroke="#1d2a25" stroke-width="1"/>
+<line x1="576" y1="304" x2="596" y2="268" stroke="#1d2a25" stroke-width="1"/>
+<line x1="456" y1="304" x2="434" y2="264.4" stroke="#1d2a25" stroke-width="1"/>
+<line x1="586" y1="304" x2="596" y2="286" stroke="#1d2a25" stroke-width="1"/>
+<line x1="446" y1="304" x2="434" y2="282.4" stroke="#1d2a25" stroke-width="1"/>
+<line x1="596" y1="304" x2="596" y2="304" stroke="#1d2a25" stroke-width="1"/>
+<line x1="436" y1="304" x2="434" y2="300.4" stroke="#1d2a25" stroke-width="1"/>
+</svg>
+
+## 握笔与排线
+
+写字的握法适合画细节，但手腕只能小范围活动。画大的轮廓和铺调子时，可以把铅笔横握在掌心，用手臂带动，画出长而松的线。
+
+调子是用一组组线“排”出来的：
+
+- 线要平行、等距、方向一致，像一片整齐的“布纹”，不要来回乱涂成“毛线团”。
+- 一组线不够深，就换一个角度再叠一层，叫交叉排线；两层的夹角不要太接近 90 度，否则像格子网。
+- 排线的方向可以顺着形体的转折走，帮助表现体积。
+
+## 目测比例与角度
+
+写生时最有用的工具，是你手里的铅笔：
+
+1. 手臂**伸直**，铅笔竖直或水平地放在眼前，与视线垂直；闭上一只眼。
+2. 用笔尖对准物体的一端，用拇指卡住另一端，就量出了一段长度。
+3. 拿这段长度去比较别的长度，比如“高是宽的几倍”。量的是**比例**，不是实际尺寸。
+4. 量角度时，让铅笔保持竖直或水平，看物体的斜边和铅笔之间夹多大角，再把这个角“搬”到纸上。
+
+手臂一定要伸直，每次距离一样，量出来的比例才可比。下面的例题有一次完整的测量和换算。
+
+## 画看到的，而不是以为的
+
+美国画家尼古拉迪斯在《自然的绘画方法》（1941）里提倡“盲画轮廓”；美国艺术教育家贝蒂·爱德华兹在《像艺术家一样思考》（1979）里也用了类似的练习。做法是：眼睛只看物体，**不看纸**，笔尖随着视线沿边缘慢慢移动，好像笔尖正在摸着物体走。画出来的线会歪歪扭扭，但它记录的是真正看到的起伏，而不是脑子里的符号。
+
+## 练习：盲画轮廓十分钟
+
+把自己的一只手摆出一个姿势放在桌上。计时十分钟，眼睛只看手，笔不离纸，慢慢画出所有边缘和褶纹。速度大约是“一秒钟一毫米”。画完再看纸：比例多半不对，但线条会出奇地生动。连做一周，你会发现自己看东西的方式变了。
+
+## 常见错误
+
+- 只用一支 HB 画完全部，暗部永远不够深。
+- 量比例时手臂时伸时弯，量出来的数前后矛盾。
+- 排线方向杂乱，调子显得脏。
+- 一开始就抠细节，比例错了还舍不得改。
+
+### 自测
+
+1. 想画最深的暗部，应该选 2H 还是 6B？
+2. 用铅笔测量时，为什么手臂要伸直？
+3. 盲画轮廓练的是什么？
+
+答案：1. 6B，B 越大越软越黑。2. 保证每次铅笔到眼睛的距离相同，量出的比例才能互相比较。3. 练眼睛和手的配合，让手跟着真正看到的边缘走，而不是画脑子里的符号。""",
+        "透视与几何体": """## 站在铁轨中间
+
+站在一段笔直的铁轨中间往远处看，两条铁轨明明平行，却越来越近，最后在远处碰到了一起；路边一样高的电线杆，越远越矮。这就是**透视**。上一阶段你已经能在画上认出一点透视和两点透视，这一节要动手把几何体画准。为什么从几何体开始？因为杯子是圆柱，苹果近似球，桌子、房子是方块。几何体画准了，复杂的东西只是它们的组合。
+
+## 视平线与消失点
+
+- **视平线**：与你眼睛同高的一条水平线。它只由你的眼睛决定，与地面上有什么无关。你站起来，它就升高；你蹲下，它就降低。
+- **消失点**：一组伸向远处的平行线，在画面上汇聚的那个点。水平的平行线，它们的消失点一定落在视平线上。
+- 与画面平行的线（比如正对着你的桌子前沿）不汇聚，保持原样。
+- 物体在视平线**下面**，你看得到它的顶面；在视平线**上面**，你看得到它的底面；正好跨在视平线上，顶面和底面都看不到。
+
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="20" y1="110" x2="620" y2="110" stroke="#2f8f5b" stroke-width="1.5"/>
+<text x="320" y="100" text-anchor="middle" fill="#2f8f5b">视平线（与眼睛同高）</text>
+<circle cx="40" cy="110" r="5" fill="#d0453a"/>
+<text x="40" y="134" fill="#d0453a" font-size="13">消失点 1</text>
+<circle cx="600" cy="110" r="5" fill="#d0453a"/>
+<text x="600" y="134" text-anchor="end" fill="#d0453a" font-size="13">消失点 2</text>
+<line x1="170" y1="153.3" x2="40" y2="110" stroke="#1d2a25" stroke-width="0.7" stroke-dasharray="3,4"/>
+<line x1="170" y1="202.9" x2="40" y2="110" stroke="#1d2a25" stroke-width="0.7" stroke-dasharray="3,4"/>
+<line x1="250" y1="180" x2="40" y2="110" stroke="#1d2a25" stroke-width="0.7" stroke-dasharray="3,4"/>
+<line x1="250" y1="260" x2="40" y2="110" stroke="#1d2a25" stroke-width="0.7" stroke-dasharray="3,4"/>
+<line x1="330" y1="164" x2="600" y2="110" stroke="#1d2a25" stroke-width="0.7" stroke-dasharray="3,4"/>
+<line x1="330" y1="225.7" x2="600" y2="110" stroke="#1d2a25" stroke-width="0.7" stroke-dasharray="3,4"/>
+<line x1="250" y1="180" x2="600" y2="110" stroke="#1d2a25" stroke-width="0.7" stroke-dasharray="3,4"/>
+<line x1="250" y1="260" x2="600" y2="110" stroke="#1d2a25" stroke-width="0.7" stroke-dasharray="3,4"/>
+<polygon points="250,180 170,153.3 236.6,146.6 330,164" fill="#eef3fa" stroke="#1d2a25" stroke-width="2"/>
+<polygon points="250,180 250,260 170,202.9 170,153.3" fill="#c9d9ef" stroke="#1d2a25" stroke-width="2"/>
+<polygon points="250,180 250,260 330,225.7 330,164" fill="#9fb9de" stroke="#1d2a25" stroke-width="2"/>
+<text x="250" y="290" text-anchor="middle" fill="#1d2a25" font-size="13">立方体：两点透视</text>
+<text x="250" y="308" text-anchor="middle" fill="#1d2a25" font-size="13">竖线保持竖直</text>
+<path d="M448,170 L448,268 A42,31.6 0 0 0 532,268 L532,170" fill="#e3efe8" stroke="#1d2a25" stroke-width="2"/>
+<ellipse cx="490" cy="268" rx="42" ry="31.6" fill="none" stroke="#1d2a25" stroke-width="1" stroke-dasharray="3,3"/>
+<ellipse cx="490" cy="170" rx="42" ry="12" fill="#f6faf7" stroke="#1d2a25" stroke-width="2"/>
+<line x1="490" y1="148" x2="490" y2="308" stroke="#3a7bd5" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="540" y="176" fill="#1d2a25" font-size="13">近视平线：扁</text>
+<text x="540" y="262" fill="#1d2a25" font-size="13">远离视平线：圆</text>
+<text x="490" y="330" text-anchor="middle" fill="#1d2a25" font-size="13">圆柱：椭圆长轴与中轴垂直</text>
+<circle cx="96" cy="250" r="36" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<ellipse cx="96" cy="250" rx="36" ry="24" fill="none" stroke="#1d2a25" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="96" y="308" text-anchor="middle" fill="#1d2a25" font-size="13">球：外形总是圆</text>
+</svg>
+
+## 立方体、圆柱、球
+
+**立方体（两点透视）**：
+
+1. 先画一条水平的视平线，在线上远远地定两个消失点。两点离得太近，方块就会严重变形。
+2. 画离你最近的那条竖边。
+3. 从这条竖边的上下两端，分别向两个消失点引线，在适当位置截出左右两条竖边。
+4. 从左右两条竖边的顶端，交叉连向对面的消失点，交点就是看不见的后角。所有竖线保持竖直。
+
+**圆柱**：先画中轴线，再画顶面和底面两个椭圆，最后用两条与中轴平行的线把椭圆的左右两端连起来。
+
+**球**：从任何角度看，外形都是一个圆。它的立体感全靠明暗（上一阶段讲的五调子），也可以画一圈经过球心的椭圆来帮助理解它的朝向。
+
+## 椭圆的透视
+
+一个圆在透视里变成椭圆，规律有三条：
+
+1. **离视平线越近，椭圆越扁**；正好在视平线上时，它扁成一条直线。离视平线越远，越接近正圆。所以一个立在桌上的杯子，杯底的椭圆总比杯口的圆一些。
+2. 圆柱的椭圆，**长轴与圆柱的中轴垂直**。竖直放的杯子，椭圆的长轴是水平的；横倒的杯子，椭圆就是竖着的。
+3. 椭圆的两端是圆润的弧，**不是尖角**。画成两头尖的“橄榄形”是最常见的错误。
+
+画椭圆时，先轻轻画出一个透视中的正方形和它的两条中线，椭圆在四条边的中点与正方形相切，这样不容易画歪。
+
+## 练习：一组几何体
+
+找一个纸盒、一个圆柱形的罐子和一个球（或者橙子），放在比眼睛低的桌上。先在纸上画出视平线，再画三个物体。画完后，用尺子把纸盒的边延长，看它们是否交在视平线上的两个消失点；再检查罐子上下两个椭圆是否“下圆上扁”。透视在远近大小上的计算，可以做下面的例题。
+
+## 常见错误
+
+- 视平线忘了画，或者同一张画里有两条视平线。
+- 方块的竖边画歪了，看起来要倒。
+- 椭圆画成两头尖，或者杯口和杯底一样扁。
+- 球的外形画成蛋形，以为“透视”会把球压扁。
+
+### 自测
+
+1. 你蹲下来画一张桌子，视平线会怎样变化？会看到更多的桌面还是更少？
+2. 一个竖直放着的杯子，杯口和杯底哪个椭圆更圆？假设整个杯子都在视平线下面。
+3. 两点透视里，哪一组线不汇聚到消失点？
+
+答案：1. 视平线降低，看到的桌面变少，甚至看不到桌面。2. 杯底更圆，因为它离视平线更远。3. 竖直的线，它们保持竖直、互相平行。""",
+        "静物与质感": """## 一幅静物画是怎样“长”出来的
+
+初学者画静物，常常从左上角的一个瓶盖开始，一笔一笔画得很仔细，画到右下角才发现，桌上的东西放不下了，瓶子也歪了。有经验的画家正好相反：一开始画得很“粗”，整张纸上什么都有，却什么都不细；然后一遍一遍地整体推进，像照片从模糊慢慢变清楚。这一节把前面学的比例、透视和明暗，用到一幅完整的静物素描里。
+
+## 从大形到细节的四步
+
+1. **定位置与大小**：先想好构图，用几根轻线标出整组物体的上下左右边界，再标出每件物体的位置、高宽比例和中轴线。这一步决定画面会不会“顶天立地”或“缩在一角”。
+2. **切出大形**：用直线概括外形，把瓶子看成几个方块和梯形，把苹果看成多边形。直线比曲线容易判断角度和比例，错了也好改。
+3. **铺大的明暗**：找到光源，先把所有物体的暗部和投影一次铺上一层灰，让画面马上分出亮暗两大块。这时只分黑白灰的大关系，不画细节。
+4. **深入与调整**：把直线修成准确的曲线，按五调子推出每件物体的体积，再画质感和细节。最后退远了看，统一整体：最亮和最暗的地方是否只各有一两处，前后的物体是否拉开了。
+
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="15" y="30" width="140" height="220" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="85" y="274" text-anchor="middle" fill="#1d2a25" font-size="13">① 定位置与大小</text>
+<rect x="53" y="60" width="64" height="160" fill="none" stroke="#3a7bd5" stroke-dasharray="4,3"/>
+<line x1="85" y1="50" x2="85" y2="232" stroke="#3a7bd5" stroke-width="1" stroke-dasharray="4,3"/>
+<line x1="39" y1="60" x2="49" y2="60" stroke="#d0453a" stroke-width="2"/>
+<line x1="39" y1="110" x2="49" y2="110" stroke="#d0453a" stroke-width="2"/>
+<line x1="39" y1="220" x2="49" y2="220" stroke="#d0453a" stroke-width="2"/>
+<text x="123" y="116" fill="#1d2a25" font-size="13">肩</text>
+<rect x="170" y="30" width="140" height="220" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="240" y="274" text-anchor="middle" fill="#1d2a25" font-size="13">② 切出大形</text>
+<polygon points="230,60 250,60 250,104 270,124 270,220 210,220 210,124 230,104" fill="none" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="325" y="30" width="140" height="220" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="395" y="274" text-anchor="middle" fill="#1d2a25" font-size="13">③ 铺大的明暗</text>
+<polygon points="425,220 459,212 441,204 425,204" fill="#7a7a7a"/>
+<polygon points="385,60 405,60 405,104 425,124 425,220 365,220 365,124 385,104" fill="#d6d6d6" stroke="#1d2a25" stroke-width="1.2"/>
+<polygon points="397,60 405,60 405,104 425,124 425,220 401,220 401,128 397,104" fill="#8a8a8a"/>
+<rect x="480" y="30" width="140" height="220" fill="#ffffff" stroke="#1d2a25" stroke-width="1"/>
+<text x="550" y="274" text-anchor="middle" fill="#1d2a25" font-size="13">④ 深入与调整</text>
+<polygon points="580,220 614,212 596,204 580,204" fill="#7a7a7a"/>
+<path d="M541,60 L559,60 L559,100 C560,114 580,116 580,134 L580,212 Q580,220 572,220 L528,220 Q520,220 520,212 L520,134 C520,116 540,114 541,100 z" fill="#cfcfcf" stroke="#1d2a25" stroke-width="1.2"/>
+<polygon points="552,60 559,60 559,100 572,116 572,220 556,220 556,126 552,104" fill="#6e6e6e"/>
+<rect x="572" y="128" width="6" height="90" fill="#9a9a9a"/>
+<rect x="528" y="132" width="5" height="78" fill="#ffffff"/>
+<rect x="544" y="66" width="3" height="30" fill="#ffffff"/>
+</svg>
+
+## 五调子的应用：在物体之间比较
+
+上一阶段在一个鸡蛋上找五调子，现在桌上有好几样东西，就要**互相比较**：白瓷杯的暗部，可能比深色衬布的亮部还亮；深色衬布本身再亮，也比白杯暗。每件物体既要有自己完整的五调子，又要保持自己整体的深浅（这叫“固有色的明度”）。
+
+一个好办法是**眯起眼睛**看：细节消失了，只剩下大的明暗块，哪里最亮、哪里最暗一目了然。
+
+## 质感：同样的五调子，不同的“性格”
+
+质感的差别，主要在于**明暗过渡的方式**和**边缘的软硬**：
+
+- **玻璃**：透明，所以要画的主要是“透过它看见的背景”，背景在玻璃后面会变形、错位。杯口、杯底和两侧因为玻璃厚，有几条深色的边线；高光很亮、很窄、很少。要克制，画多了反而像不透明的塑料。
+- **金属**：像一面弯曲的镜子，映出周围的东西。最黑和最白常常紧挨在一起，对比是画面里最强的，边缘清楚利落。高光可以直接留出纸的白色。
+- **布料**：不反光，明暗过渡柔和缓慢，边缘较虚。重点是褶皱：找出布被支撑、被拉起的点，褶皱从这些点放射出去。褶皱的每一道起伏，同样有亮面、灰面和暗面。
+
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="20" y="20" width="180" height="150" fill="#9a9a9a"/>
+<rect x="20" y="120" width="180" height="50" fill="#d8d8d8"/>
+<path d="M70,40 L80,150 Q110,158 140,150 L150,40" fill="none" stroke="#2b2b2b" stroke-width="2.5"/>
+<polygon points="75,96 145,96 140,150 80,150" fill="#e4e4e4"/>
+<polygon points="72,40 148,40 145,96 75,96" fill="#a8a8a8"/>
+<path d="M70,40 L80,150 Q110,158 140,150 L150,40" fill="none" stroke="#2b2b2b" stroke-width="2.5"/>
+<ellipse cx="110" cy="40" rx="40" ry="7" fill="none" stroke="#2b2b2b" stroke-width="2"/>
+<rect x="86" y="52" width="4" height="70" fill="#ffffff"/><rect x="132" y="56" width="3" height="40" fill="#ffffff"/>
+<text x="110" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">玻璃：透出背景（变形）</text>
+<text x="110" y="214" text-anchor="middle" fill="#1d2a25" font-size="13">边线深，高光又亮又少</text>
+<rect x="230" y="20" width="180" height="150" fill="#bdbdbd"/>
+<rect x="270.0" y="44" width="12.5" height="104" fill="#1a1a1a"/>
+<rect x="282.5" y="44" width="12.5" height="104" fill="#f4f4f4"/>
+<rect x="295.0" y="44" width="12.5" height="104" fill="#5a5a5a"/>
+<rect x="307.5" y="44" width="12.5" height="104" fill="#ffffff"/>
+<rect x="320.0" y="44" width="12.5" height="104" fill="#8a8a8a"/>
+<rect x="332.5" y="44" width="12.5" height="104" fill="#2a2a2a"/>
+<rect x="345.0" y="44" width="12.5" height="104" fill="#c8c8c8"/>
+<rect x="357.5" y="44" width="12.5" height="104" fill="#111111"/>
+<rect x="270" y="44" width="100" height="104" fill="none" stroke="#111" stroke-width="1.5"/>
+<text x="320" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">金属：黑白紧挨，对比最强</text>
+<text x="320" y="214" text-anchor="middle" fill="#1d2a25" font-size="13">边缘清楚，映出周围</text>
+<rect x="440" y="20" width="180" height="150" fill="#6a6a6a"/>
+<polygon points="440,20 480,20 488,170 448,170" fill="#5c5c5c"/>
+<polygon points="480,20 500,20 508,170 488,170" fill="#777777"/>
+<polygon points="500,20 516,20 524,170 508,170" fill="#8e8e8e"/>
+<polygon points="516,20 530,20 538,170 524,170" fill="#7a7a7a"/>
+<polygon points="530,20 548,20 556,170 538,170" fill="#5a5a5a"/>
+<polygon points="548,20 562,20 570,170 556,170" fill="#454545"/>
+<polygon points="562,20 586,20 594,170 570,170" fill="#666666"/>
+<polygon points="586,20 620,20 628,170 594,170" fill="#7d7d7d"/>
+<rect x="440" y="20" width="180" height="150" fill="none" stroke="#1d2a25"/>
+<text x="530" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">布：深色衬布，过渡柔和</text>
+<text x="530" y="214" text-anchor="middle" fill="#1d2a25" font-size="13">重点是褶皱的走向</text>
+</svg>
+
+## 练习：两小时的静物素描
+
+摆一组三件物体：一件透明的、一件金属的，再铺一块衬布，用台灯从一侧照亮。按上面的四步完成一幅两小时的素描。时间怎样分配，可以参考下面的例题。每过半小时，把画立起来退后两米看一次。
+
+## 常见错误
+
+- 从一个局部画到底，整体的比例和明暗关系乱了。
+- 每件东西都画得一样亮、一样硬，分不出质感也分不出前后。
+- 玻璃画得太“实”，金属画得太“灰”，布画出一堆生硬的线。
+- 高光点得太多，到处闪亮，反而没了重点。
+
+### 自测
+
+1. 为什么起稿时先用直线“切”大形？
+2. 一件白瓷杯放在深色衬布上，杯子的暗部一定比衬布暗吗？
+3. 金属和布料的明暗，最大的区别是什么？
+
+答案：1. 直线容易判断角度和比例，错了好改，等大形准了再修成曲线。2. 不一定；白杯的暗部常常比深色衬布的亮部还亮，要互相比较着看。3. 金属对比强烈、黑白紧挨、边缘清楚；布料过渡柔和、边缘虚。""",
+        "人物与速写": """## 最熟悉，也最难画
+
+我们每天看人的脸，对人体再熟悉不过，所以画人时一点点比例错误都会被立刻发现：眼睛高了一点，人就显得呆；腿短了一点，人就显得矮胖。好在人体有一套平均比例可以作参考，再加上大量快速的速写训练，人物就能画得既准又活。
+
+## 头部：三庭五眼
+
+- **三庭**：脸的长度，从发际线到眉毛、从眉毛到鼻底、从鼻底到下巴，三段大致相等。
+- **五眼**：在眼睛的高度上，脸的宽度大约等于五只眼睛的宽度：两只眼睛本身，两眼之间隔一只眼，两只眼外侧到脸边各一只眼。
+- **眼睛在头的一半**：从头顶到下巴，眼睛大约在正中间。初学者几乎都把眼睛画得太高，因为头发遮住了头顶，人们以为“脸”就是整个头。
+- 耳朵大致在眉毛和鼻底之间；嘴在下庭的上三分之一处。
+
+## 全身：约七个半头高
+
+以头长（头顶到下巴）为单位，成年人的身高大约是七个半头，亚洲人的平均数常在 7 到 7.5 之间；古典雕塑理想化的英雄形象常用 8 个头。几个好记的位置：
+
+- 1 个头：下巴；约 2 个头：胸部；约 3 个头：肚脐附近；
+- 约 4 个头：腿根，大致是身高的一半；
+- 手臂自然下垂，指尖到大腿中部；膝盖大约在第 5 到 6 个头之间。
+
+这些是平均比例，是用来检查的参考，具体的人要以观察为准。儿童的头相对更大，一个三岁孩子大约只有四个头高。
+
+<svg viewBox="0 0 640 390" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="50" y1="30" x2="250" y2="30" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="42" y="35" text-anchor="end" fill="#3a7bd5" font-size="13">0</text>
+<line x1="50" y1="74" x2="250" y2="74" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="42" y="79" text-anchor="end" fill="#3a7bd5" font-size="13">1</text>
+<line x1="50" y1="118" x2="250" y2="118" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="42" y="123" text-anchor="end" fill="#3a7bd5" font-size="13">2</text>
+<line x1="50" y1="162" x2="250" y2="162" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="42" y="167" text-anchor="end" fill="#3a7bd5" font-size="13">3</text>
+<line x1="50" y1="206" x2="250" y2="206" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="42" y="211" text-anchor="end" fill="#3a7bd5" font-size="13">4</text>
+<line x1="50" y1="250" x2="250" y2="250" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="42" y="255" text-anchor="end" fill="#3a7bd5" font-size="13">5</text>
+<line x1="50" y1="294" x2="250" y2="294" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="42" y="299" text-anchor="end" fill="#3a7bd5" font-size="13">6</text>
+<line x1="50" y1="338" x2="250" y2="338" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="42" y="343" text-anchor="end" fill="#3a7bd5" font-size="13">7</text>
+<line x1="50" y1="360" x2="250" y2="360" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="42" y="365" text-anchor="end" fill="#3a7bd5" font-size="13">7.5</text>
+<ellipse cx="150" cy="52" rx="16" ry="22" fill="#e3efe8" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="144" y="73" width="12" height="12" fill="#e3efe8" stroke="#1d2a25" stroke-width="1"/>
+<polygon points="106,86 194,86 184,192 116,192" fill="#e3efe8" stroke="#1d2a25" stroke-width="1.5"/>
+<polygon points="106,88 94,94 98,232.39999999999998 108,232.39999999999998" fill="#e3efe8" stroke="#1d2a25" stroke-width="1.2"/>
+<polygon points="146,192 117,192 126,360.0 142,360.0" fill="#e3efe8" stroke="#1d2a25" stroke-width="1.2"/>
+<polygon points="194,88 206,94 202,232.39999999999998 192,232.39999999999998" fill="#e3efe8" stroke="#1d2a25" stroke-width="1.2"/>
+<polygon points="154,192 183,192 174,360.0 158,360.0" fill="#e3efe8" stroke="#1d2a25" stroke-width="1.2"/>
+<text x="256" y="79" fill="#1d2a25" font-size="13">下巴</text>
+<text x="256" y="123" fill="#1d2a25" font-size="13">胸部</text>
+<text x="256" y="167" fill="#1d2a25" font-size="13">肚脐附近</text>
+<text x="256" y="211" fill="#1d2a25" font-size="13">腿根：约为身高一半</text>
+<text x="256" y="277" fill="#1d2a25" font-size="13">膝盖附近</text>
+<text x="256" y="365" fill="#1d2a25" font-size="13">脚底</text>
+<text x="256" y="236.4" fill="#2f8f5b" font-size="13">指尖：大腿中部</text>
+<ellipse cx="470" cy="117.5" rx="60" ry="77.5" fill="#f7ecd9" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="400" y1="60" x2="540" y2="60" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<line x1="400" y1="105" x2="540" y2="105" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<line x1="400" y1="150" x2="540" y2="150" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<line x1="400" y1="195" x2="540" y2="195" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="548" y="87.5" fill="#d0453a" font-size="13">上庭</text>
+<text x="548" y="132.5" fill="#d0453a" font-size="13">中庭</text>
+<text x="548" y="177.5" fill="#d0453a" font-size="13">下庭</text>
+<text x="548" y="64" fill="#1d2a25" font-size="13">发际</text>
+<text x="548" y="199" fill="#1d2a25" font-size="13">下巴</text>
+<ellipse cx="446" cy="117" rx="11" ry="4.5" fill="none" stroke="#1d2a25" stroke-width="1.5"/>
+<ellipse cx="494" cy="117" rx="11" ry="4.5" fill="none" stroke="#1d2a25" stroke-width="1.5"/>
+<path d="M470,120 L464,146 L476,148" fill="none" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="456" y1="165" x2="484" y2="165" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="410" y="210" width="24" height="12" fill="#dce8f7" stroke="#3a7bd5"/>
+<rect x="434" y="210" width="24" height="12" fill="#ffffff" stroke="#3a7bd5"/>
+<rect x="458" y="210" width="24" height="12" fill="#dce8f7" stroke="#3a7bd5"/>
+<rect x="482" y="210" width="24" height="12" fill="#ffffff" stroke="#3a7bd5"/>
+<rect x="506" y="210" width="24" height="12" fill="#dce8f7" stroke="#3a7bd5"/>
+<text x="470" y="240" text-anchor="middle" fill="#3a7bd5" font-size="13">五眼：脸宽约等于五只眼</text>
+<circle cx="480" cy="268" r="11" fill="none" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="458" y1="288" x2="506" y2="280" stroke="#1d2a25" stroke-width="2"/>
+<line x1="482" y1="284" x2="483" y2="322" stroke="#1d2a25" stroke-width="2"/>
+<line x1="466" y1="318" x2="500" y2="326" stroke="#1d2a25" stroke-width="2"/>
+<line x1="466" y1="318" x2="482" y2="372" stroke="#1d2a25" stroke-width="2.5"/>
+<line x1="500" y1="326" x2="508" y2="348" stroke="#1d2a25" stroke-width="2"/>
+<line x1="508" y1="348" x2="522" y2="370" stroke="#1d2a25" stroke-width="2"/>
+<line x1="458" y1="288" x2="450" y2="330" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="506" y1="280" x2="516" y2="318" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="482" y1="284" x2="482" y2="376" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="5,3"/>
+<path d="M476,256 C492,290 470,330 480,374" fill="none" stroke="#d08a1d" stroke-width="2.5" opacity="0.8"/>
+<text x="356" y="300" fill="#d0453a" font-size="13">重心线：</text>
+<text x="356" y="318" fill="#d0453a" font-size="13">颈窝垂直向下</text>
+<text x="356" y="336" fill="#d0453a" font-size="13">落在承重脚上</text>
+<text x="530" y="300" fill="#d08a1d" font-size="13">动态线：</text>
+<text x="530" y="318" fill="#d08a1d" font-size="13">一条线概括</text>
+<text x="530" y="336" fill="#d08a1d" font-size="13">全身的动势</text>
+</svg>
+
+## 重心线与动态线
+
+站着的人如果画得“要倒”，多半是重心错了。
+
+- **重心线**：从颈窝（两条锁骨之间的凹处）向下画一条垂直线。一只脚承重时，这条线落在承重的脚上；两脚均匀承重时，落在两脚之间。
+- 一条腿承重时，承重一侧的胯骨抬高，肩膀则往往向另一侧倾斜，肩线和胯线方向相反。这种姿势在古希腊雕塑里就已经出现，显得放松而自然。
+- **动态线**：用一条简单的曲线（像字母 C 或 S）概括全身最主要的动势，通常从头经过脊柱一直延伸到承重的腿。先画这条线，再往上“挂”形体，人物就有了生气。
+
+## 三十秒到五分钟的计时速写
+
+速写的目的不是画完，而是**抓住**。用计时器训练：
+
+- **30 秒**：只画一条动态线和头的位置。
+- **1 分钟**：动态线、肩线、胯线、四肢的方向。
+- **2 分钟**：加上头、胸廓、骨盆三个大块的体积。
+- **5 分钟**：加上主要的轮廓和衣纹，检查重心线。
+
+时间越短，越逼着你放弃细节、只看大势。时间越长，越要守住开始时抓到的动势，不要越画越僵。
+
+## 练习：每天十张动态速写
+
+地铁里、公园里、食堂里，人们不会一动不动地等你，这正是训练的好机会；也可以把舞蹈或体育视频暂停来画。每天十张，从 30 秒到 2 分钟不等，一个月后回头比较。比例换算的例子见下面的例题。
+
+## 常见错误
+
+- 先画五官再画头形，结果头的大小和位置都错。
+- 眼睛画在头的上三分之一处。
+- 人物像立正的木头人，肩线、胯线都是水平的。
+- 速写时停在一个局部反复描，时间到了只画出半个人。
+
+### 自测
+
+1. 一个人头长 22 厘米，按七个半头计算，身高大约是多少？
+2. 一个人用左脚承重站立，重心线应当落在哪里？
+3. 30 秒的速写应当先画什么？
+
+答案：1. 22 × 7.5 = 165 厘米。2. 从颈窝垂直向下，落在左脚上。3. 动态线和头的位置。""",
+        "色彩写生入门": """## 白墙为什么不是白的
+
+傍晚走在街上，白墙被夕阳照成了橙色，墙的阴面却泛着蓝紫；一个红苹果放在绿桌布上，底部竟然有一点绿。我们“知道”墙是白的、苹果是红的，可眼睛看到的颜色，取决于物体本身、照亮它的光和它周围的东西。色彩写生，就是学会画眼睛看到的颜色，而不是“知道”的颜色。这和素描里“画看到的，而不是以为的”是同一个道理。
+
+## 固有色、光源色、环境色
+
+- **固有色**：物体在白色日光下呈现的颜色，“苹果是红的”。它在**灰面**表现得最充分。
+- **光源色**：光本身的颜色。暖的夕阳、暖黄的台灯，会把受光面染暖；阴天和北窗的光偏冷。光源色主要影响**亮面**。
+- **环境色**：周围物体反射过来的颜色，以及天空的蓝色散射光。它主要出现在**暗部和反光**里，比如绿布映到苹果底部，蓝天让阴影偏蓝。
+
+一条好用的经验：**暖光下的影子偏冷，冷光下的影子偏暖**。这是冷暖的相对关系，不是死规律，但它能让你避免把阴影一律画成灰黑色。
+
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="20" y="20" width="300" height="250" fill="#e8e1d6"/>
+<polygon points="20,190 320,190 320,270 20,270" fill="#4f8a52"/>
+<ellipse cx="205" cy="200" rx="78" ry="13" fill="#2f5a4c"/>
+<circle cx="160" cy="150" r="52" fill="#b3302a"/>
+<circle cx="150" cy="140" r="40" fill="#cf4a2c"/>
+<circle cx="142" cy="132" r="26" fill="#e47a3a"/>
+<ellipse cx="136" cy="124" rx="7" ry="6" fill="#ffe8b0"/>
+<path d="M205,124 A52,52 0 0 1 115,176 A64,64 0 0 0 205,124 z" fill="#6c2a3e"/>
+<path d="M187,186.8 A46,46 0 0 1 133,186.8" fill="none" stroke="#6f8a3a" stroke-width="6"/>
+<circle cx="40" cy="40" r="12" fill="#f3b14a"/>
+<text x="58" y="45" fill="#b5531d" font-size="13">暖光</text>
+<line x1="50" y1="50" x2="112" y2="106" stroke="#d08a1d" stroke-width="2" marker-end="url(#artah12)"/>
+<line x1="142" y1="132" x2="334" y2="55" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="142" cy="132" r="3" fill="#ffffff" stroke="#1d2a25"/>
+<text x="340" y="60" fill="#1d2a25" font-size="13">光源色：亮面被暖光染成橙黄</text>
+<line x1="185" y1="150" x2="334" y2="105" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="185" cy="150" r="3" fill="#ffffff" stroke="#1d2a25"/>
+<text x="340" y="110" fill="#1d2a25" font-size="13">固有色：苹果本身的红，灰面最明显</text>
+<line x1="160" y1="195" x2="334" y2="155" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="160" cy="195" r="3" fill="#ffffff" stroke="#1d2a25"/>
+<text x="340" y="160" fill="#1d2a25" font-size="13">环境色：底部暗处映出绿布的颜色</text>
+<line x1="240" y1="202" x2="334" y2="205" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="240" cy="202" r="3" fill="#ffffff" stroke="#1d2a25"/>
+<text x="340" y="210" fill="#1d2a25" font-size="13">投影：偏冷，带周围的绿</text>
+</svg>
+
+## 水彩与丙烯的基本技法
+
+入门可以选水彩或丙烯，两者都用水调。
+
+**水彩**是透明的，后画的颜色透出先画的颜色：
+
+- **由浅到深**：先画浅色，逐层加深。白色一般不用白颜料，而是**留出纸的白**，所以最亮的地方要事先想好、留出来。
+- **湿画法**：在湿纸或未干的颜色上落笔，颜色自然晕开，适合天空、远景和柔和的过渡。
+- **干画法**：等前一层干透再画，边缘清楚，适合近景和需要明确形状的地方。
+- **平涂与渐变**：一大片颜色均匀地涂开，或从深到浅逐渐变化。
+- 同一处不要叠得太多层，三层以上颜色就容易发脏发闷。
+
+**丙烯**干得快，干后防水、不透明，可以用浅色盖住深色，改起来比水彩容易。通常先薄后厚、先铺大色块再画细节。笔要随时泡在水里，干在笔上的丙烯就洗不掉了。
+
+## 三色加白的限色练习
+
+只用三种颜色加白色写生，比如柠檬黄、玫红（或者品红）、群青，加钛白（画水彩就用纸的白代替）。好处有两个：一是逼你学会调色，理解每个颜色是怎样混出来的；二是画面里所有颜色都来自同样三种颜料，天然就和谐统一。初学者常犯的“颜色花”“颜色生”，用限色练习最容易治。
+
+## 练习：晨、昏两张小色稿
+
+选一处能反复去的景物，比如窗外的一栋楼，在清晨和傍晚各画一张明信片大小的小色稿，每张二三十分钟。不画细节，只画大块的颜色关系：天空、受光面、背光面、地面、阴影。两张的形状几乎一样，比较的是色调和冷暖。下面的例题分析了一面白墙在晨昏中的颜色，可以先读再画。
+
+<svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="20" y="20" width="290" height="170" fill="#d7e4ef"/>
+<rect x="20" y="140" width="290" height="50" fill="#bccba2"/>
+<circle cx="60" cy="60" r="14" fill="#f8f1c8"/>
+<polygon points="130,70 200,70 200,150 130,150" fill="#f4ecc4"/>
+<polygon points="200,70 240,80 240,146 200,150" fill="#9aa7c8"/>
+<polygon points="240,146 200,150 280,170 300,160" fill="#a9b5c9"/>
+<rect x="20" y="20" width="290" height="170" fill="none" stroke="#1d2a25"/>
+<text x="165" y="212" text-anchor="middle" fill="#1d2a25" font-size="13">清晨：清冷、明亮、对比柔和</text>
+<rect x="330" y="20" width="290" height="170" fill="#efa86c"/>
+<rect x="330" y="140" width="290" height="50" fill="#8a6b3c"/>
+<circle cx="580" cy="120" r="14" fill="#f6c45c"/>
+<polygon points="440,70 510,70 510,150 440,150" fill="#5d4c7c"/>
+<polygon points="510,70 550,80 550,146 510,150" fill="#f08a3c"/>
+<polygon points="440,150 510,150 380,178 330,170" fill="#4b3f68"/>
+<rect x="330" y="20" width="290" height="170" fill="none" stroke="#1d2a25"/>
+<text x="475" y="212" text-anchor="middle" fill="#1d2a25" font-size="13">傍晚：暖橙的光、蓝紫的影</text>
+</svg>
+
+## 常见错误
+
+- 照“固有色”画：白墙一律用白色加灰色，结果画面没有光。
+- 阴影一律用黑色调，颜色变脏变死。
+- 水彩一遍遍地涂改，纸面磨毛、颜色发浑。
+- 一上来就画小的细节，没有先定大的色调。
+
+### 自测
+
+1. 夕阳下的红砖墙，受光面会比“砖红”更偏冷还是更偏暖？这是哪一种色的作用？
+2. 画水彩时，最亮的白色高光通常怎样处理？
+3. 为什么限色练习能让画面更统一？
+
+答案：1. 更偏暖、偏橙，这是光源色的作用。2. 事先留出纸的白，而不是最后用白颜料点上去。3. 所有颜色都由同样的三种颜料调出，彼此含有共同的成分，所以和谐。""",
+        "笔墨初体验": """## 一支软笔
+
+铅笔硬，压下去线就深，抬起来线就浅，比较好控制。毛笔是软的：笔毫一压就散开，一提就收拢，同样一笔，速度、力度、含水量稍有变化，线就完全不同。这让初学者头疼，也正是毛笔的魅力：一根线里可以有轻重、快慢、干湿、粗细。前面学的线条、明暗、构图，在中国画里都要通过这支软笔和一砚墨来实现。
+
+## 工具：笔、墨、纸、砚
+
+- **笔**：狼毫（黄鼠狼尾毛）硬而有弹性，适合勾线；羊毫软，蓄水多，适合渲染和大面积的墨；兼毫软硬适中，入门首选一支中号兼毫。
+- **墨**：用墨锭在砚上加水研磨，或直接用墨汁，入门用墨汁即可。
+- **纸**：生宣吸水，墨落上去会晕开，适合写意；熟宣经过加工不吸水，适合工笔。练习可先用便宜的毛边纸。
+- **执笔**：常用“五指执笔法”，笔杆竖直，手指握实，掌心空出（“指实掌虚”），用手腕和手臂运笔。
+
+## 中锋与侧锋
+
+- **中锋**：笔杆基本垂直，笔尖始终走在笔画的正中。画出的线两边光洁，圆浑结实，像在沙上用锥子划过。勾轮廓、写字多用中锋。
+- **侧锋**：笔杆倾斜，笔尖偏在笔画一侧，用到笔肚。线宽，一边光一边毛，变化丰富，适合画石头的皴擦、树干的纹理。
+
+二者没有高下，关键是有意识地选择，而不是握笔歪了“不小心”成了侧锋。
+
+<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="26" fill="#1d2a25" font-size="14">墨分五色：靠笔中含水的多少</text>
+<rect x="20" y="38" width="56" height="40" rx="4" fill="#0d0d0d"/>
+<text x="48" y="98" text-anchor="middle" fill="#1d2a25">焦</text>
+<rect x="84" y="38" width="56" height="40" rx="4" fill="#2e2e2e"/>
+<text x="112" y="98" text-anchor="middle" fill="#1d2a25">浓</text>
+<rect x="148" y="38" width="56" height="40" rx="4" fill="#555555"/>
+<text x="176" y="98" text-anchor="middle" fill="#1d2a25">重</text>
+<rect x="212" y="38" width="56" height="40" rx="4" fill="#9a9a9a"/>
+<text x="240" y="98" text-anchor="middle" fill="#1d2a25">淡</text>
+<rect x="276" y="38" width="56" height="40" rx="4" fill="#d9d9d9"/>
+<text x="304" y="98" text-anchor="middle" fill="#1d2a25">清</text>
+<text x="20" y="140" fill="#1d2a25" font-size="14">中锋：笔尖在线的中间</text>
+<path d="M30,170 C90,160 180,180 290,166" fill="none" stroke="#1d2a25" stroke-width="16" stroke-linecap="round"/>
+<path d="M30,170 C90,160 180,180 290,166" fill="none" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="20" y="222" fill="#1d2a25" font-size="14">侧锋：笔尖在一侧，另一侧毛</text>
+<path d="M30,240 L290,236 L290,262 L270,264 L262,258 L240,266 L222,260 L200,267 L180,259 L160,266 L140,260 L118,267 L96,259 L74,266 L52,260 L30,266 z" fill="#555555"/>
+<line x1="30" y1="241" x2="290" y2="237" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="20" y="296" fill="#d0453a" font-size="13">红色虚线：笔尖走过的路线</text>
+<rect x="360" y="30" width="12" height="270" fill="#555555"/>
+<line x1="354" y1="100" x2="378" y2="100" stroke="#1d2a25" stroke-width="3"/>
+<line x1="354" y1="190" x2="378" y2="190" stroke="#1d2a25" stroke-width="3"/>
+<text x="400" y="40" fill="#1d2a25" font-size="13">“个”字：三片叶</text>
+<line x1="372" y1="84" x2="470" y2="60" stroke="#555555" stroke-width="2"/>
+<line x1="372" y1="214" x2="470" y2="190" stroke="#555555" stroke-width="2"/>
+<path d="M470,60 Q459.2,80.8 458.9,123 Q473,83.3 470,60 z" fill="#1d2a25"/>
+<path d="M470,60 Q451.6,71.1 432.7,104.4 Q462.3,80.1 470,60 z" fill="#1d2a25"/>
+<path d="M470,60 Q473.4,79.9 497,106.8 Q485.5,72.9 470,60 z" fill="#1d2a25"/>
+<text x="400" y="170" fill="#1d2a25" font-size="13">“介”字：四片叶</text>
+<path d="M470,190 Q454.8,206.1 444.6,244.4 Q467.5,212 470,190 z" fill="#1d2a25"/>
+<path d="M470,190 Q452.1,195.9 431.7,222.1 Q461.1,206.6 470,190 z" fill="#1d2a25"/>
+<path d="M470,190 Q470.4,211.5 489.8,244.5 Q483.5,206.7 470,190 z" fill="#1d2a25"/>
+<path d="M470,190 Q477.4,207.3 505.4,225.4 Q487.3,197.4 470,190 z" fill="#1d2a25"/>
+<text x="530" y="120" fill="#1d2a25" font-size="13">叶：一笔按下</text>
+<text x="530" y="138" fill="#1d2a25" font-size="13">再提笔撇出</text>
+<text x="530" y="250" fill="#1d2a25" font-size="13">竿：一节一笔</text>
+<text x="530" y="268" fill="#1d2a25" font-size="13">节：短横连接</text>
+</svg>
+
+## 墨分五色
+
+只用黑色的墨，为什么能画出丰富的画面？因为墨可以调出深浅不同的层次，传统上说“墨分五色”，通常说成**焦、浓、重、淡、清**：焦墨最黑最干，清墨淡得几乎透明。控制墨色靠的是笔里含水的多少：先把笔在清水里浸透，再蘸墨，笔尖的墨浓、笔根的墨淡，一笔下去就有浓淡的变化。这和素描里用明度区分前后是同一个道理：近处的竹叶用浓墨，远处的用淡墨，空间就出来了。
+
+## 书法的基本笔画与“永字八法”
+
+中国画讲“书画同源”，画中的线和书法的笔画是同一种功夫。书法的基本笔画有点、横、竖、撇、捺、提、折、钩。每一笔都有起笔、行笔、收笔三个阶段：起笔常把笔锋藏进笔画里（“藏锋”），行笔要稳，收笔要回锋或提笔出锋。古人发现一个“永”字几乎包含了所有基本笔画，于是总结出“永字八法”，作为练笔画的入门。八法的名称与对应关系，见下面的例题。
+
+## 练习：临《芥子园画传》的竹与石
+
+《芥子园画传》是清代康熙年间刊印的画谱，把山水、树石、兰竹、花鸟拆成一步一步的图例，三百多年来一直是学中国画的入门书。
+
+**画竹**：
+
+- 竿：中锋，一节一笔，从下往上画，节与节之间略留空隙，再用短横把节连起来。
+- 叶：笔尖按下再迅速提起撇出，像一个细长的“人”字笔画。叶子成组出现，三片的组合像“个”字，四片的像“介”字。叶的浓淡要分开，前浓后淡。
+
+**画石**：先用中锋勾出外形和几条大的转折线，再用侧锋干笔皴擦石面，表现粗糙的质地，最后用淡墨统一染一遍。古人说“石分三面”，就是要画出石头朝上、朝左、朝右的不同的面，这和素描里分出亮面、灰面、暗面是相通的。
+
+每天临一页，先照着画，再合上书默画一遍。
+
+## 常见错误
+
+- 像握铅笔那样斜握毛笔拖着画，全是偏锋，线薄而扁。
+- 墨蘸得太多，一落纸就化成一团；或者太干，线条断断续续。
+- 竹叶画得一样长、一样浓、排列均匀，像一把梳子。
+- 一笔画不好就反复描补，越描越死。
+
+### 自测
+
+1. 勾石头的轮廓和皴擦石面，各适合用中锋还是侧锋？
+2. “墨分五色”的五色指什么？靠什么来控制？
+3. 画一组竹叶，怎样让它显得有前后层次？
+
+答案：1. 勾轮廓用中锋，皴擦多用侧锋。2. 焦、浓、重、淡、清；靠笔中含水和含墨的多少。3. 前面的叶子用浓墨，后面的用淡墨，再让叶子有长短、疏密的变化。""",
+        "古代地中海艺术": """## 一具身体能站得多“自然”
+
+站直、两手贴着裤缝，像军训时那样，你会觉得自己像一尊雕像，但不是一个放松的人。放松的人总是把身体的重量放在一条腿上。从古埃及到古希腊，地中海边的雕塑家用了两千多年，才让石头里的人“放松”下来。这一阶段我们沿着时间看世界美术，每一次风格变化，都要问一句：为什么会这样变？
+
+## 埃及：正面律
+
+古埃及的浮雕和壁画里，人物有一套固定的画法，后人称为**正面律**：
+
+- 头画侧面，眼睛却画成正面；
+- 肩膀和胸画成正面，腰以下又转成侧面，双腿一前一后地迈步；
+- 地位越高的人画得越大（法老比随从大得多），而不是越近越大。
+
+这不是画不像，而是有意为之。埃及艺术服务于宗教和永恒：每个部位都要用它最清楚、最完整的角度来表现，人物才能在来世“完整地存在”。画家还用方格来定比例，站立的人从脚底到发际线大约占 18 格，所以三千年里风格出奇地稳定。
+
+## 希腊雕塑：从古风到古典
+
+**古风时期**（约公元前 600—前 480 年）的大理石青年像，正面站立，左脚略向前，双臂贴身，嘴角带着一种程式化的“古风式微笑”。它显然学过埃及，肩线和胯线都是水平的，身体还很僵。
+
+**古典时期**（约公元前 480—前 323 年）发生了决定性的变化：
+
+- **对立平衡**：重量落在一条腿上，这一侧的胯骨抬高，肩膀则向另一侧倾斜，身体形成一条柔和的 S 形。上一阶段画人物时讲过的重心线，正是这个道理。
+- 雕塑家波利克里托斯写过一部讨论人体比例的《法则》，追求以数的和谐来塑造理想的人。
+- 米隆的《掷铁饼者》（约公元前 450 年）抓住了运动员把铁饼甩到最高点、即将转身掷出的一瞬间，身体扭成一张拉满的弓，脸上却平静如常。青铜原作已失传，我们看到的是罗马时代的大理石复制品。
+
+为什么会变？希腊人相信人是万物的尺度，城邦崇尚体育竞技，哲学家追问什么是理想的美，于是艺术从表现永恒的神秘，转向表现理想而自然的人。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<ellipse cx="110" cy="70" rx="14" ry="18" fill="#efe6d6" stroke="#1d2a25" stroke-width="1.5"/>
+<polygon points="123,66 133,76 122,79" fill="#efe6d6" stroke="#1d2a25" stroke-width="1.2"/>
+<ellipse cx="114" cy="67" rx="5" ry="2.5" fill="#ffffff" stroke="#1d2a25"/><circle cx="114" cy="67" r="1.6" fill="#1d2a25"/>
+<rect x="104" y="86" width="12" height="10" fill="#efe6d6" stroke="#1d2a25"/>
+<polygon points="72,96 148,96 126,172 94,172" fill="#efe6d6" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="74" y1="98" x2="72" y2="182" stroke="#1d2a25" stroke-width="6"/>
+<line x1="146" y1="98" x2="148" y2="182" stroke="#1d2a25" stroke-width="6"/>
+<polygon points="94,172 126,172 132,206 92,206" fill="#ffffff" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="102" y1="206" x2="90" y2="266" stroke="#1d2a25" stroke-width="6"/>
+<line x1="122" y1="206" x2="140" y2="266" stroke="#1d2a25" stroke-width="6"/>
+<line x1="86" y1="268" x2="104" y2="268" stroke="#1d2a25" stroke-width="4"/>
+<line x1="136" y1="268" x2="154" y2="268" stroke="#1d2a25" stroke-width="4"/>
+<text x="140" y="58" fill="#1d2a25" font-size="13">侧面的头</text>
+<text x="140" y="82" fill="#1d2a25" font-size="13">正面的眼</text>
+<text x="156" y="116" fill="#1d2a25" font-size="13">正面的肩</text>
+<text x="150" y="236" fill="#1d2a25" font-size="13">侧面的腿</text>
+<text x="110" y="296" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">埃及：正面律</text>
+<ellipse cx="320" cy="70" rx="14" ry="18" fill="#efe6d6" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="314" y="86" width="12" height="10" fill="#efe6d6" stroke="#1d2a25"/>
+<polygon points="284,96 356,96 342,190 298,190" fill="#efe6d6" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="286" y1="98" x2="286" y2="180" stroke="#1d2a25" stroke-width="6"/>
+<line x1="354" y1="98" x2="354" y2="180" stroke="#1d2a25" stroke-width="6"/>
+<line x1="308" y1="190" x2="304" y2="268" stroke="#1d2a25" stroke-width="7"/>
+<line x1="332" y1="190" x2="336" y2="268" stroke="#1d2a25" stroke-width="7"/>
+<line x1="268" y1="96" x2="372" y2="96" stroke="#3a7bd5" stroke-width="1.5" stroke-dasharray="5,3"/>
+<line x1="278" y1="190" x2="362" y2="190" stroke="#3a7bd5" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="320" y="296" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">希腊古风：僵直对称</text>
+<text x="320" y="316" text-anchor="middle" fill="#3a7bd5" font-size="13">肩线、胯线都水平</text>
+<ellipse cx="533" cy="70" rx="14" ry="18" fill="#efe6d6" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="525" y="86" width="12" height="10" fill="#efe6d6" stroke="#1d2a25"/>
+<polygon points="494,100 566,92 552,194 508,186" fill="#efe6d6" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="496" y1="102" x2="490" y2="182" stroke="#1d2a25" stroke-width="6"/>
+<line x1="564" y1="94" x2="574" y2="176" stroke="#1d2a25" stroke-width="6"/>
+<line x1="514" y1="188" x2="526" y2="268" stroke="#1d2a25" stroke-width="7"/>
+<polyline points="546,194 558,232 568,262" fill="none" stroke="#1d2a25" stroke-width="7"/>
+<line x1="478" y1="102" x2="582" y2="90" stroke="#3a7bd5" stroke-width="1.5" stroke-dasharray="5,3"/>
+<line x1="492" y1="183" x2="568" y2="197" stroke="#3a7bd5" stroke-width="1.5" stroke-dasharray="5,3"/>
+<line x1="530" y1="96" x2="528" y2="272" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="440" y="230" fill="#d0453a" font-size="13">承重腿</text>
+<text x="530" y="296" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">希腊古典：对立平衡</text>
+<text x="530" y="316" text-anchor="middle" fill="#3a7bd5" font-size="13">肩线与胯线反向倾斜</text>
+</svg>
+
+## 罗马：写实肖像与万神庙
+
+罗马人崇拜希腊雕塑，大量复制它们，但在**肖像**上走了另一条路。共和国晚期的贵族肖像，满脸皱纹、松弛的下巴、紧锁的眉头，一点也不美化。这与罗马人保存祖先蜡制面具的传统有关：肖像要记住的是这个具体的人和他的经历、威望。
+
+在建筑上，罗马人掌握了**混凝土**和**拱**，能造出希腊人造不出的大空间。**万神庙**由哈德良皇帝重建，约在公元 125 年完成：
+
+- 圆形大厅的穹顶直径 43.3 米，从地面到穹顶最高点也是 43.3 米，一个完整的球正好能放进去。
+- 穹顶中央开着一个约 9 米宽的圆眼，是室内唯一的光源，光斑随着太阳在墙上和地上缓缓移动。
+- 混凝土越往上越轻，掺了浮石之类的轻骨料。近两千年后，它仍是世界上最大的无钢筋混凝土穹顶。
+
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="240" y1="290" x2="580" y2="290" stroke="#1d2a25" stroke-width="2"/>
+<rect x="261.8" y="181.8" width="30" height="108.2" fill="#d9d2c3" stroke="#1d2a25"/>
+<rect x="508.2" y="181.8" width="30" height="108.2" fill="#d9d2c3" stroke="#1d2a25"/>
+<path d="M291.8,181.8 A108.2,108.2 0 0 1 377.5,75.9" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<path d="M422.5,75.9 A108.2,108.2 0 0 1 508.2,181.8" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<path d="M291.8,181.8 A108.2,108.2 0 0 0 508.2,181.8" fill="none" stroke="#3a7bd5" stroke-width="1.5" stroke-dasharray="6,4"/>
+<polygon points="377.5,75.9 422.5,75.9 460,288 410,288" fill="#f3d98a" opacity="0.6"/>
+<line x1="291.8" y1="304" x2="508.2" y2="304" stroke="#d0453a" stroke-width="1.2"/>
+<text x="400" y="322" text-anchor="middle" fill="#d0453a" font-size="13">直径 43.3 米</text>
+<line x1="556.2" y1="290" x2="556.2" y2="73.5" stroke="#d0453a" stroke-width="1.2"/>
+<text x="564.2" y="171.8" fill="#d0453a" font-size="13">高 43.3 米</text>
+<text x="400" y="65.9" text-anchor="middle" fill="#1d2a25" font-size="13">圆眼（约 9 米）</text>
+<text x="20" y="110" fill="#1d2a25" font-size="15" font-weight="bold">万神庙剖面示意</text>
+<text x="20" y="140" fill="#3a7bd5" font-size="13">蓝虚线：一个完整的球</text>
+<text x="20" y="160" fill="#3a7bd5" font-size="13">正好放进这个空间</text>
+<text x="20" y="190" fill="#1d2a25" font-size="13">黄色：阳光从圆眼射入，</text>
+<text x="20" y="210" fill="#1d2a25" font-size="13">光斑随时间在室内移动</text>
+</svg>
+
+## 练习：辨认三种希腊柱式
+
+希腊神庙的柱子有三种“柱式”：多立克式、爱奥尼式、科林斯式。它们的区别主要在柱头和柱础。找三张神庙或仿古建筑的照片（各国的银行、博物馆、政府大楼门前常有），先只看柱头，把它们分类；再对照下面的例题检查。
+
+## 常见错误
+
+- 以为埃及人“不会画侧面的眼睛”。正面律是一种有意识的规则。
+- 把罗马的大理石复制品当成希腊原作。许多“希腊雕塑”其实是罗马复制的。
+- 以为古代雕塑本来就是白色的。研究证明，许多希腊雕塑原来有鲜艳的彩绘，后来褪掉了。
+
+### 自测
+
+1. 古埃及人物画为什么把眼睛画成正面、头画成侧面？
+2. 古风青年像和古典时期雕塑在站姿上最大的区别是什么？
+3. 万神庙的圆眼起什么作用？
+
+答案：1. 为了让每个部位都以最清楚完整的角度呈现，服务于宗教中“完整存在”的观念。2. 古风像重量平均、肩胯水平；古典雕塑重量放在一条腿上，肩线与胯线反向倾斜（对立平衡）。3. 它是大厅唯一的光源，也减轻了穹顶顶部的重量。""",
+        "中世纪到文艺复兴": """## 金色的天堂与真实的房间
+
+走进意大利拉文纳的圣维塔莱教堂，墙上的人物站在一片闪闪发光的金色里，没有地面，没有影子，脚尖像是漂在空中。再走进一座文艺复兴的教堂，墙上的画却像开了一扇窗，窗后是有地砖、有柱廊、有光线的真实房间。从“金色的天堂”到“真实的房间”，大约走了九百年。
+
+## 拜占庭镶嵌画：通向天国的金色
+
+拜占庭帝国（东罗马）的教堂用无数小块彩色玻璃和金箔玻璃拼成**镶嵌画**。圣维塔莱教堂约 547 年完成的查士丁尼皇帝与随从像就是代表：人物正面站立、身体修长、衣褶平板，背景是一片金色。
+
+为什么不画得更“真”？因为它要表现的不是人间，而是永恒的神圣世界。金色在烛光下闪烁，让墙面仿佛不是物质而是光。拜占庭的圣像画也遵循固定的样式，强调的是神圣，而不是个性。
+
+## 哥特式教堂：石头与光
+
+12 世纪中期，法国巴黎附近的圣丹尼修道院改建，开启了**哥特式**建筑。巴黎圣母院（1163 年动工）、沙特尔主教堂都是代表。它靠三项结构发明，把墙变薄、把窗变大：
+
+- **尖拱**：比半圆拱更能把重量导向下方，而且高度可以灵活调整。
+- **肋拱顶**：用石肋组成骨架，承担拱顶的大部分重量。
+- **飞扶壁**：从外面的扶垛伸出拱形的“手臂”，撑住中殿高墙上部向外的推力。
+
+墙不再承重，就能开出巨大的**彩色玻璃窗**和玫瑰窗。教堂内部高耸、明亮，彩色的光被看作神的光。
+
+<svg viewBox="0 0 640 325" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<line x1="80" y1="290" x2="560" y2="290" stroke="#1d2a25" stroke-width="2"/>
+<rect x="268" y="96" width="10" height="194" fill="#d9d2c3" stroke="#1d2a25"/>
+<rect x="362" y="96" width="10" height="194" fill="#d9d2c3" stroke="#1d2a25"/>
+<path d="M278,100 Q282,56 320,46 Q358,56 362,100" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<polygon points="256,96 320,20 384,96" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<path d="M283,140 L283,112 Q290,98 297,112 L297,140 z" fill="#8fb3e0" stroke="#1d2a25"/>
+<path d="M343,140 L343,112 Q350,98 357,112 L357,140 z" fill="#8fb3e0" stroke="#1d2a25"/>
+<rect x="195" y="192" width="10" height="98" fill="#d9d2c3" stroke="#1d2a25"/>
+<path d="M205,200 Q211,172 237.5,164 Q264,172 270,200" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polygon points="268,138 192,186 192,192 268,144" fill="#b8ad98"/>
+<rect x="133" y="120" width="24" height="170" fill="#d9d2c3" stroke="#1d2a25"/>
+<polygon points="133,120 145,92 157,120" fill="#d9d2c3" stroke="#1d2a25"/>
+<path d="M157,134 Q212.5,96 268,112" fill="none" stroke="#1d2a25" stroke-width="7"/>
+<path d="M157,134 Q212.5,96 268,112" fill="none" stroke="#d9d2c3" stroke-width="4"/>
+<rect x="435" y="192" width="10" height="98" fill="#d9d2c3" stroke="#1d2a25"/>
+<path d="M370,200 Q376,172 402.5,164 Q429,172 435,200" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<polygon points="372,138 448,186 448,192 372,144" fill="#b8ad98"/>
+<rect x="483" y="120" width="24" height="170" fill="#d9d2c3" stroke="#1d2a25"/>
+<polygon points="483,120 495,92 507,120" fill="#d9d2c3" stroke="#1d2a25"/>
+<path d="M483,134 Q427.5,96 372,112" fill="none" stroke="#1d2a25" stroke-width="7"/>
+<path d="M483,134 Q427.5,96 372,112" fill="none" stroke="#d9d2c3" stroke-width="4"/>
+<line x1="150" y1="84" x2="192" y2="108" stroke="#1d2a25" stroke-width="1" marker-end="url(#artah17)"/>
+<text x="40" y="80" fill="#1d2a25" font-size="13">飞扶壁：把拱顶的</text>
+<text x="40" y="98" fill="#1d2a25" font-size="13">侧推力传到外面</text>
+<text x="40" y="200" fill="#1d2a25" font-size="13">扶垛</text>
+<line x1="72" y1="196" x2="132" y2="196" stroke="#1d2a25" stroke-width="1" marker-end="url(#artah17)"/>
+<text x="320" y="312" text-anchor="middle" fill="#1d2a25" font-size="13">中殿</text>
+<text x="232" y="312" text-anchor="middle" fill="#1d2a25" font-size="13">侧廊</text>
+<text x="408" y="312" text-anchor="middle" fill="#1d2a25" font-size="13">侧廊</text>
+<text x="560" y="40" text-anchor="end" fill="#1d2a25" font-size="13">尖拱、肋拱顶</text>
+<line x1="470" y1="46" x2="346" y2="58" stroke="#1d2a25" stroke-width="1" marker-end="url(#artah17)"/>
+<text x="600" y="130" text-anchor="end" fill="#1d2a25" font-size="13">高窗：彩色玻璃</text>
+<line x1="500" y1="136" x2="362" y2="128" stroke="#1d2a25" stroke-width="1" marker-end="url(#artah17)"/>
+</svg>
+
+## 乔托的突破
+
+14 世纪初，佛罗伦萨画家乔托在帕多瓦的斯克罗韦尼礼拜堂画了一整套壁画。他让人物有了体积和重量，有了真实的悲伤和拥抱，背景也有了初步的空间。他还没有掌握科学的透视，但人间的情感从此进入了宗教画。下面的例题会把他和拜占庭圣像作细致比较。
+
+## 布鲁内莱斯基的线性透视
+
+约 1415—1425 年间，佛罗伦萨建筑师布鲁内莱斯基做了一个著名的实验：他在一块木板上画了佛罗伦萨洗礼堂，在画上消失点的位置钻一个小孔，让人从板的背面透过小孔，看对面镜子里映出的画，再移开镜子看真的洗礼堂，二者几乎重合。他证明了：平行线汇聚到一个消失点，物体按距离有规律地缩小，这可以用几何来计算。
+
+1435 年，阿尔贝蒂在《论绘画》里把方法写成文字，说画面就像一扇“打开的窗”。马萨乔约 1427 年画的《圣三位一体》，第一次让墙上出现了一个按透视计算的拱顶小礼拜堂。上一阶段你画过两点透视，这里是它的源头。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="20" y="20" width="600" height="250" fill="none" stroke="#1d2a25" stroke-width="0.8"/>
+<line x1="20" y1="70" x2="620" y2="70" stroke="#2f8f5b" stroke-width="1.5"/>
+<text x="30" y="62" fill="#2f8f5b" font-size="13">视平线</text>
+<line x1="140" y1="250" x2="320" y2="70" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="200" y1="250" x2="320" y2="70" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="260" y1="250" x2="320" y2="70" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="320" y1="250" x2="320" y2="70" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="380" y1="250" x2="320" y2="70" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="440" y1="250" x2="320" y2="70" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="500" y1="250" x2="320" y2="70" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="140" y1="250" x2="500" y2="250" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="171.8" y1="218.2" x2="468.2" y2="218.2" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="194" y1="196" x2="446" y2="196" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="210.4" y1="179.6" x2="429.6" y2="179.6" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="223.1" y1="166.9" x2="416.9" y2="166.9" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="233.1" y1="156.9" x2="406.9" y2="156.9" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="241.2" y1="148.8" x2="398.8" y2="148.8" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="140" y1="250" x2="600" y2="70" stroke="#d0453a" stroke-width="1.2" stroke-dasharray="5,3"/>
+<circle cx="320" cy="70" r="5" fill="#3a7bd5"/>
+<text x="320" y="60" text-anchor="middle" fill="#3a7bd5" font-size="13">中心消失点</text>
+<circle cx="600" cy="70" r="5" fill="#d0453a"/>
+<text x="596" y="60" text-anchor="end" fill="#d0453a" font-size="13">距离点</text>
+<text x="320" y="290" text-anchor="middle" fill="#1d2a25" font-size="13">地上同样大小的方砖：越远越扁、越窄，用对角线定出每一排的位置</text>
+</svg>
+
+## 盛期文艺复兴三杰
+
+15 世纪末到 16 世纪初，意大利出现了三位巨匠：
+
+- **达·芬奇**（1452—1519）：既是画家又研究解剖、光学、机械。他用一层层极薄的颜色让轮廓像烟雾一样渐渐融入阴影，叫“晕涂法”，《蒙娜丽莎》（约 1503—1519）的嘴角和眼角就是这样画的，所以表情显得难以捉摸。
+- **米开朗琪罗**（1475—1564）：雕塑《大卫》（1501—1504）高 5 米多，把古典的对立平衡和紧张的力量结合起来；他还独自完成了西斯廷礼拜堂的天顶画（1508—1512）。
+- **拉斐尔**（1483—1520）：以和谐、均衡著称。《雅典学院》（1509—1511）把古希腊的哲学家安排在一点透视的宏伟拱廊里，消失点落在中央的柏拉图和亚里士多德之间。
+
+## 北方：凡·艾克与油画
+
+在尼德兰（今比利时、荷兰一带），扬·凡·艾克（约 1390—1441）把**油画**技法推向了成熟。他不是油画的发明者，但他用亚麻籽油调颜料，一层层薄薄地罩染，颜色像宝石一样透亮，细节精确到毛发和金属的反光。《阿尔诺菲尼夫妇像》（1434，伦敦国家美术馆）后墙上的小凸面镜里，映出整个房间和门口的两个人。油画干得慢，可以反复修改、层层叠加，后来传到意大利，成为欧洲绘画的主要媒介。
+
+为什么会有文艺复兴？人文主义者重新发现古希腊罗马的文化，相信人的理性与价值；佛罗伦萨的银行家和尼德兰的商人有钱赞助艺术；数学、解剖等知识进入了画室。
+
+## 常见错误
+
+- 把拜占庭艺术看成“不会画”。它追求的是神圣，而不是逼真。
+- 以为油画是凡·艾克发明的。
+- 把文艺复兴只当成意大利的事，忽略了北方的成就。
+
+### 自测
+
+1. 哥特式教堂为什么能开那么大的窗？
+2. 布鲁内莱斯基的实验证明了什么？
+3. 凡·艾克的油画为什么特别透亮？
+
+答案：1. 尖拱、肋拱顶和飞扶壁承担了重量和侧推力，墙不再承重。2. 证明了透视可以用几何计算：平行线汇聚于消失点，物体按距离缩小。3. 他用油调颜料，一层层薄薄罩染，光能透过上层被下层反射回来。""",
+        "巴洛克到浪漫主义": """## 从剧场到革命
+
+文艺复兴的画面像一个安静、整齐的舞台：人物排成稳定的三角形，光线均匀。到了 17 世纪，舞台突然动了起来：人物沿着对角线冲向纵深，一束强光从黑暗中劈下来。此后两百年，欧洲绘画又经历了轻柔的洛可可、严肃的新古典主义和激情的浪漫主义。每次变化，背后都是宗教、政治和社会的变化。
+
+## 巴洛克：17 世纪的四位大师
+
+**为什么是戏剧性的？** 新教改革以后，天主教会在特伦托会议（1545—1563）上要求宗教艺术直接打动信徒的情感，罗马的教堂需要让人一进门就被震撼的画和雕塑。各国的君主也需要宏伟的艺术来显示权力。
+
+- **卡拉瓦乔**：前面讲明暗时已经认识他。他用街头的普通人做圣徒的模特，脏脚板、皱额头都画出来，再用强烈的明暗把场面变成舞台。他的画风传遍了欧洲。
+- **伦勃朗**（1606—1669，荷兰）：他的光不像卡拉瓦乔那样尖锐，而是温暖地从黑暗中慢慢透出来。《夜巡》（1642）把一幅民兵队的集体肖像画成了正在出发的戏剧场面。他一生画了几十幅自画像，从意气风发到晚年的破产和衰老，是一部用颜料写成的自传。
+- **维米尔**（1632—1675，荷兰）：传世作品只有三十多幅，大多是安静的室内：一扇左边的窗，一束柔和的光，一个专心做事的人，比如《倒牛奶的女仆》（约 1658）。
+- **委拉斯开兹**（1599—1660，西班牙）：宫廷画家。《宫娥》（1656）里，画家本人站在大画布前，小公主和侍女在中间，后墙的镜子映出国王和王后。观众站的位置，正是国王和王后站的位置。这幅画让人不停追问：谁在看谁？
+
+荷兰的情况不同：它是新教的商人共和国，教堂不再订宗教画，买画的是市民，于是风俗画、风景画、静物画和肖像画大量出现，画家第一次面向市场作画。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="160" y="24" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">文艺复兴：稳定、清晰</text>
+<rect x="20" y="36" width="280" height="170" fill="#f6f1e6" stroke="#1d2a25"/>
+<polygon points="160,60 90,190 230,190" fill="none" stroke="#3a7bd5" stroke-width="1.5" stroke-dasharray="5,4"/>
+<ellipse cx="160" cy="92" rx="14" ry="18" fill="#c9b48a" stroke="#1d2a25"/>
+<ellipse cx="122" cy="160" rx="16" ry="26" fill="#c9b48a" stroke="#1d2a25"/>
+<ellipse cx="198" cy="160" rx="16" ry="26" fill="#c9b48a" stroke="#1d2a25"/>
+<ellipse cx="160" cy="150" rx="18" ry="32" fill="#c9b48a" stroke="#1d2a25"/>
+<line x1="20" y1="190" x2="300" y2="190" stroke="#1d2a25" stroke-width="1"/>
+<text x="160" y="226" text-anchor="middle" fill="#1d2a25" font-size="13">三角形构图，与画面平行</text>
+<text x="160" y="244" text-anchor="middle" fill="#1d2a25" font-size="13">光线均匀，轮廓清楚</text>
+<text x="480" y="24" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">巴洛克：运动、戏剧</text>
+<rect x="340" y="36" width="280" height="170" fill="#2b2620" stroke="#1d2a25"/>
+<polygon points="340,36 400,36 600,206 520,206" fill="#f2d48a" opacity="0.35"/>
+<line x1="352" y1="196" x2="608" y2="50" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="5,4"/>
+<ellipse cx="392" cy="172" rx="22" ry="30" fill="#e8cf9a"/>
+<ellipse cx="452" cy="140" rx="18" ry="26" fill="#d9b979"/>
+<ellipse cx="506" cy="108" rx="15" ry="22" fill="#8a7350"/>
+<ellipse cx="556" cy="80" rx="12" ry="17" fill="#5b4a33"/>
+<text x="480" y="226" text-anchor="middle" fill="#1d2a25" font-size="13">对角线冲向纵深</text>
+<text x="480" y="244" text-anchor="middle" fill="#1d2a25" font-size="13">一束强光，大片黑暗</text>
+<line x1="40" y1="300" x2="600" y2="300" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="80" y1="296" x2="80" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="80" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1600</text>
+<line x1="180" y1="296" x2="180" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="180" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1650</text>
+<line x1="280" y1="296" x2="280" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="280" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1700</text>
+<line x1="380" y1="296" x2="380" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="380" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1750</text>
+<line x1="480" y1="296" x2="480" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="480" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1800</text>
+<line x1="580" y1="296" x2="580" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="580" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1850</text>
+<rect x="80" y="258" width="240" height="16" fill="#d9c79c" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="200" y="271" text-anchor="middle" fill="#1d2a25" font-size="13">巴洛克</text>
+<rect x="320" y="276" width="120" height="16" fill="#f2c6cf" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="380" y="289" text-anchor="middle" fill="#1d2a25" font-size="13">洛可可</text>
+<rect x="400" y="258" width="140" height="16" fill="#c9d6e6" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="470" y="271" text-anchor="middle" fill="#1d2a25" font-size="13">新古典主义</text>
+<rect x="480" y="276" width="100" height="16" fill="#e8b4a0" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="530" y="289" text-anchor="middle" fill="#1d2a25" font-size="13">浪漫主义</text>
+</svg>
+
+## 洛可可：沙龙里的轻快
+
+18 世纪上半叶，法国贵族从凡尔赛宫的大场面回到巴黎的私人沙龙，艺术也变得小巧、轻柔、甜美。洛可可偏爱粉红、淡蓝、象牙白，弯曲的线条，恋爱、游园和秋千。华托的《舟发西苔岛》（1717）、弗拉戈纳尔的《秋千》（约 1767）是代表。
+
+## 新古典主义：回到罗马的美德
+
+18 世纪中叶，庞贝等古城的发掘重新唤起人们对古代的兴趣；启蒙思想家批评洛可可的轻浮。德国学者温克尔曼称赞希腊艺术“高贵的单纯，静穆的伟大”。法国画家**大卫**以清晰的轮廓、冷静的色彩、雕塑般的人物，画古罗马的忠诚和牺牲，后来又为法国大革命和拿破仑作画，《马拉之死》（1793）把一位遇刺的革命者画成了殉道者。
+
+## 浪漫主义：情感、自然与当下
+
+拿破仑战争、工业革命和对理性的失望，让 19 世纪初的艺术家转向个人的激情、自然的伟力和眼前发生的事。
+
+- **德拉克洛瓦**（1798—1863）用奔放的笔触、浓烈的色彩画当代的革命和异域的场景。新古典主义与浪漫主义的对照，见下面的例题。
+- **透纳**（1775—1851，英国）把风景画成了光、雾、风暴的旋涡。《雨、蒸汽和速度》（1844）里，一列火车从金色的雨雾中冲出来，形体几乎溶解在色彩里。
+
+## 戈雅：看见黑暗的人
+
+西班牙画家**戈雅**（1746—1828）跨越了这几个时代。他是宫廷画家，却在版画集《狂想曲》里讽刺迷信和腐败；拿破仑军队入侵西班牙后，他画了《1808 年 5 月 3 日》（1814）：灯光照亮一个张开双臂的平民，对面是一排没有面孔的士兵枪口。晚年他在自己住宅的墙上画了一组阴森的“黑色绘画”。他直面暴力和疯狂，常被看作现代艺术的先驱。
+
+## 常见错误
+
+- 把巴洛克和洛可可混为一谈：前者宏大、强烈，后者小巧、轻柔。
+- 只按题材分风格。新古典和浪漫主义都画政治，区别在形式和价值取向。
+- 背年代而不问原因：每一次变化背后都有宗教、政治或社会的推动。
+
+### 自测
+
+1. 巴洛克艺术为什么追求强烈的戏剧性？
+2. 17 世纪的荷兰为什么出现了大量风俗画和静物画？
+3. 新古典主义从哪里寻找榜样？
+
+答案：1. 天主教会在宗教改革后需要用打动情感的艺术吸引信徒，君主也需要宏伟的艺术显示权力。2. 荷兰是新教商人共和国，教堂不订宗教画，市民成为主要买家，喜欢贴近生活的题材。3. 古希腊罗马的艺术和美德，庞贝等古城的发掘加强了这种兴趣。""",
+        "印象派与后印象派": """## 把画架搬到户外
+
+19 世纪中期以前，大多数油画在画室里完成：画家在户外画些速写，回来再按学院的规矩，用棕褐色的底子、平滑的笔触画成“完成的作品”。19 世纪 60 年代，一群年轻画家把画架搬到了河边、田野和火车站，想抓住某一刻的光线。批评家嘲笑他们的画“像没画完”，他们却由此改变了绘画。
+
+## 马奈：现代生活进入画面
+
+马奈（1832—1883）是这场变化的引路人，尽管他自己从没参加印象派的展览。1863 年，他的《草地上的午餐》被官方沙龙拒绝，在“落选者沙龙”展出：两个穿着当时服装的巴黎青年，身边坐着一个裸体女子，平涂的大色块，几乎没有过渡的明暗。观众愤怒的不只是题材，还有画法。马奈画的是当下的巴黎：咖啡馆、剧院、酒吧，而不是神话和历史。他证明了，现代生活本身就值得入画。
+
+## 莫奈的光与系列画
+
+1874 年，莫奈、雷诺阿、毕沙罗、德加、莫里索等人自己组织了一次联展。莫奈的《印象·日出》被一位批评家借题嘲讽为“印象派”，这个名字就此流传。印象派的特点：
+
+- 在户外直接写生，追求某一刻的光线和空气；
+- 用短促、分开的笔触，把纯色并置在画布上，让眼睛去混合；
+- 阴影不用黑色，而用蓝、紫等有色彩的暗色，这正是前面写生课讲的光源色与环境色；
+- 题材是日常的风景、街道、休闲生活。
+
+莫奈后来把这一追求推到极致，反复画同一个对象：干草堆、鲁昂大教堂的正面、睡莲池塘。对象不变，变的是一天中不同时刻、一年中不同季节的光。
+
+## 管装颜料与摄影
+
+两项技术推动了这一切：
+
+- **管装颜料**：1841 年，美国画家兰德发明了可挤压的锡管。此前颜料装在猪膀胱做的小袋里，不便携带，容易干掉。有了锡管，画家才能方便地在户外作画。据雷诺阿的儿子回忆，雷诺阿说过，没有管装颜料，就不会有印象派。
+- **摄影**：1839 年照相术公布以后，“画得像”不再稀奇。绘画不得不追问：照片做不到的是什么？色彩、笔触、主观的感受。同时，快照随意截取的画面，也启发了德加那种人物被画框切掉一半的构图。
+
+<svg viewBox="0 0 640 315" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah20" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="20" y="40" width="160" height="56" rx="6" fill="#f4f7f5" stroke="#1d2a25"/>
+<text x="100" y="64" text-anchor="middle" fill="#1d2a25" font-size="14">马奈：画现代生活</text>
+<text x="100" y="84" text-anchor="middle" fill="#2f8f5b" font-size="13">1863 年落选者沙龙</text>
+<line x1="182" y1="68" x2="214" y2="150" stroke="#1d2a25" stroke-width="1.2" marker-end="url(#artah20)"/>
+<rect x="20" y="120" width="160" height="56" rx="6" fill="#f4f7f5" stroke="#1d2a25"/>
+<text x="100" y="144" text-anchor="middle" fill="#1d2a25" font-size="14">管装颜料</text>
+<text x="100" y="164" text-anchor="middle" fill="#2f8f5b" font-size="13">1841 年，可带到户外</text>
+<line x1="182" y1="148" x2="214" y2="150" stroke="#1d2a25" stroke-width="1.2" marker-end="url(#artah20)"/>
+<rect x="20" y="200" width="160" height="56" rx="6" fill="#f4f7f5" stroke="#1d2a25"/>
+<text x="100" y="224" text-anchor="middle" fill="#1d2a25" font-size="14">摄影</text>
+<text x="100" y="244" text-anchor="middle" fill="#2f8f5b" font-size="13">1839 年，逼真不再稀奇</text>
+<line x1="182" y1="228" x2="214" y2="150" stroke="#1d2a25" stroke-width="1.2" marker-end="url(#artah20)"/>
+<rect x="218" y="112" width="160" height="78" rx="6" fill="#dce8f7" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="298" y="140" text-anchor="middle" fill="#1d2a25" font-size="16" font-weight="bold">印象派</text>
+<text x="298" y="162" text-anchor="middle" fill="#1d2a25" font-size="13">1874 年首次联展</text>
+<text x="298" y="180" text-anchor="middle" fill="#1d2a25" font-size="13">户外的光与色</text>
+<line x1="380" y1="151" x2="418" y2="52" stroke="#1d2a25" stroke-width="1.2" marker-end="url(#artah20)"/>
+<rect x="422" y="24" width="196" height="56" rx="6" fill="#f7ecd9" stroke="#1d2a25"/>
+<text x="520" y="48" text-anchor="middle" fill="#1d2a25" font-size="14">塞尚：结构与几何</text>
+<text x="520" y="68" text-anchor="middle" fill="#d0453a" font-size="13">→ 立体主义</text>
+<line x1="380" y1="151" x2="418" y2="122" stroke="#1d2a25" stroke-width="1.2" marker-end="url(#artah20)"/>
+<rect x="422" y="94" width="196" height="56" rx="6" fill="#f7ecd9" stroke="#1d2a25"/>
+<text x="520" y="118" text-anchor="middle" fill="#1d2a25" font-size="14">凡·高：情感与笔触</text>
+<text x="520" y="138" text-anchor="middle" fill="#d0453a" font-size="13">→ 表现主义</text>
+<line x1="380" y1="151" x2="418" y2="192" stroke="#1d2a25" stroke-width="1.2" marker-end="url(#artah20)"/>
+<rect x="422" y="164" width="196" height="56" rx="6" fill="#f7ecd9" stroke="#1d2a25"/>
+<text x="520" y="188" text-anchor="middle" fill="#1d2a25" font-size="14">高更：平涂与象征</text>
+<text x="520" y="208" text-anchor="middle" fill="#d0453a" font-size="13">→ 野兽派等</text>
+<line x1="380" y1="151" x2="418" y2="262" stroke="#1d2a25" stroke-width="1.2" marker-end="url(#artah20)"/>
+<rect x="422" y="234" width="196" height="56" rx="6" fill="#f7ecd9" stroke="#1d2a25"/>
+<text x="520" y="258" text-anchor="middle" fill="#1d2a25" font-size="14">修拉：科学的色点</text>
+<text x="520" y="278" text-anchor="middle" fill="#d0453a" font-size="13">→ 新印象派</text>
+<text x="298" y="300" text-anchor="middle" fill="#9a6a1a" font-size="13">黄框：后印象派（1880 年代起）</text>
+</svg>
+
+## 后印象派：四条不同的路
+
+1880 年代以后，几位曾受印象派影响的画家觉得，只追逐瞬间的光还不够。英国批评家弗莱后来把他们统称为“后印象派”。他们彼此风格不同，却各自开出了一条通向 20 世纪的路：
+
+- **塞尚**（1839—1906）：他要让印象派变得“像博物馆里的艺术一样坚实持久”。他说要用圆柱体、球体、圆锥体来处理自然，用一块块方向分明的色块搭建形体；他的静物里，桌子两边常常对不齐，好像是从几个角度看的。他几十次画家乡的圣维克多山。
+- **凡·高**（1853—1890）：作画只有短短十年，生前几乎卖不出画。他用厚重、方向强烈的笔触和互补色的对比，表达内心的情感，而不只是记录看到的光，比如阿尔勒时期的《向日葵》系列。
+- **高更**（1848—1903）：离开巴黎，先到布列塔尼，后来到塔希提岛。他用平涂的大色块和深色轮廓线，追求象征和原始的力量，代表作是《我们从哪里来？我们是谁？我们往哪里去？》（1897—1898）。
+- **修拉**（1859—1891）：他读化学家谢弗勒尔关于色彩同时对比的研究，把印象派的笔触变成了规则的小色点，《大碗岛的星期天下午》（1884—1886）花了两年时间。这种画法叫点彩派。
+
+## 练习：比较两幅《干草堆》
+
+找莫奈《干草堆》系列中光线差别最大的两幅，用第一课的四步法比较：哪些相同，哪些不同，为什么他要反复画同一个对象。下面的例题给出了一份参考。
+
+## 常见错误
+
+- 以为印象派“画得随便”。分开的笔触和有色彩的阴影是有意的选择。
+- 把马奈和莫奈混淆。
+- 把后印象派当成一个统一的流派。四个人的追求很不相同。
+
+### 自测
+
+1. 管装颜料为什么对印象派重要？
+2. 塞尚和凡·高都受过印象派影响，他们各自往哪个方向走？
+3. 修拉的点彩法和上一阶段学过的哪一条色彩规律有关？
+
+答案：1. 颜料方便携带、不易干，画家才能在户外直接写生。2. 塞尚走向结构和几何的坚实感；凡·高走向用色彩和笔触表达情感。3. 同时对比，以及颜色在眼中混合的原理。""",
+        "现代主义": """## 画不像，是故意的
+
+许多人第一次看毕加索的画会说：“我家孩子也能画。”可毕加索十几岁时就能画出学院派水准的写实素描。20 世纪初的艺术家不是“画不像”，而是“不想再画像”。照相机已经把“像”做得更好，后印象派又打开了几条新路，于是艺术家开始一项接一项地拆掉传统绘画的规矩：颜色要像物体吗？只能从一个角度看吗？一定要画某个东西吗？艺术一定要亲手做吗？
+
+## 马蒂斯与野兽派：颜色自由了
+
+1905 年巴黎秋季沙龙，马蒂斯（1869—1954）等人展出了用纯色大胆涂抹的画：绿色的脸、橙色的天空。一位批评家说他们像一群“野兽”，野兽派由此得名。他们接着凡·高和高更的路，让颜色摆脱描绘物体的任务，直接表达感受、构成画面。马蒂斯说，他梦想一种平衡、纯粹、宁静的艺术，像一把舒适的扶手椅。
+
+## 毕加索与立体主义：多个视点
+
+毕加索（1881—1973）的《亚维农少女》（1907）里，五个人物的身体被切成尖锐的块面，有两张脸像非洲面具。随后，他和布拉克一起发展了**立体主义**：
+
+- 从塞尚那里接过“几何体”和“多个视点”的想法；
+- 把一个物体拆成许多小块面，把从正面、侧面、上面看到的样子拼在同一个画面上；
+- 1912 年起，又把报纸、墙纸等实物贴进画里，发明了**拼贴**。
+
+前面学的透视，是从一个固定的点看世界；立体主义说，我们其实是绕着东西走、从多个角度认识它的。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="80" y="28" text-anchor="middle" fill="#1d2a25" font-size="14">侧面看</text>
+<polygon points="46,58 114,58 106,140 54,140" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<path d="M112,74 C140,74 140,118 108,118" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<line x1="30" y1="144" x2="130" y2="144" stroke="#1d2a25" stroke-width="2"/>
+<text x="220" y="28" text-anchor="middle" fill="#1d2a25" font-size="14">从上面看</text>
+<circle cx="220" cy="100" r="40" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="220" cy="100" r="32" fill="#c8a477" stroke="#1d2a25"/>
+<rect x="260" y="94" width="20" height="12" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<text x="320" y="108" text-anchor="middle" fill="#1d2a25" font-size="22">+</text>
+<text x="470" y="28" text-anchor="middle" fill="#1d2a25" font-size="14">立体主义：两个视角拼在一起</text>
+<polygon points="360,70 430,46 470,120 400,160" fill="#d8d0c0"/>
+<polygon points="470,40 560,64 540,150 480,128" fill="#b9ad97"/>
+<polygon points="420,92 486,92 478,170 428,170" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<ellipse cx="453" cy="88" rx="36" ry="30" fill="#c8a477" stroke="#1d2a25" stroke-width="2"/>
+<path d="M484,104 C516,104 512,150 480,146" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<line x1="380" y1="174" x2="560" y2="174" stroke="#1d2a25" stroke-width="2"/>
+<line x1="500" y1="60" x2="520" y2="170" stroke="#1d2a25" stroke-width="1.2"/>
+<line x1="40" y1="300" x2="600" y2="300" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="120" y1="296" x2="120" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="120" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1905</text>
+<line x1="200" y1="296" x2="200" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="200" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1910</text>
+<line x1="280" y1="296" x2="280" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="280" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1915</text>
+<line x1="360" y1="296" x2="360" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="360" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1920</text>
+<line x1="440" y1="296" x2="440" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="440" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1925</text>
+<line x1="520" y1="296" x2="520" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="520" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1930</text>
+<line x1="600" y1="296" x2="600" y2="304" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="600" y="320" text-anchor="middle" fill="#1d2a25" font-size="13">1935</text>
+<rect x="120" y="212" width="48" height="22" fill="#f2b38a" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="144" y="228" text-anchor="middle" fill="#1d2a25" font-size="13">野兽派</text>
+<rect x="152" y="238" width="112" height="22" fill="#d9cfb8" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="208" y="254" text-anchor="middle" fill="#1d2a25" font-size="13">立体主义</text>
+<rect x="200" y="264" width="192" height="22" fill="#c9d6e6" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="296" y="280" text-anchor="middle" fill="#1d2a25" font-size="13">抽象绘画</text>
+<rect x="296" y="212" width="112" height="22" fill="#e3d3ee" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="352" y="228" text-anchor="middle" fill="#1d2a25" font-size="13">达达</text>
+<rect x="344" y="238" width="224" height="22" fill="#cfe3d4" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="456" y="254" text-anchor="middle" fill="#1d2a25" font-size="13">包豪斯</text>
+<rect x="424" y="264" width="176" height="22" fill="#f2d6a0" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="512" y="280" text-anchor="middle" fill="#1d2a25" font-size="13">超现实主义</text>
+</svg>
+
+## 康定斯基与抽象：不画任何东西
+
+俄国画家康定斯基（1866—1944）在 1910 年前后画出了一批不描绘任何物体的画。他在《论艺术的精神》（1911）里说，颜色和形状本身就能像音乐一样直接打动心灵：黄色尖锐像小号，蓝色深沉像大提琴。抽象绘画由此诞生。荷兰的蒙德里安、俄国的马列维奇，也各自走向了只用几何形和纯色的抽象。
+
+## 杜尚的《泉》与达达
+
+第一次世界大战（1914—1918）的屠杀让许多人对“理性”和“文明”失去了信心。1916 年，一群流亡艺术家在瑞士苏黎世的一家酒馆发起了**达达**，用荒诞的诗歌、噪音和拼贴嘲弄一切权威，包括艺术本身。
+
+杜尚（1887—1968）走得最远。他把买来的现成物品签上名就当作品展出，叫“现成品”。1917 年的《泉》就是一个签了假名的小便器。它的意义不在器物本身，而在于提出了一个问题：是什么让一件东西成为艺术？是手艺、美，还是艺术家的选择和展览的场合？这一节的练习就是解释《泉》为何重要，下面的例题给出了参考答案。
+
+## 超现实主义：梦的世界
+
+1924 年，法国诗人布勒东发表《超现实主义宣言》，受弗洛伊德精神分析的启发，主张释放梦和潜意识。达利的《记忆的永恒》（1931）里，软塌塌的钟表挂在树枝上；马格利特画了一只烟斗，下面写着“这不是一只烟斗”，提醒人们图像不等于事物本身。
+
+## 包豪斯：艺术与工业
+
+1919 年，建筑师格罗皮乌斯在德国魏玛创办了**包豪斯**学校，后来迁到德绍和柏林，1933 年在纳粹压力下关闭。它的目标是打破艺术和手工艺的界限，为工业化生产设计美观实用的日常用品。前面讲色彩时的伊顿、阿尔伯斯，还有康定斯基、克利，都在这里任教。我们今天用的钢管椅、简洁的台灯和无装饰的字体，很多源头在这里。
+
+## 常见错误
+
+- 以为抽象画“随便涂”。康定斯基、蒙德里安都有系统的理论和反复的推敲。
+- 只问《泉》“美不美”，忽略它提出的问题。
+- 把立体主义理解为“画立方体”。它的核心是多视点和块面重组。
+
+### 自测
+
+1. 野兽派在色彩上做了什么改变？
+2. 立体主义的“多个视点”是什么意思？
+3. 达达为什么在第一次世界大战期间出现？
+
+答案：1. 让颜色摆脱描绘物体，用纯色直接表达感受和构成画面。2. 把从不同角度看到的物体的样子，拆成块面拼在同一个画面上。3. 战争的屠杀让人对理性和传统价值失去信心，艺术家用荒诞和反艺术来表达抗议。""",
+        "亚非与伊斯兰艺术": """## 换一个地方看
+
+前面五节的世界美术史，几乎都发生在欧洲。可是在同一时间，西亚、南亚、东亚和非洲都有自己的艺术高峰，而且它们一再影响了欧洲：印象派迷恋日本版画，毕加索从非洲面具中找到了新的造型。这一节看四个地区，同样要问：它们为什么是这个样子？
+
+## 伊斯兰艺术：几何纹样与书法
+
+在清真寺等宗教场所，伊斯兰传统避免描绘人和动物的形象，以免引向偶像崇拜。于是艺术家把才华倾注在三种装饰上：**几何纹样**、**植物蔓藤纹**和**书法**。
+
+**几何纹样**从一个圆出发：把圆等分，连接等分点，得到正方形、六边形、八角星，再沿着网格无限地重复下去。图案没有起点也没有终点，象征着无限与统一。西班牙格拉纳达的阿尔罕布拉宫（13—14 世纪），墙面、天花板布满了这样的纹样。
+
+<svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="130" y="28" text-anchor="middle" fill="#1d2a25" font-size="14">一个圆，两个正方形</text>
+<circle cx="130" cy="150" r="90" fill="none" stroke="#1d2a25" stroke-width="1" stroke-dasharray="4,3"/>
+<polygon points="130,60 220,150 130,240 40,150" fill="none" stroke="#3a7bd5" stroke-width="1.5"/>
+<polygon points="193.6,86.4 193.6,213.6 66.4,213.6 66.4,86.4" fill="none" stroke="#2f8f5b" stroke-width="1.5"/>
+<polygon points="130,60 156.4,86.4 193.6,86.4 193.6,123.6 220,150 193.6,176.4 193.6,213.6 156.4,213.6 130,240 103.6,213.6 66.4,213.6 66.4,176.4 40,150 66.4,123.6 66.4,86.4 103.6,86.4" fill="none" stroke="#d0453a" stroke-width="3"/>
+<circle cx="130" cy="150" r="3" fill="#1d2a25"/>
+<text x="130" y="270" text-anchor="middle" fill="#d0453a" font-size="13">外轮廓：八角星</text>
+<text x="430" y="28" text-anchor="middle" fill="#1d2a25" font-size="14">八角星平铺：星与星之间生出十字形</text>
+<rect x="280" y="44" width="300" height="240" fill="#f3e3b8"/>
+<polygon points="310,44 318.8,52.8 331.2,52.8 331.2,65.2 340,74 331.2,82.8 331.2,95.2 318.8,95.2 310,104 301.2,95.2 288.8,95.2 288.8,82.8 280,74 288.8,65.2 288.8,52.8 301.2,52.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="310" cy="74" r="6" fill="#f3e3b8"/>
+<polygon points="310,104 318.8,112.8 331.2,112.8 331.2,125.2 340,134 331.2,142.8 331.2,155.2 318.8,155.2 310,164 301.2,155.2 288.8,155.2 288.8,142.8 280,134 288.8,125.2 288.8,112.8 301.2,112.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="310" cy="134" r="6" fill="#f3e3b8"/>
+<polygon points="310,164 318.8,172.8 331.2,172.8 331.2,185.2 340,194 331.2,202.8 331.2,215.2 318.8,215.2 310,224 301.2,215.2 288.8,215.2 288.8,202.8 280,194 288.8,185.2 288.8,172.8 301.2,172.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="310" cy="194" r="6" fill="#f3e3b8"/>
+<polygon points="310,224 318.8,232.8 331.2,232.8 331.2,245.2 340,254 331.2,262.8 331.2,275.2 318.8,275.2 310,284 301.2,275.2 288.8,275.2 288.8,262.8 280,254 288.8,245.2 288.8,232.8 301.2,232.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="310" cy="254" r="6" fill="#f3e3b8"/>
+<polygon points="370,44 378.8,52.8 391.2,52.8 391.2,65.2 400,74 391.2,82.8 391.2,95.2 378.8,95.2 370,104 361.2,95.2 348.8,95.2 348.8,82.8 340,74 348.8,65.2 348.8,52.8 361.2,52.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="370" cy="74" r="6" fill="#f3e3b8"/>
+<polygon points="370,104 378.8,112.8 391.2,112.8 391.2,125.2 400,134 391.2,142.8 391.2,155.2 378.8,155.2 370,164 361.2,155.2 348.8,155.2 348.8,142.8 340,134 348.8,125.2 348.8,112.8 361.2,112.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="370" cy="134" r="6" fill="#f3e3b8"/>
+<polygon points="370,164 378.8,172.8 391.2,172.8 391.2,185.2 400,194 391.2,202.8 391.2,215.2 378.8,215.2 370,224 361.2,215.2 348.8,215.2 348.8,202.8 340,194 348.8,185.2 348.8,172.8 361.2,172.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="370" cy="194" r="6" fill="#f3e3b8"/>
+<polygon points="370,224 378.8,232.8 391.2,232.8 391.2,245.2 400,254 391.2,262.8 391.2,275.2 378.8,275.2 370,284 361.2,275.2 348.8,275.2 348.8,262.8 340,254 348.8,245.2 348.8,232.8 361.2,232.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="370" cy="254" r="6" fill="#f3e3b8"/>
+<polygon points="430,44 438.8,52.8 451.2,52.8 451.2,65.2 460,74 451.2,82.8 451.2,95.2 438.8,95.2 430,104 421.2,95.2 408.8,95.2 408.8,82.8 400,74 408.8,65.2 408.8,52.8 421.2,52.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="430" cy="74" r="6" fill="#f3e3b8"/>
+<polygon points="430,104 438.8,112.8 451.2,112.8 451.2,125.2 460,134 451.2,142.8 451.2,155.2 438.8,155.2 430,164 421.2,155.2 408.8,155.2 408.8,142.8 400,134 408.8,125.2 408.8,112.8 421.2,112.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="430" cy="134" r="6" fill="#f3e3b8"/>
+<polygon points="430,164 438.8,172.8 451.2,172.8 451.2,185.2 460,194 451.2,202.8 451.2,215.2 438.8,215.2 430,224 421.2,215.2 408.8,215.2 408.8,202.8 400,194 408.8,185.2 408.8,172.8 421.2,172.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="430" cy="194" r="6" fill="#f3e3b8"/>
+<polygon points="430,224 438.8,232.8 451.2,232.8 451.2,245.2 460,254 451.2,262.8 451.2,275.2 438.8,275.2 430,284 421.2,275.2 408.8,275.2 408.8,262.8 400,254 408.8,245.2 408.8,232.8 421.2,232.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="430" cy="254" r="6" fill="#f3e3b8"/>
+<polygon points="490,44 498.8,52.8 511.2,52.8 511.2,65.2 520,74 511.2,82.8 511.2,95.2 498.8,95.2 490,104 481.2,95.2 468.8,95.2 468.8,82.8 460,74 468.8,65.2 468.8,52.8 481.2,52.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="490" cy="74" r="6" fill="#f3e3b8"/>
+<polygon points="490,104 498.8,112.8 511.2,112.8 511.2,125.2 520,134 511.2,142.8 511.2,155.2 498.8,155.2 490,164 481.2,155.2 468.8,155.2 468.8,142.8 460,134 468.8,125.2 468.8,112.8 481.2,112.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="490" cy="134" r="6" fill="#f3e3b8"/>
+<polygon points="490,164 498.8,172.8 511.2,172.8 511.2,185.2 520,194 511.2,202.8 511.2,215.2 498.8,215.2 490,224 481.2,215.2 468.8,215.2 468.8,202.8 460,194 468.8,185.2 468.8,172.8 481.2,172.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="490" cy="194" r="6" fill="#f3e3b8"/>
+<polygon points="490,224 498.8,232.8 511.2,232.8 511.2,245.2 520,254 511.2,262.8 511.2,275.2 498.8,275.2 490,284 481.2,275.2 468.8,275.2 468.8,262.8 460,254 468.8,245.2 468.8,232.8 481.2,232.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="490" cy="254" r="6" fill="#f3e3b8"/>
+<polygon points="550,44 558.8,52.8 571.2,52.8 571.2,65.2 580,74 571.2,82.8 571.2,95.2 558.8,95.2 550,104 541.2,95.2 528.8,95.2 528.8,82.8 520,74 528.8,65.2 528.8,52.8 541.2,52.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="550" cy="74" r="6" fill="#f3e3b8"/>
+<polygon points="550,104 558.8,112.8 571.2,112.8 571.2,125.2 580,134 571.2,142.8 571.2,155.2 558.8,155.2 550,164 541.2,155.2 528.8,155.2 528.8,142.8 520,134 528.8,125.2 528.8,112.8 541.2,112.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="550" cy="134" r="6" fill="#f3e3b8"/>
+<polygon points="550,164 558.8,172.8 571.2,172.8 571.2,185.2 580,194 571.2,202.8 571.2,215.2 558.8,215.2 550,224 541.2,215.2 528.8,215.2 528.8,202.8 520,194 528.8,185.2 528.8,172.8 541.2,172.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="550" cy="194" r="6" fill="#f3e3b8"/>
+<polygon points="550,224 558.8,232.8 571.2,232.8 571.2,245.2 580,254 571.2,262.8 571.2,275.2 558.8,275.2 550,284 541.2,275.2 528.8,275.2 528.8,262.8 520,254 528.8,245.2 528.8,232.8 541.2,232.8" fill="#2f6db5" stroke="#1d2a25" stroke-width="1"/>
+<circle cx="550" cy="254" r="6" fill="#f3e3b8"/>
+<rect x="280" y="44" width="300" height="240" fill="none" stroke="#1d2a25"/>
+<text x="430" y="308" text-anchor="middle" fill="#1d2a25" font-size="13">只用圆规和直尺，就能无限地重复下去</text>
+</svg>
+
+**书法**被看作最高贵的艺术，因为它书写的是《古兰经》的文字。早期的库法体方折、庄重，常刻在建筑上；后来的纳斯赫体圆转流畅，成为抄写经书的标准字体。10 世纪的书法家伊本·穆格莱用菱形的笔点作为单位，规定每个字母的高度和宽度，让书法有了严格的比例，这和前面讲的“法则”一样，是用数来求美。
+
+## 印度：阿旃陀壁画与细密画
+
+印度西部的**阿旃陀石窟**，是在河谷的悬崖上凿出的约三十座佛教石窟，最早的开凿于公元前 2 世纪，最辉煌的壁画大约画于公元 5 世纪。壁画讲述佛陀前世的本生故事，人物肤色温润、姿态柔美，第 1 窟的《持莲花菩萨》低垂着眼，神情慈悲。它的画法和题材，随着佛教东传，影响了中亚和中国的石窟艺术。
+
+16 世纪起，莫卧儿王朝的宫廷画坊发展出**细密画**：画在纸上，尺寸小，用极细的笔和矿物颜料、金粉，画宫廷生活、狩猎、史诗和肖像。它融合了波斯细密画的精致、印度本土的鲜艳色彩，后来还吸收了欧洲传来的透视和明暗。
+
+## 日本浮世绘：从江户到巴黎
+
+**浮世绘**是日本江户时代（1603—1867）的木版画。“浮世”指的是当下这个短暂而享乐的尘世，题材是歌舞伎演员、美人、名胜风景。它是商品，由画师起稿、刻工雕版、印工套色印刷，价钱不比一碗面贵多少。
+
+葛饰北斋（1760—1849）七十岁左右画出了《富岳三十六景》，从不同地点、季节、天气看富士山。歌川广重的《名所江户百景》也极受欢迎。
+
+1850 年代日本开港后，浮世绘大量流入欧洲，掀起了“日本主义”热潮。欧洲画家从中学到：
+
+- 平涂的色块和清楚的轮廓线；
+- 不对称、被画框截断的构图和高视点；
+- 日常生活的题材。
+
+凡·高临摹过广重的版画，莫奈在吉维尼的花园里建了日本桥，德加的“截断式”构图也受到它的启发。北斋的代表作《神奈川冲浪里》，见下面的例题。
+
+## 非洲：雕刻与贝宁青铜器
+
+非洲的木雕面具和人像，常用于祭祀、成人礼、葬礼等仪式，在舞蹈和音乐中“活”起来。它们并不追求写实，而是夸张头部、简化身体，用几何化的形体表达精神力量。1906—1907 年前后，毕加索、马蒂斯在巴黎见到这些作品，深受震动，前面讲的《亚维农少女》就有它们的影子。
+
+非洲也有高度写实的传统。今天尼日利亚南部的**贝宁王国**，从 16 世纪起由宫廷工匠行会用失蜡法铸造黄铜和青铜的浮雕牌饰、头像，记录国王、武士和与葡萄牙人的贸易。1897 年，英国军队攻占贝宁城，掠走了数千件青铜器，它们至今散落在欧美的博物馆里。近年来，德国等国已开始向尼日利亚归还，这个问题后面讲艺术世界时还会谈到。
+
+## 常见错误
+
+- 把非欧洲艺术叫作“原始艺术”，好像它们只是欧洲艺术的前身。它们有自己的技术、标准和历史。
+- 以为影响只有一个方向。浮世绘本身也吸收了西方的透视和颜料。
+- 以为伊斯兰艺术完全没有人物。宫廷和书籍插图中有大量人物画，回避形象主要是在宗教场所。
+
+### 自测
+
+1. 伊斯兰宗教建筑为什么以几何纹样和书法为主要装饰？
+2. 浮世绘在哪几个方面影响了欧洲画家？
+3. 贝宁青铜器为什么大多不在尼日利亚？
+
+答案：1. 宗教场所避免描绘人和动物的形象，于是发展出几何、蔓藤纹和书法装饰。2. 平涂色块与轮廓线、不对称和截断式构图、高视点、日常题材。3. 1897 年英国军队攻占贝宁城时掠走了它们，后来流散到欧美各地的博物馆。""",
+        "器物与早期艺术": """## 从一只盆、一块玉开始
+
+博物馆里，中国古代艺术的头几个展厅往往不是画，而是盆、罐、玉器、青铜鼎。这些东西当年大多是用来盛水、煮饭、祭祀、陪葬的，今天我们却把它们当作艺术来看。看它们，要同时问两个问题：它是做什么用的？它的形状和纹饰怎样表达了那个时代的信仰与审美？
+
+## 彩陶：新石器时代的图案
+
+约公元前 5000—前 3000 年，黄河流域的仰韶文化烧制出红色的陶器，用黑、红等矿物颜料画上纹饰，叫**彩陶**。西安半坡出土的**人面鱼纹彩陶盆**，盆内画着圆圆的人面，嘴边衔着两条鱼，可能与捕鱼生活和祈求丰收的信仰有关。青海出土的马家窑文化**舞蹈纹彩陶盆**，内壁画着三组手拉手跳舞的小人，是中国最早描绘人群活动的图像之一。
+
+彩陶的纹饰随着器物的弧面展开，从上往下看是一种效果，从侧面看又是另一种，说明先民已经懂得让图案配合器形。
+
+## 良渚玉器：神秘的“琮”
+
+约公元前 3300—前 2300 年，长江下游的良渚文化（今浙江杭州余杭一带）以**玉器**闻名。最典型的是**玉琮**：外方内圆的柱体，中间穿孔，四角刻着神人兽面纹，线条细如发丝。它多出于高等级的墓葬，很可能是祭祀和显示权力的礼器。没有金属工具的时代，玉要靠解玉砂一点点磨成，所需的劳动和技术本身就象征着地位。
+
+## 商周青铜器与饕餮纹
+
+商代（约公元前 1600—前 1046 年）和西周，青铜器是最重要的礼器：鼎煮肉，簋盛饭，尊、爵盛酒，用于祭祀祖先和宴享，也标志着贵族的等级。
+
+最常见的纹饰是**兽面纹**，旧称**饕餮纹**：
+
+- 以器物棱上凸起的**扉棱**为中轴，左右完全对称；
+- 正中一对突出的大眼，上有弯曲的角，下有张开的口；
+- 空白处填满细密的回旋纹，叫**云雷纹**，作为“地纹”，主纹则凸起在上。
+
+它像一张没有身体、只有头的兽脸，威严神秘，适合沟通鬼神的祭器。湖南宁乡出土的四羊方尊，四角各伸出一只羊头，是器形与雕塑结合的杰作。西周以后，长篇的铭文越来越重要，记载册命和战功，纹饰则逐渐变得疏朗。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<polygon points="30,40 230,40 230,120 175,120 175,300 85,300 85,120 30,120" fill="#efe1c2" stroke="#1d2a25" stroke-width="2"/>
+<line x1="85" y1="120" x2="175" y2="120" stroke="#1d2a25" stroke-width="1" stroke-dasharray="4,3"/>
+<line x1="85" y1="230" x2="175" y2="230" stroke="#1d2a25" stroke-width="1" stroke-dasharray="4,3"/>
+<circle cx="200" cy="66" r="14" fill="#d0453a"/>
+<circle cx="56" cy="68" r="14" fill="#c9a43a"/><circle cx="63" cy="63" r="12" fill="#efe1c2"/>
+<text x="130" y="74" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">天上</text>
+<text x="130" y="98" text-anchor="middle" fill="#1d2a25" font-size="13">日、月、神灵</text>
+<ellipse cx="130" cy="150" rx="7" ry="8" fill="#1d2a25"/>
+<polygon points="122,160 138,160 146,200 114,200" fill="#8a4a3a"/>
+<line x1="150" y1="162" x2="152" y2="200" stroke="#1d2a25" stroke-width="2"/>
+<text x="130" y="220" text-anchor="middle" fill="#1d2a25" font-size="13">人间：墓主</text>
+<polygon points="104,266 156,266 150,276 110,276" fill="#6b7f5a"/>
+<line x1="116" y1="266" x2="120" y2="296" stroke="#1d2a25" stroke-width="3"/>
+<line x1="144" y1="266" x2="140" y2="296" stroke="#1d2a25" stroke-width="3"/>
+<text x="130" y="252" text-anchor="middle" fill="#1d2a25" font-size="13">地下</text>
+<text x="130" y="322" text-anchor="middle" fill="#1d2a25" font-size="13">马王堆 T 形帛画：三界</text>
+<rect x="300" y="50" width="310" height="215" fill="#cfd8c8" stroke="#1d2a25" stroke-width="1.5"/>
+<circle cx="405" cy="150" r="20" fill="#5f7a6a" stroke="#1d2a25" stroke-width="2"/>
+<circle cx="405" cy="150" r="7" fill="#1d2a25"/>
+<path d="M440,118 C424,74 356,70 340,104 C330,126 362,136 368,116 C372,104 356,102 356,112" fill="none" stroke="#1d2a25" stroke-width="5"/>
+<path d="M378,176 C360,196 344,190 336,174" fill="none" stroke="#1d2a25" stroke-width="4"/>
+<path d="M449,212 C420,214 396,228 386,244" fill="none" stroke="#1d2a25" stroke-width="4"/>
+<polygon points="420,214 428,214 424,232" fill="#1d2a25"/>
+<polyline points="318,230 336,230 336,244 322,244 322,235 330,235" fill="none" stroke="#8a7a5a" stroke-width="2"/>
+<polyline points="318,80 336,80 336,94 322,94 322,85 330,85" fill="none" stroke="#8a7a5a" stroke-width="2"/>
+<polyline points="374,238 392,238 392,252 378,252 378,243 386,243" fill="none" stroke="#8a7a5a" stroke-width="2"/>
+<g transform="translate(910,0) scale(-1,1)"><circle cx="405" cy="150" r="20" fill="#5f7a6a" stroke="#1d2a25" stroke-width="2"/><circle cx="405" cy="150" r="7" fill="#1d2a25"/><path d="M440,118 C424,74 356,70 340,104 C330,126 362,136 368,116 C372,104 356,102 356,112" fill="none" stroke="#1d2a25" stroke-width="5"/><path d="M378,176 C360,196 344,190 336,174" fill="none" stroke="#1d2a25" stroke-width="4"/><path d="M449,212 C420,214 396,228 386,244" fill="none" stroke="#1d2a25" stroke-width="4"/><polygon points="420,214 428,214 424,232" fill="#1d2a25"/><polyline points="318,230 336,230 336,244 322,244 322,235 330,235" fill="none" stroke="#8a7a5a" stroke-width="2"/><polyline points="318,80 336,80 336,94 322,94 322,85 330,85" fill="none" stroke="#8a7a5a" stroke-width="2"/><polyline points="374,238 392,238 392,252 378,252 378,243 386,243" fill="none" stroke="#8a7a5a" stroke-width="2"/></g>
+<rect x="449" y="50" width="12" height="190" fill="#5f7a6a" stroke="#1d2a25"/>
+<rect x="445" y="70" width="20" height="8" fill="#5f7a6a" stroke="#1d2a25"/>
+<rect x="445" y="100" width="20" height="8" fill="#5f7a6a" stroke="#1d2a25"/>
+<rect x="445" y="130" width="20" height="8" fill="#5f7a6a" stroke="#1d2a25"/>
+<rect x="445" y="160" width="20" height="8" fill="#5f7a6a" stroke="#1d2a25"/>
+<path d="M440,190 L470,190 L478,214 L432,214 z" fill="#5f7a6a" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="455" y="290" text-anchor="middle" fill="#1d2a25" font-size="13">饕餮纹示意：以扉棱为轴，左右对称</text>
+<text x="405" y="196" text-anchor="middle" fill="#d0453a" font-size="13" font-weight="bold">目</text>
+<text x="392" y="74" text-anchor="middle" fill="#d0453a" font-size="13" font-weight="bold">角</text>
+<text x="470" y="256" fill="#d0453a" font-size="13" font-weight="bold">扉棱</text>
+<text x="316" y="222" fill="#d0453a" font-size="13" font-weight="bold">云雷纹</text>
+</svg>
+
+## 秦兵马俑
+
+1974 年，陕西临潼的农民打井时发现了秦始皇陵的兵马俑坑。一号坑里排列着数千件与真人大小相近的陶俑和陶马，组成军阵。陶俑是分段模制、再手工塑造细部的，所以发型、胡须、面容各不相同。它们原本通体彩绘，出土后颜色接触空气很快脱落。兵马俑显示了统一帝国惊人的组织能力：标准化的生产，加上个性化的刻画。
+
+## 汉画像石与马王堆帛画
+
+汉代墓葬和祠堂的石头上，常刻有**画像石**：车马出行、宴饮、乐舞、历史故事、神话。山东嘉祥的武氏祠是代表。它们用剪影般的平面形象和横向排列的条带，讲述一个完整的宇宙和道德世界。
+
+1972 年，湖南长沙马王堆一号汉墓出土了一幅 **T 形帛画**，覆盖在墓主辛追夫人的内棺上。画面自上而下分成三界：上部是天上，有太阳、月亮和神灵；中部是人间，墓主拄杖而立，侍从环绕；下部是地下，一个力士托举着大地。它表达了汉代人对死后升天的想象，用色鲜丽，线条流畅，是现存最早、最完整的帛画之一。
+
+## 练习：在博物馆网站上细看一件青铜器
+
+中国国家博物馆、上海博物馆等的网站都有高清图片。选一件青铜器，按这个顺序观察和记录：器形、纹饰（主纹、地纹、是否对称）、铭文、制作方法、用途。不要只记尺寸和重量。下面的例题以后母戊鼎为例。
+
+## 常见错误
+
+- 只当“文物”记年代和重量，不看形式和功能的关系。
+- 把“饕餮”当作确定的神兽名。这个名称是宋代人借用古书的说法起的，今天学界多称“兽面纹”。
+- 以为兵马俑原本就是灰色的。
+
+### 自测
+
+1. 良渚玉琮的基本形状是什么？
+2. 饕餮纹的构图有什么最主要的特点？
+3. 马王堆 T 形帛画分成哪三部分？
+
+答案：1. 外方内圆、中间穿孔的柱体，刻有神人兽面纹。2. 以扉棱为中轴左右对称，突出一对大眼，地上填云雷纹。3. 天上、人间、地下。""",
+        "书法：从篆到草": """## 同一个字，五种面貌
+
+在饭店的牌匾上，你可能见过弯弯绕绕、像图案一样的篆书印章，见过扁扁的、末笔像燕子尾巴一样挑起的隶书，也见过工整的楷书和龙飞凤舞、几乎认不出的草书。它们是同一种文字在三千多年里的不同面貌。书法是中国最核心的艺术之一，上一阶段你已经拿起毛笔、练过基本笔画，这一节看它的历史和欣赏方法。
+
+## 五体的演变
+
+- **篆书**：广义的篆包括商代甲骨文、商周金文和秦代统一的**小篆**。秦始皇统一文字后，小篆线条粗细均匀、圆转流畅，字形纵长、对称，相传丞相李斯的刻石是典范。
+- **隶书**：为了书写更快，人们把篆书的圆转改为方折，字形变得扁平，横画末端出现上挑的“波磔”，起笔圆厚像“蚕头”，收笔像“燕尾”。隶书在汉代成熟，《曹全碑》秀丽，《张迁碑》方拙。从篆到隶的这次“隶变”，是古文字和今文字的分界。
+- **草书**：为了更快，笔画大量省略、相互连接。汉代的章草还保留隶书的波磔，字字独立；东晋以后的今草上下字连绵；唐代张旭、怀素的狂草，更是一气呵成。
+- **行书**：介于楷书和草书之间，比楷书流动，比草书易认，是日常书写最常用的字体。
+- **楷书**：汉末魏晋时形成，到唐代达到法度森严的高峰。欧阳询险峻，颜真卿宽博雄强，柳公权骨力劲健，加上元代的赵孟頫，合称“楷书四大家”。
+
+注意：五体的出现大致是这个顺序，但不是一个取代一个，而是长期并行。
+
+<svg viewBox="0 0 640 255" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="72" y="30" text-anchor="middle" fill="#1d2a25" font-size="18" font-weight="bold">篆</text>
+<rect x="42" y="50" width="60" height="90" rx="22" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<text x="72" y="166" text-anchor="middle" fill="#1d2a25" font-size="13">秦代小篆</text>
+<text x="72" y="186" text-anchor="middle" fill="#2f8f5b" font-size="13">圆转、纵长</text>
+<text x="196" y="30" text-anchor="middle" fill="#1d2a25" font-size="18" font-weight="bold">隶</text>
+<rect x="150" y="72" width="92" height="52" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<path d="M156,98 C152,90 162,88 166,94 L218,96 C226,94 234,88 246,84 C236,96 226,102 216,102 L166,102 C160,104 154,102 156,98 z" fill="#d0453a"/>
+<text x="196" y="166" text-anchor="middle" fill="#1d2a25" font-size="13">汉代成熟</text>
+<text x="196" y="186" text-anchor="middle" fill="#2f8f5b" font-size="13">方折、扁平</text>
+<text x="320" y="30" text-anchor="middle" fill="#1d2a25" font-size="18" font-weight="bold">草</text>
+<path d="M280,70 C310,50 350,66 320,90 C290,114 330,132 360,104 C366,96 350,94 346,108" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<text x="320" y="166" text-anchor="middle" fill="#1d2a25" font-size="13">汉至唐</text>
+<text x="320" y="186" text-anchor="middle" fill="#2f8f5b" font-size="13">连绵、简省</text>
+<text x="444" y="30" text-anchor="middle" fill="#1d2a25" font-size="18" font-weight="bold">行</text>
+<rect x="408" y="60" width="72" height="72" fill="none" stroke="#1d2a25" stroke-width="3" transform="rotate(-6 444 96)"/>
+<path d="M424,80 C444,74 454,90 440,104 C430,114 456,118 466,110" fill="none" stroke="#d0453a" stroke-width="2.5"/>
+<text x="444" y="166" text-anchor="middle" fill="#1d2a25" font-size="13">魏晋流行</text>
+<text x="444" y="186" text-anchor="middle" fill="#2f8f5b" font-size="13">介于楷草</text>
+<text x="568" y="30" text-anchor="middle" fill="#1d2a25" font-size="18" font-weight="bold">楷</text>
+<rect x="530" y="58" width="76" height="76" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<text x="568" y="166" text-anchor="middle" fill="#1d2a25" font-size="13">魏晋至唐</text>
+<text x="568" y="186" text-anchor="middle" fill="#2f8f5b" font-size="13">方正、规范</text>
+<text x="320" y="220" text-anchor="middle" fill="#1d2a25" font-size="13">大致的出现顺序（各体常常并行）：篆 → 隶 → 草 → 行 → 楷</text>
+<text x="320" y="240" text-anchor="middle" fill="#d0453a" font-size="13">隶书示意中的红色笔画：左端“蚕头”，右端“燕尾”</text>
+</svg>
+
+## 三件名作
+
+- **王羲之《兰亭序》**（353 年）：东晋文人在会稽兰亭聚会、饮酒赋诗，王羲之为诗集写的序。二十多个“之”字，写法各不相同。真迹相传已随唐太宗下葬，今天看到的是唐代的摹本。
+- **颜真卿《祭侄文稿》**（758 年）：安史之乱中，颜真卿的侄子殉难，他写下这篇祭文草稿。字迹越写越急，涂改处处，悲愤之情跃然纸上。这是真迹，藏台北故宫博物院。
+- **怀素《自叙帖》**（777 年）：唐代僧人怀素的狂草长卷，用细劲圆转的线条连绵书写，如同骤雨旋风。
+
+前两件的比较，见下面的例题。
+
+## 怎样欣赏：笔法、结体、章法
+
+- **笔法**：每一笔怎样写。是中锋还是侧锋，起笔藏锋还是露锋，行笔的提按、快慢，收笔是回锋还是出锋。好的线条有力度、有弹性，古人形容为“如锥画沙”“如屋漏痕”。
+- **结体**：一个字的笔画怎样组织。哪一笔长、哪一笔短，重心在哪里，疏密怎样安排。同一个字，欧体收紧中宫、显得险峻，颜体外拓饱满、显得宽厚。
+- **章法**：整幅作品的布局。字与字、行与行的距离，大小、轻重的变化，上下字之间的呼应和“行气”，以及留白。就像前面讲的构图，书法也是在一个平面里经营位置。
+
+## 练习：临一页楷书
+
+选一本唐楷字帖，比如颜真卿的《多宝塔碑》或欧阳询的《九成宫醴泉铭》，用印有米字格或九宫格的纸：
+
+1. **读帖**：先不动笔，看清每一笔的起止、长短和在格子里的位置。
+2. **对临**：看一笔写一笔，一页写 12 到 20 个字。
+3. **对照**：把临本叠在字帖旁，找出最不像的三处，再写一遍。
+
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="40" y="20" width="150" height="150" fill="#fff8f6" stroke="#d0453a" stroke-width="2"/>
+<line x1="40" y1="95" x2="190" y2="95" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<line x1="115" y1="20" x2="115" y2="170" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<line x1="40" y1="20" x2="190" y2="170" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<line x1="190" y1="20" x2="40" y2="170" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="115" y="194" text-anchor="middle" fill="#1d2a25" font-size="13">米字格：帮助定位笔画</text>
+<rect x="250" y="20" width="150" height="150" fill="#fff8f6" stroke="#d0453a" stroke-width="2"/>
+<line x1="300" y1="20" x2="300" y2="170" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<line x1="250" y1="70" x2="400" y2="70" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<line x1="350" y1="20" x2="350" y2="170" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<line x1="250" y1="120" x2="400" y2="120" stroke="#d0453a" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="325" y="194" text-anchor="middle" fill="#1d2a25" font-size="13">九宫格：帮助看结构</text>
+<text x="430" y="40" fill="#1d2a25" font-size="13">楷书一横的三段：</text>
+<path d="M434,92 L452,80 L568,74 L584,78 C596,84 594,96 580,98 L452,104 C440,104 432,100 434,92 z" fill="#1d2a25"/>
+<text x="436" y="130" text-anchor="middle" fill="#3a7bd5" font-size="13">起笔</text>
+<text x="510" y="130" text-anchor="middle" fill="#3a7bd5" font-size="13">行笔</text>
+<text x="586" y="130" text-anchor="middle" fill="#3a7bd5" font-size="13">收笔</text>
+<text x="430" y="160" fill="#1d2a25" font-size="13">横画微微向右上斜</text>
+</svg>
+
+## 常见错误
+
+- 只看“字写得漂不漂亮”，忽略了笔画的质量和整体章法。
+- 以为草书就是写得潦草，其实草书有严格的省略规则，不懂规则就认不出也写不对。
+- 临帖时只看大概形状，不看起笔和收笔。
+
+### 自测
+
+1. 隶书和篆书相比，在字形和笔画上有什么变化？
+2. 《兰亭序》和《祭侄文稿》，哪一件是真迹？
+3. 欣赏书法的三个层面是什么？
+
+答案：1. 由圆转变为方折，字形由纵长变为扁平，出现了蚕头燕尾的波磔。2. 《祭侄文稿》是真迹，《兰亭序》现存的是唐代摹本。3. 笔法、结体、章法。""",
+        "魏晋到唐的绘画": """## 一根线能画出风
+
+唐代的人说，吴道子画的人物，衣带好像被风吹起，叫“吴带当风”。他画的不过是墨线，却让人感到风在动、人在走。中国人物画的核心就是线。上一阶段你练过中锋和侧锋，这一节看这门功夫怎样在魏晋到唐的六七百年里成熟起来。
+
+## 顾恺之与《洛神赋图》
+
+东晋的**顾恺之**（约 348—409）是第一个留下较多记载的大画家。他说画人最重要的是“传神”，而传神的关键在眼睛，所谓“传神写照，正在阿堵中”（“阿堵”就是“这个”，指眼睛）。
+
+《洛神赋图》根据曹植的《洛神赋》画成长卷：曹植在洛水边遇见美丽的洛神，两人相恋又不得不分离。同一个人物在画卷中反复出现，随着情节推进，这是中国长卷“连环画”式的叙事方法。他的线条细而匀、连绵不断，后人比作“春蚕吐丝”，称为“高古游丝描”。山水在画中还只是背景，人比山大，树像一把把扇子，这正是早期山水画的样子。
+
+要注意：现存的《洛神赋图》和《女史箴图》都是后代的摹本，作者是“传为”顾恺之。
+
+## 谢赫“六法”与气韵生动
+
+南朝齐的谢赫在《古画品录》里提出评画的六条标准，即“六法”。第一条是**气韵生动**，指画面要有生命的气息和节奏感，这是最高也最难说清的要求；第二条是**骨法用笔**，指用笔要有骨力；其余四条讲造型、设色、构图和临摹。六法的排列本身就说明了中国画的价值顺序：生命感和笔墨第一，形似和色彩其次。它影响了此后一千多年的中国画评论。六条的全文和应用，见下面的例题。
+
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="26" fill="#1d2a25" font-size="14" font-weight="bold">三种线描</text>
+<text x="20" y="56" fill="#1d2a25" font-size="13">高古游丝描：细而匀，如春蚕吐丝</text>
+<path d="M30,82 C100,62 160,102 230,78 C280,62 310,86 330,80" fill="none" stroke="#1d2a25" stroke-width="1.3"/>
+<text x="20" y="116" fill="#1d2a25" font-size="13">铁线描：匀而硬，如铁丝</text>
+<path d="M30,140 C100,124 160,158 230,138 C280,126 310,144 330,140" fill="none" stroke="#1d2a25" stroke-width="3"/>
+<text x="20" y="176" fill="#1d2a25" font-size="13">兰叶描：有粗细变化，如兰叶飘动</text>
+<path d="M30,204 C80,188 120,190 170,206 C220,222 270,214 330,192 C276,224 220,232 168,216 C120,200 80,198 30,204 z" fill="#1d2a25"/>
+<text x="350" y="82" fill="#2f8f5b" font-size="13">顾恺之</text>
+<text x="350" y="142" fill="#2f8f5b" font-size="13">阎立本等</text>
+<text x="350" y="208" fill="#2f8f5b" font-size="13">吴道子</text>
+<line x1="40" y1="300" x2="598" y2="300" stroke="#1d2a25" stroke-width="1.5"/>
+<rect x="40" y="282" width="111.6" height="18" fill="#e3efe8" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="95.8" y="296" text-anchor="middle" fill="#1d2a25" font-size="13">东晋</text>
+<rect x="151.6" y="282" width="157.2" height="18" fill="#dce8f7" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="230.2" y="296" text-anchor="middle" fill="#1d2a25" font-size="13">南北朝</text>
+<rect x="308.8" y="282" width="27" height="18" fill="#f7ecd9" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="322.3" y="296" text-anchor="middle" fill="#1d2a25" font-size="13">隋</text>
+<rect x="335.7" y="282" width="262.3" height="18" fill="#f5dedb" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="466.9" y="296" text-anchor="middle" fill="#1d2a25" font-size="13">唐</text>
+<text x="40" y="318" text-anchor="middle" fill="#1d2a25" font-size="13">300</text>
+<text x="133" y="318" text-anchor="middle" fill="#1d2a25" font-size="13">400</text>
+<text x="226" y="318" text-anchor="middle" fill="#1d2a25" font-size="13">500</text>
+<text x="319" y="318" text-anchor="middle" fill="#1d2a25" font-size="13">600</text>
+<text x="412" y="318" text-anchor="middle" fill="#1d2a25" font-size="13">700</text>
+<text x="505" y="318" text-anchor="middle" fill="#1d2a25" font-size="13">800</text>
+<text x="598" y="318" text-anchor="middle" fill="#1d2a25" font-size="13">900</text>
+<line x1="101.4" y1="266" x2="101.4" y2="282" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="101.4" y="262" text-anchor="middle" fill="#1d2a25" font-size="13">敦煌开窟</text>
+<line x1="114.4" y1="246" x2="114.4" y2="282" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="114.4" y="242" text-anchor="middle" fill="#1d2a25" font-size="13">顾恺之</text>
+<line x1="226" y1="266" x2="226" y2="282" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="226" y="262" text-anchor="middle" fill="#1d2a25" font-size="13">谢赫六法</text>
+<line x1="365.5" y1="266" x2="365.5" y2="282" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="365.5" y="262" text-anchor="middle" fill="#1d2a25" font-size="13">阎立本</text>
+<line x1="430.6" y1="246" x2="430.6" y2="282" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="430.6" y="242" text-anchor="middle" fill="#1d2a25" font-size="13">吴道子</text>
+<line x1="449.2" y1="266" x2="449.2" y2="282" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="449.2" y="262" text-anchor="middle" fill="#1d2a25" font-size="13">张萱</text>
+<line x1="495.7" y1="246" x2="495.7" y2="282" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="495.7" y="242" text-anchor="middle" fill="#1d2a25" font-size="13">周昉</text>
+</svg>
+
+## 敦煌壁画
+
+甘肃敦煌的莫高窟，从公元 366 年开始开凿，历经十个朝代，保存下来的洞窟有七百多个，壁画四万五千多平方米。
+
+- 北朝的壁画多讲佛陀前世的**本生故事**，比如舍身饲虎，人物造型夸张，色彩浓重，带有西域风格；
+- 唐代的壁画出现了宏大的**经变画**，把佛经描绘的极乐世界画成金碧辉煌的宫殿、乐舞和宝池；
+- 窟顶和四壁飘舞着的**飞天**，没有翅膀，只靠飘带和衣裙在空中飞翔，是线条表现运动的绝妙例子。
+
+敦煌壁画是丝绸之路上多种文化交流的见证，也保存了大量今天已经失传的唐代绘画面貌。
+
+## 阎立本与吴道子
+
+- **阎立本**（约 601—673）：唐初宫廷画家，官至宰相。《步辇图》描绘唐太宗接见吐蕃使者禄东赞的场面，太宗坐在宫女抬的步辇上，画得比别人大，延续了古代用大小表示尊卑的传统。现存的是宋代摹本。
+- **吴道子**（约 680—759）：被尊为“画圣”。他在长安、洛阳的寺观画了三百多堵壁画。他的线条有粗细、轻重、转折的变化，后人称为“兰叶描”，正是“吴带当风”的来源。
+
+## 张萱、周昉的仕女画
+
+盛唐和中唐的**张萱**、**周昉**以画贵族妇女著称。张萱的《虢国夫人游春图》、周昉的《簪花仕女图》（作者有争议）里，女子体态丰腴，面容饱满，衣着华美，神情悠闲。这种丰满的形象反映了唐代的审美，也记录了当时的服饰和宫廷生活。
+
+## 青绿山水
+
+隋唐时期，山水画从人物画的背景中独立出来。隋代展子虔的《游春图》被认为是现存最早的独立山水画卷之一。唐代李思训、李昭道父子用矿物颜料石青、石绿画山石，用金色勾勒轮廓，富丽堂皇，称为**青绿山水**。几乎同时，诗人王维开始用水墨渲染山水。这两条路，在后来的山水画里一直并行。
+
+## 常见错误
+
+- 把摹本当成真迹，或把“传为某某”说成确定的作者。
+- 以为中国人物画只是“描轮廓”。线条本身就是表现的主体。
+- 以为唐代以前中国没有山水画。山水先是背景，隋唐才独立成科。
+
+### 自测
+
+1. “传神写照，正在阿堵中”说的是什么？
+2. 谢赫六法的第一条是什么？
+3. 青绿山水用什么颜料？
+
+答案：1. 画人传神的关键在眼睛。2. 气韵生动。3. 石青、石绿等矿物颜料，常用金色勾勒。""",
+        "宋元山水与文人画": """## 站在一座大山脚下
+
+站在高山脚下仰望，山顶压在头上，人显得很小；登上山顶看远处，群山层层叠叠地退向天边；站在江边看对岸，水面平阔，远山只是一抹淡影。宋代画家发现，这几种不同的“看山”，正是山水画组织空间的方法。宋元四百年，是中国山水画最辉煌的时期，也是“文人画”兴起的时期。
+
+## 范宽《溪山行旅图》：北宋的大山
+
+北宋初年的**范宽**隐居终南山，长年观察山水。《溪山行旅图》是一幅两米多高的立轴：一座巨大的山峰几乎占满了画面上部，正面矗立，一道瀑布从山间垂下；下方近景的岩石和树木间，一队驮着货物的行旅小得像蚂蚁。他用密密的短笔像雨点一样画出山石的质感，叫“雨点皴”。山的雄伟和人的渺小，表达了宋人对自然的敬畏，也是一种理性而宏大的秩序。
+
+## 郭熙的“三远”
+
+北宋画家**郭熙**（他的《早春图》作于 1072 年）的儿子把他的画论整理成《林泉高致》，提出了著名的“三远”：
+
+- **高远**：从山下仰望山顶，表现山的高峻；
+- **深远**：从山前窥看山后，表现层层叠叠的纵深；
+- **平远**：从近山望向远山，表现平阔、悠远。
+
+一幅画可以兼用几种“远”，观者的视线在画中上下游走、前后穿行。这和前面讲的散点透视是同一种思想：空间不是从一个固定点“拍”下来的，而是被组织出来的。下面的例题用三远来看范宽和黄公望。
+
+<svg viewBox="0 0 640 315" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah27" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<rect x="20" y="30" width="192" height="200" fill="#f6f1e6" stroke="#1d2a25"/>
+<text x="116" y="254" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">高远</text>
+<text x="116" y="274" text-anchor="middle" fill="#1d2a25" font-size="13">自山下而仰山巅</text>
+<polygon points="60,230 100,70 120,44 146,76 180,230" fill="#7f8f7a"/>
+<circle cx="50" cy="216" r="5" fill="#d0453a"/>
+<line x1="50" y1="216" x2="116" y2="52" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#artah27)"/>
+<rect x="228" y="30" width="192" height="200" fill="#f6f1e6" stroke="#1d2a25"/>
+<text x="324" y="254" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">深远</text>
+<text x="324" y="274" text-anchor="middle" fill="#1d2a25" font-size="13">自山前而窥山后</text>
+<polygon points="298,230 338,110 378,230" fill="#c3cbbf"/>
+<polygon points="248,230 284,130 324,230" fill="#9aa894"/>
+<polygon points="338,230 378,120 412,230" fill="#9aa894"/>
+<polygon points="234,230 268,170 302,230" fill="#5f7059"/>
+<polygon points="352,230 388,176 418,230" fill="#5f7059"/>
+<circle cx="324" cy="208" r="5" fill="#d0453a"/>
+<line x1="324" y1="208" x2="334" y2="128" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#artah27)"/>
+<rect x="436" y="30" width="192" height="200" fill="#f6f1e6" stroke="#1d2a25"/>
+<text x="532" y="254" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">平远</text>
+<text x="532" y="274" text-anchor="middle" fill="#1d2a25" font-size="13">自近山而望远山</text>
+<rect x="436" y="150" width="192" height="80" fill="#dfe7ee"/>
+<polygon points="506,150 536,134 566,142 606,136 628,150" fill="#b7c2b2"/>
+<polygon points="436,230 436,180 476,170 506,230" fill="#5f7059"/>
+<circle cx="458" cy="172" r="5" fill="#d0453a"/>
+<line x1="458" y1="172" x2="586" y2="140" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#artah27)"/>
+<text x="320" y="300" text-anchor="middle" fill="#d0453a" font-size="13">红点：观者的位置；虚线：视线的方向</text>
+</svg>
+
+## 《清明上河图》：一座城市的长卷
+
+北宋末年张择端的《清明上河图》，纵 24.8 厘米，横 528.7 厘米，描绘都城汴京（今河南开封）汴河两岸的景象：从郊外的田野，到虹桥下惊险过桥的大船，再到城门内外的店铺、车马和人流。画中人物八百多个，各有各的动作。展开长卷，像一边走一边看，正是移步换景的散点透视。它是艺术品，也是研究宋代城市生活的珍贵史料。
+
+## 宋徽宗与院体花鸟
+
+**宋徽宗**赵佶（1082—1135）治国失败，在北宋覆亡中被金人掳走，却是一位杰出的艺术家。他扩充宫廷画院，用诗句出题考画家，比如“踏花归去马蹄香”，要求画出“香”，有人只画几只蝴蝶追着马蹄飞。画院的花鸟画写实精微，后世称为“院体”。据记载，徽宗曾指出孔雀登上高处时先抬左腿，可见对观察的要求之严。他的《瑞鹤图》在一片青天中画了二十只白鹤盘旋在宫殿上空。他的书法“瘦金体”笔画瘦硬，也独具一格。
+
+## 苏轼的文人画观
+
+几乎同时，以**苏轼**（1037—1101）为代表的文人提出了另一种标准。苏轼有诗说：“论画以形似，见与儿童邻。”意思是只用像不像来评画，见识和小孩子差不多。他认为画应当表达作者的胸襟、学问和情感，诗、书、画相通。他和朋友文同画墨竹、枯木、怪石，不求精细，而求意趣。苏轼称这样的画为“士人画”，后来称为**文人画**。院体画重形似和技艺，文人画重笔墨和意趣，这两种追求的张力贯穿了此后的中国画史。
+
+## 黄公望《富春山居图》：元代的平远
+
+元代的文人大多不愿或不能做官，隐居山林，以画寄情。**黄公望**（1269—1354）七十多岁时，花了几年时间画成《富春山居图》长卷：富春江两岸的山峦、村舍、渔舟，用淡墨和干笔从容写出，平远开阔，气息平和。明末这幅画被收藏者临终焚烧殉葬，幸被救出，但已烧成两段：前段《剩山图》藏浙江省博物馆，后段《无用师卷》藏台北故宫博物院，2011 年曾在台北合璧展出。黄公望与吴镇、倪瓒、王蒙合称“元四家”。
+
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="26" fill="#1d2a25" font-size="14">按同一比例画出的三件名作（1 厘米 = 0.9 个单位）</text>
+<rect x="20" y="50" width="93" height="185.7" fill="#cfc6ae" stroke="#1d2a25"/>
+<text x="66.5" y="257.7" text-anchor="middle" fill="#1d2a25" font-size="13">溪山行旅图</text>
+<text x="66.5" y="275.7" text-anchor="middle" fill="#1d2a25" font-size="13">206 × 103 厘米</text>
+<rect x="150" y="60" width="475.8" height="22.3" fill="#e3d6b4" stroke="#1d2a25"/>
+<text x="150" y="108" fill="#1d2a25" font-size="13">清明上河图：24.8 × 528.7 厘米</text>
+<rect x="150" y="140" width="46.3" height="28.6" fill="#c9d6c3" stroke="#1d2a25"/>
+<rect x="202.26" y="140" width="412.7" height="29.7" fill="#c9d6c3" stroke="#1d2a25"/>
+<text x="150" y="192" fill="#1d2a25" font-size="13">富春山居图：《剩山图》51.4 厘米 + 《无用师卷》636.9 厘米</text>
+<text x="150" y="212" fill="#1d2a25" font-size="13">（后者太长，这里只画出前 72%）</text>
+<circle cx="130" cy="91.7" r="9" fill="#1d2a25"/>
+<line x1="130" y1="100.7" x2="130" y2="175.7" stroke="#1d2a25" stroke-width="4"/>
+<line x1="130" y1="175.7" x2="124" y2="235.7" stroke="#1d2a25" stroke-width="3"/>
+<line x1="130" y1="175.7" x2="136" y2="235.7" stroke="#1d2a25" stroke-width="3"/>
+<text x="150" y="236" fill="#1d2a25" font-size="13">左边小人：身高约 170 厘米，按同一比例画出</text>
+</svg>
+
+## 常见错误
+
+- 用一个消失点的透视去要求中国山水画。
+- 把“文人画”理解为“文人随便画画”。它有一整套笔墨标准和审美理想。
+- 只记画名，不去看画的尺寸和展开方式。立轴是站着仰看，长卷是展开边走边看。
+
+### 自测
+
+1. 郭熙的“三远”各指什么？
+2. 苏轼“论画以形似，见与儿童邻”反对的是什么？
+3. 《富春山居图》为什么分成两段？
+
+答案：1. 高远是从山下仰望山顶，深远是从山前窥看山后，平远是从近山望远山。2. 反对只用像不像来评价绘画，主张表达作者的胸襟和意趣。3. 明末收藏者临终要把它焚烧殉葬，被救出时已烧断成两段。""",
+        "明清到近现代": """## 一个“传统”是怎样形成的
+
+今天说“中国画”，很多人想到的是水墨山水、梅兰竹菊、题诗盖印。这套面貌并不是从来就有的，它在宋元文人画中萌芽，在明清两代被总结、争论、继承和反叛，到了 20 世纪又遭遇西方艺术的冲击。这一节看这五六百年里的几次关键转折。
+
+## 沈周、文徵明与吴门画派
+
+明代中期，江南苏州（古称吴）经济繁荣，文人聚集。**沈周**（1427—1509）一生不做官，画风从细秀转向粗笔浑厚，他的《庐山高图》为老师祝寿，借庐山的高峻比喻师德。他的学生**文徵明**（1470—1559）诗书画俱精，风格文雅工细，门生众多。他们与唐寅、仇英合称“明四家”，形成了以苏州为中心的**吴门画派**，延续和发扬了元代文人画的传统。
+
+## 董其昌的南北宗论
+
+明末的**董其昌**（1555—1636）是书画家，也是极有影响的理论家。他借用禅宗分为南宗、北宗的说法，把唐以来的山水画家分成两派：
+
+- **南宗**：从王维开始，用水墨渲淡，经董源、巨然、米芾父子，到元四家，是文人的、讲求“顿悟”的；
+- **北宗**：从李思训父子的着色山水开始，经南宋的马远、夏圭，是职业的、讲求精工的。
+
+他推崇南宗、贬低北宗，主张学画要临摹古人、“集其大成”。这个划分在史实上很牵强（王维和李思训的画风并非如此对立），却深刻地影响了清初以王时敏、王原祁为代表的“四王”，他们以摹古为宗，被奉为画坛正统。
+
+<svg viewBox="0 0 640 370" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah29" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<text x="160" y="26" text-anchor="middle" fill="#2f8f5b" font-size="14" font-weight="bold">南宗（文人，水墨渲淡）</text>
+<text x="470" y="26" text-anchor="middle" fill="#d0453a" font-size="14" font-weight="bold">北宗（着色，勾斫，画院）</text>
+<rect x="70" y="44" width="180" height="30" rx="6" fill="#e3efe8" stroke="#2f8f5b"/>
+<text x="160" y="64" text-anchor="middle" fill="#1d2a25" font-size="13">王维</text>
+<rect x="70" y="88" width="180" height="30" rx="6" fill="#e3efe8" stroke="#2f8f5b"/>
+<text x="160" y="108" text-anchor="middle" fill="#1d2a25" font-size="13">张璪、荆浩、关仝</text>
+<line x1="160" y1="75" x2="160" y2="86" stroke="#2f8f5b" stroke-width="1.5" marker-end="url(#artah29)"/>
+<rect x="70" y="132" width="180" height="30" rx="6" fill="#e3efe8" stroke="#2f8f5b"/>
+<text x="160" y="152" text-anchor="middle" fill="#1d2a25" font-size="13">董源、巨然、郭忠恕</text>
+<line x1="160" y1="119" x2="160" y2="130" stroke="#2f8f5b" stroke-width="1.5" marker-end="url(#artah29)"/>
+<rect x="70" y="176" width="180" height="30" rx="6" fill="#e3efe8" stroke="#2f8f5b"/>
+<text x="160" y="196" text-anchor="middle" fill="#1d2a25" font-size="13">米芾、米友仁</text>
+<line x1="160" y1="163" x2="160" y2="174" stroke="#2f8f5b" stroke-width="1.5" marker-end="url(#artah29)"/>
+<rect x="70" y="220" width="180" height="30" rx="6" fill="#e3efe8" stroke="#2f8f5b"/>
+<text x="160" y="240" text-anchor="middle" fill="#1d2a25" font-size="13">元四家</text>
+<line x1="160" y1="207" x2="160" y2="218" stroke="#2f8f5b" stroke-width="1.5" marker-end="url(#artah29)"/>
+<rect x="380" y="44" width="180" height="30" rx="6" fill="#f5dedb" stroke="#d0453a"/>
+<text x="470" y="64" text-anchor="middle" fill="#1d2a25" font-size="13">李思训、李昭道</text>
+<rect x="380" y="88" width="180" height="30" rx="6" fill="#f5dedb" stroke="#d0453a"/>
+<text x="470" y="108" text-anchor="middle" fill="#1d2a25" font-size="13">赵幹、赵伯驹、赵伯骕</text>
+<line x1="470" y1="75" x2="470" y2="86" stroke="#d0453a" stroke-width="1.5" marker-end="url(#artah29)"/>
+<rect x="380" y="132" width="180" height="30" rx="6" fill="#f5dedb" stroke="#d0453a"/>
+<text x="470" y="152" text-anchor="middle" fill="#1d2a25" font-size="13">马远、夏圭</text>
+<line x1="470" y1="119" x2="470" y2="130" stroke="#d0453a" stroke-width="1.5" marker-end="url(#artah29)"/>
+<text x="470" y="196" text-anchor="middle" fill="#1d2a25" font-size="14" font-weight="bold">董其昌：崇南贬北</text>
+<text x="470" y="216" text-anchor="middle" fill="#1d2a25" font-size="13">影响清初“四王”</text>
+<line x1="40" y1="340" x2="600" y2="340" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="40" y1="336" x2="40" y2="344" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="40" y="360" text-anchor="middle" fill="#1d2a25" font-size="13">1400</text>
+<line x1="140" y1="336" x2="140" y2="344" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="140" y="360" text-anchor="middle" fill="#1d2a25" font-size="13">1500</text>
+<line x1="240" y1="336" x2="240" y2="344" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="240" y="360" text-anchor="middle" fill="#1d2a25" font-size="13">1600</text>
+<line x1="340" y1="336" x2="340" y2="344" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="340" y="360" text-anchor="middle" fill="#1d2a25" font-size="13">1700</text>
+<line x1="440" y1="336" x2="440" y2="344" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="440" y="360" text-anchor="middle" fill="#1d2a25" font-size="13">1800</text>
+<line x1="540" y1="336" x2="540" y2="344" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="540" y="360" text-anchor="middle" fill="#1d2a25" font-size="13">1900</text>
+<rect x="40.0" y="322" width="244.0" height="18" fill="#f7ecd9" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="162" y="336" text-anchor="middle" fill="#1d2a25" font-size="13">明</text>
+<rect x="284.0" y="322" width="267.0" height="18" fill="#dce8f7" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="417.5" y="336" text-anchor="middle" fill="#1d2a25" font-size="13">清</text>
+<rect x="551.0" y="322" width="49.0" height="18" fill="#e3efe8" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="575.5" y="336" text-anchor="middle" fill="#1d2a25" font-size="13">近现代</text>
+<line x1="120" y1="306" x2="120" y2="322" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="120" y="302" text-anchor="middle" fill="#1d2a25" font-size="13">吴门画派</text>
+<line x1="240" y1="286" x2="240" y2="322" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="240" y="282" text-anchor="middle" fill="#1d2a25" font-size="13">董其昌</text>
+<line x1="320" y1="306" x2="320" y2="322" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="320" y="302" text-anchor="middle" fill="#1d2a25" font-size="13">八大、石涛</text>
+<line x1="390" y1="286" x2="390" y2="322" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="390" y="282" text-anchor="middle" fill="#1d2a25" font-size="13">扬州八怪</text>
+<line x1="540" y1="306" x2="540" y2="322" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="540" y="302" text-anchor="middle" fill="#1d2a25" font-size="13">齐白石等</text>
+</svg>
+
+## 八大山人与石涛：遗民的孤傲
+
+明朝灭亡后，两位明宗室后裔出家为僧，却走出了与正统截然不同的路。
+
+- **八大山人**朱耷（1626—1705）：他画的鱼和鸟常常翻着白眼，孤零零地站在一块怪石上，笔墨极简，大片空白。画面冷峻孤傲，被看作他亡国之痛的写照。
+- **石涛**（1642—1707）：他提出“笔墨当随时代”，反对一味摹古，主张“搜尽奇峰打草稿”，从真山真水中寻找创造。他的《画语录》以“一画”为核心，强调画家自己的法。
+
+## 扬州八怪
+
+18 世纪，盐商云集的扬州成了新的艺术市场。一批画家风格不拘常规，被称为**扬州八怪**，通常包括金农、郑燮（郑板桥）、黄慎、李鱓、李方膺、汪士慎、高翔、罗聘等。郑板桥画竹，题诗“咬定青山不放松”；金农的字方扁古拙，自称“漆书”。他们的画卖给市民和商人，题材平易，书法入画，个性鲜明，是文人画走向市场的一个转折。
+
+## 20 世纪：中西之辩
+
+清末民初，西方的写实绘画和美术学校进入中国，“中国画向何处去”成了长期的争论。几位代表人物走了不同的路：
+
+- **齐白石**（1864—1957）：木匠出身，晚年“衰年变法”，画虾、蟹、蔬果和日常小物，红花墨叶，生动质朴。他说作画妙在“似与不似之间”。
+- **徐悲鸿**（1895—1953）：留学法国，主张以西方写实素描改造中国画，他画的奔马融合了解剖结构和水墨笔法。
+- **林风眠**（1900—1991）：1928 年创办杭州国立艺术院，主张“调和中西”，用方纸、浓彩和流畅的线条画仕女、静物和风景。
+- **吴冠中**（1919—2010）：林风眠的学生，用点、线、块面画江南水乡，以形式美为核心，晚年的“笔墨等于零”一说引起激烈争论。
+
+这几条路的比较和那场争论的正反两方，见下面的例题。
+
+## 常见错误
+
+- 把董其昌的南北宗当作客观的历史分期。它首先是一种价值主张。
+- 以为明清画家只会“摹古”。八大、石涛、扬州八怪恰恰相反。
+- 以为中西之争有一个简单的胜负。这些画家各自的道路都有成就，也都有批评。
+
+### 自测
+
+1. 董其昌把哪位唐代画家奉为南宗之祖？
+2. 石涛说的“笔墨当随时代”是什么意思？
+3. 扬州八怪兴起的社会背景是什么？
+
+答案：1. 王维。2. 笔墨应随时代变化而创新，不应只是模仿古人。3. 18 世纪扬州盐商云集，形成了繁荣的书画市场，画家面向市民和商人作画。""",
+        "建筑、园林与工艺": """## 没有一根钉子的大殿
+
+山西五台山的佛光寺东大殿，建于唐代大中十一年（857 年），一千一百多年里经历过多次地震，至今屹立。它的柱、梁、斗拱全部用木构件以榫卯相互咬合，不用一根铁钉。中国古代建筑、园林和器物的语言，和书画一样有自己的“语法”，这一节学着读懂它。
+
+## 木构与斗拱
+
+中国传统建筑是**木构架**：柱子和梁组成骨架，承担屋顶的重量；墙只是隔断，不承重，所以有“墙倒屋不塌”的说法。
+
+**斗拱**是柱子和屋顶之间的一组构件：方形的木块叫“斗”，弓形的短木叫“拱”，斜向伸出的长木叫“昂”。它们层层叠叠、逐跳向外挑出，作用有三个：
+
+1. 把屋顶的重量分散、传递到柱子上；
+2. 把屋檐远远地挑出去，保护木柱和台基不受雨淋；
+3. 榫卯连接有一定的弹性，地震时能吸收和消耗部分能量。
+
+斗拱也是等级的标志，只有宫殿、寺庙等重要建筑才能使用复杂的斗拱。
+
+<svg viewBox="0 0 640 350" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="40" y1="310" x2="600" y2="310" stroke="#1d2a25" stroke-width="2"/>
+<rect x="290" y="200" width="40" height="110" fill="#b5523a" stroke="#1d2a25"/>
+<polygon points="282,180 338,180 330,200 290,200" fill="#d8b98a" stroke="#1d2a25"/>
+<rect x="296" y="60" width="28" height="120" fill="#d8b98a" stroke="#1d2a25"/>
+<rect x="300" y="160" width="84" height="20" fill="#d8b98a" stroke="#1d2a25"/>
+<rect x="370" y="148" width="22" height="12" fill="#d8b98a" stroke="#1d2a25"/>
+<rect x="330" y="128" width="114" height="20" fill="#d8b98a" stroke="#1d2a25"/>
+<rect x="430" y="116" width="22" height="12" fill="#d8b98a" stroke="#1d2a25"/>
+<polygon points="236,62 520,122 520,136 236,76" fill="#c49a62" stroke="#1d2a25"/>
+<rect x="492" y="104" width="22" height="12" fill="#d8b98a" stroke="#1d2a25"/>
+<rect x="490" y="88" width="30" height="16" fill="#d8b98a" stroke="#1d2a25"/>
+<circle cx="310" cy="50" r="10" fill="#d8b98a" stroke="#1d2a25"/>
+<polygon points="200,3 610,104 610,114 200,13" fill="#8a6a44" stroke="#1d2a25"/>
+<line x1="310" y1="186" x2="310" y2="330" stroke="#3a7bd5" stroke-width="1" stroke-dasharray="4,3"/>
+<line x1="310" y1="324" x2="610" y2="324" stroke="#3a7bd5" stroke-width="1.2"/>
+<line x1="610" y1="114" x2="610" y2="330" stroke="#3a7bd5" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="458" y="342" text-anchor="middle" fill="#3a7bd5" font-size="13">出檐：屋檐伸出柱子之外</text>
+<line x1="310" y1="250" x2="216" y2="245" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="210" y="250" text-anchor="end" fill="#1d2a25" font-size="13">柱</text>
+<line x1="300" y1="190" x2="216" y2="191" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="210" y="196" text-anchor="end" fill="#1d2a25" font-size="13">栌斗（大斗）</text>
+<line x1="350" y1="170" x2="216" y2="143" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="210" y="148" text-anchor="end" fill="#1d2a25" font-size="13">华拱（第一跳）</text>
+<line x1="380" y1="154" x2="394" y2="191" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="400" y="196" fill="#1d2a25" font-size="13">小斗</text>
+<line x1="400" y1="138" x2="464" y2="195" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="470" y="200" fill="#1d2a25" font-size="13">华拱（第二跳）</text>
+<line x1="470" y1="110" x2="554" y2="65" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="560" y="70" fill="#1d2a25" font-size="13">昂</text>
+<line x1="505" y1="96" x2="534" y2="35" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="540" y="40" fill="#1d2a25" font-size="13">挑檐檩</text>
+<line x1="240" y1="16" x2="126" y2="35" stroke="#1d2a25" stroke-width="0.8"/>
+<text x="120" y="40" text-anchor="end" fill="#1d2a25" font-size="13">椽子</text>
+</svg>
+
+**风格的变化**：唐代的斗拱硕大雄壮，佛光寺东大殿的斗拱高度约为柱高的一半，出檐深远。到了明清，斗拱越来越小、越来越密，结构作用减弱，装饰作用加强。北京故宫（1420 年建成）的太和殿是现存最大的木构大殿之一，用的是最高等级的重檐庑殿顶，金黄的琉璃瓦、朱红的柱子，体现了皇权的威严。
+
+## 梁思成的古建调查
+
+20 世纪初，日本学者断言中国已经找不到唐代的木构建筑。1930 年，中国营造学社在北京成立。建筑学家**梁思成**和**林徽因**等人从 1932 年起到抗战爆发，在交通极其艰难的条件下，调查测绘了两百多个县的两千多处古建筑。1937 年 6 月，他们根据敦煌壁画中的线索，在五台山找到了佛光寺东大殿，证明中国仍有唐代木构建筑存世。梁思成还系统研究了北宋李诫编的建筑规范《营造法式》，写成《中国建筑史》，为后来的保护工作打下了基础。
+
+## 苏州园林与借景
+
+明清的江南文人和富商，在城市里修建私家园林，把山水画搬进了日常生活。苏州的拙政园、留园、网师园等，1997 年被列入世界文化遗产。
+
+园林面积往往很小，却要“咫尺山林”，常用的手法有：
+
+- **借景**：把园外的景物“借”进园内的视野。明代计成在造园专著《园冶》中说，园林“巧于因借”。远借山塔，邻借邻家的树，仰借天空，俯借水中倒影，还可以“应时而借”，借四季的花和月色。
+- **框景**：用门洞、窗洞把景物框起来，像一幅画。
+- **障景与先抑后扬**：入口处用假山、墙壁挡住视线，穿过狭窄的廊道后豁然开朗。
+- **漏景**：透过花窗若隐若现地看到另一边的景色。
+
+园林的游览路线曲折，每走几步景色就变化，这和长卷的“移步换景”是相通的。
+
+## 宋代名窑与青花瓷
+
+**宋代瓷器**以单色釉的含蓄之美著称。明代人把它们总结为“五大名窑”：
+
+| 名窑 | 特点 |
+|---|---|
+| 汝窑 | 天青色釉，温润如玉，存世不足百件 |
+| 官窑 | 宫廷烧造，釉面有开片，口沿和足部显深色 |
+| 哥窑 | 釉面布满深浅两种开片纹，称“金丝铁线” |
+| 钧窑 | 窑变釉，青中带红紫，变化无穷 |
+| 定窑 | 白瓷，有刻花和印花，覆烧，口沿无釉 |
+
+宋瓷不靠繁复的装饰，而靠釉色、开片和器形比例取胜，与宋代文人画的简淡趣味相通。
+
+**青花瓷**在元代的江西景德镇成熟：用含钴的颜料在坯上画出纹样，再罩透明釉高温烧成，蓝色在釉下，永不褪色。元青花使用从西亚进口的钴料，蓝色浓艳，大量外销到中东。明代永乐、宣德年间达到高峰，青花瓷从此成为中国瓷器在世界上的代名词。
+
+## 练习：画一张园林游览路线图
+
+找一座园林的平面图（拙政园、留园的平面图网上都能找到），或者自己设计一座小园。用不同颜色标出入口、游览路线、主要景点，并在每个景点旁边注明用了哪种手法：借景、框景、障景、漏景。下面的例题示范了一条“先抑后扬”的路线。
+
+## 常见错误
+
+- 以为斗拱只是装饰。唐宋的斗拱首先是结构。
+- 把园林理解为“种花种树”。它的核心是空间组织和观看的路线。
+- 以为青花瓷是宋代的。青花在元代才成熟。
+
+### 自测
+
+1. 为什么说中国木构建筑“墙倒屋不塌”？
+2. 在园中看到园外远处的山和塔，这是什么手法？
+3. 青花瓷的蓝色是怎样烧出来的？
+
+答案：1. 重量由柱和梁组成的木构架承担，墙不承重。2. 借景中的远借。3. 用含钴的颜料在坯上绘画，罩透明釉后高温烧成，蓝色在釉下。""",
     },
 }
