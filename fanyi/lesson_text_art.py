@@ -3200,5 +3200,630 @@ TEXTS = {
 3. 减法合成的三个基本环节是什么？
 
 答案：1. I、IV、V。2. 八分音符前长后短的不均匀演奏，以及重音落在第二、四拍。3. 振荡器产生声音，滤波器改变音色，放大器按包络控制音量。""",
+        "设计原则": """## 一眼看不清的海报
+
+公告栏上贴着一张社团招新海报：五六种字体，七八种颜色，标题、时间、地点、二维码散落在四个角，所有字都差不多大。你站在前面看了半分钟，还没找到在哪儿报名。问题不在于不够漂亮，而在于**没有组织**。设计首先是让信息清楚，其次才是好看。前面学构图时讲过视觉重心和引导线，这一节把它们变成可以直接操作的原则。
+
+## 四条基本原则
+
+设计师罗宾·威廉姆斯在《写给大家看的设计书》里，把版面设计归纳为四条原则：
+
+- **对比**：如果两个元素不同，就让它们**明显**不同。标题和正文的字号、粗细、颜色要拉开差距，最重要的东西一眼就能找到。差不多大、差不多粗，等于没有重点。
+- **重复**：让同类元素在整个版面上保持一致，同一级标题用同样的字体、颜色、间距。重复建立秩序，让版面成为一个整体。
+- **对齐**：每个元素都和页面上的另一个元素有视觉上的联系，不要随手乱放。找一条看不见的线，让文字和图片沿它排列。左对齐通常比居中更整齐、更有力。
+- **亲密性**：彼此相关的内容放在一起，无关的内容拉开距离。距离本身就在告诉读者“这些是一组”。
+
+四条原则合起来，就是先**分组**、再**排齐**、然后**统一**、最后**突出**。
+
+## 格式塔：眼睛怎样分组
+
+20 世纪初，德国的格式塔心理学家发现，眼睛会自动把零散的东西组织成整体。最常用的三条：
+
+- **接近**：靠得近的东西被看成一组。这是“亲密性”原则的心理基础。
+- **相似**：颜色、形状、大小相似的东西被看成一组。这是“重复”原则的心理基础。
+- **闭合**：不完整的图形，眼睛会自动把缺口补齐。下图右边并没有画三角形，你却看见了一个白色的三角形。
+
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="20" y="20" width="192" height="170" fill="#fafafa" stroke="#1d2a25"/>
+<text x="116" y="214" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">接近</text>
+<text x="116" y="234" text-anchor="middle" fill="#1d2a25" font-size="13">靠得近的被看成一组：两列一组</text>
+<rect x="228" y="20" width="192" height="170" fill="#fafafa" stroke="#1d2a25"/>
+<text x="324" y="214" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">相似</text>
+<text x="324" y="234" text-anchor="middle" fill="#1d2a25" font-size="13">长得像的被看成一组：按行分</text>
+<rect x="436" y="20" width="192" height="170" fill="#fafafa" stroke="#1d2a25"/>
+<text x="532" y="214" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">闭合</text>
+<text x="532" y="234" text-anchor="middle" fill="#1d2a25" font-size="13">缺口被眼睛补齐：看见三角形</text>
+<circle cx="52" cy="46" r="7" fill="#1d2a25"/>
+<circle cx="52" cy="76" r="7" fill="#1d2a25"/>
+<circle cx="52" cy="106" r="7" fill="#1d2a25"/>
+<circle cx="52" cy="136" r="7" fill="#1d2a25"/>
+<circle cx="52" cy="166" r="7" fill="#1d2a25"/>
+<circle cx="72" cy="46" r="7" fill="#1d2a25"/>
+<circle cx="72" cy="76" r="7" fill="#1d2a25"/>
+<circle cx="72" cy="106" r="7" fill="#1d2a25"/>
+<circle cx="72" cy="136" r="7" fill="#1d2a25"/>
+<circle cx="72" cy="166" r="7" fill="#1d2a25"/>
+<circle cx="126" cy="46" r="7" fill="#1d2a25"/>
+<circle cx="126" cy="76" r="7" fill="#1d2a25"/>
+<circle cx="126" cy="106" r="7" fill="#1d2a25"/>
+<circle cx="126" cy="136" r="7" fill="#1d2a25"/>
+<circle cx="126" cy="166" r="7" fill="#1d2a25"/>
+<circle cx="146" cy="46" r="7" fill="#1d2a25"/>
+<circle cx="146" cy="76" r="7" fill="#1d2a25"/>
+<circle cx="146" cy="106" r="7" fill="#1d2a25"/>
+<circle cx="146" cy="136" r="7" fill="#1d2a25"/>
+<circle cx="146" cy="166" r="7" fill="#1d2a25"/>
+<circle cx="258" cy="46" r="8" fill="#3a7bd5"/>
+<circle cx="292" cy="46" r="8" fill="#3a7bd5"/>
+<circle cx="326" cy="46" r="8" fill="#3a7bd5"/>
+<circle cx="360" cy="46" r="8" fill="#3a7bd5"/>
+<circle cx="394" cy="46" r="8" fill="#3a7bd5"/>
+<rect x="250" y="68" width="16" height="16" fill="#d08a1d"/>
+<rect x="284" y="68" width="16" height="16" fill="#d08a1d"/>
+<rect x="318" y="68" width="16" height="16" fill="#d08a1d"/>
+<rect x="352" y="68" width="16" height="16" fill="#d08a1d"/>
+<rect x="386" y="68" width="16" height="16" fill="#d08a1d"/>
+<circle cx="258" cy="106" r="8" fill="#3a7bd5"/>
+<circle cx="292" cy="106" r="8" fill="#3a7bd5"/>
+<circle cx="326" cy="106" r="8" fill="#3a7bd5"/>
+<circle cx="360" cy="106" r="8" fill="#3a7bd5"/>
+<circle cx="394" cy="106" r="8" fill="#3a7bd5"/>
+<rect x="250" y="128" width="16" height="16" fill="#d08a1d"/>
+<rect x="284" y="128" width="16" height="16" fill="#d08a1d"/>
+<rect x="318" y="128" width="16" height="16" fill="#d08a1d"/>
+<rect x="352" y="128" width="16" height="16" fill="#d08a1d"/>
+<rect x="386" y="128" width="16" height="16" fill="#d08a1d"/>
+<circle cx="258" cy="166" r="8" fill="#3a7bd5"/>
+<circle cx="292" cy="166" r="8" fill="#3a7bd5"/>
+<circle cx="326" cy="166" r="8" fill="#3a7bd5"/>
+<circle cx="360" cy="166" r="8" fill="#3a7bd5"/>
+<circle cx="394" cy="166" r="8" fill="#3a7bd5"/>
+<circle cx="532" cy="50" r="20" fill="#1d2a25"/>
+<circle cx="472" cy="160" r="20" fill="#1d2a25"/>
+<circle cx="592" cy="160" r="20" fill="#1d2a25"/>
+<polygon points="532,50 472,160 592,160" fill="#fafafa"/>
+</svg>
+
+## 网格系统
+
+**网格**是把版面预先划分成若干等宽的栏和固定的间距，所有元素都对齐到这些栏上。报纸、杂志、网页几乎都用网格。20 世纪中期，瑞士设计师发展出严谨的网格设计，布罗克曼写了《平面设计中的网格系统》（1981），影响深远。
+
+用网格的好处：对齐变得容易；多页之间风格统一；版面有节奏，既规整又可以变化（一个元素可以占一栏、两栏或全部）。网页设计中常用十二栏网格，因为 12 可以被 2、3、4、6 整除，方便划分。
+
+## 包豪斯与“形式追随功能”
+
+“**形式追随功能**”这句话，出自美国建筑师沙利文 1896 年的一篇文章，意思是建筑的外形应当由它的用途决定。前面学过的包豪斯学校把这种思想推广到一切日常用品：去掉多余的装饰，让椅子、茶壶、台灯、字体的形状直接来自它的用途、材料和生产方式。这条原则今天仍是设计的基本信条：先问“这是给谁用的、用来做什么”，再决定它的样子。当然，后来也有设计师批评它过于冷漠，强调设计也要表达情感和趣味。
+
+## 练习：重排一张杂乱的海报
+
+找一张你觉得杂乱的海报或通知（或者用手机拍一张），按下面的步骤重排：
+
+1. **列内容**：把所有文字和图片列成清单，删掉不必要的。
+2. **分组**：哪些信息是一组？比如时间和地点是一组，报名方式是一组。
+3. **排序**：读者最先要知道什么？把它放大、加粗。
+4. **定网格和对齐线**：选一条主对齐线，所有元素沿它排列。
+5. **统一**：最多用两种字体、一种强调色，同类元素样式一致。
+
+用纸笔画草图就可以，像下图那样只用色块表示文字和图片。逐条原则的分析见下面的例题。
+
+<svg viewBox="0 0 640 395" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="160" y="22" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">重排前</text>
+<rect x="40" y="34" width="240" height="320" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="60" y="50" width="90" height="26" fill="#d0453a"/>
+<rect x="170" y="60" width="90" height="16" fill="#7a3e98"/>
+<rect x="90" y="150" width="140" height="24" fill="#d08a1d"/>
+<rect x="110" y="190" width="100" height="14" fill="#3a7bd5"/>
+<rect x="60" y="300" width="80" height="16" fill="#2f8f5b"/>
+<rect x="200" y="290" width="60" height="52" fill="#555555"/>
+<rect x="100" y="240" width="120" height="14" fill="#c46a9a"/>
+<rect x="80" y="110" width="160" height="14" fill="#888888"/>
+<text x="160" y="380" text-anchor="middle" fill="#d0453a" font-size="13">五种颜色，四角散放，大小差不多</text>
+<text x="480" y="22" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">重排后</text>
+<rect x="360" y="34" width="240" height="320" fill="#ffffff" stroke="#1d2a25"/>
+<line x1="380" y1="34" x2="380" y2="354" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<line x1="430" y1="34" x2="430" y2="354" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<line x1="480" y1="34" x2="480" y2="354" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<line x1="530" y1="34" x2="530" y2="354" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<line x1="580" y1="34" x2="580" y2="354" stroke="#3a7bd5" stroke-width="0.8" stroke-dasharray="4,3"/>
+<rect x="380" y="56" width="200" height="40" fill="#1d2a25"/>
+<rect x="380" y="104" width="150" height="14" fill="#777777"/>
+<rect x="380" y="160" width="6" height="64" fill="#2f8f5b"/>
+<rect x="394" y="162" width="140" height="12" fill="#555555"/>
+<rect x="394" y="184" width="120" height="12" fill="#555555"/>
+<rect x="394" y="206" width="150" height="12" fill="#555555"/>
+<rect x="380" y="250" width="180" height="12" fill="#999999"/>
+<rect x="380" y="268" width="160" height="12" fill="#999999"/>
+<rect x="380" y="300" width="50" height="44" fill="#555555"/>
+<rect x="440" y="318" width="90" height="12" fill="#2f8f5b"/>
+<text x="480" y="380" text-anchor="middle" fill="#2f8f5b" font-size="13">左对齐到网格，分组，一种强调色</text>
+<text x="610" y="70" fill="#1d2a25" font-size="13">标题</text>
+<text x="610" y="196" fill="#1d2a25" font-size="13">时间</text>
+<text x="610" y="214" fill="#1d2a25" font-size="13">地点</text>
+</svg>
+
+## 常见错误
+
+- 以为设计就是“加装饰”。多数时候，好设计是删减和组织。
+- 所有东西都居中。居中适合正式、对称的场合，信息多时反而显得散。
+- 强调的地方太多：既加粗又变色又加下划线，结果什么都没强调。
+- 把“形式追随功能”理解为“设计不需要美”。
+
+### 自测
+
+1. 海报上的时间和地点离得很远，违反了哪条原则？
+2. 一组排列整齐的圆点中，有一列是方块，人们会怎样分组？这是格式塔的哪一条？
+3. 网页设计为什么常用十二栏网格？
+
+答案：1. 亲密性：相关的信息应当放在一起。2. 会把方块那一列看成一组，这是相似原则。3. 12 能被 2、3、4、6 整除，便于灵活划分版面。""",
+        "字体与版式": """## 字体会说话
+
+同样一句“欢迎光临”，用端庄的宋体印在请柬上，用粗壮的黑体写在路牌上，用毛笔味的楷体写在茶馆门口，给人的感觉完全不同。字体是有性格的。上一节讲的对比、重复、对齐、亲密性，落到文字上，就是选什么字体、多大字号、多宽的行距、留多少白。
+
+## 衬线体与无衬线体
+
+西文字体分两大类：
+
+- **衬线体**：笔画的起止处有小小的装饰性突出，叫“衬线”，笔画粗细有对比。它源自古罗马石刻文字，凿刀在笔画末端留下的收尾。代表字体有 Garamond、Times New Roman。衬线体显得传统、正式、有书卷气，常用于书籍和报纸的正文。
+- **无衬线体**：没有衬线，笔画粗细基本均匀。代表字体有 Helvetica（1957 年瑞士设计）、Arial。它显得现代、简洁、中性，适合标题、路标和屏幕。
+
+## 宋体、黑体、楷体的气质
+
+中文字体也有类似的区分：
+
+- **宋体**（也叫明体）：起源于宋代的木版印刷，在明代定型。横画细、竖画粗，横画末端有一个三角形的“喙”，模仿毛笔顿笔的形状。它端正、清晰、适合长时间阅读，是书籍、报纸正文最常用的字体，相当于中文的“衬线体”。
+- **黑体**：20 世纪才出现，笔画粗细均匀，没有装饰，醒目有力，适合标题、标识和屏幕显示，相当于中文的“无衬线体”。
+- **楷体**：来自手写的楷书，笔画有书法的提按变化，亲切、温和，常用于儿童读物、引文和需要“人情味”的场合，但不适合大段正文。
+- **仿宋**：笔画细而挺拔，带一点书写感，中国的公文正文常用它。
+
+上一阶段学的书法，在这里变成了字体的“基因”。
+
+<svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<text x="20" y="24" fill="#1d2a25" font-size="14" font-weight="bold">西文：衬线体与无衬线体</text>
+<rect x="40" y="44" width="110" height="8" fill="#1d2a25"/>
+<polygon points="40,44 46,44 46,66 40,62" fill="#1d2a25"/>
+<polygon points="144,44 150,44 150,62 144,66" fill="#1d2a25"/>
+<rect x="86" y="44" width="18" height="100" fill="#1d2a25"/>
+<rect x="72" y="140" width="46" height="5" fill="#1d2a25"/>
+<circle cx="46" cy="62" r="9" fill="none" stroke="#d0453a" stroke-width="1.5"/>
+<circle cx="95" cy="142" r="12" fill="none" stroke="#d0453a" stroke-width="1.5"/>
+<text x="95" y="172" text-anchor="middle" fill="#1d2a25" font-size="13">衬线体：横细竖粗，笔画端有“脚”</text>
+<rect x="200" y="44" width="110" height="14" fill="#1d2a25"/>
+<rect x="248" y="44" width="14" height="100" fill="#1d2a25"/>
+<text x="255" y="194" text-anchor="middle" fill="#1d2a25" font-size="13">无衬线体：粗细均匀，没有“脚”</text>
+<text x="370" y="24" fill="#1d2a25" font-size="14" font-weight="bold">中文：宋体与黑体</text>
+<rect x="374" y="88" width="104" height="6" fill="#1d2a25"/>
+<polygon points="466,88 478,78 486,94 478,94" fill="#1d2a25"/>
+<polygon points="418,44 434,48 432,144 420,144" fill="#1d2a25"/>
+<circle cx="478" cy="86" r="13" fill="none" stroke="#d0453a" stroke-width="1.5"/>
+<text x="430" y="172" text-anchor="middle" fill="#1d2a25" font-size="13">宋体：横细竖粗，</text>
+<text x="430" y="190" text-anchor="middle" fill="#1d2a25" font-size="13">横画末端有三角</text>
+<rect x="510" y="84" width="104" height="13" fill="#1d2a25"/>
+<rect x="555" y="44" width="13" height="100" fill="#1d2a25"/>
+<text x="562" y="172" text-anchor="middle" fill="#1d2a25" font-size="13">黑体：横竖一样粗，</text>
+<text x="562" y="190" text-anchor="middle" fill="#1d2a25" font-size="13">没有装饰</text>
+</svg>
+
+## 字号层级、行距与留白
+
+**字号**常用“磅”（pt）计量，1 磅是 1/72 英寸，约 0.353 毫米。中文排版还常用“号”：五号字是 10.5 磅，小四是 12 磅，四号是 14 磅，三号是 16 磅，二号是 22 磅。
+
+- **层级**：一个版面一般只需要三四个层级，比如标题、小标题、正文、注释。相邻层级的字号相差要明显，常取 1.25 到 1.5 倍；差得太小，读者分不清主次。
+- **行距**：行与行之间的距离。中文正文的行距一般取字号的 1.5 到 1.8 倍。太挤，读者容易串行；太松，段落又散了。
+- **行长**：中文书籍的每行一般在 25 到 40 个字之间，太长的行读到行尾就很难找到下一行的开头。
+- **留白**：页边距、段落间距、标题前后的空白，都是版面的一部分。就像前面讲的中国画留白，空白让版面“透气”，也把内容自然地分成组。段落之间的距离应当大于行距，读者才看得出哪里是新的一段。
+
+## 中西文混排
+
+中文里夹着英文和数字是常见的，比如“使用 iPhone 15 拍摄”。要注意：
+
+1. **加空隙**：中文和英文、数字之间留出约四分之一个字宽的空隙，看起来更清爽。
+2. **配字体**：给西文单独选一种和中文风格相配的字体，宋体配衬线体，黑体配无衬线体。中文字体自带的西文字母往往不好看。
+3. **标点**：中文句子里用全角的中文标点；整句是英文时，用半角的英文标点。
+4. **对齐大小**：同样字号下，西文看起来往往比中文小，可以略微放大一点，使它们的视觉大小一致。
+
+## 练习：只用一种字体排一页简历
+
+只用一种字体（比如一种黑体），排一页 A4 的简历。不许换字体，不许用颜色，层级只能靠四个变量来拉开：**字号、字重（粗细）、灰度、空白**。排完以后，眯起眼睛看：是不是一眼就能分出姓名、栏目标题和正文？行距和行长的计算见下面的例题。
+
+<svg viewBox="0 0 640 415" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<rect x="40" y="20" width="300" height="380" fill="#ffffff" stroke="#1d2a25"/>
+<rect x="70" y="50" width="240" height="320" fill="none" stroke="#3a7bd5" stroke-dasharray="4,3"/>
+<rect x="70" y="52" width="110" height="26" fill="#1d2a25"/>
+<rect x="70" y="86" width="200" height="8" fill="#9a9a9a"/>
+<rect x="70" y="124" width="70" height="14" fill="#333333"/>
+<line x1="70" y1="144" x2="310" y2="144" stroke="#bbbbbb" stroke-width="1"/>
+<rect x="70" y="154" width="230" height="8" fill="#666666"/>
+<rect x="70" y="170" width="210" height="8" fill="#666666"/>
+<rect x="70" y="186" width="190" height="8" fill="#666666"/>
+<rect x="70" y="220" width="70" height="14" fill="#333333"/>
+<line x1="70" y1="240" x2="310" y2="240" stroke="#bbbbbb" stroke-width="1"/>
+<rect x="70" y="250" width="230" height="8" fill="#666666"/>
+<rect x="70" y="266" width="210" height="8" fill="#666666"/>
+<rect x="70" y="282" width="190" height="8" fill="#666666"/>
+<rect x="70" y="316" width="70" height="14" fill="#333333"/>
+<line x1="70" y1="336" x2="310" y2="336" stroke="#bbbbbb" stroke-width="1"/>
+<rect x="70" y="346" width="230" height="8" fill="#666666"/>
+<rect x="70" y="362" width="210" height="8" fill="#666666"/>
+<text x="360" y="66" fill="#1d2a25" font-size="13">姓名：最大、最粗（如 22 磅）</text>
+<text x="360" y="94" fill="#1d2a25" font-size="13">联系方式：小、浅灰</text>
+<text x="360" y="136" fill="#1d2a25" font-size="13">栏目标题：中等、加粗（如 14 磅）</text>
+<text x="360" y="170" fill="#1d2a25" font-size="13">正文：10.5 磅（五号字），常规</text>
+<text x="360" y="196" fill="#1d2a25" font-size="13">行距约为字号的 1.5 倍</text>
+<text x="360" y="230" fill="#1d2a25" font-size="13">段与段之间的空白 > 行距</text>
+<text x="360" y="330" fill="#3a7bd5" font-size="13">蓝色虚线：页边距，四周留白</text>
+<text x="360" y="356" fill="#2f8f5b" font-size="13">只用一种字体，靠字号、字重、</text>
+<text x="360" y="374" fill="#2f8f5b" font-size="13">灰度和空白分出层级</text>
+</svg>
+
+## 常见错误
+
+- 一页用了五六种字体，杂乱无章。一般一种或两种就够了。
+- 用楷体或花哨的艺术字排大段正文，读起来很累。
+- 标题和正文字号只差一两磅，层级不清。
+- 中文和英文挤在一起，或者句子里中英文标点混用。
+
+### 自测
+
+1. 宋体为什么被看作中文的“衬线体”？
+2. 正文字号 12 磅，行距取 1.5 倍，行距是多少磅？
+3. 只用一种字体时，可以靠哪四个变量区分层级？
+
+答案：1. 它横细竖粗，笔画末端有三角形的装饰，和西文衬线体的特点相似。2. 18 磅。3. 字号、字重、灰度、空白。""",
+        "摄影：曝光与光线": """## 手机拍得出，为什么还要学
+
+今天人人都用手机拍照，按一下，曝光、对焦全是自动的。可你一定遇到过：逆光拍朋友，脸黑成一团；夜里拍街景，照片又糊又满是噪点；想拍出背景虚化的人像，手机做出来的边缘却很假。弄懂曝光的三个参数和光线的规律，你就知道相机（包括手机的专业模式）在做什么，也知道该怎样改。前面学过的构图、明暗、色彩，在摄影里全都用得上。
+
+## 曝光三角：光圈、快门、感光度
+
+**曝光**是传感器接收的光的总量，决定照片的明暗。它由三个参数共同决定：
+
+- **光圈**：镜头里可以开大缩小的孔，用 **f 数**表示，f 数 = 镜头焦距 ÷ 光圈孔径。所以 **f 数越小，孔越大，进光越多**。常见的一组：f/2、f/2.8、f/4、f/5.6、f/8、f/11、f/16，相邻两档的 f 数相差约 1.4 倍（即根号 2），孔的面积相差一倍，进光量也相差一倍。
+- **快门速度**：快门打开的时间，比如 1/1000 秒、1/125 秒、1 秒。时间加倍，进光量加倍。
+- **感光度**（ISO）：传感器对光的放大程度。ISO 100 到 200 画质最干净；ISO 加倍，照片亮一倍，但**噪点**也随之增加。
+
+三者是可以互相交换的：开大一档光圈，同时把快门加快一档，曝光不变。所以曝光可以有很多种“正确”的组合，选哪一种，要看你想要的**副作用**：
+
+- 光圈还决定**景深**，即照片中清晰的前后范围；
+- 快门还决定**动作**是被凝固还是留下拖影；
+- 感光度还决定**画质**。
+
+<svg viewBox="0 0 640 488" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<polygon points="320,40 150,260 490,260" fill="#f4f7f5" stroke="#1d2a25" stroke-width="2"/>
+<text x="320" y="30" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">光圈（f 数）</text>
+<text x="140" y="290" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">快门速度（秒）</text>
+<text x="500" y="290" text-anchor="middle" fill="#1d2a25" font-size="15" font-weight="bold">感光度（ISO）</text>
+<text x="320" y="180" text-anchor="middle" fill="#1d2a25" font-size="18" font-weight="bold">曝光</text>
+<text x="320" y="204" text-anchor="middle" fill="#1d2a25" font-size="13">＝ 进光量 × 感光度</text>
+<text x="372" y="62" fill="#2f8f5b" font-size="13">也决定：景深</text>
+<text x="372" y="80" fill="#2f8f5b" font-size="13">大光圈 → 背景虚</text>
+<text x="20" y="316" fill="#3a7bd5" font-size="13">也决定：动作是否清晰</text>
+<text x="20" y="334" fill="#3a7bd5" font-size="13">快 → 凝固；慢 → 拖影</text>
+<text x="620" y="316" text-anchor="end" fill="#d0453a" font-size="13">也决定：噪点</text>
+<text x="620" y="334" text-anchor="end" fill="#d0453a" font-size="13">越高 → 越亮，噪点越多</text>
+<text x="20" y="376" fill="#1d2a25" font-size="13" font-weight="bold">光圈</text>
+<rect x="80" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="110" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/2</text>
+<rect x="144" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="174" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/2.8</text>
+<rect x="208" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="238" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/4</text>
+<rect x="272" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="302" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/5.6</text>
+<rect x="336" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="366" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/8</text>
+<rect x="400" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="430" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/11</text>
+<rect x="464" y="358" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="494" y="375" text-anchor="middle" fill="#1d2a25" font-size="13">f/16</text>
+<text x="536" y="376" fill="#1d2a25" font-size="13">← 进光多，景深浅</text>
+<text x="20" y="408" fill="#1d2a25" font-size="13" font-weight="bold">快门</text>
+<rect x="80" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="110" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/1000</text>
+<rect x="144" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="174" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/500</text>
+<rect x="208" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="238" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/250</text>
+<rect x="272" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="302" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/125</text>
+<rect x="336" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="366" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/60</text>
+<rect x="400" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="430" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/30</text>
+<rect x="464" y="390" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="494" y="407" text-anchor="middle" fill="#1d2a25" font-size="13">1/15</text>
+<text x="536" y="408" fill="#1d2a25" font-size="13">→ 进光多，易模糊</text>
+<text x="20" y="440" fill="#1d2a25" font-size="13" font-weight="bold">ISO</text>
+<rect x="80" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="110" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">100</text>
+<rect x="144" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="174" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">200</text>
+<rect x="208" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="238" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">400</text>
+<rect x="272" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="302" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">800</text>
+<rect x="336" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="366" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">1600</text>
+<rect x="400" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="430" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">3200</text>
+<rect x="464" y="422" width="60" height="24" rx="4" fill="#eef3fa" stroke="#9fb9de"/>
+<text x="494" y="439" text-anchor="middle" fill="#1d2a25" font-size="13">6400</text>
+<text x="536" y="440" fill="#1d2a25" font-size="13">→ 更亮，噪点多</text>
+<text x="320" y="474" text-anchor="middle" fill="#1d2a25" font-size="13">每相邻两格相差“一档”：进光量或亮度相差一倍</text>
+</svg>
+
+## 景深与焦段
+
+**景深**浅，主体清楚、前后背景虚化，适合人像；景深深，从近到远都清楚，适合风景和街拍。让景深变浅的方法有三个：开大光圈（f 数变小）；用更长的焦距；离主体更近。
+
+**焦距**（焦段）决定视角的宽窄。以全画幅相机为准：
+
+- 24 毫米左右是**广角**，视野宽，适合风景和室内，近处的东西会被夸大；
+- 50 毫米左右是**标准镜头**，视角接近人眼的自然感受；
+- 85 到 135 毫米适合**人像**，脸部比例自然，背景容易虚化；
+- 200 毫米以上是**长焦**，能拍远处的东西，远近景物看起来被“压缩”在一起。
+
+手持拍摄时，有个经验：快门速度不要慢于“1/焦距”秒，比如用 50 毫米，快门至少 1/50 秒，否则容易因手抖而模糊。
+
+## 光的方向与软硬
+
+光的**方向**决定明暗落在哪里，这和素描里的光源是一回事：
+
+- **顺光**：光从相机背后照向主体，阴影少，颜色饱满，但画面扁平。
+- **侧光**：光从侧面来，明暗对比强，最能表现体积和质感。
+- **逆光**和**侧逆光**：光从主体背后来，轮廓会亮起一圈光边；如果按背景曝光，主体就成了剪影。
+- **顶光**：正午的太阳，眼窝和鼻子下面会出现很重的阴影，一般不利于人像。
+
+光的**软硬**取决于光源相对主体的**大小**：晴天正午的太阳在天上很小，是**硬光**，阴影边缘锐利；阴天整个天空都在发光，是**软光**，阴影柔和。窗边的光、透过白纱帘的光，是拍人像最好用的软光。日出后和日落前的一小时左右，光线低、暖、柔和，摄影师称之为“黄金时刻”。
+
+<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<defs><marker id="artah46" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2a25"/></marker></defs>
+<circle cx="320" cy="150" r="22" fill="#e3d6b4" stroke="#1d2a25" stroke-width="2"/>
+<text x="320" y="155" text-anchor="middle" fill="#1d2a25" font-size="14">人</text>
+<rect x="304" y="262" width="32" height="20" rx="3" fill="#1d2a25"/>
+<circle cx="320" cy="262" r="7" fill="#1d2a25"/>
+<text x="346" y="280" fill="#1d2a25" font-size="13">相机</text>
+<circle cx="320" cy="245" r="10" fill="#d08a1d"/>
+<line x1="320" y1="231" x2="320" y2="180" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#artah46)"/>
+<text x="390" y="250" fill="#1d2a25" font-size="13">顺光：平、少阴影</text>
+<circle cx="440" cy="150" r="10" fill="#d08a1d"/>
+<line x1="426" y1="150" x2="350" y2="150" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#artah46)"/>
+<text x="456" y="155" fill="#1d2a25" font-size="13">侧光：立体、有质感</text>
+<circle cx="200" cy="150" r="10" fill="#d08a1d"/>
+<line x1="214" y1="150" x2="290" y2="150" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#artah46)"/>
+<text x="184" y="155" text-anchor="end" fill="#1d2a25" font-size="13">侧光</text>
+<circle cx="404.9" cy="65.1" r="10" fill="#d08a1d"/>
+<line x1="395" y1="75" x2="341.2" y2="128.8" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#artah46)"/>
+<text x="420.9" y="49.1" fill="#1d2a25" font-size="13">侧逆光：轮廓发亮</text>
+<circle cx="320" cy="30" r="10" fill="#d08a1d"/>
+<line x1="320" y1="44" x2="320" y2="120" stroke="#d08a1d" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#artah46)"/>
+<text x="320" y="14" text-anchor="middle" fill="#1d2a25" font-size="13">逆光：剪影或轮廓光</text>
+<text x="20" y="300" fill="#1d2a25" font-size="13">俯视图：橙点是光源的位置</text>
+</svg>
+
+## 布列松的“决定性瞬间”
+
+法国摄影家**布列松**（1908—2004）用一台小巧的徕卡相机，在街头捕捉转瞬即逝的画面。1952 年他出版的摄影集，英文版名为《决定性瞬间》。他认为，在一刹那间，事件的意义和画面的形式会同时达到完美，摄影师要在这一刻按下快门。他 1932 年拍的《圣拉扎尔火车站后面》，一个男人从积水上跃起，脚跟离水面只有一点点，倒影和远处海报上跳跃的人影互相呼应。决定性瞬间不仅靠运气，更靠对构图的预判和长时间的等待。
+
+## 练习：同一主体拍十种光线
+
+选一个不会动的主体，比如一个石膏像、一个水果，或者愿意配合的朋友。用手机或相机，在一天中不同时间、不同位置拍十张：顺光、左侧光、右侧光、侧逆光、逆光、顶光、阴天的散射光、窗边的光、台灯的硬光、隔着白纸的柔光。把十张排在一起比较，写下每种光的感觉。曝光档位的计算见下面的例题。
+
+## 常见错误
+
+- 以为 f/16 的光圈比 f/2 大。f 数越大，光圈越小。
+- 光线暗就一味提高 ISO，照片满是噪点；其实可以先开大光圈或用三脚架放慢快门。
+- 逆光拍人不补光，脸黑成一片。可以用反光板、开闪光灯，或按脸部测光。
+- 以为背景虚化只靠光圈，忽略了焦距和拍摄距离。
+
+### 自测
+
+1. 从 f/4 缩小到 f/5.6，进光量变成原来的多少？
+2. 想把奔跑的孩子拍清楚，应当优先调整哪一个参数？怎样调？
+3. 阴天的光为什么柔和？
+
+答案：1. 一半（少了一档）。2. 快门速度，调快，比如 1/500 秒以上。3. 整个天空都在发光，光源面积很大，阴影边缘就柔和。""",
+        "电影语言": """## 你看懂了，却没注意到
+
+看一部电影，你会跟着人物哭、笑、紧张，却很少注意到：刚才那场对话切了三十多个镜头；凶手出场前，镜头慢慢推近了门把手；音乐在主角回头的那一刻才响起。电影像一门语言，镜头是词，剪辑是语法，观众“读”得很流利，却说不出规则。这一节把这些规则说出来。前面学过的构图、光线、色彩，在每一个镜头里都在起作用。
+
+## 景别、机位与运动
+
+**景别**是被摄主体在画面中占多大，以人为参照，从远到近：
+
+<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="20" y1="290" x2="380" y2="290" stroke="#1d2a25" stroke-width="1"/>
+<polygon points="30,290 80,230 130,290" fill="#d9e2d4"/>
+<polygon points="260,290 320,210 380,290" fill="#d9e2d4"/>
+<circle cx="170" cy="140" r="14" fill="#e3d6b4" stroke="#1d2a25" stroke-width="1.5"/>
+<polygon points="150,158 190,158 186,222 154,222" fill="#8fa8c8" stroke="#1d2a25"/>
+<line x1="162" y1="222" x2="160" y2="286" stroke="#1d2a25" stroke-width="5"/>
+<line x1="178" y1="222" x2="180" y2="286" stroke="#1d2a25" stroke-width="5"/>
+<rect x="158" y="118" width="24" height="40" fill="none" stroke="#d0453a" stroke-width="2"/>
+<rect x="141" y="112" width="58" height="74" fill="none" stroke="#d08a1d" stroke-width="2"/>
+<rect x="118" y="104" width="104" height="128" fill="none" stroke="#2f8f5b" stroke-width="2"/>
+<rect x="88" y="96" width="164" height="198" fill="none" stroke="#3a7bd5" stroke-width="2"/>
+<rect x="20" y="70" width="360" height="230" fill="none" stroke="#1d2a25" stroke-width="2"/>
+<text x="400" y="112" fill="#d0453a" font-size="14" font-weight="bold">特写</text>
+<text x="400" y="146" fill="#d08a1d" font-size="14" font-weight="bold">近景</text>
+<text x="400" y="180" fill="#2f8f5b" font-size="14" font-weight="bold">中景</text>
+<text x="400" y="214" fill="#3a7bd5" font-size="14" font-weight="bold">全景</text>
+<text x="400" y="248" fill="#1d2a25" font-size="14" font-weight="bold">远景</text>
+<text x="448" y="112" fill="#1d2a25" font-size="13">只有脸或局部：情绪、细节</text>
+<text x="448" y="146" fill="#1d2a25" font-size="13">胸部以上：表情和对话</text>
+<text x="448" y="180" fill="#1d2a25" font-size="13">腰或膝以上：动作和交流</text>
+<text x="448" y="214" fill="#1d2a25" font-size="13">全身：人物与周围的关系</text>
+<text x="448" y="248" fill="#1d2a25" font-size="13">人很小：环境、气氛、开场</text>
+</svg>
+
+**机位与角度**：
+
+- **平视**：和人物眼睛同高，最自然、客观。
+- **仰拍**：从下往上拍，人物显得高大、有力量或有威胁。
+- **俯拍**：从上往下拍，人物显得渺小、无助，或者让观众像在俯瞰全局。
+- **主观镜头**：镜头代替某个人物的眼睛，观众看到的就是他看到的。
+
+**镜头运动**：
+
+- **推**：镜头向主体靠近，景别从大变小，引导注意力、加强情绪；**拉**则相反，常用来揭示环境或表现孤独。
+- **摇**：机身不动，镜头左右或上下转动，像人转头看。
+- **移**、**跟**：机身移动，平行于人物或跟着人物走。
+- **升降**、**手持**：升降带来视角的高低变化；手持的晃动带来现场感和不安。
+
+## 蒙太奇与长镜头
+
+关于电影的本质，有两种著名的主张。
+
+**蒙太奇**（法语“剪接”的意思）：苏联导演**爱森斯坦**（1898—1948）认为，两个镜头接在一起，会产生两者单独都没有的新意义。他的《战舰波将金号》（1925）中的“敖德萨阶梯”一场，用大量短镜头交替剪接：士兵的皮靴、奔逃的人群、母亲的脸、滚下台阶的婴儿车，让屠杀的恐怖层层累积。同时代的库里肖夫做过一个实验：同一个面无表情的演员特写，分别接在一碗汤、一具棺材、一个玩耍的孩子后面，观众竟然觉得演员分别表现了饥饿、悲伤和喜悦。
+
+**长镜头**：法国影评人**巴赞**（1918—1958）推崇另一条路。他认为电影的力量在于记录现实，过多的剪辑会替观众把意义规定死。他称赞那些在一个连续的长时间镜头里展开动作、配合**深焦摄影**（前景和背景同时清晰）的影片，比如奥逊·威尔斯的《公民凯恩》（1941）。观众可以自己在画面中选择看什么，时间和空间保持完整。
+
+两者不是对立的规则，而是两种工具：蒙太奇靠剪辑创造意义，长镜头靠场面调度保存现实。
+
+## 一百八十度轴线
+
+两个人面对面说话，他们之间可以连一条看不见的线，叫**轴线**。摄影机应当始终在轴线的**同一侧**（一个 180 度的半圆内）拍摄。这样，甲在画面中始终在左边、看向右边，乙始终在右边、看向左边，观众不会弄混方位。如果某个镜头跑到了轴线另一侧，两人在画面里就左右对调了，好像突然换了位置，这叫“越轴”。导演有时故意越轴，制造混乱或转折，但前提是知道规则。
+
+<svg viewBox="0 0 640 295" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="80" y1="110" x2="560" y2="110" stroke="#d0453a" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="566" y="114" fill="#d0453a" font-size="13">轴线</text>
+<circle cx="220" cy="110" r="20" fill="#e3d6b4" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="220" y="115" text-anchor="middle" fill="#1d2a25" font-size="14">甲</text>
+<circle cx="420" cy="110" r="20" fill="#e3d6b4" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="420" y="115" text-anchor="middle" fill="#1d2a25" font-size="14">乙</text>
+<polygon points="328.4,241.2 320,216 311.6,241.2" fill="#3a7bd5"/><line x1="320" y1="216" x2="320" y2="190" stroke="#3a7bd5" stroke-width="1" stroke-dasharray="3,3"/><text x="320" y="260" text-anchor="middle" fill="#3a7bd5" font-size="13">机位 1：双人全景</text>
+<polygon points="152.1,211.6 173.2,195.4 146.7,195.8" fill="#3a7bd5"/><line x1="173.2" y1="195.4" x2="197.8" y2="186.9" stroke="#3a7bd5" stroke-width="1" stroke-dasharray="3,3"/><text x="160" y="230" text-anchor="middle" fill="#3a7bd5" font-size="13">机位 2：拍乙</text>
+<polygon points="493.3,195.8 466.8,195.4 487.9,211.6" fill="#3a7bd5"/><line x1="466.8" y1="195.4" x2="442.2" y2="186.9" stroke="#3a7bd5" stroke-width="1" stroke-dasharray="3,3"/><text x="480" y="230" text-anchor="middle" fill="#3a7bd5" font-size="13">机位 3：拍甲</text>
+<polygon points="311.6,18.8 320,44 328.4,18.8" fill="#d0453a"/><line x1="320" y1="44" x2="320" y2="70" stroke="#d0453a" stroke-width="1" stroke-dasharray="3,3"/><text x="320" y="12" text-anchor="middle" fill="#d0453a" font-size="13"></text>
+<text x="350" y="30" fill="#d0453a" font-size="13">机位 4：越过轴线，甲乙在画面里左右对调</text>
+<text x="320" y="280" text-anchor="middle" fill="#3a7bd5" font-size="13">机位 1、2、3 都在轴线同一侧：甲始终在画面左边，乙始终在右边</text>
+</svg>
+
+## 声音与配乐
+
+电影的声音有三种：**对白**、**音效**（脚步、雷声、关门声）、**音乐**。
+
+- 声源在故事世界里存在的，叫**有源声音**，比如人物打开收音机放出的歌；声源不在故事世界里的，叫**无源声音**，比如烘托气氛的配乐和旁白。
+- 声音可以与画面一致，也可以“对位”：画面是欢乐的婚礼，声音却是低沉的旋律，意义就复杂了。
+- **声音转场**：下一场戏的声音提前在上一场戏的画面上响起，把两场戏连起来。
+- 有时最有力的声音是**沉默**：音乐突然停下，只剩呼吸声。
+
+## 练习：逐镜头分析一场三分钟的戏
+
+选一部电影中一场三分钟左右的戏，准备一张表格，每个镜头一行，记录：序号、时长（秒）、景别、角度、运动、画面内容、声音。暂停、回放，一个镜头也不要漏。全部记完后回答：这场戏一共多少个镜头？最长和最短的镜头在哪里？景别和节奏是怎样随着情绪变化的？镜头数与平均时长的计算见下面的例题。
+
+## 常见错误
+
+- 把“景别”和“镜头运动”混淆：推镜头会改变景别，但景别是结果，推是手段。
+- 以为长镜头就是“时间长的镜头”而不问它怎样调度人物和空间。
+- 分析时只写剧情，不写形式。
+
+### 自测
+
+1. 拍人物胸部以上，是什么景别？
+2. 库里肖夫实验说明了什么？
+3. 两人对话时，摄影机跑到轴线另一侧会发生什么？
+
+答案：1. 近景。2. 镜头的意义受前后镜头的影响，剪辑本身能创造意义。3. 两人在画面中的左右位置对调，观众容易弄混方位，这叫越轴。""",
+        "电影史与作者": """## 一百三十年前的五十秒
+
+1895 年 12 月 28 日，巴黎一家咖啡馆的地下室里，卢米埃尔兄弟第一次向付费观众放映了他们拍的短片：工人走出工厂、婴儿吃饭、水浇园丁。每部只有五十秒左右，一个固定的镜头，一动不动。电影由此诞生。一百多年里，电影从记录现实的新奇玩意儿，变成了讲故事的工业，又一次次被导演们改造成表达个人视野的艺术。上一节学了电影的语言，这一节看不同时代、不同地方的人怎样“说”这门语言。
+
+## 从卢米埃尔到古典好莱坞
+
+- **早期**：卢米埃尔兄弟偏重记录；法国的梅里爱是魔术师出身，用停机再拍、多次曝光等特技拍出《月球旅行记》（1902），开创了幻想电影。
+- **叙事语法的形成**：美国导演格里菲斯在 1910 年代把交叉剪辑、特写、全景与近景的组合系统地用于叙事。他的《一个国家的诞生》（1915）技法影响巨大，但内容美化种族主义组织，至今备受批评。
+- **有声片**：1927 年的《爵士歌手》第一次让观众在长片中听到同步的对白和歌声，几年之内默片时代就结束了。
+- **古典好莱坞**（约 1920 年代到 1960 年）：几家大制片厂像工厂一样生产电影，用明星制度吸引观众，形成了西部片、歌舞片、黑帮片、黑色电影等类型。剪辑追求“看不见”：遵守轴线，动作衔接流畅，观众沉浸在故事里而意识不到摄影机。这套“连续性剪辑”至今仍是商业电影的基础。
+
+## 意大利新现实主义与法国新浪潮
+
+**新现实主义**：二战结束时，意大利满目疮痍，片厂被毁，资金匮乏。导演们走上街头，用实景、自然光和非职业演员，拍普通人的贫困和尊严。罗西里尼的《罗马，不设防的城市》（1945）、德·西卡的《偷自行车的人》（1948）是代表。它证明了：不需要明星和布景，也能拍出震撼人心的电影。
+
+**新浪潮**：1950 年代，法国《电影手册》杂志的一群年轻影评人（巴赞是杂志的创办人之一）提出“**作者论**”：好的导演就像小说家一样，是电影真正的作者，他的一系列影片会显出一贯的主题和风格，哪怕他是在好莱坞制片厂里工作。1959 年起，这些影评人亲自拍片：特吕弗的《四百击》（1959）讲一个少年的叛逆和孤独，结尾停在他望向镜头的定格；戈达尔的《筋疲力尽》（1960）大量使用跳切，故意打破连续性剪辑。他们用手持摄影、实景和低成本，把电影变成个人表达。
+
+<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<line x1="40" y1="250" x2="615" y2="250" stroke="#1d2a25" stroke-width="1.5"/>
+<line x1="90" y1="246" x2="90" y2="254" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="90" y="272" text-anchor="middle" fill="#1d2a25" font-size="13">1900</text>
+<line x1="190" y1="246" x2="190" y2="254" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="190" y="272" text-anchor="middle" fill="#1d2a25" font-size="13">1920</text>
+<line x1="290" y1="246" x2="290" y2="254" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="290" y="272" text-anchor="middle" fill="#1d2a25" font-size="13">1940</text>
+<line x1="390" y1="246" x2="390" y2="254" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="390" y="272" text-anchor="middle" fill="#1d2a25" font-size="13">1960</text>
+<line x1="490" y1="246" x2="490" y2="254" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="490" y="272" text-anchor="middle" fill="#1d2a25" font-size="13">1980</text>
+<line x1="590" y1="246" x2="590" y2="254" stroke="#1d2a25" stroke-width="1.5"/>
+<text x="590" y="272" text-anchor="middle" fill="#1d2a25" font-size="13">2000</text>
+<rect x="65.0" y="196" width="160.0" height="22" fill="#e6e6e6" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="145" y="212" text-anchor="middle" fill="#1d2a25" font-size="13">默片</text>
+<rect x="225.0" y="196" width="165.0" height="22" fill="#dce8f7" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="307.5" y="212" text-anchor="middle" fill="#1d2a25" font-size="13">古典好莱坞（有声片）</text>
+<rect x="315.0" y="170" width="35.0" height="22" fill="#f7ecd9" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="332.5" y="186" text-anchor="middle" fill="#1d2a25" font-size="13">新现实主义</text>
+<rect x="340.0" y="144" width="65.0" height="22" fill="#f5dedb" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="372.5" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">日本大师</text>
+<rect x="385.0" y="170" width="35.0" height="22" fill="#e3efe8" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="402.5" y="186" text-anchor="middle" fill="#1d2a25" font-size="13">新浪潮</text>
+<rect x="500.0" y="144" width="90.0" height="22" fill="#f7ecd9" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="545" y="160" text-anchor="middle" fill="#1d2a25" font-size="13">台湾新电影等</text>
+<rect x="510.0" y="170" width="105.0" height="22" fill="#f5dedb" stroke="#1d2a25" stroke-width="0.6"/>
+<text x="562.5" y="186" text-anchor="middle" fill="#1d2a25" font-size="13">中国第五代</text>
+<line x1="65" y1="254" x2="65" y2="287" stroke="#999999" stroke-width="0.8"/>
+<circle cx="65.0" cy="250" r="3.5" fill="#d0453a"/>
+<text x="69" y="300" fill="#1d2a25" font-size="13">1895 卢米埃尔</text>
+<line x1="225" y1="254" x2="225" y2="309" stroke="#999999" stroke-width="0.8"/>
+<circle cx="225.0" cy="250" r="3.5" fill="#d0453a"/>
+<text x="229" y="322" fill="#1d2a25" font-size="13">1927 有声片</text>
+<line x1="295" y1="254" x2="295" y2="331" stroke="#999999" stroke-width="0.8"/>
+<circle cx="295.0" cy="250" r="3.5" fill="#d0453a"/>
+<text x="299" y="344" fill="#1d2a25" font-size="13">1941《公民凯恩》</text>
+<line x1="330" y1="254" x2="330" y2="353" stroke="#999999" stroke-width="0.8"/>
+<circle cx="330.0" cy="250" r="3.5" fill="#d0453a"/>
+<text x="334" y="366" fill="#1d2a25" font-size="13">1948《偷自行车的人》</text>
+<line x1="355" y1="254" x2="355" y2="375" stroke="#999999" stroke-width="0.8"/>
+<circle cx="355.0" cy="250" r="3.5" fill="#d0453a"/>
+<text x="359" y="388" fill="#1d2a25" font-size="13">1953《东京物语》</text>
+<line x1="385" y1="254" x2="385" y2="287" stroke="#999999" stroke-width="0.8"/>
+<circle cx="385.0" cy="250" r="3.5" fill="#d0453a"/>
+<text x="389" y="300" fill="#1d2a25" font-size="13">1959《四百击》</text>
+<line x1="510" y1="254" x2="510" y2="309" stroke="#999999" stroke-width="0.8"/>
+<circle cx="510.0" cy="250" r="3.5" fill="#d0453a"/>
+<text x="506" y="322" text-anchor="end" fill="#1d2a25" font-size="13">1984《黄土地》</text>
+<line x1="535" y1="254" x2="535" y2="331" stroke="#999999" stroke-width="0.8"/>
+<circle cx="535.0" cy="250" r="3.5" fill="#d0453a"/>
+<text x="531" y="344" text-anchor="end" fill="#1d2a25" font-size="13">1989《悲情城市》</text>
+<line x1="590" y1="254" x2="590" y2="353" stroke="#999999" stroke-width="0.8"/>
+<circle cx="590.0" cy="250" r="3.5" fill="#d0453a"/>
+<text x="586" y="366" text-anchor="end" fill="#1d2a25" font-size="13">2000《花样年华》</text>
+<text x="20" y="30" fill="#1d2a25" font-size="14" font-weight="bold">一百年电影史的几个潮流（色带）与片例（红点）</text>
+</svg>
+
+## 黑泽明与小津安二郎
+
+两位日本导演代表了两种截然不同的风格：
+
+- **黑泽明**（1910—1998）：《罗生门》（1950）让同一桩命案由四个人讲出四个互相矛盾的版本，追问真相是否可知，1951 年获威尼斯电影节金狮奖，让西方开始关注日本电影。《七武士》（1954）的大雨中的战斗，用多台摄影机和长焦镜头拍摄，动作的剪辑影响了后来无数动作片和西部片。他的画面动感强烈，天气（雨、风、雾）常是情绪的一部分。
+- **小津安二郎**（1903—1963）：《东京物语》（1953）讲老夫妇进城探望忙碌的子女，平淡中有深深的哀伤。他的摄影机几乎不动，常放在低处，大约是人跪坐在榻榻米上时眼睛的高度；在场景之间插入没有人物的“空镜头”：晾衣竿、烟囱、走廊。他不太遵守好莱坞的轴线规则，形成了独特的空间感。
+
+## 中国第五代、侯孝贤与王家卫
+
+- **第五代**：1982 年从北京电影学院毕业的一批导演。陈凯歌的《黄土地》（1984，摄影张艺谋）用大片的黄土和天空压着小小的人物，构图像中国画的留白，叙事克制，被视为中国电影美学的转折。张艺谋的《红高粱》（1987）以浓烈的红色和野性的生命力，1988 年获得柏林电影节金熊奖，是中国电影第一次获得这个奖项。
+- **侯孝贤**（1947— ）：台湾新电影的代表人物。《悲情城市》（1989）获威尼斯电影节金狮奖，讲述 1945 年到 1949 年台湾一个家族的命运。他偏爱固定机位的长镜头，摄影机常常隔着一段距离静静观看，许多戏剧性事件被放在画外或干脆省略。这正好可以与巴赞的长镜头理论对照。
+- **王家卫**（1958— ）：香港导演。《重庆森林》（1994）、《花样年华》（2000）以都市中的孤独和错过的爱情为主题。他与摄影师杜可风合作，用手持摄影、抽格造成的拖影、浓重的色彩和反复出现的音乐，营造出强烈的情绪氛围。他常常没有完整的剧本，边拍边改。
+
+## 常见错误
+
+- 只记片名和年份，不了解每个潮流的拍摄方法和产生的原因。
+- 以为“作者论”只适用于艺术片。新浪潮影评人恰恰最推崇希区柯克等好莱坞导演。
+- 把侯孝贤的长镜头和王家卫的风格混为一谈：前者冷静、疏离，后者主观、浓烈。
+
+### 自测
+
+1. 意大利新现实主义为什么多用实景和非职业演员？
+2. “作者论”的核心主张是什么？
+3. 小津安二郎的摄影机通常放在什么高度？
+
+答案：1. 战后片厂被毁、资金匮乏，也因为导演们想直接记录普通人的现实生活。2. 导演是电影真正的作者，其作品会体现一贯的个人主题和风格。3. 很低，大约是人跪坐在榻榻米上时眼睛的高度。""",
     },
 }
