@@ -2189,7 +2189,7 @@ Wi-Fi 和蓝牙挤在同一段 2.4 GHz 频段里，微波炉加热食物用的�
 
 ## 安卓的分层结构
 
-<svg viewBox="0 0 620 330" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+<svg viewBox="0 0 620 338" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
 <text x="20" y="22" fill="#1d2a25">安卓系统从上到下的五层（示意）</text>
 <rect x="30" y="40" width="560" height="44" rx="6" fill="#2f8f5b"/>
 <text x="46" y="67" fill="#fff">应用</text><text x="160" y="67" fill="#fff" font-size="13">微信、相机、设置、桌面……（系统自带的应用也在这一层）</text>
