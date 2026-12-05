@@ -2469,7 +2469,7 @@ machine.deepsleep(10 * 60 * 1000)   # 睡 10 分钟，醒来从头再跑一遍
 <polyline points="192,72 254,108 315,144 376,178 438,208 499,229 560,241" fill="none" stroke="#3a7bd5" stroke-width="3"/>
 <text x="352" y="154" font-size="13" fill="#2f8f5b">3D 打印：每台约 30 元，不用模具</text>
 <text x="150" y="70" font-size="13" fill="#d08a1d">简易模具：模具约 1.5 万 + 每台 4 元</text>
-<text x="272" y="80" font-size="13" fill="#3a7bd5">钢模注塑：模具约 5 万 + 每台 2 元</text>
+<text x="300" y="100" font-size="13" fill="#3a7bd5">钢模注塑：模具约 5 万 + 每台 2 元</text>
 <text x="330" y="258" font-size="13" fill="#1d2a25">数量越大，模具费摊得越薄</text>
 </svg>
 
