@@ -152,6 +152,12 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .talk{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#0f1714;color:#f1f4f2;padding:max(12px,var(--sat,0px)) 16px max(12px,var(--sab,0px))}
 .talk-top{display:flex;align-items:center;gap:10px;justify-content:space-between}.talk-top b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .talk .ghost{color:#f1f4f2;border-color:#3d4a45;background:#18231f;min-height:44px}.talk .ghost:disabled{opacity:.4}.talk .ghost:hover:not(:disabled),.talk .ghost:focus,.talk .ghost:active{background:#24332d;color:#fff;border-color:#9fe0c6}
+.talk-points{list-style:none;margin:0;padding:0 4px;max-width:900px;width:100%;max-height:50vh;overflow:auto;font-size:clamp(17px,2.6vw,23px);line-height:1.55;position:relative}
+.talk-points li{color:#93a39c;padding:6px 0 6px 18px;position:relative;transition:color .2s}.talk-points li::before{content:"";position:absolute;left:2px;top:.95em;width:7px;height:7px;border-radius:50%;background:#3d4a45}
+.talk-points li.now{color:#fff}.talk-points li.now::before{background:#9fe0c6}
+.picfull{position:fixed;inset:0;z-index:61;display:flex;flex-direction:column;background:#0f1714;color:#f1f4f2;padding:max(10px,var(--sat,0px)) 10px max(10px,var(--sab,0px))}
+.picfull .ghost{color:#f1f4f2;border-color:#3d4a45;background:#18231f;min-height:44px}.picfull-sc{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;margin-top:8px;border-radius:10px;background:#fff}
+.picfull-sc img{display:block;height:100%;width:auto;max-width:none;min-height:420px}@media (min-aspect-ratio:1/1){.picfull-sc img{height:auto;width:100%;min-height:0}}
 .talk-big .now{color:#fff}.talk-big span{color:#93a39c;transition:color .2s}.talk-big.lit{text-align:left}
 .talk-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 0;overflow:hidden}
 .talk-pic{max-width:min(100%,860px);max-height:62vh;flex:0 1 auto;min-height:0;object-fit:contain;background:#fff;border-radius:12px;padding:8px;box-sizing:border-box}
@@ -1025,12 +1031,13 @@ function talkShow(){const sg=TALK.segs[TALK.i],st=$("talk-stage");if(!sg||!st)re
   if(sg.head)st.append(el("h3","talk-head",sg.head));
   if(!sg.pic&&sg.big===true){const p=el("p","talk-big lit");p.id="talk-lit";sg.lines.forEach((t,k)=>{const sp=el("span","",t);sp.dataset.k=k;p.append(sp," ")});st.append(p)}
   else if(!sg.pic&&sg.big)st.append(el("p","talk-big",sg.big));
+  else if(!sg.pic&&sg.lines.length>1){const ul=el("ul","talk-points");ul.id="talk-lit";sg.lines.forEach((t,k)=>{const li=el("li","",t);li.dataset.k=k;ul.append(li)});st.append(ul)}   /* no picture: the points of the part, the one being said lit */
   if(sg.tools){const x=sg.tools();if(x)st.append(x)}
   const pr=$("talk-prog");pr.textContent="";TALK.segs.forEach((x,k)=>{const d=el("button","talk-dot"+(k==TALK.i?" on":k<TALK.i?" done":""));d.type="button";d.setAttribute("aria-label","第 "+(k+1)+" 段"+(x.head?"："+x.head:""));d.onclick=()=>talkGo(k);pr.append(d)});
   $("talk-prev").disabled=TALK.i==0;$("talk-next").disabled=TALK.i>=TALK.segs.length-1}
 function talkSay(){const gen=++TALK.gen,sg=TALK.segs[TALK.i];clearTimeout(TALK.timer);hush();if(!sg||!TALK.on)return;
   const line=sg.lines[TALK.j],lit=$("talk-lit");$("talk-sub").textContent=lit?"":line||"";
-  if(lit)for(const sp of lit.children)sp.classList.toggle("now",+sp.dataset.k===TALK.j);if(!line){talkNext(gen);return}
+  if(lit){for(const sp of lit.children)sp.classList.toggle("now",+sp.dataset.k===TALK.j);const cur=lit.querySelector(".now");if(cur&&lit.scrollHeight>lit.clientHeight)lit.scrollTop=cur.offsetTop-lit.offsetTop-lit.clientHeight/3}if(!line){talkNext(gen);return}
   TALK.wait=false;$("talk-play").textContent="暂停";if(window.icons)icons($("talk-play").parentNode);
   const est=Math.max(1200,line.length*230/TALK.rate),t0=Date.now();let seen=false;
   const lang=voiceLang(line);
@@ -1133,7 +1140,7 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g
 const TILES={text:["文本翻译","任何语言互译，多种文体和译法","#1f8f76"],file:["文件翻译","Word、PDF、字幕、代码注释","#3b6fd4"],
   image:["图片","拍照翻译、就图提问；用一句话画图","#a45bd1"],scan:["扫描认物","摄像头对着任何东西：圈出来、讲给你听","#0fa3b1"],
   audio:["语音转文字","录音、视频转成文字和字幕","#e0723a"],live:["实时翻译","同声传译，像打电话一样对话","#d6457a"],code:["人话 ↔ 代码","说需求出代码，把报错讲明白","#64748b"],
-  learn:["学习","从零开始的课程，配图配视频，随时提问","#c99a1e"],laws:["定律与公式","十八个领域的定律、公式和常数","#7a5cc7"],lab:["虚拟实验室","69 个实验：从单个定律到整机设计","#0f9d8a"],make:["造物图谱","手机、外骨骼、电动车…拆开看怎么造","#2f6fb5"],
+  learn:["学习","从零开始的 943 节课：配图讲义、听讲解、例题，随时提问","#c99a1e"],laws:["定律与公式","十八个领域的定律、公式和常数","#7a5cc7"],lab:["虚拟实验室","69 个实验：从单个定律到整机设计","#0f9d8a"],make:["造物图谱","手机、外骨骼、电动车…拆开看怎么造","#2f6fb5"],
   fit:["健康","按现在和目标体重：每天吃什么、练什么","#d1495b"]};
 const TILE_GROUPS=[["翻译",["text","file","image","scan","audio","live","code"]],["学习",["learn","laws","lab","make"]],["生活",["fit"]]];
 for(const[cap,ids]of TILE_GROUPS){const h=document.createElement("h2");h.className="grp";h.textContent=cap;const grid=document.createElement("div");grid.className="tiles";$("tiles").append(h,grid);
@@ -1568,7 +1575,8 @@ mark("call");
     top.append(mediaBar(p.name,"结构 原理"));top.querySelector(".media").prepend(talkButton("听讲解",()=>{const pic=p.diagram?"/api/product/diagram?"+qs({name:p.name,k:TOKEN}):"";
       return{title:p.name,segs:[{head:p.name,lines:talkSentences(p.summary),pic},...p.parts.map(x=>({head:x.name,lines:talkSentences(x.about),pic})),{head:"关键数字",lines:p.numbers},{head:"难在哪里",lines:talkSentences(p.hard)},{head:"第一个可以动手的项目",lines:talkSentences(p.first)}]}}));b.append(top);
     if(p.diagram){const g=el("div","pcard pdiag"),w=el("div","pdiagwrap"),im=el("img");w.tabIndex=0;w.setAttribute("role","region");w.setAttribute("aria-label",p.name+"的结构图，可左右滚动");im.alt=p.name+"的结构图：各部件之间传送什么";im.decoding="async";
-      im.onload=()=>{im.style.minWidth=Math.round(im.naturalWidth*0.85)+"px";im.style.maxWidth=im.naturalWidth+"px"};im.src="/api/product/diagram?"+qs({name:p.name,k:TOKEN});w.append(im);g.append(el("h3","","结构图"),el("p","hint","方框是部件，箭头是部件之间传送的东西：电、信号、数据、力、热、光、流体，颜色见图下方。虚线框是产品以外的东西。手机上可以左右滑动看全图。"),w);b.append(g)}
+      im.onload=()=>{im.style.minWidth=Math.round(im.naturalWidth*0.85)+"px";im.style.maxWidth=im.naturalWidth+"px"};im.src="/api/product/diagram?"+qs({name:p.name,k:TOKEN});w.append(im);g.append(el("h3","","结构图"),el("p","hint","方框是部件，箭头是部件之间传送的东西：电、信号、数据、力、热、光、流体，颜色见图下方。虚线框是产品以外的东西。手机上可以左右滑动看全图，或者点“全屏看”，两指放大。"),w);
+      const fs=el("button","ghost","全屏看");fs.type="button";fs.id="pd-full";fs.onclick=()=>picFull(im.src,im.alt);g.append(fs);b.append(g)}
     for(const part of p.parts){const c=el("div","pcard");c.append(el("h3","",part.name),el("p","",part.about),mediaBar(part.name,p.name));
       for(const law of part.laws){const g=el("button","ghost",law);g.onclick=()=>{go("laws");document.querySelector('#w-fields input[value=""]').checked=true;document.querySelector('#w-level input[value=""]').checked=true;$("w-q").value=law;lawsShow()};c.append(g)}
       const tell=el("button","tellme","讲给我听");tell.type="button";tell.onclick=()=>ask("请从头给我讲明白"+p.name+"里的“"+part.name+"”这一部分：它做什么、工作原理、关键的公式和典型数值、常见的设计取舍。我是初学者。");c.querySelector(".media").prepend(tell);b.append(c)}
@@ -1975,7 +1983,7 @@ const SUBJECTS=["自由提问","人工智能","科学基础","数学","物理","
 const SUBJECT_GROUPS=[["",["自由提问","我想做…"]],["基础",["科学基础","数学","物理","化学","思维与表达","外语"]],["计算机与 AI",["算法与编程","计算机原理","电脑硬件","人工智能"]],
   ["工程与硬件",["电子技术","工程与创造","机器人","外骨骼与可穿戴机器人","汽车工程","智能手机原理"]],["人文与社会",["历史与文明","哲学与逻辑","艺术与审美","写作与文学","演讲与谈判","经济学","法律基础","领导与管理","地理与环境","心理与人际","理财与法律常识"]],
   ["身体与医学",["身体与健康","生物与医学基础"]]];
-{const first=SUBJECTS.includes(load("learn.subject"))?load("learn.subject"):SUBJECTS[1],seen=new Set,box=$("e-subject");
+{const first=SUBJECTS.includes(load("learn.subject"))?load("learn.subject"):"科学基础",seen=new Set,box=$("e-subject");
   box.addEventListener("change",()=>save("learn.subject",picked("e-subject")));   /* chosen by hand: a question sent here from another page does not count */
   if(load("learn.level"))$("e-level").value=load("learn.level");$("e-level").addEventListener("change",()=>save("learn.level",$("e-level").value));
   const chip=v=>{seen.add(v);const l=document.createElement("label");l.innerHTML=`<input type="radio" name="e-subject" value="${v}" ${v==first?"checked":""}><span>${v}</span>`;return l};
@@ -2019,6 +2027,11 @@ $("t-word").onclick=()=>{const src=$("t-src").value.trim(),out=$("t-out").innerT
   const pair=latin(src)&&src.length<=60?[src,out]:latin(out)&&out.length<=60?[out,src]:null;
   st.textContent=pair?vAdd(pair[0],pair[1].slice(0,200)):"单词本只收外语的单词和短语（60 个字母以内）。"};
 vSum();
+/* a picture on the whole screen, to look at closely (pinch to zoom on a phone); back or 关闭 closes it */
+function picFull(src,alt){const old=$("picfull");if(old)old.remove();const box=el("div","picfull"),top=el("div","talk-top"),x=el("button","ghost","关闭"),sc=el("div","picfull-sc"),im=el("img");
+  box.id="picfull";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label",alt||"图");x.type="button";im.src=src;im.alt=alt||"";sc.tabIndex=0;sc.append(im);
+  const close=()=>{box.remove();document.body.classList.remove("talking")};x.onclick=()=>{close();layerDone("pic")};top.append(el("b","",alt||""),x);box.append(top,sc);
+  box.addEventListener("keydown",e=>{if(e.key=="Escape")x.click()});document.body.append(box);document.body.classList.add("talking");layerPush("pic",close);x.focus()}
 /* favourites: a dish, a law or a lesson kept for later, listed on the home page (this device only) */
 function favs(){try{return JSON.parse(load("fav")||"[]")}catch{return[]}}
 const favHas=(kind,id)=>favs().some(f=>f.kind==kind&&f.id==id);
@@ -2137,7 +2150,7 @@ async function lessonExample(){const box=$("e-example"),c=picked("e-subject"),l=
   try{const j=await(await api("/api/example?"+qs({course:c,lesson:l}))).json();if((j.example||j.text)&&l===lessonNow&&c===picked("e-subject")){box.textContent="";
       if(j.text){const d=el("details","ltext"),sm=el("summary","","内置讲义：“"+l+"”（约 "+Math.max(3,Math.round(j.text.replace(/<svg[\s\S]*?<\/svg>/g,"").length/350))+" 分钟读完，不用密钥）"),body=el("div","msg ltextbody");d.id="e-text";
         d.append(sm,body);d.addEventListener("toggle",()=>{if(d.open&&!body.childNodes.length)renderMsg(body,j.text)},{once:false});
-        const tb=talkButton("播放讲解：语音 + 画面",()=>({title:c+" · "+l,segs:talkFromMarkdown(j.text)}));tb.id="e-talk";const row=el("div","bar");row.style.margin="0 0 8px";row.append(tb,el("span","hint","眼睛累了就听：一段一段讲，配着图，像看视频。"));box.append(row,d)}
+        const tb=talkButton("播放讲解：语音 + 画面",()=>({title:c+" · "+l,segs:talkFromMarkdown(j.text)}));tb.id="e-talk";const row=el("div","bar");row.style.margin="0 0 8px";row.append(tb,el("span","hint","眼睛累了就听：一段一段讲，配着图和字幕，像看带讲解的幻灯片。"));box.append(row,d)}
       if(j.example)box.append(exampleBox(c,l,j.example));
       const all=courseTopics(c);if(all.includes(l)){const row=el("div","bar lnext"),next=all[all.indexOf(l)+1],done=lessonDone().includes(l),ok=el("button",done?"ghost done":"ghost",done?"✓ 这一节已经学会":"这一节我学会了");ok.type="button";ok.id="e-mastered";ok.disabled=done;
         ok.onclick=()=>{lessonMark(l)};row.append(ok,favButton("lesson",c+"\u0001"+l,c+" · "+l));

@@ -64,9 +64,16 @@ const { chromium } = require('playwright');
     const after = await p.evaluate(() => vWords().map(x => [x.w, x.box, x.due - vToday()]));
     say(name + ' remembered comes back tomorrow, forgotten comes again today', JSON.stringify(after) === JSON.stringify([['reliable', 1, 1], ['sturdy', 0, 0]]) && !!(await p.$('.vcard .vword')) && !(await wide()), after);
     await p.evaluate(() => save('vocab', '[]'));
+    // a part without a picture shows its points, the one being said lit; a diagram can be seen on the whole screen
+    await p.evaluate(() => talkOpen('试', [{ head: '要点', lines: ['第一句。', '第二句。', '第三句。'] }]));
+    say(name + ' a part without a picture shows its points', (await p.$$eval('#talk .talk-points li', e => e.length)) === 3 && (await p.$$eval('#talk .talk-points li.now', e => e.length)) === 1);
+    await p.click('#talk-close');
+    await p.evaluate(() => go('make')); await p.waitForSelector('#make button, #make .tile, #make [data-p]');
+    await p.evaluate(() => picFull('/api/product/diagram?' + qs({ name: '智能手机', k: TOKEN }), '智能手机的结构图'));
+    say(name + ' a diagram on the whole screen, back closes it', !!(await p.$('#picfull img')) && await (async () => { await p.goBack(); await p.waitForFunction(() => !document.getElementById('picfull')); return (await p.evaluate(() => document.body.dataset.sec)) === 'make'; })());
     // voices
     say(name + ' each line in its own voice', JSON.stringify(await p.evaluate(() => ['How are you?', '你好，hello', 'こんにちは', '안녕하세요', 'Bonjour, ça va ?'].map(voiceLang))) === JSON.stringify(['en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'fr-FR']));
     say(name + ' a formula read in words', (await p.evaluate(() => talkSentences('位移是 `x = v0*t + a*t^2/2`。')[0])) === '位移是 x 等于 v0 乘 t 加 a 乘 t 的平方 除以 2。');
     await cx.close(); }
-  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 42) console.log('audit2 ok');
+  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 46) console.log('audit2 ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });
