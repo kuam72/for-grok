@@ -71,9 +71,13 @@ const { chromium } = require('playwright');
     await p.evaluate(() => go('make')); await p.waitForSelector('#make button, #make .tile, #make [data-p]');
     await p.evaluate(() => picFull('/api/product/diagram?' + qs({ name: '智能手机', k: TOKEN }), '智能手机的结构图'));
     say(name + ' a diagram on the whole screen, back closes it', !!(await p.$('#picfull img')) && await (async () => { await p.goBack(); await p.waitForFunction(() => !document.getElementById('picfull')); return (await p.evaluate(() => document.body.dataset.sec)) === 'make'; })());
+    // the product talk-through lights the part it speaks about on the diagram
+    await p.click('#m-body .talkbtn'); await p.evaluate(() => talkGo(1)); await p.waitForFunction(() => { const i = document.querySelector('#talk .talk-pic'); return i && i.complete && i.naturalWidth > 0; });
+    say(name + ' the product talk lights the part being spoken about', await p.evaluate(() => { const u = new URL(document.querySelector('#talk .talk-pic').src); return u.searchParams.get('lit') === TALK.segs[1].head && !!TALK.segs[1].head; }));
+    await p.click('#talk-close');
     // voices
     say(name + ' each line in its own voice', JSON.stringify(await p.evaluate(() => ['How are you?', '你好，hello', 'こんにちは', '안녕하세요', 'Bonjour, ça va ?'].map(voiceLang))) === JSON.stringify(['en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'fr-FR']));
     say(name + ' a formula read in words', (await p.evaluate(() => talkSentences('位移是 `x = v0*t + a*t^2/2`。')[0])) === '位移是 x 等于 v0 乘 t 加 a 乘 t 的平方 除以 2。');
     await cx.close(); }
-  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 46) console.log('audit2 ok');
+  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 48) console.log('audit2 ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });

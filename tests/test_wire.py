@@ -907,7 +907,12 @@ def test_product_block_diagrams(monkeypatch):
     base = f"http://127.0.0.1:{httpd.server_address[1]}"
     try:
         r = urllib.request.urlopen(base + "/api/product/diagram?name=" + urllib.parse.quote("智能手机") + "&k=" + server.TOKEN)
-        assert r.headers["Content-Type"].startswith("image/svg+xml") and b"<svg" in r.read()
+        assert r.headers["Content-Type"].startswith("image/svg+xml") and b"<svg" in (plain := r.read())
+        # the talk-through asks for the same drawing with the part it is speaking about lit; an unknown part lights nothing
+        lit = urllib.request.urlopen(base + "/api/product/diagram?" + urllib.parse.urlencode({"name": "智能手机", "lit": "显示与触控", "k": server.TOKEN})).read()
+        assert lit.count(b"#ffe7c2") == 1 and b'opacity="0.3"' in lit and b"#ffe7c2" not in plain
+        odd = urllib.request.urlopen(base + "/api/product/diagram?" + urllib.parse.urlencode({"name": "智能手机", "lit": "<x>", "k": server.TOKEN})).read()
+        assert odd == plain
         for bad in ("/api/product/diagram?name=x&k=" + server.TOKEN, "/api/product/diagram?name=" + urllib.parse.quote("智能手机")):
             with pytest.raises(urllib.error.HTTPError):
                 urllib.request.urlopen(base + bad)
@@ -973,3 +978,4 @@ def test_law_drawings():
         assert not re.search(r"\son\w+=|javascript:|<image|<script|<style", svg), name
     rows = {r["name"]: r for r in laws.as_dicts()}
     assert rows["欧姆定律"].get("pic") and "pic" not in rows["麦克斯韦方程组"]
+

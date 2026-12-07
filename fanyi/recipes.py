@@ -16,6 +16,7 @@ import re
 import importlib
 
 from .foodtable import FOOD, OILS, SALT
+from . import kitchen_pics
 
 # The parts of the collection, in the order the page lists their cuisines.
 NAMES = ["diet_cn", "diet_veg", "diet_world", "cn_home", "cn_west", "cn_chuanyu2", "cn_midwest2", "cn_south", "cn_yue2", "cn_east2", "cn_north", "cn_north2", "cn_special", "cn_sweet",
@@ -188,7 +189,8 @@ def full(k: str) -> dict | None:
     mine = {"mine": True, "origin": r.get("origin", ""), "model": r.get("model", ""), "made": r.get("made", ""), "diet": bool(r.get("diet")), "about": r.get("about", "")} if group(r) == "我的" else {}
     return {**mine, "id": k, "name": r["name"], "cuisine": r["cuisine"], "kind": r["kind"], "set": group(r), "serves": r["serves"], "minutes": r["minutes"],
             "items": [{"name": it[0], "grams": it[1], "role": it[2], "scaling": it[3] if len(it) > 3 else ""} for it in r["items"]],
-            "steps": r["steps"], "more": r["more"], "tips": r["tips"], "taste": r.get("taste"), "nutrition": nutrition(r), "pairs": pairs(r), "slow": SLOW}
+            "steps": r["steps"], "more": r["more"], "tips": r["tips"], "taste": r.get("taste"), "nutrition": nutrition(r), "pairs": pairs(r), "slow": SLOW,
+            "how": [kitchen_pics.for_step(s) for s in r["steps"]]}       # per step: the techniques it uses that have a drawing
 
 
 HEATS = ["最小火", "中小火", "中大火", "大火", "中火", "小火", "关火", "离火"]

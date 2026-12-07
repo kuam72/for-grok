@@ -145,8 +145,11 @@ def layout(parts: list[str], links: list[tuple[str, str, str]]) -> dict:
     return {"edges": edges, "at": at, "width": W, "height": H, "parts": set(parts)}
 
 
-def svg(parts: list[str], links: list[tuple[str, str, str]]) -> str:
-    """The diagram as a self-contained SVG, readable on light and dark pages alike (it carries its own colours)."""
+def svg(parts: list[str], links: list[tuple[str, str, str]], lit: str = "") -> str:
+    """The diagram as a self-contained SVG, readable on light and dark pages alike (it carries its own colours).
+
+    With `lit` (a part's name) that box is drawn in orange and its arrows stand out while the others fade: the
+    talk-through shows the part it is speaking about."""
     L = layout(parts, links)
     at, W, H = L["at"], L["width"], L["height"]
     kinds = list(KINDS)
@@ -183,15 +186,21 @@ def svg(parts: list[str], links: list[tuple[str, str, str]]) -> str:
         head = f'marker-end="url(#k{k})"' if not e["up"] or e["both"] else ""
         tail = f'marker-start="url(#k{k})"' if e["up"] or e["both"] else ""
         a, b = (e["a"], e["b"])
-        out.append(f'<path d="{d}" fill="none" stroke="{KINDS[e["kind"]]}" stroke-width="2.2" {head} {tail}>'
+        near = lit in (e["s"], e["t"])
+        look = ' stroke-width="3.6"' if near else (' stroke-width="2.2" opacity="0.3"' if lit else ' stroke-width="2.2"')
+        out.append(f'<path d="{d}" fill="none" stroke="{KINDS[e["kind"]]}"{look} {head} {tail}>'
                    f"<title>{escape(a)} {'↔' if e['both'] else '→'} {escape(b)}：{e['kind']}</title></path>")
     for s, (x, y) in at.items():
         if s[0] != "box":
             continue
         n = s[1]
         inside = n in L["parts"]
+        if n == lit:
+            out.append(f'<rect x="{x - 5:.0f}" y="{y - 5:.0f}" width="{BOX_W + 10}" height="{BOX_H + 10}" rx="14" fill="none" '
+                       'stroke="#e08a1e" stroke-width="3" opacity="0.45"/>')
         out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{BOX_W}" height="{BOX_H}" rx="10" '
-                   + ('fill="#eaf3ee" stroke="#2f5d50" stroke-width="1.6"/>' if inside else
+                   + ('fill="#ffe7c2" stroke="#c76a00" stroke-width="3.2"/>' if n == lit else
+                      'fill="#eaf3ee" stroke="#2f5d50" stroke-width="1.6"/>' if inside else
                       'fill="#f4f1ea" stroke="#9a9384" stroke-width="1.2" stroke-dasharray="5 4"/>'))
         ls = _lines(n)
         y0 = y + BOX_H / 2 - (len(ls) - 1) * 8 + 5

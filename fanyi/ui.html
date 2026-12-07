@@ -243,6 +243,9 @@ body.talking{overflow:hidden}
 .rtimer{margin-top:6px}.rtimer.on{border-color:var(--accent);color:var(--accent);font-variant-numeric:tabular-nums}
 .talk .rtimer.on{color:#9fe0c6;border-color:#9fe0c6}.talk-tools{justify-content:center;margin:12px 0 0}.talk-tools .rtimer{margin:0;font-size:17px}
 .rnote{margin:6px 0;font-size:14px;line-height:1.7}
+.howrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.howbtn{font-size:13px;padding:4px 10px}
+.howpic{margin:8px 0 0;max-width:640px}.howpic img{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;box-sizing:border-box}.howpic figcaption{font-size:14px;color:var(--muted);margin-top:4px}
+.talk-tools>.bar{justify-content:center;margin-top:8px}.talk-how{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.talk-how figure{margin:0;text-align:center}.talk-how img{max-width:min(92vw,520px);max-height:30vh;background:#fff;border-radius:10px;padding:6px;box-sizing:border-box}.talk-how figcaption{color:#9fe0c6;font-size:14px}
 .term{border-bottom:1.5px dashed var(--accent);cursor:help}.term:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
 .termnote{margin:6px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px;line-height:1.7}
 .rnames{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:14px}.rnames:empty{display:none}.rnames>.hint,.rnames>.rnames-more{grid-column:1/-1;margin:2px 0}
@@ -1574,7 +1577,7 @@ mark("call");
     top.append(plan);
     for(const[id,nm]of(window.LAB?window.LAB.forProduct(p.name):[])){const lb=el("button","ghost tell","去实验室动手："+nm);lb.style.marginLeft="8px";lb.onclick=()=>{go("lab");window.LAB.open(id);window.LAB.render()};top.append(lb)}
     top.append(mediaBar(p.name,"结构 原理"));top.querySelector(".media").prepend(talkButton("听讲解",()=>{const pic=p.diagram?"/api/product/diagram?"+qs({name:p.name,k:TOKEN}):"";
-      return{title:p.name,segs:[{head:p.name,lines:talkSentences(p.summary),pic},...p.parts.map(x=>({head:x.name,lines:talkSentences(x.about),pic})),{head:"关键数字",lines:p.numbers},{head:"难在哪里",lines:talkSentences(p.hard)},{head:"第一个可以动手的项目",lines:talkSentences(p.first)}]}}));b.append(top);
+      return{title:p.name,segs:[{head:p.name,lines:talkSentences(p.summary),pic},...p.parts.map(x=>({head:x.name,lines:talkSentences(x.about),pic:pic&&pic+"&"+qs({lit:x.name})})),   /* each part: the diagram with that part lit */{head:"关键数字",lines:p.numbers},{head:"难在哪里",lines:talkSentences(p.hard)},{head:"第一个可以动手的项目",lines:talkSentences(p.first)}]}}));b.append(top);
     if(p.diagram){const g=el("div","pcard pdiag"),w=el("div","pdiagwrap"),im=el("img");w.tabIndex=0;w.setAttribute("role","region");w.setAttribute("aria-label",p.name+"的结构图，可左右滚动");im.alt=p.name+"的结构图：各部件之间传送什么";im.decoding="async";
       im.onload=()=>{im.style.minWidth=Math.round(im.naturalWidth*0.85)+"px";im.style.maxWidth=im.naturalWidth+"px"};im.src="/api/product/diagram?"+qs({name:p.name,k:TOKEN});w.append(im);g.append(el("h3","","结构图"),el("p","hint","方框是部件，箭头是部件之间传送的东西：电、信号、数据、力、热、光、流体，颜色见图下方。虚线框是产品以外的东西。手机上可以左右滑动看全图，或者点“全屏看”，两指放大。"),w);
       const fs=el("button","ghost","全屏看");fs.type="button";fs.id="pd-full";fs.onclick=()=>picFull(im.src,im.alt);g.append(fs);b.append(g)}
@@ -1696,6 +1699,7 @@ function recWords(box,text,seen,note){let i=0;
     if(at>i)box.append(text.slice(i,at));seen.add(hit);const w=hit,s=el("span","term",w);s.setAttribute("role","button");s.tabIndex=0;s.setAttribute("aria-expanded","false");s.title="点一下看“"+w+"”是什么意思";
     const show=()=>{const on=!note.hidden&&note.dataset.word==w;note.hidden=on;note.dataset.word=w;note.textContent=w+"："+RC.terms[w];s.setAttribute("aria-expanded",String(!on))};
     s.onclick=show;s.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();show()}};box.append(s);i=at+w.length}}
+const recHowSrc=name=>"/api/kitchen/pic?"+qs({name,k:TOKEN});
 /* back from a dish to the list: the same place in it, with as many names shown as before */
 function recMark(){RC.back={top:document.querySelector("main").scrollTop,names:document.querySelectorAll("#rc-names .rname").length,all:RC.all}}
 async function recReturn(){const b=RC.back;RC.back=null;if(!b)return;const m=document.querySelector("main");
@@ -1791,11 +1795,14 @@ function recDetail(out){const st=RC.open;
     d.append(ul,el("p","hint","每一行是一步里按先后放进去的东西；前面的数字是第几步。具体的克数、火候和时间看下面每一步。"));c.append(d)}
   /* the steps, with today's amounts */
   /* cooking with the voice: each step read out with today's amounts; it waits for you before the next one */
-  {const said=t=>t.replace(/\{([^{}:]+)(?::([\d.]+))?\}/g,(m,n,g)=>{const it=r.items.find(x=>x.name==n);return it?n+" "+recShow(recScale({grams:g?+g:it.grams,scaling:it.scaling},st.f,slow))+" 克":n});
+  {const told=new Set,said=t=>t.replace(/\{([^{}:]+)(?::([\d.]+))?\}/g,(m,n,g)=>{const it=r.items.find(x=>x.name==n);return it?n+" "+recShow(recScale({grams:g?+g:it.grams,scaling:it.scaling},st.f,slow))+" 克":n});
     const tb=talkButton("跟着做：用声音一步一步讲",()=>({title:r.name+"（"+people+" 人的量）",opts:{auto:false},segs:[
       {head:"先把东西备齐",big:r.items.map(it=>it.name+" "+recShow(amount(it))+" 克").join("　"),lines:["这道菜是 "+people+" 人的量，要准备："].concat(r.items.map(it=>it.name+" "+recShow(amount(it))+" 克"))},
-      ...r.steps.map((t,i)=>({head:"第 "+(i+1)+" 步（共 "+r.steps.length+" 步）",big:true,lines:talkSentences(said(t)),
-        tools:()=>{const tbs=recTimers(st,i,t);if(!tbs.length)return null;const d=el("div","bar talk-tools");d.append(...tbs);setTimeout(recTick,0);return d}})),
+      ...r.steps.map((t,i)=>{const how=(r.how||[])[i]||[],fresh=how.filter(h=>!told.has(h.name));fresh.forEach(h=>told.add(h.name));
+        return{head:"第 "+(i+1)+" 步（共 "+r.steps.length+" 步）",big:true,lines:talkSentences(said(t)).concat(fresh.map(h=>"看图："+h.say)),
+        tools:()=>{const tbs=recTimers(st,i,t),d=el("div","talk-tools");if(!tbs.length&&!how.length)return null;
+          if(how.length){const p=el("div","talk-how");for(const h of how){const f=el("figure"),im=el("img");im.alt=h.name+"的示意图";im.src=recHowSrc(h.name);f.append(im,el("figcaption","",h.name));p.append(f)}d.append(p)}
+          if(tbs.length){const b=el("div","bar");b.append(...tbs);d.append(b);setTimeout(recTick,0)}return d}}}),
       ...(r.taste?[{head:"尝一尝，味道怎么调",lines:["做好应该是："+r.taste.is].concat(r.taste.fix)}]:[])]}));
     tb.id="rc-talk";const row=el("div","bar");row.append(tb,favButton("recipe",r.id,r.name),el("span","hint","手上沾着油不方便看屏幕时用：每讲完一步就停下，做完了点“下一步”。"));c.append(row)}
   c.append(el("b","","一步一步做"));c.append(el("p","hint","带虚线的词是厨房用语，点一下就解释。做完一步可以在前面打勾。"));const ol=el("ol","rsteps");
@@ -1806,6 +1813,11 @@ function recDetail(out){const st=RC.open;
       body.append(el("strong","amt",it?it.name+" "+recShow(recScale({grams:m[2]?+m[2]:it.grams,scaling:it.scaling},st.f,slow))+" 克":m[1]));last=re.lastIndex}
     if(last<s.length)recWords(body,s.slice(last),seen,note);
     const tbs=recTimers(st,i,s);if(tbs.length){body.append(el("br"));for(const tb of tbs)body.append(tb," ")}
+    const how=(r.how||[])[i]||[];if(how.length){const row=el("div","howrow"),fig=el("figure","howpic");fig.hidden=true;   /* the drawing of a technique the step uses */
+      for(const h of how){const b=el("button","ghost howbtn","看图："+h.name);b.type="button";b.setAttribute("aria-expanded","false");
+        b.onclick=()=>{const on=!fig.hidden&&fig.dataset.name==h.name;fig.hidden=on;fig.dataset.name=h.name;row.querySelectorAll(".howbtn").forEach(x=>x.setAttribute("aria-expanded",String(x==b&&!on)));
+          if(!on){fig.textContent="";const im=el("img");im.alt=h.name+"的示意图";im.src=recHowSrc(h.name);fig.append(im,el("figcaption","",h.say))}};row.append(b)}
+      body.append(row,fig)}
     body.append(note);li.append(tick,body);ol.append(li)});c.append(ol);
   /* what it should taste like, and what to do when it does not */
   if(r.taste){const t=el("div","rtaste");t.append(el("b","","味道怎么调"),el("p","","做好应该是："+r.taste.is+"。"));const ul=el("ul");for(const x of r.taste.fix)ul.append(el("li","",x+"。"));

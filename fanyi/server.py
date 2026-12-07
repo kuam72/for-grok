@@ -270,7 +270,9 @@ class Handler(BaseHTTPRequestHandler):
             name = (q.get("name") or [""])[0]
             if name not in products.LINKS:
                 return self.send_error(404)
-            body = diagram.svg([x[0] for x in products.PRODUCTS[name]["parts"]], products.LINKS[name]).encode()
+            parts = [x[0] for x in products.PRODUCTS[name]["parts"]]
+            lit = (q.get("lit") or [""])[0]                # one part drawn highlighted, for the talk-through
+            body = diagram.svg(parts, products.LINKS[name], lit if lit in parts else "").encode()
             self.send_response(200)
             self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
@@ -281,6 +283,19 @@ class Handler(BaseHTTPRequestHandler):
             from . import laws_pics
 
             svg = laws_pics.get((q.get("name") or [""])[0])
+            if not svg:
+                return self.send_error(404)
+            body = svg.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "max-age=3600")
+            self.end_headers()
+            return self.wfile.write(body)
+        if url.path == "/api/kitchen/pic":                # the drawing of a kitchen technique (切丝, 勾芡, 看油温 …)
+            from . import kitchen_pics
+
+            svg = kitchen_pics.get((q.get("name") or [""])[0])
             if not svg:
                 return self.send_error(404)
             body = svg.encode()
