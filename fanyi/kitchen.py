@@ -88,7 +88,7 @@ TERMS = {
 # what to know before the first dish
 BASICS = [
     ("先把所有东西准备好再开火", "炒菜下锅以后只有几分钟，来不及现切现找。开火之前把要用的食材全部洗好切好，调料按菜谱一样样称出来放在小碗里，按下锅的先后顺序摆在灶台边。"),
-    ("没有秤怎么估", "家用汤匙一平勺：酱油、醋、料酒、水约 15 克，油约 14 克，糖约 12 克，盐约 18 克，淀粉约 10 克。茶匙（小勺）一平勺是汤匙的三分之一：盐约 5 克，糖约 4 克。一个鸡蛋去壳约 50 克，一瓣蒜约 5 克，一片姜约 3 克，一根小葱约 10 克。刚开始学，建议买一个几十元的厨房电子秤。"),
+    ("没有秤怎么估", "家用汤匙一平勺：酱油、醋、料酒、水约 15 克，油约 14 克，糖约 12 克，盐约 18 克，淀粉约 10 克。茶匙（小勺）一平勺是汤匙的三分之一：盐约 6 克，糖约 4 克。菜谱里每样东西的克数旁边，都替你换算好了大约是几个、几勺。一个鸡蛋去壳约 50 克，一瓣蒜约 5 克，一片姜约 3 克，一根小葱约 10 克。刚开始学，建议买一个几十元的厨房电子秤。"),
     ("火候怎么看", "菜谱里的大火、中火、小火说的是锅底受热的强弱，不是旋钮的位置。看锅里：大火时水大滚、油里的东西滋滋响得很急；中火时声音平稳；小火时汤面只冒小泡。电磁炉、电陶炉升温比燃气慢，时间可能要多一点，以菜谱写的“做到什么样子”为准。"),
     ("怎么知道熟了", "鸡肉、猪肉、肉馅：切开最厚的地方，里面没有粉红色，流出的汁是清的。鱼：肉从半透明变成不透明的白色，筷子能轻松扎透最厚处。虾：整只变红、身体弯成一个钩。四季豆、扁豆：里外都软、颜色变深、没有生豆味，没熟透会中毒。豆浆：涨沫以后还要小火再煮 10 分钟。拿不准就多加热一会儿。"),
     ("最容易出的事和怎么防", "溅油：食材下锅前擦干水，沿着锅边滑下去而不是扔进去。油锅起火：马上盖上锅盖并关火，绝对不要泼水。糊锅：火太大或者人走开了，炒菜时手不要停，炖煮时隔一会儿搅一下锅底。切到手：刀要锋利，按食材的手指尖往里收，用指关节顶住刀面。"),
@@ -96,6 +96,50 @@ BASICS = [
     ("味道不对怎么救", "太咸：加水或不带盐的汤冲淡，或者加一点糖、几滴醋压一压，炖菜可以放几块土豆吸一吸。太淡：盐或酱油每次只加一点，搅匀尝过再加。太酸：加一点糖。太甜：加一点盐或醋。太辣：加糖、醋或者配着米饭、牛奶吃。太油：把表面的油撇掉，或放凉后刮掉凝住的油。每道菜下面的“味道怎么调”写了针对这道菜的办法。"),
     ("量变了要注意", "这里的每道菜都可以改人数。量翻倍时，调料会跟着翻倍，但油和整粒香料只加七成左右就够；一口家用的锅一次炒不了太多，肉超过 400 克就分两锅炒，不然会出水、变成煮；炖煮的时间要适当延长，以“做到什么样子”为准。"),
 ]
+
+# for a cook without scales: what the grams come to in things one can count or in spoonfuls. All of it is "about":
+# a level 5-millilitre teaspoon (a tablespoon is three of them), a medium tomato, a clove of ordinary size.
+#   ("个", grams each, word)   counted            ("勺", grams in a level teaspoon)   spooned
+#   ("水",)                    a liquid like water: spoonfuls when little, millilitres when much
+_EACH = {"鸡蛋": (50, "个"), "蒜": (5, "瓣"), "姜": (3, "片"), "小葱": (10, "根"), "干辣椒": (1, "个"), "八角": (1.5, "个"), "香叶": (0.25, "片"),
+         "番茄": (150, "个"), "土豆": (200, "个"), "洋葱": (200, "个"), "黄瓜": (200, "根"), "胡萝卜": (120, "根"), "青椒": (80, "个"),
+         "红枣": (6, "个"), "小米辣": (2.5, "个")}
+_TEASPOON = {"盐": 6, "白糖": 4, "红糖": 4, "淀粉": 3.3, "玉米淀粉": 3.3, "面粉": 3, "烹调油": 4.7, "橄榄油": 4.7, "香油": 4.7, "辣椒油": 4.7,
+             "蚝油": 6, "豆瓣酱": 6, "黄豆酱": 6, "甜面酱": 6, "番茄酱": 6, "番茄膏": 6, "芝麻酱": 6, "蜂蜜": 7,
+             "白胡椒粉": 2, "黑胡椒碎": 2, "辣椒粉": 2.5, "花椒粉": 2, "孜然粉": 2, "五香粉": 2, "咖喱粉": 2, "泡打粉": 4, "酵母": 3, "白芝麻": 3}
+_LIQUID = {"水", "清水", "生抽", "老抽", "料酒", "米酒", "香醋", "米醋", "白醋", "苹果醋", "鱼露", "高汤", "牛奶", "低脂牛奶", "无糖豆浆", "椰浆"}
+HANDY = {**{k: ("个", g, w) for k, (g, w) in _EACH.items()}, **{k: ("勺", g) for k, g in _TEASPOON.items()}, **{k: ("水",) for k in _LIQUID}}
+
+
+def _count(n: float, word: str) -> str:
+    """2.5 个 as "2 个半", 0.5 as "半个"."""
+    whole, half = int(n), n - int(n) >= 0.5
+    return f"半{word}" if not whole else f"{whole} {word}半" if half else f"{whole} {word}"
+
+
+def handy(name: str, grams: float) -> str:
+    """About how much that is without scales: "约 3 个", "约 1 汤匙", "约 1/4 茶匙", "约 280 毫升", "一小撮". Empty when there is no saying."""
+    how = HANDY.get(name)
+    if not how or grams <= 0:
+        return ""
+    if how[0] == "个":
+        n = int(grams / how[1] * 2 + 0.5) / 2
+        return f"约{_count(n, how[2])}" if n < 1 else f"约 {_count(n, how[2])}" if n <= 40 else ""
+    spoon = 5 if how[0] == "水" else how[1]
+    if how[0] == "水" and grams >= 100:
+        return f"约 {int(grams / 10 + 0.5) * 10} 毫升"
+    small = grams / spoon
+    if small < 0.2:
+        return "一小撮" if how[0] == "勺" else "几滴"
+    if small >= 2.6:                                   # a tablespoon is three teaspoons
+        n = int(small / 3 * 2 + 0.5) / 2
+        return f"约 {_count(n, '汤匙')}" if n <= 8 else ""
+    q = int(small * 4 + 0.5)                           # quarters of a teaspoon
+    whole, part = divmod(q, 4)
+    frac = {1: "1/4", 2: "半", 3: "3/4"}.get(part, "")
+    if not whole:
+        return f"约{frac}茶匙" if part == 2 else f"约 {frac} 茶匙"
+    return f"约 {whole} 茶匙" + ({1: "多一点", 2: "半", 3: "多"}.get(part, ""))
 
 
 def marks(text: str) -> list[tuple[int, int, str]]:

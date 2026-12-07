@@ -34,6 +34,10 @@ const { chromium } = require('playwright');
     const labels = await p.$$eval('#rc-detail .rsteps li:nth-child(2) .rtimer', e => e.map(x => x.textContent));
     say(name + ' every time in a step is a timer', JSON.stringify(labels) === JSON.stringify(['计时 6～8 分钟', '计时 2 分钟']), labels);
     say(name + ' half minutes and rhythms', JSON.stringify(await p.evaluate(() => recTimes('煎 1 分半钟，再煮 4 到 5 分钟，每 10 分钟搅一次，炖 1.5 小时').map(x => [x.secs, x.label]))) === JSON.stringify([[90, '计时 1 分半'], [240, '计时 4～5 分钟'], [5400, '计时 1.5 小时']]));
+    // without scales: about how many or how many spoonfuls, next to the grams, in the list and in the steps
+    say(name + ' grams come with a count or spoonfuls', JSON.stringify(await p.evaluate(() => [['鸡蛋', 150], ['鸡蛋', 25], ['蒜', 10], ['盐', 2.5], ['盐', 0.5], ['生抽', 15], ['烹调油', 20], ['水', 30], ['水', 280], ['白胡椒粉', 0.5], ['白糖', 5], ['香醋', 0.5], ['鸡胸肉', 200]].map(x => recHandy(x[0], x[1]))))
+      === JSON.stringify(['约 3 个', '约半个', '约 2 瓣', '约半茶匙', '一小撮', '约 1 汤匙', '约 1 汤匙半', '约 2 汤匙', '约 280 毫升', '约 1/4 茶匙', '约 1 茶匙多一点', '几滴', '']));
+    say(name + ' the dish shows them', /约 \d+ 毫升/.test(await p.$eval('#rc-detail .ritems .handy', e => e.textContent)) && /（约 \d+ 毫升）/.test(await p.$eval('#rc-detail .rsteps .handy', e => e.textContent)) && !(await wide()));
     // a step that uses a technique shows its drawing on a tap
     await p.click('#rc-detail .rsteps li:nth-child(1) .howbtn'); await p.waitForFunction(() => { const i = document.querySelector('#rc-detail .rsteps li:nth-child(1) .howpic img'); return i && i.complete && i.naturalWidth > 0; });
     say(name + ' a step shows the drawing of its technique', (await p.$eval('#rc-detail .rsteps li:nth-child(1) .howbtn', e => e.textContent)).includes('切块') && /切块/.test(await p.$eval('#rc-detail .rsteps li:nth-child(1) .howpic figcaption', e => e.textContent)) && !(await wide()));
@@ -87,5 +91,5 @@ const { chromium } = require('playwright');
     say(name + ' each line in its own voice', JSON.stringify(await p.evaluate(() => ['How are you?', '你好，hello', 'こんにちは', '안녕하세요', 'Bonjour, ça va ?'].map(voiceLang))) === JSON.stringify(['en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'fr-FR']));
     say(name + ' a formula read in words', (await p.evaluate(() => talkSentences('位移是 `x = v0*t + a*t^2/2`。')[0])) === '位移是 x 等于 v0 乘 t 加 a 乘 t 的平方 除以 2。');
     await cx.close(); }
-  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 56) console.log('audit2 ok');
+  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 60) console.log('audit2 ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });

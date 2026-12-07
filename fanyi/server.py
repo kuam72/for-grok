@@ -340,7 +340,7 @@ class Handler(BaseHTTPRequestHandler):
             from . import dishes
 
             return self._json({"recipes": recipes.summaries(), "cuisines": dishes.CUISINES, "kinds": recipes.KINDS, "regions": recipes.REGIONS + ["其他"], "catalog": dishes.counts(),
-                               "terms": kitchen.TERMS, "basics": [{"title": t, "text": x} for t, x in kitchen.BASICS]})
+                               "terms": kitchen.TERMS, "basics": [{"title": t, "text": x} for t, x in kitchen.BASICS], "handy": kitchen.HANDY})
         if url.path == "/api/dishes":                     # names from the catalogue: dishes known by name, not written out
             from . import dishes
 

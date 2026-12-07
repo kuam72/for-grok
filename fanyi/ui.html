@@ -243,6 +243,7 @@ body.talking{overflow:hidden}
 .rtimer{margin-top:6px}.rtimer.on{border-color:var(--accent);color:var(--accent);font-variant-numeric:tabular-nums}
 .talk .rtimer.on{color:#9fe0c6;border-color:#9fe0c6}.talk-tools{justify-content:center;margin:12px 0 0}.talk-tools .rtimer{margin:0;font-size:17px}
 .rnote{margin:6px 0;font-size:14px;line-height:1.7}
+.handy{color:var(--muted);font-style:normal;font-size:.92em;white-space:nowrap}.ritems li{flex-wrap:wrap}.ritems .handy{margin-left:auto}
 .howrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.howbtn{font-size:13px;padding:4px 10px}
 .howpic{margin:8px 0 0;max-width:640px}.howpic img{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;box-sizing:border-box}.howpic figcaption{font-size:14px;color:var(--muted);margin-top:4px}
 .talk-tools>.bar{justify-content:center;margin-top:8px}.talk-how{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.talk-how figure{margin:0;text-align:center}.talk-how img{max-width:min(92vw,520px);max-height:30vh;background:#fff;border-radius:10px;padding:6px;box-sizing:border-box}.talk-how figcaption{color:#9fe0c6;font-size:14px}
@@ -1688,9 +1689,17 @@ function fitDayBar(onpick){const bar=el("div","daybar");"一二三四五六日".
    every number in every step. Oil in the pan and whole spices grow more slowly than the food; blanching water not at all. */
 const RC={list:null,by:{},set:load("rec.set")||"减脂",region:"",cuisine:"",kind:"",q:"",all:false,open:null,tick:null};
 async function recLoad(){if(RC.list)return;const j=await(await api("/api/recipes")).json();RC.cuisines=j.cuisines;RC.kinds=j.kinds;RC.regions=j.regions||[];RC.catalog=j.catalog||[];RC.terms=j.terms||{};RC.basics=j.basics||[];
-  RC.words=Object.keys(RC.terms).sort((a,b)=>b.length-a.length);
+  RC.words=Object.keys(RC.terms).sort((a,b)=>b.length-a.length);RC.handy=j.handy||{};
   for(const r of j.recipes)if(!RC.by[r.name]||r.set=="减脂")RC.by[r.name]=r.id;RC.list=j.recipes}
 const recShow=g=>{const v=g<10?Math.floor(g*2+.5)/2:g<100?Math.floor(g+.5):g<1000?Math.floor(g/5+.5)*5:Math.floor(g/10+.5)*10;return String(g>0&&v==0?.5:v)};
+/* for a cook without scales: about how many, or how many spoonfuls, the grams come to (the same rules as kitchen.handy) */
+function recHandy(name,g){const h=(RC.handy||{})[name];if(!h||!(g>0))return"";const cnt=(n,w)=>{const a=Math.floor(n),half=n-a>=.5;return!a?"半"+w:half?a+" "+w+"半":a+" "+w};
+  if(h[0]=="个"){const n=Math.floor(g/h[1]*2+.5)/2;return n<1?"约"+cnt(n,h[2]):n<=40?"约 "+cnt(n,h[2]):""}
+  const spoon=h[0]=="水"?5:h[1];if(h[0]=="水"&&g>=100)return"约 "+Math.floor(g/10+.5)*10+" 毫升";
+  const small=g/spoon;if(small<.2)return h[0]=="勺"?"一小撮":"几滴";
+  if(small>=2.6){const n=Math.floor(small/3*2+.5)/2;return n<=8?"约 "+cnt(n,"汤匙"):""}
+  const q=Math.floor(small*4+.5),whole=Math.floor(q/4),part=q%4,frac={1:"1/4",2:"半",3:"3/4"}[part]||"";
+  if(!whole)return part==2?"约"+frac+"茶匙":"约 "+frac+" 茶匙";return"约 "+whole+" 茶匙"+({1:"多一点",2:"半",3:"多"}[part]||"")}
 const recScale=(it,f,slow)=>it.scaling=="定"?it.grams:it.scaling=="缓"?it.grams*Math.pow(f,slow):it.grams*f;
 /* a step's words, with the kitchen terms marked: a tap shows what the word means, under the step */
 function recWords(box,text,seen,note){let i=0;
@@ -1786,8 +1795,9 @@ function recDetail(out){const st=RC.open;
   for(const role of["主料","配料","调料"]){const its=r.items.filter(i=>i.role==role);if(!its.length)continue;const g=el("div","ritems");g.append(el("b","",role));const ul=el("ul");
     for(const it of its){const li=el("li");li.append(el("span","",it.name));
       if(role=="主料"&&it.scaling!="定"){const inp=el("input");inp.type="number";inp.inputMode="decimal";inp.min="1";inp.step="any";inp.value=recShow(amount(it));inp.setAttribute("aria-label",it.name+"的克数");inp.dataset.item=it.name;
-        inp.onchange=()=>{const v=+inp.value;if(!(v>0))return again();const ratio=v/it.grams;st.f=Math.min(8,Math.max(.25,it.scaling=="缓"?Math.pow(ratio,1/slow):ratio));st.from=it.name;again()};li.append(inp,el("i","","克"))}
-      else li.append(el("i","",recShow(amount(it))+" 克"+(it.scaling=="定"?"（不随份量变）":it.scaling=="缓"&&Math.abs(st.f-1)>.01?"（不按倍数加）":"")));
+        inp.onchange=()=>{const v=+inp.value;if(!(v>0))return again();const ratio=v/it.grams;st.f=Math.min(8,Math.max(.25,it.scaling=="缓"?Math.pow(ratio,1/slow):ratio));st.from=it.name;again()};li.append(inp,el("i","","克"));
+        const hd=recHandy(it.name,amount(it));if(hd)li.append(el("em","handy",hd))}
+      else{li.append(el("i","",recShow(amount(it))+" 克"+(it.scaling=="定"?"（不随份量变）":it.scaling=="缓"&&Math.abs(st.f-1)>.01?"（不按倍数加）":"")));const hd=recHandy(it.name,amount(it));if(hd)li.append(el("em","handy",hd))}
       ul.append(li)}g.append(ul);c.append(g)}
   /* the order things go in, at a glance */
   {const d=el("details","rorder"),ul=el("ol");d.append(el("summary","","下料顺序一览（先放什么、后放什么）"));
@@ -1810,7 +1820,8 @@ function recDetail(out){const st=RC.open;
     tick.onchange=()=>{tick.checked?st.done.add(i):st.done.delete(i);li.classList.toggle("done-row",tick.checked)};
     let last=0;const re=/\{([^{}:]+)(?::([\d.]+))?\}/g,seen=new Set,note=el("p","termnote");let m;note.hidden=true;
     while((m=re.exec(s))){if(m.index>last)recWords(body,s.slice(last,m.index),seen,note);const it=r.items.find(x=>x.name==m[1]);
-      body.append(el("strong","amt",it?it.name+" "+recShow(recScale({grams:m[2]?+m[2]:it.grams,scaling:it.scaling},st.f,slow))+" 克":m[1]));last=re.lastIndex}
+      const g=it?recScale({grams:m[2]?+m[2]:it.grams,scaling:it.scaling},st.f,slow):0,hd=it?recHandy(it.name,g):"";
+      body.append(el("strong","amt",it?it.name+" "+recShow(g)+" 克":m[1]));if(hd)body.append(el("span","handy","（"+hd+"）"));last=re.lastIndex}
     if(last<s.length)recWords(body,s.slice(last),seen,note);
     const tbs=recTimers(st,i,s);if(tbs.length){body.append(el("br"));for(const tb of tbs)body.append(tb," ")}
     const how=(r.how||[])[i]||[];if(how.length){const row=el("div","howrow"),fig=el("figure","howpic");fig.hidden=true;   /* the drawing of a technique the step uses */

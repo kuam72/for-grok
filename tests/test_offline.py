@@ -920,6 +920,12 @@ def test_a_recipe_can_be_read_by_a_beginner_and_by_a_machine():
 
     assert len(kitchen.TERMS) >= 60 and len(kitchen.BASICS) >= 6
     assert all(len(v) >= 14 and not re.search(r"[A-Za-z]", k + v) for k, v in kitchen.TERMS.items())
+    # without scales: about how many, or how many spoonfuls, the grams come to
+    said = {("鸡蛋", 150): "约 3 个", ("鸡蛋", 25): "约半个", ("蒜", 10): "约 2 瓣", ("盐", 2.5): "约半茶匙", ("盐", 0.5): "一小撮", ("生抽", 15): "约 1 汤匙",
+            ("烹调油", 20): "约 1 汤匙半", ("水", 30): "约 2 汤匙", ("水", 280): "约 280 毫升", ("白胡椒粉", 0.5): "约 1/4 茶匙", ("白糖", 5): "约 1 茶匙多一点",
+            ("香醋", 0.5): "几滴", ("鸡胸肉", 200): "", ("面粉", 150): ""}
+    assert {k: kitchen.handy(*k) for k in said} == said
+    assert all(n in recipes.FOOD for n in kitchen.HANDY), [n for n in kitchen.HANDY if n not in recipes.FOOD]
     found = kitchen.marks("锅烧热，倒入油，中小火爆香花椒，下肉片炒到断生，勾芡后大火收汁")
     assert [w for _, _, w in found] == ["中小火", "爆香", "断生", "勾芡", "大火", "收汁"]          # 中小火 is one word, not 小火
     r = recipes.RECIPES["中国·川菜/宫保鸡丁"]
