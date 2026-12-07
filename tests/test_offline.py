@@ -979,4 +979,6 @@ def test_the_catalogue_of_dish_names():
     assert not any(recipes.left_out(r["cuisine"]) for r in recipes.RECIPES.values()) and not any(recipes.left_out(d[0]) for d in dishes.ALL)
     assert not any(recipes.left_out(c) for c in dishes.CUISINES) and "非洲" not in recipes.REGIONS and "南亚" not in recipes.REGIONS
     assert dishes.find(q="塔吉锅")["total"] == 0 and recipes.find("印度黄油鸡") == ""
+    # nor under a label that names no place: no curry, tandoori or dal among the diet dishes either
+    assert not [r["name"] for r in recipes.RECIPES.values() if re.search(r"印度|坦都里|达尔|北非|摩洛哥|埃及|非洲|玛萨拉", r["name"]) and r["cuisine"] not in ("日本", "泰国", "马来西亚与新加坡")]
     assert "白菜心" in dishes.about("开水白菜") and dishes.about("开水白菜", "日本") == "" and dishes.about("没有这样的菜") == ""

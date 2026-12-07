@@ -67,13 +67,15 @@ def region(cuisine: str) -> str:
 # keep what was written; it is simply not loaded, neither as dishes written out nor as names in the catalogue.
 LEFT_OUT_REGIONS = {"南亚", "非洲"}
 LEFT_OUT = {"缅甸老挝柬埔寨", "也门", "阿富汗", "伊拉克", "塔吉克斯坦与土库曼斯坦"}
+# Dishes from those places filed under a label that names no place (the diet sets, 减脂·各国): left out by name.
+LEFT_OUT_DISHES = {"印度扁豆汤", "坦都里烤鸡", "鹰嘴豆菠菜咖喱（少油版）", "北非蛋"}
 
 
 def left_out(cuisine: str) -> bool:
     return cuisine in LEFT_OUT or region(cuisine) in LEFT_OUT_REGIONS
 
 
-for _k in [k for k, r in RECIPES.items() if left_out(r["cuisine"])]:
+for _k in [k for k, r in RECIPES.items() if left_out(r["cuisine"]) or r["name"] in LEFT_OUT_DISHES]:
     del RECIPES[_k]
 CUISINES = [c for c in CUISINES if not left_out(c)]
 REGIONS = [g for g in REGIONS if g not in LEFT_OUT_REGIONS]
@@ -266,6 +268,9 @@ def problems(recipes: list | None = None) -> list[str]:
                 no(f"the parts of {name} do not add up to {grams:g}")
             elif all(p is None for p in parts) and len(parts) > 1:
                 no(f"{name} is used whole more than once")
+        for p in plan(r):                           # where a flame is on, the step says for how long (a machine will follow it)
+            if p["stage"] == "cook" and set(p["heat"]) - {"关火", "离火"} and not p["seconds"]:
+                no(f"step {p['step']} has the heat on but no time")
         text = r["name"] + "".join(r["steps"]) + r["more"] + r["tips"] + "".join(items) + (r["taste"]["is"] + "".join(r["taste"]["fix"]) if r.get("taste") else "")
         if re.search(r"[A-Za-z]", text) or re.search(r"适量|少许|若干", text):
             no("Latin letters or an amount left open")
