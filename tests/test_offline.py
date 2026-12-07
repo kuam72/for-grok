@@ -874,7 +874,7 @@ def test_recipes_are_precise_and_follow_the_cook():
     assert len({r["cuisine"] for r in recipes.RECIPES.values()}) >= 30 and all(r["cuisine"] in recipes.CUISINES for r in recipes.RECIPES.values())
     # the food table: energy agrees with protein, fat and carbohydrate for ordinary foods (not for spirits, spices, dried fungi)
     for name, (kcal, prot, fat, carb) in FOOD.items():
-        if kcal >= 60 and not re.search(r"酒|味醂|粉$|碎$|粒$|（干）|香|花椒|八角|桂皮|丁香|小豆蔻|茴香|干辣椒|枸杞|酵母|牛至|罗望子|咖啡|可可|海带|紫菜", name):
+        if kcal >= 60 and not re.search(r"酒|味醂|粉$|碎$|粒$|（干）|香|花椒|八角|桂皮|丁香|小豆蔻|茴香|干辣椒|枸杞|酵母|牛至|葛缕子|马郁兰|罗望子|咖啡|可可|海带|紫菜", name):
             assert abs(4 * prot + 9 * fat + 4 * carb - kcal) <= max(30, 0.2 * kcal), name
     # the dishes for losing weight keep to their rules, by this app's own arithmetic
     for k, r in recipes.RECIPES.items():

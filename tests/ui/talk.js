@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
     const a = await state();
     say(name + ' a law plays: heading, formula, spoken line', a.head === '牛顿第二定律' && /F = m·a/.test(a.big) && /F 等于 m 乘 a/.test(a.sub) && a.n >= 5 && !(await wide()), a);
     await p.waitForFunction(() => TALK.i >= 1, null, { timeout: 15000 });
-    say(name + ' it moves on by itself', (await state()).head === '公式里的每个字母');
+    { const s2 = await state(); say(name + ' it moves on by itself', ['公式里的每个字母', '看图'].includes(s2.head), s2); }
     await p.click('#talk-play'); const paused = await state(); await p.waitForTimeout(1600);
     say(name + ' pause holds it', paused.play === '继续' && (await state()).i === paused.i && (await state()).sub === paused.sub, paused);
     await p.click('#talk-next'); await p.click('#talk-prev'); await p.keyboard.press('Escape');

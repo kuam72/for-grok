@@ -277,6 +277,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "max-age=3600")
             self.end_headers()
             return self.wfile.write(body)
+        if url.path == "/api/law/pic":                    # the teaching drawing of a law
+            from . import laws_pics
+
+            svg = laws_pics.get((q.get("name") or [""])[0])
+            if not svg:
+                return self.send_error(404)
+            body = svg.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "max-age=3600")
+            self.end_headers()
+            return self.wfile.write(body)
         if url.path == "/api/fitness":
             from . import figures, standards, training
 

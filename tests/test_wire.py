@@ -955,3 +955,21 @@ def test_lesson_answers_can_be_checked():
     assert find("应该卖：利润增加 250 元") == [250.0]                 # not the 500 of the mistake
     assert 580000.0 in find("电子的速度不确定量至少约 5.8 × 10^5")      # a power of ten, checked as 5.79
     assert E.numbers("宽 8 m，长 12 m。", [("w", 8, "宽 8 m"), ("x", 0, "长 12 m")]) == [8.0, 12.0]
+
+
+def test_law_drawings():
+    """Common laws have a teaching drawing: plain shapes and text only, named after a law in the library, served alone."""
+    import re
+    import xml.etree.ElementTree as ET
+    from fanyi import laws, laws_pics
+
+    pics = laws_pics.all_pics()
+    names = {row[1] for row in laws.LAWS}
+    assert len(pics) >= 140 and set(pics) <= names
+    allowed = {"svg", "g", "defs", "marker", "rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "text", "tspan", "title"}
+    for name, svg in pics.items():
+        root = ET.fromstring(svg)
+        assert all(e.tag.split("}")[-1] in allowed for e in root.iter()), name
+        assert not re.search(r"\son\w+=|javascript:|<image|<script|<style", svg), name
+    rows = {r["name"]: r for r in laws.as_dicts()}
+    assert rows["欧姆定律"].get("pic") and "pic" not in rows["麦克斯韦方程组"]

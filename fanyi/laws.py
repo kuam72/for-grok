@@ -154,14 +154,18 @@ FIELDS = _order
 
 def as_dicts() -> list[dict]:
     from .laws_examples import EXAMPLES
+    from .laws_pics import all_pics
     from .laws_symbols import SYMBOLS
 
+    pics = all_pics()
     out = []
     for f, n, fm, m, c in LAWS:
         row = {"field": f, "name": n, "formula": fm, "meaning": m, "holds": c,
                "level": "进阶" if n in ADVANCED_NAMES else "基础"}
         if n in SYMBOLS:
             row["symbols"] = [{"s": s, "is": what, "unit": unit} for s, what, unit in SYMBOLS[n]]
+        if n in pics:
+            row["pic"] = True
         if n in EXAMPLES:
             q, steps, answer, _ = EXAMPLES[n]
             row["example"] = {"q": q, "steps": steps, "a": answer}

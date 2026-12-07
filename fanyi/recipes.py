@@ -19,7 +19,8 @@ from .foodtable import FOOD, OILS, SALT
 
 # The parts of the collection, in the order the page lists their cuisines.
 NAMES = ["diet_cn", "diet_veg", "diet_world", "cn_home", "cn_west", "cn_chuanyu2", "cn_midwest2", "cn_south", "cn_yue2", "cn_east2", "cn_north", "cn_north2", "cn_special", "cn_sweet",
-         "cat_home", "cat_regional", "cat_south", "cat_inland", "cat_snacks", "cat_jpkr", "cat_sea", "cat_west", "cat_west2", "jp_kr", "jp_kr2", "asia_south", "sea2", "europe", "west_south"]
+         "cat_home", "cat_regional", "cat_south", "cat_inland", "cat_snacks", "cat_jpkr", "cat_sea", "cat_west", "cat_west2", "jp_kr", "jp_kr2", "asia_south", "sea2", "europe", "west_south",
+         "eu_south2", "eu_north2", "americas2", "oceania"]
 PARTS, BROKEN = [], []
 for _n in NAMES:                        # a part that cannot be read is left out, not the whole collection; a test requires none
     try:
@@ -172,6 +173,9 @@ def pairs(r: dict) -> list[dict]:
         if not near:
             continue
         near.sort(key=lambda p: p[0])
+        if side == "减脂" and len(near) > 3:                         # losing weight: the company comes from the lighter half
+            light = sorted(near, key=lambda p: (nutrition(p[1])["kcal"], p[0]))[: (len(near) + 1) // 2]
+            near = sorted(light, key=lambda p: p[0])
         k, x = near[sum(map(ord, r["name"])) % len(near)]          # the same dish always gets the same company
         out.append({"id": k, "name": x["name"], "kind": kind, "kcal": nutrition(x)["kcal"], "protein": nutrition(x)["protein"]})
     return out

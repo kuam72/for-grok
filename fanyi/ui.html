@@ -158,6 +158,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .picfull{position:fixed;inset:0;z-index:61;display:flex;flex-direction:column;background:#0f1714;color:#f1f4f2;padding:max(10px,var(--sat,0px)) 10px max(10px,var(--sab,0px))}
 .picfull .ghost{color:#f1f4f2;border-color:#3d4a45;background:#18231f;min-height:44px}.picfull-sc{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;margin-top:8px;border-radius:10px;background:#fff}
 .picfull-sc img{display:block;height:100%;width:auto;max-width:none;min-height:420px}@media (min-aspect-ratio:1/1){.picfull-sc img{height:auto;width:100%;min-height:0}}
+.lawpic{margin:8px 0;text-align:center}.lawpic img{max-width:min(100%,560px);height:auto;background:#fff;border-radius:10px;border:1px solid var(--line)}
 .talk-big .now{color:#fff}.talk-big span{color:#93a39c;transition:color .2s}.talk-big.lit{text-align:left}
 .talk-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 0;overflow:hidden}
 .talk-pic{max-width:min(100%,860px);max-height:62vh;flex:0 1 auto;min-height:0;object-fit:contain;background:#fff;border-radius:12px;padding:8px;box-sizing:border-box}
@@ -1813,7 +1814,10 @@ function recDetail(out){const st=RC.open;
   /* what goes with it */
   if(r.pairs.length){const p=el("div","rpairs");p.append(el("b","","搭成一餐"));const total=r.nutrition.kcal+r.pairs.reduce((a,x)=>a+x.kcal,0),prot=r.nutrition.protein+r.pairs.reduce((a,x)=>a+x.protein,0);
     const line=el("div","bar");for(const x of r.pairs){const b=el("button","ghost","配"+x.kind+"："+x.name);b.type="button";b.onclick=()=>recOpen(x.id);line.append(b)}p.append(line);
-    p.append(el("p","hint","这几样一起吃，每人约 "+total+" 千卡，蛋白质约 "+Math.round(prot)+" 克"+(FIT.plan?"；你的计划是每天 "+FIT.plan.energy.intake+" 千卡，这一餐约占 "+Math.round(total/FIT.plan.energy.intake*100)+"%（午餐、晚餐各占三成到四成比较合适）。":"。")));c.append(p)}
+    p.append(el("p","hint","这几样一起吃，每人约 "+total+" 千卡，蛋白质约 "+Math.round(prot)+" 克"+(FIT.plan?"；你的计划是每天 "+FIT.plan.energy.intake+" 千卡，这一餐约占 "+Math.round(total/FIT.plan.energy.intake*100)+"%（午餐、晚餐各占三成到四成比较合适）。":"。")));
+    if(FIT.plan&&total>FIT.plan.energy.intake*0.4){const staple=r.pairs.find(x=>x.kind=="主食"),big=[...r.pairs].sort((a,b)=>b.kcal-a.kcal)[0],cut=staple?Math.round(staple.kcal/2):big.kcal,left=total-cut;   /* too much for one meal of the plan: say what to leave out */
+      p.append(el("p","rnote","这一餐偏多。"+(staple?"主食“"+staple.name+"”只吃一半":"不配“"+big.name+"”")+"，能少约 "+cut+" 千卡，降到全天的 "+Math.round(left/FIT.plan.energy.intake*100)+"% 左右；蛋白质不受影响。"))}
+    c.append(p)}
   c.append(mediaBar(r.name,"做法 步骤"));
   if(r.mine){const rm=el("button","ghost","删除这道菜");rm.type="button";rm.id="rc-remove";let sure=false;
     rm.onclick=async()=>{if(!sure){sure=true;rm.textContent="再点一次，确认删除";return}
@@ -1939,7 +1943,9 @@ mark("fit");
 let LAWS=[],FINFO={};
 const lawNorm=t=>t.toLowerCase().replace(/[\s*·×^_（）()，,。、“”"'：:]/g,"").replace(/²/g,"2").replace(/³/g,"3");
 const LAWALIAS={newton:"牛顿",ohm:"欧姆",kepler:"开普勒",maxwell:"麦克斯韦",einstein:"质能",bayes:"贝叶斯",fourier:"傅里叶",coulomb:"库仑",faraday:"法拉第",bernoulli:"伯努利",hooke:"胡克",snell:"折射",carnot:"卡诺",pid:"pid",moore:"摩尔定律",shannon:"香农",amdahl:"阿姆达尔",pythagor:"勾股",taylor:"泰勒",euler:"欧拉",gauss:"高斯",boltzmann:"玻尔兹曼",planck:"普朗克",kirchhoff:"基尔霍夫",ampere:"安培",lorentz:"洛伦兹",doppler:"多普勒",arrhenius:"阿伦尼乌斯",nernst:"能斯特",nyquist:"奈奎斯特"};
+const lawPic=l=>l.pic?"/api/law/pic?"+qs({name:l.name,k:TOKEN}):"";
 function lawTalk(l){const segs=[{head:l.name,big:fxShow(l.formula),lines:[fxSay(l.formula)].concat(talkSentences(l.meaning))}];
+  if(l.pic)segs.push({head:"看图",pic:lawPic(l),lines:["对照图看：图里标出了公式里的每个量。"].concat(l.symbols&&l.symbols.length?l.symbols.slice(0,4).map(x=>fxSay(x.s)+" 是"+x.is+"。"):[])});
   if(l.symbols&&l.symbols.length)segs.push({head:"公式里的每个字母",big:fxShow(l.formula),lines:l.symbols.map(x=>fxSay(x.s)+"："+x.is+(x.unit?"，单位是"+x.unit:""))});
   segs.push({head:"什么时候成立",lines:talkSentences(l.holds)});
   if(l.example){segs.push({head:"例题",lines:talkSentences(l.example.q)},{head:"一步一步算",lines:l.example.steps.map(x=>fxSay(String(x)))},{head:"答案",lines:talkSentences(l.example.a)})}
@@ -1962,6 +1968,7 @@ function lawsShow(){const raw=$("w-q").value.trim(),f=picked("w-field"),box=$("w
     const b=document.createElement("button");b.className="tellme";b.type="button";b.textContent="讲给我听";
     b.onclick=()=>{ask("请从头给我讲明白“"+l.name+"”："+l.formula+"。它说的是什么、每个符号的含义、怎么来的、怎么用（带一道例题）、什么情况下不成立。"+(l.level=="进阶"?"这是进阶内容：先告诉我学懂它需要哪些前置知识，我没学过的先补上，再讲它本身。":""))};
     const bar=mediaBar(l.name,l.field);bar.prepend(b);bar.prepend(talkButton("听讲解",()=>({title:l.name,segs:lawTalk(l)})));bar.append(favButton("law",l.name,l.name));d.append(h,c);
+    if(l.pic){const f=el("figure","lawpic"),im=el("img");im.loading="lazy";im.decoding="async";im.alt=l.name+"的示意图";im.src=lawPic(l);im.onerror=()=>f.remove();f.append(im);d.append(f)}
     if(l.symbols&&l.symbols.length){const dl=el("dl","lsym");for(const x of l.symbols){dl.append(el("dt","",x.s),el("dd","",x.is+(x.unit?"（单位："+x.unit+"）":"")))}d.append(dl)}
     d.append(m,k);
     if(l.example){const det=document.createElement("details"),su=document.createElement("summary");su.textContent="例题";det.append(su);
