@@ -34,11 +34,19 @@ const { chromium } = require('playwright');
     const labels = await p.$$eval('#rc-detail .rsteps li:nth-child(2) .rtimer', e => e.map(x => x.textContent));
     say(name + ' every time in a step is a timer', JSON.stringify(labels) === JSON.stringify(['计时 6～8 分钟', '计时 2 分钟']), labels);
     say(name + ' half minutes and rhythms', JSON.stringify(await p.evaluate(() => recTimes('煎 1 分半钟，再煮 4 到 5 分钟，每 10 分钟搅一次，炖 1.5 小时').map(x => [x.secs, x.label]))) === JSON.stringify([[90, '计时 1 分半'], [240, '计时 4～5 分钟'], [5400, '计时 1.5 小时']]));
+    // a step that uses a technique shows its drawing on a tap
+    await p.click('#rc-detail .rsteps li:nth-child(1) .howbtn'); await p.waitForFunction(() => { const i = document.querySelector('#rc-detail .rsteps li:nth-child(1) .howpic img'); return i && i.complete && i.naturalWidth > 0; });
+    say(name + ' a step shows the drawing of its technique', (await p.$eval('#rc-detail .rsteps li:nth-child(1) .howbtn', e => e.textContent)).includes('切块') && /切块/.test(await p.$eval('#rc-detail .rsteps li:nth-child(1) .howpic figcaption', e => e.textContent)) && !(await wide()));
+    await p.click('#rc-detail .rsteps li:nth-child(1) .howbtn');
+    say(name + ' a second tap hides it', await p.$eval('#rc-detail .rsteps li:nth-child(1) .howpic', e => e.hidden));
     await p.click('#rc-detail .rsteps li:nth-child(2) .rtimer >> nth=1'); await p.waitForFunction(() => /还剩/.test(document.querySelector('#rc-detail .rsteps li:nth-child(2) .rtimer:nth-of-type(2)').textContent));
     say(name + ' the screen is kept on while a timer runs', await p.evaluate(() => WAKE.why.has('timer')));
     await p.click('#rc-talk'); await p.waitForSelector('#talk'); await p.click('#talk-next'); await p.click('#talk-next');
     await p.waitForSelector('#talk .talk-tools .rtimer');
     say(name + ' 跟着做 shows the step timers, the running one counting', /还剩/.test(await p.$eval('#talk .talk-tools .rtimer >> nth=1', e => e.textContent)) && !(await wide()));
+    await p.waitForFunction(() => { const i = document.querySelector('#talk .talk-how img'); return i && i.complete && i.naturalWidth > 0; });
+    say(name + ' 跟着做 shows the drawing and says what it means the first time', await p.evaluate(() => TALK.segs[2].lines.some(x => x.startsWith('看图：撇浮沫')) && document.querySelector('#talk .talk-how figcaption').textContent === '撇浮沫'));
+    say(name + ' the drawing fits on the screen', await p.evaluate(() => { const r = document.querySelector('#talk .talk-how img').getBoundingClientRect(); return r.right <= innerWidth + 1 && r.height <= innerHeight * 0.31; }));
     await p.goBack(); await p.waitForFunction(() => !document.getElementById('talk'));
     say(name + ' back closes the player first, the recipe stays', !!(await p.evaluate(() => RC.open)) && !!(await p.$('#rc-detail')));
     await p.goBack(); await p.waitForFunction(() => !RC.open);
@@ -79,5 +87,5 @@ const { chromium } = require('playwright');
     say(name + ' each line in its own voice', JSON.stringify(await p.evaluate(() => ['How are you?', '你好，hello', 'こんにちは', '안녕하세요', 'Bonjour, ça va ?'].map(voiceLang))) === JSON.stringify(['en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'fr-FR']));
     say(name + ' a formula read in words', (await p.evaluate(() => talkSentences('位移是 `x = v0*t + a*t^2/2`。')[0])) === '位移是 x 等于 v0 乘 t 加 a 乘 t 的平方 除以 2。');
     await cx.close(); }
-  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 48) console.log('audit2 ok');
+  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 56) console.log('audit2 ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });

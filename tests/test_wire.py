@@ -979,3 +979,41 @@ def test_law_drawings():
     rows = {r["name"]: r for r in laws.as_dicts()}
     assert rows["欧姆定律"].get("pic") and "pic" not in rows["麦克斯韦方程组"]
 
+
+def test_kitchen_drawings(monkeypatch):
+    """Every kitchen technique has a drawing; a step shows the ones it uses, at most two; served alone, with the token."""
+    import re
+    import threading
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+    import xml.etree.ElementTree as ET
+    from fanyi import kitchen_pics, recipes, server
+
+    pics = kitchen_pics.all_pics()
+    assert set(pics) == set(kitchen_pics.NAMES)                         # one drawing for each technique, nothing else
+    allowed = {"svg", "g", "defs", "marker", "rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "text", "tspan", "title"}
+    for name, svg in pics.items():
+        root = ET.fromstring(svg)
+        assert all(e.tag.split("}")[-1] in allowed for e in root.iter()), name
+        assert not re.search(r"\son\w+=|javascript:|<image|<script|<style", svg), name
+    assert [h["name"] for h in kitchen_pics.for_step("{黄瓜}切成 0.3 厘米的细丝，{蒜}切末。")] == ["切丝", "切末"]
+    assert [h["name"] for h in kitchen_pics.for_step("把{胡萝卜}切成滚刀块，{土豆}切块，{洋葱}切片。")] == ["滚刀块", "切片"]
+    assert kitchen_pics.for_step("汤汁蒸发一些就好。") == [] and [h["name"] for h in kitchen_pics.for_step("提醒：放进油里前用厨房纸吸干。")] == ["沥干吸干"]
+    r = recipes.full(next(iter(recipes.RECIPES)))
+    assert len(r["how"]) == len(r["steps"]) and all(len(h) <= 2 for h in r["how"])
+    shown = sum(bool(kitchen_pics.for_step(s)) for x in recipes.RECIPES.values() for s in x["steps"])
+    assert shown > 4000                                                 # about half of all steps come with a drawing
+    for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
+        monkeypatch.delenv(v, raising=False)
+    httpd = server.LocalServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    try:
+        r = urllib.request.urlopen(base + "/api/kitchen/pic?" + urllib.parse.urlencode({"name": "切丝", "k": server.TOKEN}))
+        assert r.headers["Content-Type"].startswith("image/svg+xml") and r.read() == pics["切丝"].encode()
+        for bad in ({"name": "不存在", "k": server.TOKEN}, {"name": "切丝"}):
+            with pytest.raises(urllib.error.HTTPError):
+                urllib.request.urlopen(base + "/api/kitchen/pic?" + urllib.parse.urlencode(bad))
+    finally:
+        httpd.shutdown()
