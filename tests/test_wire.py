@@ -940,3 +940,18 @@ def test_built_in_lesson_texts():
                 root = ET.fromstring(s if "xmlns=" in s else s.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1))
                 assert "viewBox" in root.attrib, (course, lesson)
     assert lesson_texts.get("没有这门课", "x") == ""
+
+
+def test_lesson_answers_can_be_checked():
+    """A learner types the numbers of their answer; they are compared with numbers a program computed, taken only from
+    what the answer states (not from the mistakes it warns of)."""
+    from fanyi import lesson_examples as E
+
+    got = {(c, l): E.get(c, l)["nums"] for c, items in E.raw().items() for l in items}
+    assert sum(1 for v in got.values() if v) >= 590
+    assert all(isinstance(n, float) for v in got.values() for n in v)
+    find = lambda start: next(v for (c, l), v in got.items() if E.raw()[c][l][2].startswith(start))
+    assert find("(1) 都是 10 纳秒") == [10.0, 96.0, 51.2]            # not the 1 of "(1)"
+    assert find("应该卖：利润增加 250 元") == [250.0]                 # not the 500 of the mistake
+    assert 580000.0 in find("电子的速度不确定量至少约 5.8 × 10^5")      # a power of ten, checked as 5.79
+    assert E.numbers("宽 8 m，长 12 m。", [("w", 8, "宽 8 m"), ("x", 0, "长 12 m")]) == [8.0, 12.0]

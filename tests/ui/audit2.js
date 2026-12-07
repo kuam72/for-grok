@@ -43,9 +43,30 @@ const { chromium } = require('playwright');
     say(name + ' back closes the player first, the recipe stays', !!(await p.evaluate(() => RC.open)) && !!(await p.$('#rc-detail')));
     await p.goBack(); await p.waitForFunction(() => !RC.open);
     say(name + ' then back closes the recipe', (await p.evaluate(() => document.body.dataset.sec)) === 'fit' && !(await p.evaluate(() => WAKE.why.size)));
+    // an example's answer is checked
+    say(name + ' numbers read from an answer', JSON.stringify(await p.evaluate(() => numsIn('35%，7/20、5.8e5 和 5.8×10^5，1370 亿，1,200'))) === JSON.stringify([35, 0.35, 580000, 580000, 137000000000, 1200]));
+    const graded = await p.evaluate(() => { const g = gradeBox({ nums: [250, 12.5] }); document.getElementById('e-example').append(g); const i = g.querySelector('input'), b = g.querySelector('button'), r = [];
+      for (const v of ['', '250', '250 12.49']) { i.value = v; b.click(); r.push(g.querySelector('p').textContent.slice(0, 12)); } g.remove(); return r; });
+    say(name + ' an answer is checked: none, part, all', graded[0] === '先填一个数。' && graded[1].startsWith('对上了 1 / 2') && graded[2].startsWith('✓ 对了'), graded);
+    // favourites, and the size of everything
+    await p.evaluate(() => { go('laws'); document.getElementById('w-q').value = '牛顿第二定律'; lawsShow(); });
+    await p.click('#w-list .favbtn'); await p.evaluate(() => go('home'));
+    say(name + ' a law kept is on the home page, and opens', (await p.$eval('#favs', e => !e.hidden && e.textContent.includes('定律 · 牛顿第二定律'))) && await (async () => { await p.click('#favs .favrow button'); return (await p.evaluate(() => document.body.dataset.sec)) === 'laws'; })());
+    await p.evaluate(() => { go('settings'); const s = document.getElementById('s-zoom'); s.value = '1.3'; s.dispatchEvent(new Event('change')); go('home'); });
+    say(name + ' everything larger, nothing sideways', (await p.evaluate(() => document.documentElement.style.zoom)) === '1.3' && !(await wide()));
+    await p.evaluate(() => { const s = document.getElementById('s-zoom'); s.value = '1'; s.dispatchEvent(new Event('change')); });
+    // the word book: added from a translation, reviewed, back after a day when remembered, again today when forgotten
+    await p.evaluate(() => { go('text'); document.getElementById('t-src').value = 'reliable'; document.getElementById('t-out').textContent = '可靠的'; document.getElementById('t-word').click(); });
+    const added = await p.evaluate(() => vWords());
+    say(name + ' a translated word goes into the word book', added.length === 1 && added[0].w === 'reliable' && added[0].m === '可靠的' && (await p.$eval('#t-status', e => e.textContent)).startsWith('✓'));
+    await p.evaluate(() => { vAdd('sturdy', '结实的'); go('learn'); document.getElementById('v-card').open = true; }); await p.click('#v-go');
+    await p.click('.vcard .primary'); await p.click('.vcard [data-how="2"]'); await p.click('.vcard .primary'); await p.click('.vcard [data-how="0"]');
+    const after = await p.evaluate(() => vWords().map(x => [x.w, x.box, x.due - vToday()]));
+    say(name + ' remembered comes back tomorrow, forgotten comes again today', JSON.stringify(after) === JSON.stringify([['reliable', 1, 1], ['sturdy', 0, 0]]) && !!(await p.$('.vcard .vword')) && !(await wide()), after);
+    await p.evaluate(() => save('vocab', '[]'));
     // voices
     say(name + ' each line in its own voice', JSON.stringify(await p.evaluate(() => ['How are you?', '你好，hello', 'こんにちは', '안녕하세요', 'Bonjour, ça va ?'].map(voiceLang))) === JSON.stringify(['en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'fr-FR']));
     say(name + ' a formula read in words', (await p.evaluate(() => talkSentences('位移是 `x = v0*t + a*t^2/2`。')[0])) === '位移是 x 等于 v0 乘 t 加 a 乘 t 的平方 除以 2。');
     await cx.close(); }
-  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 30) console.log('audit2 ok');
+  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 42) console.log('audit2 ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });

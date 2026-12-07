@@ -161,6 +161,9 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .talk-dot.done{background:#3d6b5b;border-color:#3d6b5b}.talk-dot.on{background:#9fe0c6;border-color:#9fe0c6}.talk-dot>.bi{display:none}
 .talk-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.talk-bar select{min-height:44px;background:#18231f;color:#f1f4f2;border:1px solid #3d4a45;border-radius:12px;padding:0 10px}
 body.talking{overflow:hidden}
+.grade .bar{margin:6px 0 2px;flex-wrap:nowrap}.grade input{flex:1;min-width:0}.grade p{margin:0 0 6px;min-height:1.2em}.grade p.ok{color:var(--accent)}.grade p.err{color:var(--danger)}
+.vocab summary{cursor:pointer;min-height:28px}.vcard{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0;text-align:center}.vcard .bar{justify-content:center;margin:8px 0 0}
+.vword{font-size:30px;font-weight:700;margin:6px 0 10px;overflow-wrap:anywhere}.vmean{font-size:20px;margin:12px 0 4px}.vlist{list-style:none;padding:0;margin:6px 0}.vlist li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.vlist li span{flex:1;min-width:120px}
 .ltext{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:4px 14px}.ltext summary{cursor:pointer;font-weight:600;color:var(--accent);padding:8px 0;min-height:28px}
 .ltextbody{background:transparent;border:0;padding:4px 0 10px;max-width:none}.ltextbody img.diagram{display:block;max-width:100%;height:auto;margin:10px auto;background:#fff;border-radius:10px}
 .lsym{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0 0 10px;font-size:14px;line-height:1.6}.lsym dt{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:var(--accent);white-space:nowrap}.lsym dd{margin:0;color:var(--ink)}
@@ -574,7 +577,7 @@ section.on{animation:rise .34s var(--ease)}
   <button data-go="image" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>识图</button>
   <button data-go="scan" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg>扫描</button>
   <button data-go="audio" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>语音</button>
-  <button data-go="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M7 6v12M11 9v6M15 4v16M19 8v8"/></svg>实时</button>
+  <button data-go="live" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M7 6v12M11 9v6M15 4v16M19 8v8"/></svg>实时</button>
   <button data-go="code" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>代码</button>
   <div class="cap" aria-hidden="true">学习</div>
   <button data-go="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c1.5 1.5 3.2 2 5 2s3.500-.5 5-2v-4.500M21 9v6"/></svg>学习</button>
@@ -582,7 +585,7 @@ section.on{animation:rise .34s var(--ease)}
   <button data-go="lab" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3"/><path d="M7.500 15h9"/></svg>实验</button>
   <button data-go="make" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg>造物</button>
   <div class="cap" aria-hidden="true">生活</div>
-  <button data-go="fit" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/><path d="M8 11h2l1.500-2 2 4 1.500-2h1.500"/></svg>健康</button>
+  <button data-go="fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/><path d="M8 11h2l1.500-2 2 4 1.500-2h1.500"/></svg>健康</button>
   <div class="spacer"></div>
   <button data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.3-1.3L14 3h-4l-.3 2.5a7 7 0 0 0-2.3 1.3l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.6l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.3 1.3L10 21h4l.3-2.5a7 7 0 0 0 2.3-1.3l2.3 1 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z"/></svg>设置</button>
   <div class="ver">版本 <span id="ver"></span> · <a id="upd" tabindex="0">检查更新</a></div>
@@ -608,6 +611,7 @@ section.on{animation:rise .34s var(--ease)}
       <circle cx="170" cy="112" r="20" fill="#fff"/><path d="M161 108h16l-4-4M179 116h-16l4 4" fill="none" stroke="#1f6f5c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
   </div>
+  <div id="favs" hidden></div>
   <div id="tiles"></div>
 </section>
 
@@ -623,7 +627,7 @@ section.on{animation:rise .34s var(--ease)}
     <div class="pane"><textarea id="t-src" placeholder="在这里输入或粘贴文字…" aria-label="原文"></textarea>
       <div class="foot"><span id="t-count">0 字</span><span class="grow"></span><button class="ghost" id="t-clear">清空</button></div></div>
     <div class="pane"><div class="out" id="t-out" data-ph="译文会显示在这里" aria-live="polite"></div>
-      <div class="foot"><span id="t-status"></span><span class="grow"></span><button class="ghost" data-copy="t-out">复制</button></div></div>
+      <div class="foot"><span id="t-status"></span><span class="grow"></span><button class="ghost" id="t-word" type="button">加入单词本</button><button class="ghost" data-copy="t-out">复制</button></div></div>
   </div>
   <div class="actions stickbar">
     <button class="primary" id="t-go">翻译</button>
@@ -773,6 +777,13 @@ section.on{animation:rise .34s var(--ease)}
 
 <section id="learn">
   <h1>学习</h1><p class="sub">把难懂的学问翻译成你能懂的话，从零开始一步步教，学完一点考一点。</p>
+  <details class="card vocab" id="v-card"><summary><b>单词本</b>　<span id="v-sum" class="hint"></span></summary>
+    <p class="hint" style="margin:8px 0">记单词靠隔几天再见一次：今天记住的，过 1、2、4、7、15、30 天各复习一次；忘了的从头来。翻译完一个单词或短语，点“加入单词本”；也可以在这里自己加。不用密钥。</p>
+    <div id="v-review"></div>
+    <div class="bar"><button class="primary" id="v-go" type="button">开始复习</button><button class="ghost" id="v-list" type="button">看全部单词</button></div>
+    <div class="bar" style="align-items:flex-end"><label class="field" style="flex:1;min-width:140px">单词或短语<input type="text" id="v-w" placeholder="如 reliable"></label>
+      <label class="field" style="flex:1;min-width:140px">意思<input type="text" id="v-m" placeholder="如 可靠的"></label><button class="ghost" id="v-add" type="button">加进去</button></div>
+    <p id="v-st" class="hint" role="status" aria-live="polite"></p><div id="v-all"></div></details>
   <div class="card plan" id="p-card">
     <h2 class="h2" style="margin-top:0">学习计划</h2>
     <p class="hint" style="margin:0 0 10px">不知道先学哪门？选一个目标，软件会告诉你先后顺序和原因，并排出每天的安排：听课、做实验、做题、自己动手创作。计划、943 节课的讲义（配图，可以听讲解）和例题都是内置的，不需要密钥；让 AI 老师一对一讲、随时提问、出新题批改，才需要接入大模型。</p>
@@ -932,6 +943,9 @@ section.on{animation:rise .34s var(--ease)}
     <p class="hint" id="bk-note">备份文件里有你的密钥时，请像保管密码一样保管它，不要发给别人。</p>
     <div class="result" id="bk-res" style="display:none"></div>
   </div>
+  <h2 class="subhead">看得舒服</h2>
+  <div class="card"><div class="bar" style="margin:0"><label class="field">文字大小<select id="s-zoom"><option value="1">标准</option><option value="1.15">大一点</option><option value="1.3">很大</option></select></label></div>
+    <p class="hint" style="margin:8px 0 0">整个软件的字、按钮、图一起放大，只在这台设备上生效。眼睛累了还可以点各处的“听讲解”，用耳朵听。</p></div>
   <h2 class="subhead">下载与更新</h2>
   <table><tr><td>当前版本</td><td id="s-ver"></td></tr>
     <tr><td>更新</td><td><button class="ghost" id="upd2" type="button">检查更新</button> <label class="hint" style="margin-left:6px"><input type="checkbox" id="upd-auto" checked> 每天自动检查一次</label> <span id="s-upd"></span></td></tr>
@@ -959,6 +973,9 @@ for(const box of["t-style","f-style"])for(const[k,v]of Object.entries(STYLES)){
   const l=document.createElement("label");l.innerHTML=`<input type="radio" name="${box}" value="${k}" ${k=="auto"?"checked":""}><span>${v}</span>`;$(box).append(l)}
 const picked=name=>document.querySelector(`input[name="${name}"]:checked`).value;
 const save=(k,v)=>{try{localStorage.setItem("fanyi."+k,v)}catch{}}, load=k=>{try{return localStorage.getItem("fanyi."+k)||""}catch{return ""}};
+/* the size of everything: text, buttons and pictures grow together (a setting of this device only) */
+function zoomSet(z){z=[1,1.15,1.3].includes(+z)?+z:1;document.documentElement.style.zoom=z==1?"":String(z);document.documentElement.dataset.zoom=String(z);const s=document.getElementById("s-zoom");if(s)s.value=String(z)}
+zoomSet(load("zoom")||1);document.getElementById("s-zoom").onchange=e=>{save("zoom",e.target.value);zoomSet(e.target.value)};
 
 /* reading aloud: the phone app provides its own voice, browsers use theirs */
 function speak(text,lang){text=String(text).replace(/<svg[\s\S]*?<\/svg>/g,"").replace(/```[\s\S]*?```/g,"").replace(/【本节完成】/g,"").trim();if(!text)return;
@@ -1125,7 +1142,7 @@ for(const[cap,ids]of TILE_GROUPS){const h=document.createElement("h2");h.classNa
     const i=document.createElement("i");i.append(document.querySelector('nav [data-go="'+k+'"] svg').cloneNode(true));
     const d=document.createElement("div"),t=document.createElement("b"),sp=document.createElement("span");t.textContent=name;sp.textContent=desc;d.append(t,sp);
     b.append(i,d);grid.append(b)}}
-mark("tiles");const tab0=load("tab");mark("storage");go(tab0||"home");mark("go");
+favHome();mark("tiles");const tab0=load("tab");mark("storage");go(tab0||"home");mark("go");
 
 /* on a phone there is no keyboard shortcut and nothing to drag */
 if(matchMedia("(pointer:coarse)").matches){document.querySelectorAll(".drop b").forEach(b=>{b.textContent=b.textContent.replace(/把(.+?)拖到这里，或点击选择/,"点这里选择$1")});
@@ -1611,7 +1628,47 @@ function mealHow(row){const m=row._meal;if(!m||!RC.list||row.querySelector(".mea
   const how=m.dish.replace(/（.*?）/g,"").split(/[、，]/).map(x=>x.trim()).filter(x=>RC.by[x]);if(!how.length)return;
   const line=el("div","bar mealhow"),want={};for(const i of m.items)want[i.food]=want[i.food.replace(/（.*?）/g,"")]=i.grams;
   for(const x of how){const b=el("button","ghost","做法："+x);b.type="button";b.onclick=()=>recOpen(RC.by[x],want);line.append(b)}row.append(line)}
-function fitBlocks(day,box,done,prefix){let n=0;for(const b of day.blocks){const h=el("div","blk",b.name+" ");h.append(el("span","","约 "+b.minutes+" 分钟"));box.append(h);if(b.note)box.append(el("p","hint",b.note));
+/* training along with the voice: each move is one part of the player, with its picture; it says how to do it and what
+   counts as right, then waits. "做完一组" counts the sets and starts the rest; timed moves have a timer; the move is
+   ticked off in today's list when all its sets are done. */
+const TRAIN={sets:{}};const CD={};
+function ding(msg){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.25;o.start();o.stop(a.currentTime+1)}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+  if(msg&&(!TALK.on||TALK.wait)){try{if(window.FanyiNative&&FanyiNative.speak)FanyiNative.speak(msg,"zh-CN");else if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(msg);u.lang="zh-CN";speechSynthesis.speak(u)}}catch(e){}}}
+function countBtn(key,label,secs,msg){const b=el("button","ghost rtimer cd",label);b.type="button";b.dataset.cd=key;b.dataset.label=label;b.dataset.msg=msg||"时间到";
+  b.onclick=()=>{if(CD[key])delete CD[key];else CD[key]=Date.now()+secs*1000;cdTick()};setTimeout(cdTick,0);return b}
+function cdTick(){clearTimeout(cdTick.t);const shown=new Set;
+  for(const b of document.querySelectorAll(".cd")){const end=CD[b.dataset.cd];shown.add(b.dataset.cd);if(!end){if(b.classList.contains("on")){b.classList.remove("on");b.textContent=b.dataset.label}continue}
+    const left=Math.round((end-Date.now())/1000);
+    if(left<=0){delete CD[b.dataset.cd];b.classList.remove("on");b.textContent="时间到 ✓ 再"+b.dataset.label;ding(b.dataset.msg)}
+    else{b.classList.add("on");b.textContent="还剩 "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0")+"（点一下停止）"}}
+  for(const k of Object.keys(CD))if(!shown.has(k)&&CD[k]<=Date.now()){delete CD[k];ding("时间到")}
+  const run=Object.keys(CD).length>0;wakeKeep("count",run);if(run)cdTick.t=setTimeout(cdTick,500)}
+const doseSay=d=>d.replace(/(\d+)\s*组\s*×\s*/,"$1 组，每组 ").replace(/(\d)\s*[–-]\s*(\d)/g,"$1 到 $2").replace(/×/g,"乘");
+function trainSegs(day,prefix){const segs=[{head:day.title,big:day.blocks.map(b=>b.name+" "+b.minutes+" 分钟").join(" → "),
+    lines:["今天练："+day.title+"，大约 "+day.minutes+" 分钟。","一共 "+day.blocks.length+" 部分："+day.blocks.map(b=>b.name+"约 "+b.minutes+" 分钟").join("，")+"。","每讲完一个动作就停下，你做完了点“下一步”。要计时的地方，点屏幕上的按钮。","哪里疼（不是酸）就马上停下，换成简单一点的做法。"]}];
+  for(const b of day.blocks){const rest=+(((b.note||"").match(/组间休息\s*(\d+)/)||[])[1]||60);
+    b.items.forEach((it,k)=>{const m=FIT.lib.find(x=>x.name==it.move),sd=FIT.std[it.move],sets=+((it.dose.match(/^(\d+)\s*组/)||[])[1]||0);
+      const lines=[b.name+"，第 "+(k+1)+" 个动作，共 "+b.items.length+" 个："+it.move+"，"+doseSay(it.dose)+"。"];
+      if(it.note)lines.push(it.note+"。");if(m)lines.push("起始："+m.how[0],"到位："+m.how[1],"还原："+m.how[2]);
+      if(sd){lines.push(...sd.checks.slice(0,3));if(sd.tempo)lines.push("节奏和呼吸："+sd.tempo+"。")}
+      if(it.tip)lines.push(it.tip+"。");if(m&&m.easier)lines.push("做不了就："+m.easier+"。");
+      if(sets)lines.push("做完一组点“做完一组”，它会替你计 "+rest+" 秒休息，时间到会响。");
+      const pic=FIT.figs.has(it.move)?"/api/figure?"+qs(FIT.films.has(it.move)?{name:it.move,k:TOKEN,move:"1"}:{name:it.move,k:TOKEN,narrow:innerWidth<600?"1":""}):"";
+      segs.push({head:it.move+" · "+it.dose,pic,lines,tools:()=>trainTools(it,sets,rest,(prefix||"w")+"x"+b.name+it.move,!!prefix)})})}
+  segs.push({head:"练完了",lines:["今天的训练做完了，辛苦了。","慢慢走两分钟，让心跳降下来，再喝点水。"]});return segs}
+function trainTools(it,sets,rest,key,today){const d=el("div","bar talk-tools");
+  const tick=()=>{if(!today)return;const c=[...document.querySelectorAll("#h-out .tick")].find(x=>x.getAttribute("aria-label")=="完成："+it.move);if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event("change"))}};
+  for(const x of recTimes(it.dose))d.append(countBtn(key+":"+x.secs,x.label,x.secs,"时间到，换下一个"));
+  if(sets){const n=()=>TRAIN.sets[key]||0,sb=el("button","primary trainset");sb.type="button";
+    const show=()=>{sb.textContent=n()>=sets?"✓ "+sets+" 组都做完了":"做完一组（"+n()+" / "+sets+"）";sb.disabled=n()>=sets};show();
+    sb.onclick=()=>{TRAIN.sets[key]=n()+1;show();if(n()<sets){CD["rest:"+key]=Date.now()+rest*1000;cdTick()}else{delete CD["rest:"+key];cdTick();tick()}};
+    d.append(sb,countBtn("rest:"+key,"组间休息 "+rest+" 秒",rest,"休息好了，开始下一组"))}
+  else if(today){const ok=el("button","ghost","这个做完了");ok.type="button";ok.onclick=()=>{tick();ok.textContent="✓ 做完了";ok.disabled=true};d.append(ok)}
+  return d}
+function fitBlocks(day,box,done,prefix){let n=0;
+  if(!day.rest&&day.blocks.length){const tb=talkButton("跟着练：一个动作一个动作带你做",()=>({title:day.title,opts:{auto:false},segs:trainSegs(day,prefix)}));tb.classList.add("trainbtn");
+    const row=el("div","bar");row.append(tb,el("span","hint","讲完一个动作就停下等你；组数、休息和计时它替你记，屏幕不会熄。"));box.append(row)}for(const b of day.blocks){const h=el("div","blk",b.name+" ");h.append(el("span","","约 "+b.minutes+" 分钟"));box.append(h);if(b.note)box.append(el("p","hint",b.note));
     for(const i of b.items){const id=prefix?prefix+"x"+b.name+i.move:"";box.append(moveRow(i.move,i.dose,[i.note,i.tip].filter(Boolean).join("。"),id,done));n++}}return n}
 function fitDayBar(onpick){const bar=el("div","daybar");"一二三四五六日".split("").forEach((d,i)=>{const b=el("button","ghost",i==(new Date().getDay()+6)%7?"今天":"周"+d);b.type="button";if(i==FIT.day)b.classList.add("tell");b.onclick=()=>{FIT.day=i;onpick()};bar.append(b)});return bar}
 /* recipes: two sets (for the time of losing weight, and the world's everyday dishes). Amounts live in the list of
@@ -1731,7 +1788,7 @@ function recDetail(out){const st=RC.open;
       ...r.steps.map((t,i)=>({head:"第 "+(i+1)+" 步（共 "+r.steps.length+" 步）",big:true,lines:talkSentences(said(t)),
         tools:()=>{const tbs=recTimers(st,i,t);if(!tbs.length)return null;const d=el("div","bar talk-tools");d.append(...tbs);setTimeout(recTick,0);return d}})),
       ...(r.taste?[{head:"尝一尝，味道怎么调",lines:["做好应该是："+r.taste.is].concat(r.taste.fix)}]:[])]}));
-    tb.id="rc-talk";const row=el("div","bar");row.append(tb,el("span","hint","手上沾着油不方便看屏幕时用：每讲完一步就停下，做完了点“下一步”。"));c.append(row)}
+    tb.id="rc-talk";const row=el("div","bar");row.append(tb,favButton("recipe",r.id,r.name),el("span","hint","手上沾着油不方便看屏幕时用：每讲完一步就停下，做完了点“下一步”。"));c.append(row)}
   c.append(el("b","","一步一步做"));c.append(el("p","hint","带虚线的词是厨房用语，点一下就解释。做完一步可以在前面打勾。"));const ol=el("ol","rsteps");
   r.steps.forEach((s,i)=>{const li=el("li"),tick=el("input","tick"),body=el("div");tick.type="checkbox";tick.checked=st.done.has(i);tick.setAttribute("aria-label","第 "+(i+1)+" 步做完了");li.classList.toggle("done-row",tick.checked);
     tick.onchange=()=>{tick.checked?st.done.add(i):st.done.delete(i);li.classList.toggle("done-row",tick.checked)};
@@ -1896,7 +1953,7 @@ function lawsShow(){const raw=$("w-q").value.trim(),f=picked("w-field"),box=$("w
     const m=document.createElement("p");m.textContent=l.meaning;const k=document.createElement("p");k.className="cond";k.textContent="适用条件："+l.holds;
     const b=document.createElement("button");b.className="tellme";b.type="button";b.textContent="讲给我听";
     b.onclick=()=>{ask("请从头给我讲明白“"+l.name+"”："+l.formula+"。它说的是什么、每个符号的含义、怎么来的、怎么用（带一道例题）、什么情况下不成立。"+(l.level=="进阶"?"这是进阶内容：先告诉我学懂它需要哪些前置知识，我没学过的先补上，再讲它本身。":""))};
-    const bar=mediaBar(l.name,l.field);bar.prepend(b);bar.prepend(talkButton("听讲解",()=>({title:l.name,segs:lawTalk(l)})));d.append(h,c);
+    const bar=mediaBar(l.name,l.field);bar.prepend(b);bar.prepend(talkButton("听讲解",()=>({title:l.name,segs:lawTalk(l)})));bar.append(favButton("law",l.name,l.name));d.append(h,c);
     if(l.symbols&&l.symbols.length){const dl=el("dl","lsym");for(const x of l.symbols){dl.append(el("dt","",x.s),el("dd","",x.is+(x.unit?"（单位："+x.unit+"）":"")))}d.append(dl)}
     d.append(m,k);
     if(l.example){const det=document.createElement("details"),su=document.createElement("summary");su.textContent="例题";det.append(su);
@@ -1931,6 +1988,47 @@ const lessonKey=()=>"lesson."+picked("e-subject")+"."+$("e-topic").value.trim();
 function lessonShow(){const out=$("e-out");out.textContent="";for(const m of lesson){const d=document.createElement("div");d.className="msg"+(m.role=="user"?" me":"");renderMsg(d,m.content);out.append(d)}
   if($("learn").classList.contains("on"))out.scrollTop=out.scrollHeight}
 function lessonLoad(){try{lesson=JSON.parse(load(lessonKey())||"[]")}catch{lesson=[]}lessonShow()}
+/* the word book: each word comes back after 1, 2, 4, 7, 15, 30, 60 days while it is remembered; forgotten, it starts again */
+const V_GAPS=[0,1,2,4,7,15,30,60],vToday=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000);
+function vWords(){try{return JSON.parse(load("vocab")||"[]")}catch{return[]}}
+function vKeep(list){save("vocab",JSON.stringify(list));vSum()}
+function vAdd(w,m,ex){w=String(w).trim().slice(0,80);m=String(m).trim().slice(0,200);if(!w||!m)return"单词和意思都要填。";const list=vWords();
+  const old=list.find(x=>x.w.toLowerCase()==w.toLowerCase());if(old){old.m=m;if(ex)old.ex=ex;vKeep(list);return"“"+w+"”已经在单词本里，意思更新了。"}
+  list.push({w,m,ex:ex||"",box:0,due:vToday(),added:vToday()});vKeep(list);return"✓ 加进单词本了：“"+w+"”，今天就会让你复习。"}
+const vDue=()=>vWords().filter(x=>x.due<=vToday());
+function vSum(){const all=vWords(),due=vDue().length,s=$("v-sum");if(s)s.textContent=all.length?"共 "+all.length+" 个，今天要复习 "+due+" 个":"还没有单词"}
+function vSay(w){try{hush();const lang=voiceLang(w);if(window.FanyiNative&&FanyiNative.speak)FanyiNative.speak(w,lang);else if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(w);u.lang=lang;const v=voiceFor(lang);if(v)u.voice=v;speechSynthesis.speak(u)}}catch(e){}}
+function vReview(){const box=$("v-review"),queue=vDue().map(x=>x.w);box.textContent="";let done=0;
+  if(!queue.length){box.append(el("p","hint",vWords().length?"今天要复习的都复习完了，明天再来。":"单词本还是空的：先加几个单词。"));return}
+  const next=()=>{box.textContent="";const w=queue.shift();if(!w){box.append(el("p","ok","✓ 今天的 "+done+" 个都复习完了。"));vSum();return}
+    const it=vWords().find(x=>x.w==w);if(!it){next();return}
+    const card=el("div","vcard"),word=el("div","vword",it.w),say=el("button","ghost","读一遍"),show=el("button","primary","想好了，看意思");say.type=show.type="button";
+    say.onclick=()=>vSay(it.w);card.append(el("p","hint","还剩 "+(queue.length+1)+" 个。先自己想它是什么意思，再点下面看。"),word,say,show);box.append(card);vSay(it.w);
+    show.onclick=()=>{show.remove();card.append(el("p","vmean",it.m));if(it.ex)card.append(el("p","hint",it.ex));const row=el("div","bar");
+      for(const[label,how]of[["忘了",0],["模糊",1],["记得",2]]){const b=el("button",how==2?"primary":"ghost",label);b.type="button";b.dataset.how=String(how);
+        b.onclick=()=>{const list=vWords(),x=list.find(y=>y.w==w);if(x){if(how==0){x.box=0;x.due=vToday();queue.push(w)}else{x.box=how==2?Math.min(x.box+1,V_GAPS.length-1):Math.max(1,x.box);x.due=vToday()+(how==2?V_GAPS[x.box]:1);done++}vKeep(list)}next()};row.append(b)}
+      card.append(row);row.querySelector("button").focus()};show.focus()};
+  next()}
+function vList(){const box=$("v-all"),list=vWords();box.textContent="";if(!list.length)return;const ul=el("ul","vlist");
+  for(const x of list.sort((a,b)=>a.due-b.due)){const li=el("li");const d=x.due-vToday();li.append(el("b","",x.w),el("span",""," "+x.m+"　"),el("small","hint",d<=0?"今天复习":d+" 天后复习"));
+    const rm=el("button","ghost","删除");rm.type="button";rm.onclick=()=>{vKeep(vWords().filter(y=>y.w!=x.w));vList()};li.append(rm);ul.append(li)}box.append(ul)}
+$("v-go").onclick=vReview;$("v-list").onclick=()=>{$("v-all").childNodes.length?$("v-all").textContent="":vList()};
+$("v-add").onclick=()=>{const r=vAdd($("v-w").value,$("v-m").value);$("v-st").textContent=r;if(r.startsWith("✓")){$("v-w").value="";$("v-m").value="";if($("v-all").childNodes.length)vList()}};
+$("t-word").onclick=()=>{const src=$("t-src").value.trim(),out=$("t-out").innerText.trim(),st=$("t-status"),latin=s=>/[A-Za-zÀ-ÿ\u0400-\u04ff]/.test(s)&&!/[\u4e00-\u9fff]/.test(s);
+  if(!src||!out){st.textContent="先翻译一个单词或短语。";return}
+  const pair=latin(src)&&src.length<=60?[src,out]:latin(out)&&out.length<=60?[out,src]:null;
+  st.textContent=pair?vAdd(pair[0],pair[1].slice(0,200)):"单词本只收外语的单词和短语（60 个字母以内）。"};
+vSum();
+/* favourites: a dish, a law or a lesson kept for later, listed on the home page (this device only) */
+function favs(){try{return JSON.parse(load("fav")||"[]")}catch{return[]}}
+const favHas=(kind,id)=>favs().some(f=>f.kind==kind&&f.id==id);
+function favButton(kind,id,title){const b=el("button","ghost favbtn");b.type="button";const show=()=>{const on=favHas(kind,id);b.textContent=on?"★ 已收藏":"☆ 收藏";b.setAttribute("aria-pressed",String(on))};show();
+  b.onclick=()=>{let f=favs();if(favHas(kind,id))f=f.filter(x=>!(x.kind==kind&&x.id==id));else f.unshift({kind,id,title});save("fav",JSON.stringify(f.slice(0,300)));show();favHome()};return b}
+async function favOpen(f){if(f.kind=="recipe"){go("fit");recOpen(f.id);return}if(f.kind=="law"){showLaw(f.id);return}
+  if(f.kind=="lesson"){const[c,l]=f.id.split("\u0001"),r=document.querySelector('#e-subject input[value="'+c+'"]');if(!r)return;go("learn");r.checked=true;$("e-topic").value="";save("learn.subject",c);lessonSwitch();
+    lessonNow=l;save("now."+lessonKey(),l);save("learn.last",JSON.stringify({course:c,lesson:l}));roadShow();await lessonExample();const d=$("e-text");if(d){d.open=true;d.scrollIntoView({block:"start"})}}}
+function favHome(){const box=$("favs");if(!box)return;const f=favs();box.hidden=!f.length;box.textContent="";if(!f.length)return;
+  box.append(el("h2","subhead","我的收藏"));const row=el("div","chips bar favrow");for(const x of f){const b=el("button","ghost",({recipe:"菜 · ",law:"定律 · ",lesson:"课 · "}[x.kind]||"")+x.title);b.type="button";b.onclick=()=>favOpen(x);row.append(b)}box.append(row)}
 /* without a model: the built-in lesson text stands in for the tutor — the lesson asked for (or the first one not yet learnt) opens */
 const courseTopics=c=>(ST.courses&&ST.courses[c]||[]).flatMap(s=>s.topics);
 function lessonDone(){try{return JSON.parse(load("done."+lessonKey())||"[]")}catch{return[]}}
@@ -2018,8 +2116,21 @@ $("e-subject").onchange=lessonSwitch;$("e-topic").onchange=lessonSwitch;lessonSw
 const planState=()=>{try{return JSON.parse(load("plan")||"null")}catch{return null}};
 function openLesson(course,lessonName,prompt){const r=document.querySelector('#e-subject input[value="'+course+'"]');if(!r)return;r.checked=true;$("e-topic").value="";lessonSwitch();
   if(lessonName){lessonNow=lessonName;save("now."+lessonKey(),lessonNow);if(ST.courses&&ST.courses[course])save("learn.last",JSON.stringify({course,lesson:lessonName}));roadShow()}lessonSay(prompt)}
+/* the numbers in what someone typed: 35%, 7/20, 5.8e5, 5.8×10^5, 1370 亿 */
+function numsIn(s){s=String(s).replace(/[，、；;]/g," ").replace(/−/g,"-").replace(/(\d),(\d{3})/g,"$1$2");const out=[];
+  const re=/(-?\d+(?:\.\d+)?)(?:\s*[eE]\s*(-?\d+)|\s*[×xX*]\s*10\s*\^\s*\(?(-?\d+)\)?|\s*\/\s*(\d+(?:\.\d+)?))?\s*(万|亿)?/g;let m;
+  while((m=re.exec(s))){let v=+m[1];if(m[2]||m[3])v*=Math.pow(10,+(m[2]||m[3]));if(m[4])v/=+m[4];if(m[5]=="万")v*=1e4;if(m[5]=="亿")v*=1e8;out.push(v)}return out}
+const numNear=(a,b)=>Math.abs(a-b)<=Math.max(0.011*Math.abs(b),Math.abs(b)<10?0.051:0.51);
+/* check the learner's own numbers against the numbers of the answer, which a program has computed */
+function gradeBox(x){const g=el("div","grade"),inp=el("input"),go=el("button","ghost","对答案"),res=el("p","hint");inp.type="text";inp.inputMode="decimal";
+  inp.placeholder=x.nums.length>1?"填你算出的数，几个数用空格隔开（答案里有 "+x.nums.length+" 个数）":"填你算出的数，如 12.5、35%、7/20、5.8e5";inp.setAttribute("aria-label","我的答案");go.type="button";res.setAttribute("aria-live","polite");
+  const check=()=>{const mine=numsIn(inp.value);if(!mine.length){res.className="hint";res.textContent="先填一个数。";return}
+    const hit=x.nums.filter(e=>mine.some(v=>numNear(v,e))).length;
+    if(hit==x.nums.length){res.className="ok";res.textContent="✓ 对了"+(x.nums.length>1?"："+hit+" 个数都对上。":"。")+"再展开解答看看思路是不是一样；会了就点“这一节我学会了”。"}
+    else{res.className="err";res.textContent=(hit?"对上了 "+hit+" / "+x.nums.length+" 个数。":"还没对上。")+"先查单位和小数点，再算一遍；还不行就展开解答，看错在哪一步。"}};
+  go.onclick=check;inp.onkeydown=e=>{if(e.key=="Enter")check()};const row=el("div","bar");row.append(inp,go);g.append(row,res);return g}
 function exampleBox(course,lesson,x){const b=el("div","ex"),d=document.createElement("details"),su=document.createElement("summary"),ol=document.createElement("ol");
-  b.append(el("b","","例题 · "+lesson),el("p","",x.q));su.textContent="我做完了，展开看解答";for(const st of x.steps)ol.append(el("li","",fxShow(st)));
+  b.append(el("b","","例题 · "+lesson),el("p","",x.q));if(x.nums&&x.nums.length)b.append(gradeBox(x));su.textContent="我做完了，展开看解答";for(const st of x.steps)ol.append(el("li","",fxShow(st)));
   d.append(su,ol,el("p","ans","答案："+x.a),el("small","",x.checked?"这道题的数字已经由程序重新算过一遍。":"这是一道分析题，答案是示范，你的说法不同但理由站得住也算对。"));
   const q=el("button","ghost","哪一步没看懂，问 AI");q.onclick=()=>openLesson(course,lesson,"这道例题我有地方没看懂，请一步一步重新讲，每一步先问我会怎么做，再告诉我对不对。讲完再出一道同类型但数字不同的题让我做。\n题目："+x.q+"\n解答步骤："+x.steps.join("；")+"\n答案："+x.a);d.append(q);b.append(d);return b}
 async function lessonExample(){const box=$("e-example"),c=picked("e-subject"),l=lessonNow;box.textContent="";box.hidden=true;if(!l)return;
@@ -2029,7 +2140,7 @@ async function lessonExample(){const box=$("e-example"),c=picked("e-subject"),l=
         const tb=talkButton("播放讲解：语音 + 画面",()=>({title:c+" · "+l,segs:talkFromMarkdown(j.text)}));tb.id="e-talk";const row=el("div","bar");row.style.margin="0 0 8px";row.append(tb,el("span","hint","眼睛累了就听：一段一段讲，配着图，像看视频。"));box.append(row,d)}
       if(j.example)box.append(exampleBox(c,l,j.example));
       const all=courseTopics(c);if(all.includes(l)){const row=el("div","bar lnext"),next=all[all.indexOf(l)+1],done=lessonDone().includes(l),ok=el("button",done?"ghost done":"ghost",done?"✓ 这一节已经学会":"这一节我学会了");ok.type="button";ok.id="e-mastered";ok.disabled=done;
-        ok.onclick=()=>{lessonMark(l)};row.append(ok);
+        ok.onclick=()=>{lessonMark(l)};row.append(ok,favButton("lesson",c+"\u0001"+l,c+" · "+l));
         if(next){const nb=el("button","primary","下一节："+next+" ›");nb.type="button";nb.id="e-next";nb.onclick=()=>{lessonNow=next;save("now."+lessonKey(),next);save("learn.last",JSON.stringify({course:c,lesson:next}));roadShow();
             if(ST.configured){const s=(ST.courses[c]||[]).findIndex(x=>x.topics.includes(next));lessonSay("请教我这一节："+next+"（第 "+(s+1)+" 阶段“"+ST.courses[c][s].title+"”）。")}else lessonOffline()};row.append(nb)}
         row.append(el("span","hint",done?"":"看完讲义、自己做对例题，就可以打勾。"));box.append(row)}
