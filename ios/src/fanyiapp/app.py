@@ -14,6 +14,7 @@ class Fanyi(toga.App):
         data.mkdir(parents=True, exist_ok=True)
         mobile.share_hook = self.share_file
         mobile.open_hook = self.open_link
+        mobile.awake_hook = self.keep_awake
         url = mobile.start(str(data), platform="ios")
         print("fanyi: server started at", url)
         self.main_window = toga.MainWindow(title="fanyi")
@@ -116,6 +117,19 @@ class Fanyi(toga.App):
             print("fanyi: opened in the browser:", link.split("?")[0])
         except Exception as e:
             print("fanyi: could not open the link:", repr(e))
+
+    def keep_awake(self, on):
+        """Called from the server thread; the idle timer belongs to the main thread."""
+        self.loop.call_soon_threadsafe(self.set_awake, on)
+
+    def set_awake(self, on):
+        from rubicon.objc import ObjCClass
+
+        try:
+            ObjCClass("UIApplication").sharedApplication.setIdleTimerDisabled_(bool(on))
+            print("fanyi: screen stays on" if on else "fanyi: screen may sleep again")
+        except Exception as e:
+            print("fanyi: could not change the screen timeout:", repr(e))
 
     def share_file(self, path):
         """Called from the server thread; the share sheet must be shown on the main thread."""

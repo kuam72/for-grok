@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
     await p.evaluate(() => [...document.querySelectorAll('#w-list .law')].find(x => x.querySelector('h3').textContent.startsWith('牛顿第二定律')).querySelector('.talkbtn').click());
     await p.waitForSelector('#talk'); await p.evaluate(() => { TALK.rate = 40; });
     const a = await state();
-    say(name + ' a law plays: heading, formula, spoken line', a.head === '牛顿第二定律' && /F = m\*a/.test(a.big) && a.sub.length > 5 && a.n >= 5 && !(await wide()), a);
+    say(name + ' a law plays: heading, formula, spoken line', a.head === '牛顿第二定律' && /F = m·a/.test(a.big) && /F 等于 m 乘 a/.test(a.sub) && a.n >= 5 && !(await wide()), a);
     await p.waitForFunction(() => TALK.i >= 1, null, { timeout: 15000 });
     say(name + ' it moves on by itself', (await state()).head === '公式里的每个字母');
     await p.click('#talk-play'); const paused = await state(); await p.waitForTimeout(1600);

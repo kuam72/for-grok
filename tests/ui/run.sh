@@ -68,6 +68,7 @@ if [ "$what" = sizes ] || [ "$what" = all ]; then
   check "where the learner stands"    "learn overview ok"      -- node "$here/learnover.js"
   check "formula legends, product diagrams" "reference pictures ok" -- node "$here/refpics.js"
   check "listening: voice and pictures" "talk ok"              -- node "$here/talk.js"
+  check "second audit: no key, back, timers, formulas" "audit2 ok" -- node "$here/audit2.js"
 fi
 if [ "$what" = click-desk ] || [ "$what" = all ]; then
   check "every control clicked, computer" "0 个有情况" -- node "$here/clickall.js" desk

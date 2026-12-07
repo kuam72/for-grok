@@ -10,9 +10,9 @@ const REPLY = '## 欧姆定律\n\n**电压**等于电流乘以电阻，写作 `U
     await p.goto('http://127.0.0.1:8765/'); await p.waitForFunction(() => window.LAB && ST.version && ST.routes);
     // Markdown
     const md = await p.evaluate(t => { const d = document.createElement('div'); d.className = 'msg'; document.getElementById('e-out').append(d); renderMsg(d, t);
-      const q = s => d.querySelectorAll(s).length; return { h: q('[role=heading]'), strong: q('strong'), code: q('code.ic'), ol: q('ol li'), ul: q('ul li'), th: q('th'), td: q('td'), pre: d.querySelector('pre') ? d.querySelector('pre').textContent : '',
+      const q = s => d.querySelectorAll(s).length; return { h: q('[role=heading]'), strong: q('strong'), code: q('code.ic'), fx: d.querySelector('.fx') ? d.querySelector('.fx').textContent : '', ol: q('ol li'), ul: q('ul li'), th: q('th'), td: q('td'), pre: d.querySelector('pre') ? d.querySelector('pre').textContent : '',
         quote: q('blockquote'), img: q('img'), script: q('script'), hacked: !!window.HACKED, raw: /\*\*|^#|\|---/m.test(d.textContent), tail: d.querySelector('.mp:last-child').textContent, shown: /<img src=x/.test(d.textContent) }; }, REPLY);
-    say(name + ' markdown', md.h === 1 && md.strong === 1 && md.code === 1 && md.ol === 2 && md.ul === 2 && md.th === 2 && md.td === 4 && md.pre === 'print(3 * 4)' && md.quote === 1 && !md.raw && /最后一段，\n分两行/.test(md.tail), JSON.stringify(md));
+    say(name + ' markdown', md.h === 1 && md.strong === 1 && md.code === 0 && md.fx === 'U = I·R' && md.ol === 2 && md.ul === 2 && md.th === 2 && md.td === 4 && md.pre === 'print(3 * 4)' && md.quote === 1 && !md.raw && /最后一段，\n分两行/.test(md.tail), JSON.stringify(md));
     say(name + ' a reply is never HTML', md.img === 0 && md.script === 0 && !md.hacked && md.shown, JSON.stringify(md));
     // the banner: shown where a model is needed, not on the pages that work without one
     await p.evaluate(() => { document.getElementById('banner').style.display = 'block'; });

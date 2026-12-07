@@ -536,6 +536,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "这台设备不需要这样打开链接。"})
             mobile.open_hook(link)
             return self._json({"ok": True})
+        if route == "/api/awake":
+            # iPhone: keep the screen on while the cook follows a recipe or the user trains (the page's own wake lock
+            # does not work in every version of the system web view).
+            from . import mobile
+
+            if mobile.awake_hook is None:
+                return self._json({"ok": False})
+            mobile.awake_hook(bool(p.get("on")))
+            return self._json({"ok": True})
         if route == "/api/call/token":
             try:
                 return self._json(realtime_token(p))

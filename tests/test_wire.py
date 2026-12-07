@@ -322,8 +322,8 @@ def test_share_endpoint(monkeypatch, tmp_path):
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
-    def post(body, token=server.TOKEN):
-        req = urllib.request.Request(f"http://127.0.0.1:{httpd.server_address[1]}/api/share", data=json.dumps(body).encode(),
+    def post(body, token=server.TOKEN, route="/api/share"):
+        req = urllib.request.Request(f"http://127.0.0.1:{httpd.server_address[1]}{route}", data=json.dumps(body).encode(),
                                      headers={"X-Fanyi-Token": token}, method="POST")
         return json.load(urllib.request.urlopen(req))
 
@@ -335,6 +335,13 @@ def test_share_endpoint(monkeypatch, tmp_path):
         assert "不存在" in post({"job": "nope"})["error"]
         with pytest.raises(urllib.error.HTTPError):
             post({"job": "job1"}, token="wrong")
+        # iPhone: the screen stays on while the cook follows a recipe, and may sleep again after
+        awake = []
+        monkeypatch.setattr(mobile, "awake_hook", None)
+        assert post({"on": True}, route="/api/awake") == {"ok": False}
+        monkeypatch.setattr(mobile, "awake_hook", awake.append)
+        assert post({"on": True}, route="/api/awake") == {"ok": True} and post({"on": False}, route="/api/awake") == {"ok": True}
+        assert awake == [True, False]
     finally:
         httpd.shutdown()
 

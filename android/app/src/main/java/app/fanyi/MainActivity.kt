@@ -18,6 +18,7 @@ import android.speech.tts.TextToSpeech
 import android.util.Log
 import android.view.Gravity
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.URLUtil
@@ -67,6 +68,15 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun stop() {
             tts?.stop()
+        }
+
+        /** Keep the screen on while the user follows a recipe step by step or trains, so it does not go dark mid-step. */
+        @JavascriptInterface
+        fun awake(on: Boolean) {
+            runOnUiThread {
+                if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
         }
 
         @JavascriptInterface
