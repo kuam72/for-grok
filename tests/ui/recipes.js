@@ -10,8 +10,13 @@ const { chromium } = require('playwright');
     await p.evaluate(() => { go('fit'); fitTab('recipes'); }); await p.waitForSelector('#rc-list .rcard');
     const wide = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     const count = async () => +(await p.$eval('#rc-count', e => e.textContent)).match(/(\d+) 道/)[1];
-    const diet = await count(); await p.click('#rc-set label:nth-of-type(2)'); await p.waitForFunction(() => picked('rc-set') === '日常'); const daily = await count();
+    const diet = await count(); await p.click('#rc-set label:nth-of-type(3)'); await p.waitForFunction(() => picked('rc-set') === '日常'); const daily = await count();
     say(name + ' two sets', diet >= 80 && daily >= 280, { diet, daily });
+    // someone who has never cooked: the first dishes, in the order to learn them
+    await p.click('#rc-set label:nth-of-type(1)'); await p.waitForFunction(() => picked('rc-set') === '新手');
+    const firsts = await p.$$eval('#rc-list .rcard b', e => e.map(x => x.textContent));
+    say(name + ' the first dishes to learn, in order', (await count()) === firsts.length && firsts.length >= 30 && firsts[0] === '1. 电饭锅白米饭' && firsts.every((x, i) => x.startsWith((i + 1) + '. ')) && /按顺序学/.test(await p.$eval('#rc-set', e => e.parentElement.textContent)) && !(await wide()), firsts.slice(0, 3));
+    await p.click('#rc-set label:nth-of-type(3)'); await p.waitForFunction(() => picked('rc-set') === '日常');
     say(name + ' the world by region', (await p.$$eval('#rc-region label', e => e.map(x => x.textContent.trim()))).filter(x => /全世界|中国|东亚|东南亚|中亚与西亚|欧洲|北美|拉丁美洲|大洋洲/.test(x)).length >= 8 && !(await p.$$eval('#rc-region label', e => e.some(x => /^南亚|非洲/.test(x.textContent.trim())))));
     await p.click('#rc-region label:has-text("欧洲")'); await p.waitForSelector('#rc-cuisine label');
     say(name + ' a region opens its cuisines', (await p.$$eval('#rc-cuisine label', e => e.map(x => x.textContent.trim()))).filter(x => /意大利|法国|西班牙|希腊|德国|英国|俄罗斯/.test(x)).length >= 6 && (await count()) >= 40);
@@ -58,11 +63,11 @@ const { chromium } = require('playwright');
     await p.click('#rc-more'); await p.waitForFunction(was => document.getElementById('rc-people').textContent !== was, w.people); const w3 = await read();
     say(name + ' and follows the cook', w3.items['意大利面'] === 300 && w3.items['清水'] === 2000 && w3.amts.some(t => t === '培根 120 克'), w3);
     await p.click('#rc-back'); await p.waitForSelector('#rc-list .rcard');
-    say(name + ' kept under its own heading', (await p.evaluate(() => picked('rc-set'))) === '我的' && (await count()) === 1 && /模型写的 · 意大利/.test(await p.$eval('#rc-list .rcard small', e => e.textContent)) && /（1 道）/.test(await p.$eval('#rc-set label:nth-of-type(3)', e => e.textContent)));
+    say(name + ' kept under its own heading', (await p.evaluate(() => picked('rc-set'))) === '我的' && (await count()) === 1 && /模型写的 · 意大利/.test(await p.$eval('#rc-list .rcard small', e => e.textContent)) && /（1 道）/.test(await p.$eval('#rc-set label:nth-of-type(4)', e => e.textContent)));
     await p.click('#rc-list .rcard'); await p.waitForSelector('#rc-remove'); await p.click('#rc-remove'); await p.waitForFunction(() => /确认删除/.test(document.getElementById('rc-remove').textContent)); await p.click('#rc-remove'); await p.waitForSelector('#rc-count');
-    say(name + ' removed when the cook says so', (await count()) === 0 && /（0 道）/.test(await p.$eval('#rc-set label:nth-of-type(3)', e => e.textContent)) && !(await wide()));
+    say(name + ' removed when the cook says so', (await count()) === 0 && /（0 道）/.test(await p.$eval('#rc-set label:nth-of-type(4)', e => e.textContent)) && !(await wide()));
     // the catalogue: dishes known by name only, listed after the written ones; a tap hands the name to the model
-    await p.click('#rc-set label:nth-of-type(2)'); await p.waitForFunction(() => picked('rc-set') === '日常'); await p.click('#rc-region label:has-text("中国")'); await p.waitForSelector('#rc-cuisine label');
+    await p.click('#rc-set label:nth-of-type(3)'); await p.waitForFunction(() => picked('rc-set') === '日常'); await p.click('#rc-region label:has-text("中国")'); await p.waitForSelector('#rc-cuisine label');
     await p.click('#rc-cuisine label:has-text("川菜")'); await p.waitForSelector('#rc-names .rname');
     say(name + ' names beyond the written dishes', /另有 \d+ 道只有菜名/.test(await p.$eval('#rc-names-count', e => e.textContent)) && (await p.$$eval('#rc-names .rname b', e => e.map(x => x.textContent))).includes('夫妻肺片') && /另有菜名 \d+/.test(await p.$eval('#rc-cuisine label:has-text("川菜")', e => e.textContent)) && (await count()) >= 20 && !(await wide()));
     const kindsNow = await p.$$eval('#rc-kind label', e => e.map(x => x.textContent.trim()));
@@ -83,5 +88,5 @@ const { chromium } = require('playwright');
     say(name + ' once written, the name opens the dish', /已写好/.test(await p.$eval('#rc-names .rname[data-name="开水白菜"] span', e => e.textContent)) && (await count()) === 1);
     await p.click('#rc-names .rname[data-name="开水白菜"]'); await p.waitForSelector('#rc-remove'); await p.click('#rc-remove'); await p.waitForFunction(() => /确认删除/.test(document.getElementById('rc-remove').textContent)); await p.click('#rc-remove'); await p.waitForSelector('#rc-count');
     await cx.close(); }
-  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 56) console.log('recipes ok');
+  console.log('recipes:', good, 'of', all, 'right'); if (good === all && all === 58) console.log('recipes ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });

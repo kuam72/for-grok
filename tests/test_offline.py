@@ -860,6 +860,22 @@ def test_every_exercise_says_what_counts_as_standard():
         assert "憋气" not in text.replace("不要憋气", "").replace("不憋气", "").replace("别憋气", ""), name      # nobody is told to hold their breath
 
 
+def test_the_first_dishes_a_beginner_learns():
+    """Someone who has never cooked starts with rice, noodles and an egg; these come first and in order."""
+    from fanyi import recipes
+
+    first = sorted(recipes.FIRST, key=recipes.FIRST.get)
+    assert len(first) >= 30 and first[0].endswith("/电饭锅白米饭") and sorted(recipes.FIRST.values()) == list(range(1, len(first) + 1))
+    names = {k.split("/")[1] for k in first}
+    assert {"清水煮挂面", "煎荷包蛋", "炒鸡蛋", "清炒小白菜", "蛋花汤", "热剩饭"} <= names
+    marked = {s["id"]: s["first"] for s in recipes.summaries() if "first" in s}
+    assert marked == recipes.FIRST and all(s["set"] == "日常" for s in recipes.summaries() if "first" in s)
+    for k in first:                                         # taught like every other dish: ordered steps, a taste to aim for
+        r = recipes.RECIPES[k]
+        assert r["steps"][0].startswith("先") and r["steps"][-1].startswith("最后") and r["taste"]["is"] and len(r["taste"]["fix"]) >= 3, k
+    assert not recipes.problems([recipes.RECIPES[k] for k in first])
+
+
 def test_recipes_are_precise_and_follow_the_cook():
     """Every recipe gives every ingredient in grams and uses each of them in its steps; the steps carry no numbers
     of their own, so that the amounts can follow the number of people or the weight of a main ingredient."""

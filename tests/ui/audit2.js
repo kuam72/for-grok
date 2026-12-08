@@ -31,8 +31,8 @@ const { chromium } = require('playwright');
     say(name + ' closing with the button leaves no step behind', (await p.evaluate(() => history.length)) <= depth0 + 1 && !(await p.evaluate(() => history.state && history.state.depth)) && (await p.evaluate(() => document.body.dataset.sec)) === 'laws');
     // a recipe: timers for every time in a step, back closes it
     await p.evaluate(() => { go('fit'); recOpen('中国·汤与粥/小米南瓜粥'); }); await p.waitForSelector('#rc-detail .rtimer');
-    const labels = await p.$$eval('#rc-detail .rsteps li:nth-child(2) .rtimer', e => e.map(x => x.textContent));
-    say(name + ' every time in a step is a timer', JSON.stringify(labels) === JSON.stringify(['计时 6～8 分钟', '计时 2 分钟']), labels);
+    const labels = await p.$$eval('#rc-detail .rsteps li', e => e.slice(1, 4).map(l => [...l.querySelectorAll('.rtimer')].map(x => x.textContent)));
+    say(name + ' every time in a step is a timer', JSON.stringify(labels) === JSON.stringify([['计时 6～8 分钟'], ['计时 2 分钟'], ['计时 25 分钟']]), labels);
     say(name + ' half minutes and rhythms', JSON.stringify(await p.evaluate(() => recTimes('煎 1 分半钟，再煮 4 到 5 分钟，每 10 分钟搅一次，炖 1.5 小时').map(x => [x.secs, x.label]))) === JSON.stringify([[90, '计时 1 分半'], [240, '计时 4～5 分钟'], [5400, '计时 1.5 小时']]));
     // without scales: about how many or how many spoonfuls, next to the grams, in the list and in the steps
     say(name + ' grams come with a count or spoonfuls', JSON.stringify(await p.evaluate(() => [['鸡蛋', 150], ['鸡蛋', 25], ['蒜', 10], ['盐', 2.5], ['盐', 0.5], ['生抽', 15], ['烹调油', 20], ['水', 30], ['水', 280], ['白胡椒粉', 0.5], ['白糖', 5], ['香醋', 0.5], ['鸡胸肉', 200]].map(x => recHandy(x[0], x[1]))))
@@ -43,13 +43,13 @@ const { chromium } = require('playwright');
     say(name + ' a step shows the drawing of its technique', (await p.$eval('#rc-detail .rsteps li:nth-child(1) .howbtn', e => e.textContent)).includes('切块') && /切块/.test(await p.$eval('#rc-detail .rsteps li:nth-child(1) .howpic figcaption', e => e.textContent)) && !(await wide()));
     await p.click('#rc-detail .rsteps li:nth-child(1) .howbtn');
     say(name + ' a second tap hides it', await p.$eval('#rc-detail .rsteps li:nth-child(1) .howpic', e => e.hidden));
-    await p.click('#rc-detail .rsteps li:nth-child(2) .rtimer >> nth=1'); await p.waitForFunction(() => /还剩/.test(document.querySelector('#rc-detail .rsteps li:nth-child(2) .rtimer:nth-of-type(2)').textContent));
+    await p.click('#rc-detail .rsteps li:nth-child(3) .rtimer'); await p.waitForFunction(() => /还剩/.test(document.querySelector('#rc-detail .rsteps li:nth-child(3) .rtimer').textContent));
     say(name + ' the screen is kept on while a timer runs', await p.evaluate(() => WAKE.why.has('timer')));
-    await p.click('#rc-talk'); await p.waitForSelector('#talk'); await p.click('#talk-next'); await p.click('#talk-next');
+    await p.click('#rc-talk'); await p.waitForSelector('#talk'); await p.click('#talk-next'); await p.click('#talk-next'); await p.click('#talk-next');
     await p.waitForSelector('#talk .talk-tools .rtimer');
-    say(name + ' 跟着做 shows the step timers, the running one counting', /还剩/.test(await p.$eval('#talk .talk-tools .rtimer >> nth=1', e => e.textContent)) && !(await wide()));
+    say(name + ' 跟着做 shows the step timers, the running one counting', /还剩/.test(await p.$eval('#talk .talk-tools .rtimer', e => e.textContent)) && !(await wide()));
     await p.waitForFunction(() => { const i = document.querySelector('#talk .talk-how img'); return i && i.complete && i.naturalWidth > 0; });
-    say(name + ' 跟着做 shows the drawing and says what it means the first time', await p.evaluate(() => TALK.segs[2].lines.some(x => x.startsWith('看图：撇浮沫')) && document.querySelector('#talk .talk-how figcaption').textContent === '撇浮沫'));
+    say(name + ' 跟着做 shows the drawing and says what it means the first time', await p.evaluate(() => TALK.segs[3].lines.some(x => x.startsWith('看图：撇浮沫')) && document.querySelector('#talk .talk-how figcaption').textContent === '撇浮沫'));
     say(name + ' the drawing fits on the screen', await p.evaluate(() => { const r = document.querySelector('#talk .talk-how img').getBoundingClientRect(); return r.right <= innerWidth + 1 && r.height <= innerHeight * 0.31; }));
     await p.goBack(); await p.waitForFunction(() => !document.getElementById('talk'));
     say(name + ' back closes the player first, the recipe stays', !!(await p.evaluate(() => RC.open)) && !!(await p.$('#rc-detail')));

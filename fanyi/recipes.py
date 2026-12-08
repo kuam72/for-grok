@@ -19,7 +19,7 @@ from .foodtable import FOOD, OILS, SALT
 from . import kitchen_pics
 
 # The parts of the collection, in the order the page lists their cuisines.
-NAMES = ["diet_cn", "diet_veg", "diet_world", "cn_home", "cn_west", "cn_chuanyu2", "cn_midwest2", "cn_south", "cn_yue2", "cn_east2", "cn_north", "cn_north2", "cn_special", "cn_sweet",
+NAMES = ["basics", "diet_cn", "diet_veg", "diet_world", "cn_home", "cn_west", "cn_chuanyu2", "cn_midwest2", "cn_south", "cn_yue2", "cn_east2", "cn_north", "cn_north2", "cn_special", "cn_sweet",
          "cat_home", "cat_regional", "cat_south", "cat_inland", "cat_snacks", "cat_jpkr", "cat_sea", "cat_west", "cat_west2", "jp_kr", "jp_kr2", "asia_south", "sea2", "europe", "west_south",
          "eu_south2", "eu_north2", "americas2", "oceania"]
 PARTS, BROKEN = [], []
@@ -46,6 +46,8 @@ for _part in PARTS:
     for _r in _part.RECIPES:
         RECIPES[key(_r)] = _r
 CUISINES = list(dict.fromkeys(c for part in PARTS for c in part.CUISINES))
+# What a person who has never cooked learns first, in the order to learn it: rice, noodles, an egg, then a stir-fry and a soup.
+FIRST = {key(_r): _i + 1 for _part in PARTS if _part.__name__.endswith(".recipes_basics") for _i, _r in enumerate(_part.RECIPES)}
 
 
 # The world in the order the page shows it. A cuisine's region is looked up here; a part may add its own in REGIONS.
@@ -148,6 +150,8 @@ def summaries() -> list[dict]:
                     "has": "".join(it[0] for it in r["items"]) + r.get("asked", "") + r.get("origin", "")})
         if r.get("origin"):
             out[-1]["origin"] = r["origin"]
+        if k in FIRST:
+            out[-1]["first"] = FIRST[k]
     return out
 
 

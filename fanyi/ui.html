@@ -1720,14 +1720,16 @@ function recOpen(id,want){RC.open={id,want:want||null,r:null,f:1,done:new Set,ti
 const recKind=k=>k=="小食"?"小吃":k=="甜点"?"甜点饮品":k;   /* the words people use for these two kinds */
 function recChips(id,label,values,now,pick){const box=el("div","chips bar strip");box.id=id;box.setAttribute("role","radiogroup");box.setAttribute("aria-label",label);
   for(const[v,text]of values){const lab=el("label"),inp=el("input");inp.type="radio";inp.name=id;inp.value=v;inp.checked=v==now;inp.onchange=()=>pick(v);lab.append(inp,el("span","",text));box.append(lab)}return box}
+function recIn(r,set){return set=="新手"?!!r.first:r.set==set}
 function recView(out){
   if(!RC.list){out.append(el("p","hint","正在读取食谱…"));recLoad().then(()=>{if(FIT.tab=="recipes")fitTab("recipes")}).catch(e=>{out.textContent="没能读取食谱："+plain(e)});return}
   if(RC.open)return recDetail(out);
-  const n=s=>RC.list.filter(r=>r.set==s).length,head=el("div","pcard");
+  const n=s=>RC.list.filter(r=>recIn(r,s)).length,head=el("div","pcard");
   head.append(el("h3","","食谱"),el("p","hint","每道菜精确到每一步：每样食材和调料多少克、先放什么后放什么、多大火、多久。点开以后可以改人数，或者直接改某样主料的克数，调料用量和步骤里的数字会跟着变。"));
-  head.append(recChips("rc-set","哪一套",[["减脂","减脂期吃的（"+n("减脂")+" 道）"],["日常","恢复正常饮食后 · 全球菜谱（"+n("日常")+" 道）"],["我的","我让模型写的（"+n("我的")+" 道）"]],RC.set,v=>{RC.set=v;RC.region=RC.cuisine=RC.kind="";RC.all=false;save("rec.set",v);fitTab("recipes")}));
+  head.append(recChips("rc-set","哪一套",[["新手","第一次下厨先学这些（"+n("新手")+" 道）"],["减脂","减脂期吃的（"+n("减脂")+" 道）"],["日常","恢复正常饮食后 · 全球菜谱（"+n("日常")+" 道）"],["我的","我让模型写的（"+n("我的")+" 道）"]],RC.set,v=>{RC.set=v;RC.region=RC.cuisine=RC.kind="";RC.all=false;save("rec.set",v);fitTab("recipes")}));
   const q=el("input");q.type="search";q.id="rc-q";q.placeholder="搜菜名或食材：如 鸡胸肉、番茄、咖喱、面";q.value=RC.q;q.setAttribute("aria-label","搜索食谱");q.style.cssText="width:100%;min-width:0;box-sizing:border-box;margin:4px 0 10px";head.append(q);
-  const inSet=RC.list.filter(r=>r.set==RC.set),cat=RC.set=="日常"?RC.catalog:[],catN=f=>cat.filter(f).reduce((a,c)=>a+c.count,0),both=(n,m)=>"（"+n+(m?"，另有菜名 "+m:"")+"）";
+  if(RC.set=="新手")head.append(el("p","hint","从没做过饭，就从第一道开始按顺序学：先会煮饭、煮面、热饭、煎蛋，再学炒青菜、炒肉，最后学炖菜和汤。每道都写了用什么锅、多大火、多久、做到什么样子算好。"));
+  const inSet=RC.list.filter(r=>recIn(r,RC.set)),cat=RC.set=="日常"?RC.catalog:[],catN=f=>cat.filter(f).reduce((a,c)=>a+c.count,0),both=(n,m)=>"（"+n+(m?"，另有菜名 "+m:"")+"）";
   const rs=RC.regions.filter(g=>inSet.some(r=>r.region==g)||cat.some(c=>c.region==g)),count=f=>inSet.filter(f).length;
   if(cat.length)head.append(el("p","hint","写到每一克、每一步的有 "+inSet.length+" 道；另有菜名目录 "+catN(()=>true)+" 道——只有菜名和一句介绍，排在每个菜系的详细菜谱后面，点一下就让你的模型按同样的格式现写。"));
   if(rs.length>1)head.append(recChips("rc-region","哪里的菜",[["","全世界"+both(inSet.length,catN(()=>true))],...rs.map(g=>[g,g+both(count(r=>r.region==g),catN(c=>c.region==g))])],RC.region,v=>{RC.region=v;RC.cuisine="";RC.all=false;fitTab("recipes")}));
@@ -1754,12 +1756,12 @@ function recView(out){
   if(RC.basics.length){const d=el("details","rbasics"),sm=el("summary","","第一次做饭？先看这几条");d.append(sm);for(const b of RC.basics){d.append(el("b","",b.title),el("p","",b.text))}head.append(d)}
   const list=el("div","rlist");list.id="rc-list";out.append(list);q.oninput=()=>{RC.q=q.value;RC.all=false;recList(list)};recList(list)}
 function recList(box){box.textContent="";const words=RC.q.trim().split(/\s+/).filter(Boolean);
-  const hit=RC.list.filter(r=>(words.length||r.set==RC.set)&&(!RC.region||words.length||r.region==RC.region)&&(!RC.cuisine||words.length||r.cuisine==RC.cuisine)&&(!RC.kind||r.kind==RC.kind)&&words.every(w=>r.name.includes(w)||r.has.includes(w)||r.cuisine.includes(w)));
+  const hit=RC.list.filter(r=>(words.length||recIn(r,RC.set))&&(!RC.region||words.length||r.region==RC.region)&&(!RC.cuisine||words.length||r.cuisine==RC.cuisine)&&(!RC.kind||r.kind==RC.kind)&&words.every(w=>r.name.includes(w)||r.has.includes(w)||r.cuisine.includes(w)));
   const note=el("p","hint",(words.length?"全部菜谱里一共找到 ":"共 ")+hit.length+" 道"+(hit.length?"":words.length?"。换个词试试；如果是一道具体的菜，可以让模型现写一份。":RC.set=="我的"?"。在上面“库里没有想做的菜？”里报个菜名，写好的会存在这里。":"。"));note.id="rc-count";box.append(note);
   if(words.length&&!hit.some(r=>r.name==RC.q.trim())&&RC.q.trim().length>=2&&hit.length<6){const w=el("button","ghost","库里没有“"+RC.q.trim().slice(0,20)+"”这道菜？让模型现写一份");w.type="button";w.id="rc-write";
     w.onclick=()=>{RC.makeDish=RC.q.trim().slice(0,40);RC.makeOpen=true;const d=$("rc-make"),i=$("rc-dish");d.open=true;i.value=RC.makeDish;d.scrollIntoView({block:"nearest"});i.focus()};box.append(w)}
   for(const r of hit.slice(0,RC.all?hit.length:48)){const b=el("button","rcard");b.type="button";b.dataset.id=r.id;
-    b.append(el("b","",r.name),el("small","",(words.length&&r.set=="减脂"?"减脂期 · ":"")+(r.set=="我的"?"模型写的"+(r.origin?" · "+r.origin.replace("中国·",""):""):r.cuisine.replace("中国·","").replace("减脂·",""))+" · "+recKind(r.kind)+" · "+r.minutes+" 分钟"),el("span","",r.serves+" 人份　每人约 "+r.kcal+" 千卡　蛋白质 "+Math.round(r.protein)+" 克"));
+    b.append(el("b","",(RC.set=="新手"&&!words.length&&r.first?r.first+". ":"")+r.name),el("small","",(words.length&&r.set=="减脂"?"减脂期 · ":"")+(r.set=="我的"?"模型写的"+(r.origin?" · "+r.origin.replace("中国·",""):""):r.cuisine.replace("中国·","").replace("减脂·",""))+" · "+recKind(r.kind)+" · "+r.minutes+" 分钟"),el("span","",r.serves+" 人份　每人约 "+r.kcal+" 千卡　蛋白质 "+Math.round(r.protein)+" 克"));
     b.onclick=()=>{recMark();recOpen(r.id)};box.append(b)}
   if(hit.length>48&&!RC.all){const m=el("button","ghost","再显示 "+(hit.length-48)+" 道");m.type="button";m.onclick=()=>{RC.all=true;recList(box)};box.append(m)}
   if((RC.catalog||[]).length&&(words.length||RC.set=="日常")){const sec=el("div","rnames");sec.id="rc-names";box.append(sec);recNames(sec,0)}}
