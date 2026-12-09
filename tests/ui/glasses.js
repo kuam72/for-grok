@@ -30,7 +30,9 @@ const { chromium } = require('playwright');
       say(who + ' no picture: what to do', /USB-C 口要能输出画面/.test(await p.$eval('#gl-out', e => e.textContent)) && (await p.$eval('#gl-see-no', e => e.classList.contains('primary'))));
       await p.click('#gl-see-yes');
       say(who + ' the answer can be changed', !(await p.$('.glhelp')) && /眼镜里看得到画面：看得到/.test(await p.$eval('#gl-report', e => e.textContent)));
-      await p.click('#gl-say'); await p.click('#gl-hear-phone');
+      await p.click('#gl-say');
+      say(who + ' the sentence being played is shown', /正在放：“这是眼镜喇叭测试/.test(await p.$eval('#gl-out', e => e.textContent)));
+      await p.click('#gl-hear-phone');
       const rows = await p.$$eval('#gl-out .glrow', e => e.map(x => x.textContent));
       say(who + ' sound: a sentence to hear, and where it came from', /在手机的声音设置里把输出改到眼镜/.test(rows[1]) && (!native || (await p.evaluate(() => window.SAID.some(t => t.includes('眼镜喇叭测试'))))), rows[1].slice(0, 120));
       if (native) say(who + ' the glasses are named where sound goes out and comes in', rows[1].includes('XREAL Glasses（USB）') && rows[2].includes('XREAL Glasses（USB）') && !rows[1].includes('Pixel'), [rows[1].slice(0, 80), rows[2].slice(0, 80)]);
@@ -54,5 +56,5 @@ const { chromium } = require('playwright');
   }
   await b.close();
   console.log('errors', JSON.stringify(errs));
-  console.log('glasses check:', good, 'of', all, 'right'); if (good === all && all === 40 && !errs.length) console.log('glasses ok');
+  console.log('glasses check:', good, 'of', all, 'right'); if (good === all && all === 44 && !errs.length) console.log('glasses ok');
 })();

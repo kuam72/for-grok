@@ -46,8 +46,8 @@ const { chromium } = require('playwright');
     await p.click('#rc-detail .rsteps li:nth-child(3) .rtimer'); await p.waitForFunction(() => /还剩/.test(document.querySelector('#rc-detail .rsteps li:nth-child(3) .rtimer').textContent));
     say(name + ' the screen is kept on while a timer runs', await p.evaluate(() => WAKE.why.has('timer')));
     await p.click('#rc-talk'); await p.waitForSelector('#talk'); await p.click('#talk-next'); await p.click('#talk-next'); await p.click('#talk-next');
-    await p.waitForSelector('#talk .talk-tools .rtimer');
-    say(name + ' 跟着做 shows the step timers, the running one counting', /还剩/.test(await p.$eval('#talk .talk-tools .rtimer', e => e.textContent)) && !(await wide()));
+    await p.waitForFunction(() => [...document.querySelectorAll('#talk .talk-tools .rtimer')].some(e => /还剩/.test(e.textContent)), null, { timeout: 8000 }).catch(() => {});   // the third click may land a moment later
+    say(name + ' 跟着做 shows the step timers, the running one counting', (await p.$$eval('#talk .talk-tools .rtimer', e => e.some(x => /还剩/.test(x.textContent)))) && !(await wide()));
     await p.waitForFunction(() => { const i = document.querySelector('#talk .talk-how img'); return i && i.complete && i.naturalWidth > 0; });
     say(name + ' 跟着做 shows the drawing and says what it means the first time', await p.evaluate(() => TALK.segs[3].lines.some(x => x.startsWith('看图：撇浮沫')) && document.querySelector('#talk .talk-how figcaption').textContent === '撇浮沫'));
     say(name + ' the drawing fits on the screen', await p.evaluate(() => { const r = document.querySelector('#talk .talk-how img').getBoundingClientRect(); return r.right <= innerWidth + 1 && r.height <= innerHeight * 0.31; }));

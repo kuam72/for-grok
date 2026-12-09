@@ -1017,7 +1017,8 @@ async function glCheck(){const out=$("gl-out");out.textContent="";for(const k of
   // 2. the sound
   const r2=glRow(out,"2. 声音从哪里出来"),outs=GL.native?glNames(GL.native.outputs,true):"";
   r2.append(el("p","",outs?"手机能出声的地方（除了手机自己）："+outs+"。":"点下面的按钮放一句话，听听是从眼镜还是从手机出来的。"));
-  const say=el("button","ghost","放一句话");say.type="button";say.id="gl-say";say.onclick=()=>speak("这是眼镜喇叭测试。听到这句话从眼镜里传出来，就点从眼镜听到。","zh-CN");r2.append(say);
+  const say=el("button","ghost","放一句话");say.type="button";say.id="gl-say";const sayNow=el("p","hint","");
+  say.onclick=()=>{const t="这是眼镜喇叭测试。听到这句话从眼镜里传出来，就点从眼镜听到。";sayNow.textContent="正在放：“"+t+"” 没声音的话，把音量调大再点一次。";speak(t,"zh-CN")};r2.append(say,sayNow);
   glAsk(r2,"hear",[["gl-hear-glass","从眼镜听到","眼镜"],["gl-hear-phone","从手机听到","手机"],["gl-hear-none","没听到","没听到"]],v=>{const h=r2.querySelector(".glhelp");if(h)h.remove();
     if(v!="眼镜")r2.append(el("p","hint glhelp",v=="手机"?"在手机的声音设置里把输出改到眼镜；安卓手机也可以点下面第 3 项里的“改用眼镜收音和出声”。":"把手机音量调大，再点一次“放一句话”。"))});
   // 3. the microphone

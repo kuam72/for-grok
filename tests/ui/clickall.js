@@ -59,6 +59,7 @@ const SEL = ['button', 'a[href]', 'a[tabindex]', 'summary', 'input[type=checkbox
         const after = await p.evaluate(() => ({ n: window.__n, sec: document.querySelector('section.on').id, was: window.__sec, clip: window.__clip, full: window.__full, focused: document.activeElement !== window.__focus && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName), wide: document.documentElement.scrollWidth > innerWidth + 1 })).catch(() => ({ n: 1, gone: true }));
         if (after.full) await p.evaluate(() => document.fullscreenElement && document.exitFullscreen()).catch(() => {});
         if (await p.$('#talk')) await p.evaluate(() => talkClose());          // the narrated player covers the page: close it, as a person would
+        if (await p.$('#picfull')) await p.click('#picfull .talk-top button');   // so does a picture shown full screen
         const bad = [];
         if (clickErr) bad.push('点不到：' + clickErr);
         if (errs.length) bad.push('报错：' + [...new Set(errs)].join(' ‖ '));
