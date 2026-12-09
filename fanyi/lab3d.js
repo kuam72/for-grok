@@ -1,45 +1,171 @@
-/* Virtual lab in three dimensions: a small WebGL renderer and 3D scenes for the experiments where depth helps.
-   The same scene is shown on the lab page ("立体" view, turned with a finger) and in AR glasses, where in the
-   glasses' left-right 3D mode each eye gets its own camera, so the ball, the orbit or the spiral stands in the air.
-   A scene is built from the experiment's own values with the same LABMATH formulas as the flat drawing.
-   Loaded in name order after lab.js (LABMATH); nothing here touches the page until it is called. */
+/* Virtual lab in three dimensions: a small WebGL renderer and the 3D scenes of the experiments, shown in AR glasses
+   (each eye its own camera). Made to look like real things on a lab bench, not a cartoon: real materials (steel,
+   glass, rubber, wood, tissue, boards…) lit by a soft studio light with shadows, rounded edges, and the readings as
+   thin callouts. A scene is built from the experiment's own values with the same LABMATH formulas as the flat
+   drawing. Loaded in name order after lab.js (LABMATH); nothing here touches the page until it is called. */
 const LAB3D = {};
+/* colours of the marks drawn over a scene (paths, arrows, field lines) and of the words */
 const LAB3D_COL = { ink: [0.93, 0.95, 0.92], dim: [0.55, 0.62, 0.6], mint: [0.45, 0.9, 0.74], hot: [1, 0.55, 0.3], blue: [0.4, 0.62, 1], bad: [1, 0.38, 0.36],
   gold: [1, 0.82, 0.38], violet: [0.72, 0.56, 1], glass: [0.6, 0.85, 1], steel: [0.72, 0.76, 0.8], wood: [0.86, 0.66, 0.42], earth: [0.3, 0.55, 0.95], green: [0.45, 0.85, 0.45] };
+/* a solid part given one of those colour names is painted, in a real paint colour rather than a loud one */
+const LAB3D_PAINT = { ink: [0.86, 0.87, 0.85], dim: [0.4, 0.42, 0.44], mint: [0.22, 0.58, 0.48], hot: [0.86, 0.38, 0.15], blue: [0.18, 0.36, 0.7], bad: [0.72, 0.12, 0.1],
+  violet: [0.42, 0.3, 0.64], green: [0.24, 0.5, 0.22] };
+/* materials. c colour, m metal (1) or not (0), r roughness (0 mirror … 1 chalk), t surface pattern, op how much of it
+   you see (glass, water), e how much it glows by itself (lamps, flames, the sun), add: light that adds up (flames, beams) */
+const LAB3D_MAT = {
+  steel: { c: [0.66, 0.67, 0.69], m: 1, r: 0.3, t: 1 }, chrome: { c: [0.84, 0.85, 0.86], m: 1, r: 0.07 }, alu: { c: [0.9, 0.91, 0.92], m: 1, r: 0.34, t: 1 },
+  iron: { c: [0.44, 0.44, 0.45], m: 1, r: 0.6, t: 3 }, titanium: { c: [0.62, 0.6, 0.57], m: 1, r: 0.32, t: 1 }, copper: { c: [0.96, 0.64, 0.5], m: 1, r: 0.25 },
+  brass: { c: [0.9, 0.76, 0.45], m: 1, r: 0.27 }, gold: { c: [1, 0.8, 0.42], m: 1, r: 0.2 }, tin: { c: [0.8, 0.81, 0.82], m: 1, r: 0.2 },
+  rubber: { c: [0.09, 0.09, 0.095], m: 0, r: 0.82 }, tire: { c: [0.075, 0.075, 0.08], m: 0, r: 0.86, t: 3 }, plastic: { c: [0.88, 0.88, 0.86], m: 0, r: 0.36 },
+  black: { c: [0.07, 0.07, 0.075], m: 0, r: 0.38 }, glass: { c: [0.92, 0.97, 1], m: 0, r: 0.03, op: 0.1 }, glassedge: { c: [0.7, 0.88, 0.82], m: 0, r: 0.05, op: 0.45 },
+  water: { c: [0.62, 0.8, 0.92], m: 0, r: 0.04, op: 0.3 }, ice: { c: [0.86, 0.93, 0.98], m: 0, r: 0.14, op: 0.65 },
+  wood: { c: [0.68, 0.47, 0.29], m: 0, r: 0.56, t: 2 }, darkwood: { c: [0.38, 0.23, 0.13], m: 0, r: 0.48, t: 2 }, ceramic: { c: [0.93, 0.93, 0.91], m: 0, r: 0.2 },
+  concrete: { c: [0.56, 0.56, 0.54], m: 0, r: 0.92, t: 3 }, stone: { c: [0.5, 0.48, 0.45], m: 0, r: 0.85, t: 3 }, paper: { c: [0.93, 0.92, 0.88], m: 0, r: 0.9 },
+  bench: { c: [0.17, 0.175, 0.18], m: 0, r: 0.42 }, cloth: { c: [0.3, 0.32, 0.36], m: 0, r: 0.95, t: 3 },
+  skin: { c: [0.86, 0.64, 0.53], m: 0, r: 0.48, t: 3 }, muscle: { c: [0.62, 0.15, 0.13], m: 0, r: 0.34, t: 9 }, tendon: { c: [0.9, 0.86, 0.78], m: 0, r: 0.28, t: 9 },
+  bone: { c: [0.9, 0.87, 0.78], m: 0, r: 0.55, t: 3 }, heart: { c: [0.56, 0.1, 0.1], m: 0, r: 0.28, t: 3 }, fat: { c: [0.95, 0.84, 0.55], m: 0, r: 0.32, t: 3 },
+  artery: { c: [0.72, 0.12, 0.1], m: 0, r: 0.28 }, vein: { c: [0.24, 0.26, 0.56], m: 0, r: 0.28 },
+  pcb: { c: [0.06, 0.3, 0.16], m: 0, r: 0.3, t: 13 }, silicon: { c: [0.3, 0.32, 0.42], m: 1, r: 0.14 }, solar: { c: [0.07, 0.11, 0.3], m: 0, r: 0.1, t: 7 },
+  carbon: { c: [0.1, 0.1, 0.11], m: 0, r: 0.26, t: 8 }, screen: { c: [0.02, 0.02, 0.025], m: 0, r: 0.06 },
+  earth: { c: [1, 1, 1], m: 0, r: 0.5, t: 4 }, sun: { c: [1, 0.72, 0.32], m: 0, r: 1, t: 5, e: 5 }, moon: { c: [0.62, 0.6, 0.57], m: 0, r: 0.95, t: 10 },
+  mars: { c: [0.78, 0.42, 0.24], m: 0, r: 0.9, t: 10 }, gasgiant: { c: [0.86, 0.74, 0.58], m: 0, r: 0.6, t: 6 },
+  flame: { c: [1, 0.56, 0.2], m: 0, r: 1, e: 3, add: 1, t: 11 }, beam: { c: [1, 0.92, 0.7], m: 0, r: 1, e: 2.5, add: 1, t: 11 },
+  halo: { c: [1, 0.85, 0.55], m: 0, r: 1, e: 2, add: 1, t: 11 }, air: { c: [0.45, 0.7, 1], m: 0, r: 1, e: 1.2, add: 1, t: 12 }, led: { c: [1, 1, 1], m: 0, r: 0.1, e: 3 } };
+
+/* ---- shapes made once and kept (a turned flask, an outline pushed out into a car body…) ---- */
+const L3keep = (() => { const keep = new Map(); return (key, make) => { let g = keep.get(key); if (g) { keep.delete(key); keep.set(key, g); return g; }
+  g = make(); g.key = key; keep.set(key, g); if (keep.size > 400) keep.delete(keep.keys().next().value); return g; }; })();
+const L3geo = (() => {
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const nrm = a => { const l = Math.hypot(a[0], a[1], a[2]); return l > 1e-12 ? [a[0] / l, a[1] / l, a[2] / l] : [0, 1, 0]; };
+  const bound = p => { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[i + k]); hi[k] = Math.max(hi[k], p[i + k]); }
+    const c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2]; return [c[0], c[1], c[2], Math.hypot(hi[0] - c[0], hi[1] - c[1], hi[2] - c[2])]; };
+  /* a tube along points; r is one radius or one per point; fade dims the start (a trail); cap rounds the two ends */
+  function tube(pts, r, closed, fade, cap, k = 14) { const p = [], n = [], c = [], i = [], N = pts.length, rr = j => Array.isArray(r) ? r[j] : r; let ref = null;
+    const ring = (q, x, y, R, f, nx) => { for (let s = 0; s <= k; s++) { const a = s / k * Math.PI * 2, cs = Math.cos(a), sn = Math.sin(a), d = [x[0] * cs + y[0] * sn, x[1] * cs + y[1] * sn, x[2] * cs + y[2] * sn];
+      p.push(q[0] + d[0] * R, q[1] + d[1] * R, q[2] + d[2] * R); const m = nx ? nrm([d[0] * nx[1] + nx[0][0] * nx[2], d[1] * nx[1] + nx[0][1] * nx[2], d[2] * nx[1] + nx[0][2] * nx[2]]) : d; n.push(...m); c.push(f, f, f); } };
+    const frames = []; for (let j = 0; j < N; j++) { const a = pts[Math.max(0, j - 1)], b = pts[Math.min(N - 1, j + 1)], d = nrm(sub(closed && (j === 0 || j === N - 1) ? (j === 0 ? pts[1] : pts[0]) : b, closed && j === 0 ? pts[N - 1] : a));
+      if (!ref) ref = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; let x = nrm(cross(ref, d)); const y = cross(d, x); ref = y; frames.push([x, y, d]); }
+    const rows = []; if (cap && !closed) { const [x, y, d] = frames[0], R = rr(0); for (let s = 0; s < 4; s++) { const a = (s / 4) * Math.PI / 2; rows.push([[pts[0][0] - d[0] * R * Math.cos(a), pts[0][1] - d[1] * R * Math.cos(a), pts[0][2] - d[2] * R * Math.cos(a)], x, y, R * Math.sin(a), 0, [[-d[0], -d[1], -d[2]], Math.sin(a), Math.cos(a)]]); } }
+    for (let j = 0; j < N; j++) rows.push([pts[j], frames[j][0], frames[j][1], rr(j), j, null]);
+    if (cap && !closed) { const [x, y, d] = frames[N - 1], R = rr(N - 1); for (let s = 3; s >= 0; s--) { const a = (s / 4) * Math.PI / 2; rows.push([[pts[N - 1][0] + d[0] * R * Math.cos(a), pts[N - 1][1] + d[1] * R * Math.cos(a), pts[N - 1][2] + d[2] * R * Math.cos(a)], x, y, R * Math.sin(a), N - 1, [d, Math.sin(a), Math.cos(a)]]); } }
+    for (const [q, x, y, R, j, nx] of rows) ring(q, x, y, R, fade ? 0.15 + 0.85 * j / Math.max(1, N - 1) : 1, nx);
+    const M = rows.length, last = closed ? M : M - 1; for (let j = 0; j < last; j++) { const j2 = (j + 1) % M; for (let s = 0; s < k; s++) { const a = j * (k + 1) + s, b = j2 * (k + 1) + s; i.push(a, b, a + 1, a + 1, b, b + 1); } }
+    return { p, n, i, c }; }
+  function surf(v, cs, nx, nz) { const p = [], n = [], c = [], i = [], W = nx + 1; for (const q of v) p.push(...q); for (const q of cs) c.push(...q);
+    const at = (a, b) => v[Math.max(0, Math.min(nz, b)) * W + Math.max(0, Math.min(nx, a))];
+    for (let j = 0; j <= nz; j++) for (let x = 0; x <= nx; x++) n.push(...nrm(cross(sub(at(x, j + 1), at(x, j - 1)), sub(at(x + 1, j), at(x - 1, j)))));
+    for (let j = 0; j < nz; j++) for (let x = 0; x < nx; x++) { const a = j * W + x, b = a + W; i.push(a, b, a + 1, a + 1, b, b + 1); } return { p, n, i, c }; }
+  /* turned on a lathe: profile [[radius, height], …] from bottom to top; a point given twice makes a sharp edge */
+  function lathe(prof, seg = 48) { const p = [], n = [], i = [], P = prof.length, same = (a, b) => a && b && Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+    const dir = (a, b) => { const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(d[0], d[1]) || 1; return [d[0] / l, d[1] / l]; };
+    for (let j = 0; j < P; j++) { const a = prof[j - 1], b = prof[j + 1], q = prof[j]; let t;
+      if (!a || same(a, q)) t = b ? dir(q, b) : [0, 1]; else if (!b || same(b, q)) t = dir(a, q); else { const u = dir(a, q), w = dir(q, b); t = [u[0] + w[0], u[1] + w[1]]; const l = Math.hypot(t[0], t[1]) || 1; t = [t[0] / l, t[1] / l]; }
+      const nr = [t[1], -t[0]]; for (let s = 0; s <= seg; s++) { const ang = s / seg * Math.PI * 2, cs = Math.cos(ang), sn = Math.sin(ang); p.push(q[0] * cs, q[1], q[0] * sn); n.push(nr[0] * cs, nr[1], nr[0] * sn); } }
+    for (let j = 0; j < P - 1; j++) { if (same(prof[j], prof[j + 1])) continue; for (let s = 0; s < seg; s++) { const a = j * (seg + 1) + s, b = a + seg + 1; i.push(a, b, a + 1, a + 1, b, b + 1); } }
+    return { p, n, i }; }
+  /* an outline [[x, y], …] pushed out along z to `depth`, its edges rounded by `bev` */
+  function extrude(shape, depth, bev = 0, kb = 3) { let S = shape.slice(); const area = S.reduce((s, q, j) => { const r = S[(j + 1) % S.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0); if (area < 0) S.reverse();
+    const N = S.length, en = j => { const a = S[j], b = S[(j + 1) % N], d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(d[0], d[1]) || 1; return [d[1] / l, -d[0] / l]; };
+    const V = []; for (let j = 0; j < N; j++) { const n0 = en((j - 1 + N) % N), n1 = en(j), cosA = n0[0] * n1[0] + n0[1] * n1[1], m = [n0[0] + n1[0], n0[1] + n1[1]], ml = Math.hypot(m[0], m[1]) || 1, mi = [m[0] / ml, m[1] / ml], k = 1 / Math.max(0.35, mi[0] * n1[0] + mi[1] * n1[1]);
+      if (cosA > 0.82) V.push({ q: S[j], m: [mi[0] * k, mi[1] * k], ns: [mi] }); else V.push({ q: S[j], m: [mi[0] * k, mi[1] * k], ns: [n0, n1] }); }
+    const p = [], n = [], i = [], hz = depth / 2, b = Math.min(bev, hz * 0.9), rows = [];
+    if (b > 0) { for (let s = 0; s <= kb; s++) { const a = s / kb * Math.PI / 2; rows.push([-hz + b - b * Math.cos(a), b - b * Math.sin(a), Math.sin(a), -Math.cos(a)]); } for (let s = kb; s >= 0; s--) { const a = s / kb * Math.PI / 2; rows.push([hz - b + b * Math.cos(a), b - b * Math.sin(a), Math.sin(a), Math.cos(a)]); } }
+    else rows.push([-hz, 0, 1, 0], [hz, 0, 1, 0]);
+    const per = V.reduce((s, v) => s + v.ns.length, 0);
+    for (const [z, inset, sx, sz] of rows) for (const v of V) for (const nn of v.ns) { p.push(v.q[0] - v.m[0] * inset, v.q[1] - v.m[1] * inset, z); n.push(nn[0] * sx, nn[1] * sx, sz); }
+    const idx = []; let c = 0; for (const v of V) { idx.push(c); c += v.ns.length; }
+    for (let r = 0; r < rows.length - 1; r++) for (let j = 0; j < N; j++) { const v = V[j], j2 = (j + 1) % N, a = r * per + idx[j] + v.ns.length - 1, b2 = r * per + idx[j2], a2 = a + per, b3 = b2 + per; i.push(a, a2, b2, b2, a2, b3); }
+    /* the two flat faces: ear clipping */
+    const tri = []; { const L = S.map((q, j) => j); let guard = 0; const ccw = (a, b, c2) => (b[0] - a[0]) * (c2[1] - a[1]) - (b[1] - a[1]) * (c2[0] - a[0]);
+      const inside = (pt, a, b2, c2) => ccw(a, b2, pt) >= 0 && ccw(b2, c2, pt) >= 0 && ccw(c2, a, pt) >= 0;
+      while (L.length > 3 && guard++ < 5000) { let cut = false; for (let j = 0; j < L.length; j++) { const a = S[L[(j - 1 + L.length) % L.length]], b2 = S[L[j]], c2 = S[L[(j + 1) % L.length]];
+          if (ccw(a, b2, c2) <= 1e-12) continue; if (L.some((o, k) => k !== j && k !== (j - 1 + L.length) % L.length && k !== (j + 1) % L.length && inside(S[o], a, b2, c2))) continue;
+          tri.push(L[(j - 1 + L.length) % L.length], L[j], L[(j + 1) % L.length]); L.splice(j, 1); cut = true; break; } if (!cut) break; }
+      if (L.length === 3) tri.push(L[0], L[1], L[2]); }
+    for (const [z, sz] of [[-hz, -1], [hz, 1]]) { const base = p.length / 3, inset = b; for (const v of V) { p.push(v.q[0] - v.m[0] * inset, v.q[1] - v.m[1] * inset, z); n.push(0, 0, sz); } for (const t of tri) i.push(base + t); }
+    return { p, n, i }; }
+  /* a surface fn(u, v) → [x, y, z] over u, v in 0…1; wrapU / wrapV join the seams smoothly */
+  function param(fn, nu, nv, wrapU, wrapV) { const p = [], n = [], i = [], P = []; for (let b = 0; b <= nv; b++) for (let a = 0; a <= nu; a++) { const q = fn(a / nu, b / nv); P.push(q); p.push(q[0], q[1], q[2]); }
+    const W = nu + 1, at = (a, b) => { if (wrapU) a = (a + nu) % nu; else a = Math.max(0, Math.min(nu, a)); if (wrapV) b = (b + nv) % nv; else b = Math.max(0, Math.min(nv, b)); return P[b * W + a]; };
+    for (let b = 0; b <= nv; b++) for (let a = 0; a <= nu; a++) { let du = sub(at(a + 1, b), at(a - 1, b)), dv = sub(at(a, b + 1), at(a, b - 1)); if (Math.hypot(...du) < 1e-9) du = sub(at(a + 1, b + (b < nv / 2 ? 1 : -1)), at(a - 1, b + (b < nv / 2 ? 1 : -1))); n.push(...nrm(cross(dv, du))); }
+    for (let b = 0; b < nv; b++) for (let a = 0; a < nu; a++) { const q = b * W + a; i.push(q, q + W, q + 1, q + 1, q + W, q + W + 1); } return { p, n, i }; }
+  return { tube, surf, lathe, extrude, param, bound };
+})();
 
 /* ---- building a scene ---- */
 function lab3dBuilder() {
-  const items = [], labels = [], col = c => typeof c === "string" ? (LAB3D_COL[c] || LAB3D_COL.ink) : c;
+  const items = [], labels = [];
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = a => Math.hypot(a[0], a[1], a[2]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, sc = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
   const ok = (...v) => v.every(a => Array.isArray(a) ? a.every(Number.isFinite) : Number.isFinite(a));
   /* an orthonormal frame whose y axis points along d */
   function frame(d) { const y = norm(d), ref = Math.abs(y[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], x = norm(cross(ref, y)), z = cross(x, y); return [x, y, z]; }
-  /* columns of a model matrix (x, y, z scaled, then position) */
+  /* columns of a model matrix (x, y, z, then position) */
   const mat = (x, y, z, p) => [x[0], x[1], x[2], 0, y[0], y[1], y[2], 0, z[0], z[1], z[2], 0, p[0], p[1], p[2], 1];
+  /* turned by rx, then rz, then ry (radians), or with its y axis along `axis` */
+  const turn = o => { if (o.axis) return frame(o.axis); const ry = o.ry || 0, rz = o.rz || 0, rx = o.rx || 0, cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz), cx = Math.cos(rx), sx = Math.sin(rx);
+    const rot = v => { let [x, y, z] = v; [y, z] = [y * cx - z * sx, y * sx + z * cx]; [x, y] = [x * cz - y * sz, x * sz + y * cz]; [x, z] = [x * cy + z * sy, -x * sy + z * cy]; return [x, y, z]; };
+    return [rot([1, 0, 0]), rot([0, 1, 0]), rot([0, 0, 1])]; };
+  const real = c => typeof c === "string" && !!LAB3D_MAT[c];
+  /* what a solid part is made of */
+  const solid = (c, o) => { const b = real(c) ? LAB3D_MAT[c] : { c: typeof c === "string" ? (LAB3D_PAINT[c] || LAB3D_COL[c] || LAB3D_PAINT.ink) : c, m: 0, r: 0.38, t: 0 };
+    return { c: o.color || b.c, m: o.metal ?? b.m ?? 0, r: o.rough ?? b.r ?? 0.4, t: o.tex ?? b.t ?? 0, op: o.op ?? b.op ?? 1, e: o.e ?? (b.e || (o.glow || 0) * 0.3), add: o.add ?? b.add ?? 0, ts: o.ts || 1 }; };
+  /* a mark drawn over the scene: a path, an arrow, a field line */
+  const mark = (c, o) => ({ ov: 1, c: (typeof c === "string" ? (LAB3D_COL[c] || LAB3D_PAINT[c] || LAB3D_COL.ink) : c).map(v => Math.min(1, v * (1 + (o.glow || 0) * 0.35))) });
+  const lineLike = (c, o) => o.ov === false ? false : o.ov === true ? true : !(typeof c === "string" && LAB3D_MAT[c] && (!LAB3D_COL[c] || c === "steel" || c === "wood"));
+  const put = (it, o) => { let a = o.a ?? 1; if (!it.mat.ov && !it.mat.add && (it.mat.op ?? 1) >= 0.999 && a >= 0.8) a = 1; it.a = a; it.c = it.mat.c; items.push(it); return it; };
   const S = {
     items, labels,
-    ball(p, r, c, o = {}) { if (ok(p, r) && r > 0) items.push({ mesh: "sphere", m: mat([r, 0, 0], [0, r, 0], [0, 0, r], p), c: col(c), a: o.a ?? 1, glow: o.glow || 0 }); },
-    blob(p, rs, c, o = {}) { if (ok(p, rs)) items.push({ mesh: "sphere", m: mat([rs[0], 0, 0], [0, rs[1], 0], [0, 0, rs[2]], p), c: col(c), a: o.a ?? 1, glow: o.glow || 0 }); },
-    rod(a, b, r, c, o = {}) { if (!ok(a, b, r)) return; const d = sub(b, a), L = len(d); if (L < 1e-9 || r <= 0) return; const [x, , z] = frame(d); items.push({ mesh: "cyl", m: mat(sc(x, r), d, sc(z, r), a), c: col(c), a: o.a ?? 1, glow: o.glow || 0 }); },
-    cone(a, b, r, c, o = {}) { if (!ok(a, b, r)) return; const d = sub(b, a), L = len(d); if (L < 1e-9) return; const [x, , z] = frame(d); items.push({ mesh: "cone", m: mat(sc(x, r), d, sc(z, r), a), c: col(c), a: o.a ?? 1, glow: o.glow || 0 }); },
-    arrow(a, b, r, c, o) { if (!ok(a, b, r)) return; const d = sub(b, a), L = len(d); if (L < 1e-6) return; const head = Math.min(L * 0.4, r * 4.5), m = [b[0] - d[0] / L * head, b[1] - d[1] / L * head, b[2] - d[2] / L * head]; S.rod(a, m, r, c, o); S.cone(m, b, r * 2.4, c, o); },
-    /* a box: centre, half sizes, turned by `ry` around the vertical and `rz` around the depth axis (radians) */
-    box(p, h, c, o = {}) { if (!ok(p, h)) return; const ry = o.ry || 0, rz = o.rz || 0, rx = o.rx || 0, cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz), cx = Math.cos(rx), sx = Math.sin(rx);
-      /* R = Ry * Rz * Rx */
-      const rot = v => { let [x, y, z] = v; [y, z] = [y * cx - z * sx, y * sx + z * cx]; [x, y] = [x * cz - y * sz, x * sz + y * cz]; [x, z] = [x * cy + z * sy, -x * sy + z * cy]; return [x, y, z]; };
-      items.push({ mesh: "cube", m: mat(sc(rot([1, 0, 0]), h[0]), sc(rot([0, 1, 0]), h[1]), sc(rot([0, 0, 1]), h[2]), p), c: col(c), a: o.a ?? 1, glow: o.glow || 0 }); },
-    /* a tube along points; with `fade` the start is dimmer than the end (a trail) */
-    path(pts, r, c, o = {}) { const p = pts.filter(q => ok(q)); if (p.length >= 2 && r > 0) items.push({ mesh: "tube", pts: p, r, c: col(c), a: o.a ?? 1, glow: o.glow || 0, fade: o.fade || 0, closed: !!o.closed }); },
+    ball(p, r, c, o = {}) { if (ok(p, r) && r > 0) put({ mesh: "sphere", m: mat([r, 0, 0], [0, r, 0], [0, 0, r], p), mat: o.ov ? mark(c, o) : solid(c, o), bs: [p[0], p[1], p[2], r] }, o); },
+    blob(p, rs, c, o = {}) { if (!ok(p, rs)) return; const [x, y, z] = turn(o); put({ mesh: "sphere", m: mat(sc(x, rs[0]), sc(y, rs[1]), sc(z, rs[2]), p), mat: o.ov ? mark(c, o) : solid(c, o), bs: [p[0], p[1], p[2], Math.max(...rs.map(Math.abs))] }, o); },
+    /* a cylinder from a to b with gently rounded rims (bev) */
+    rod(a, b, r, c, o = {}) { if (!ok(a, b, r)) return; const d = sub(b, a), L = len(d); if (L < 1e-9 || r <= 0) return; const [x, y, z] = frame(d), ov = o.ov ?? (r <= 0.015 && (c === "dim" || c === "ink"));
+      const bev = Math.max(0, Math.min(o.bev ?? r * 0.3, r * 0.95, L * 0.45)); put({ mesh: "cyl", m: mat(x, y, z, a), k1: [r - bev, L - 2 * bev, r - bev], k2: [0, bev, 0], b: bev, mat: ov ? mark(c, o) : solid(c, o), bs: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.hypot(L / 2, r)] }, o); },
+    cyl(a, b, r, c, o) { S.rod(a, b, r, c, o); },
+    cone(a, b, r, c, o = {}) { if (!ok(a, b, r)) return; const d = sub(b, a), L = len(d); if (L < 1e-9) return; const [x, , z] = frame(d); put({ mesh: "cone", m: mat(sc(x, r), d, sc(z, r), a), mat: o.ov ? mark(c, o) : solid(c, o), bs: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.hypot(L / 2, r)] }, o); },
+    /* arrows are marks (a force, a speed), not things */
+    arrow(a, b, r, c, o = {}) { if (!ok(a, b, r)) return; const d = sub(b, a), L = len(d); if (L < 1e-6) return; const ov = o.ov ?? true, rr = ov ? r * 0.8 : r, head = Math.min(L * 0.4, rr * 5), m = [b[0] - d[0] / L * head, b[1] - d[1] / L * head, b[2] - d[2] / L * head];
+      S.rod(a, m, rr, c, { ...o, ov, bev: 0 }); S.cone(m, b, rr * 2.6, c, { ...o, ov }); },
+    /* a box: centre, half sizes, turned by rx, rz, ry; its edges rounded by bev (a little by default, as real things are) */
+    box(p, h, c, o = {}) { if (!ok(p, h)) return; const [x, y, z] = turn(o), mn = Math.min(Math.abs(h[0]), Math.abs(h[1]), Math.abs(h[2])), bev = Math.max(0, Math.min(o.bev ?? Math.min(0.04, mn * 0.16), mn * 0.98));
+      put({ mesh: "cube", m: mat(x, y, z, p), k1: [Math.abs(h[0]) - bev, Math.abs(h[1]) - bev, Math.abs(h[2]) - bev], k2: [0, 0, 0], b: bev, mat: o.ov ? mark(c, o) : solid(c, o), bs: [p[0], p[1], p[2], len(h)] }, o); },
+    /* a tube along points: a mark (trail, field line) for mark colours, a real wire, spring or vessel for a material; r may be one per point */
+    path(pts, r, c, o = {}) { const keep = pts.map((q, j) => ok(q) ? j : -1).filter(j => j >= 0), p = keep.map(j => pts[j]), rr = Array.isArray(r) ? keep.map(j => r[j]) : r; if (p.length < 2 || !(Array.isArray(rr) ? rr.every(v => v >= 0) : rr > 0)) return;
+      const ov = lineLike(c, o); let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const q of p) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k]); hi[k] = Math.max(hi[k], q[k]); }
+      const R = Array.isArray(rr) ? Math.max(...rr) : rr; put({ mesh: "tube", pts: p, r: ov ? (Array.isArray(rr) ? rr.map(v => v * 0.75) : rr * 0.75) : rr, fade: o.fade || 0, closed: !!o.closed, cap: !!o.cap, mat: ov ? mark(c, o) : solid(c, o), bs: [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, len(sub(hi, lo)) / 2 + R] }, o); },
+    tube(pts, r, c, o = {}) { S.path(pts, r, c, { cap: true, ...o }); },
     ring(p, R, r, c, o = {}) { const n = o.n || 64, ax = o.axis || "y", pts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, u = R * Math.cos(a), v = R * Math.sin(a); pts.push(ax === "y" ? [p[0] + u, p[1], p[2] + v] : ax === "z" ? [p[0] + u, p[1] + v, p[2]] : [p[0], p[1] + u, p[2] + v]); } S.path(pts, r, c, { ...o, closed: true }); },
-    /* a floor of thin lines */
-    grid(half, step, y = 0, c = "dim", o = {}) { const v = []; for (let x = -half; x <= half + 1e-9; x += step) { v.push([x, y, -half], [x, y, half], [-half, y, x], [half, y, x]); } items.push({ mesh: "lines", v, c: col(c), a: o.a ?? 0.35 }); },
-    lines(v, c, o = {}) { if (v.length >= 2) items.push({ mesh: "lines", v: v.filter(q => ok(q)), c: col(c), a: o.a ?? 0.6 }); },
+    /* a coil spring from a to b: R coil radius, w wire radius */
+    spring(a, b, R, w, turns, c = "steel", o = {}) { if (!ok(a, b, R, w, turns)) return; const d = sub(b, a), [x, y, z] = frame(d), L = len(d), n = Math.max(24, Math.round(turns * 24)), pts = [];
+      for (let k = 0; k <= n; k++) { const f = k / n, an = f * turns * Math.PI * 2, u = R * Math.cos(an), v = R * Math.sin(an); pts.push([a[0] + x[0] * u + z[0] * v + y[0] * L * f, a[1] + x[1] * u + z[1] * v + y[1] * L * f, a[2] + x[2] * u + z[2] * v + y[2] * L * f]); } S.path(pts, w, c, { ov: false, cap: true, ...o }); },
+    /* the bench or floor the experiment stands on: a soft-edged surface that takes the shadows */
+    floor(R = 5, y = 0, c = "bench", o = {}) { if (!ok(R, y)) return; const q = o.at || [0, y, 0]; put({ mesh: "disc", m: mat([R, 0, 0], [0, 1, 0], [0, 0, R], [q[0], y, q[2]]), fade: [q[0], q[2], R], mat: solid(c, o), bs: [q[0], y, q[2], R] }, o); },
+    /* the old "floor of lines" is now a bench top */
+    grid(half, step, y = 0) { S.floor(half * 1.25, y); },
+    lines(v, c, o = {}) { if (v.length >= 2) put({ mesh: "lines", v: v.filter(q => ok(q)), mat: mark(c, o), bs: [0, 0, 0, 0] }, { a: o.a ?? 0.6 }); },
     /* a surface over x-z: fn(x, z) -> [height, colour] */
-    surface(x0, x1, z0, z1, nx, nz, fn, o = {}) { const v = [], cs = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + (x1 - x0) * i / nx, z = z0 + (z1 - z0) * j / nz, [y, cc] = fn(x, z); v.push([x, ok(y) ? y : 0, z]); cs.push(col(cc)); }
-      items.push({ mesh: "surf", v, cs, nx, nz, a: o.a ?? 1, glow: o.glow || 0 }); },
-    edges(p, h, c = "glass", o = {}) { const v = [], X = [-1, 1]; for (const a of X) for (const b of X) { v.push([p[0] - h[0], p[1] + a * h[1], p[2] + b * h[2]], [p[0] + h[0], p[1] + a * h[1], p[2] + b * h[2]], [p[0] + a * h[0], p[1] - h[1], p[2] + b * h[2]], [p[0] + a * h[0], p[1] + h[1], p[2] + b * h[2]], [p[0] + a * h[0], p[1] + b * h[1], p[2] - h[2]], [p[0] + a * h[0], p[1] + b * h[1], p[2] + h[2]]); } S.lines(v, c, { a: o.a ?? 0.7 }); },
-    label(p, text, c = "ink", o = {}) { if (ok(p)) labels.push({ p, text: String(text), c: col(c), big: !!o.big }); },
+    surface(x0, x1, z0, z1, nx, nz, fn, o = {}) { const v = [], cs = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + (x1 - x0) * i / nx, z = z0 + (z1 - z0) * j / nz, [y, cc] = fn(x, z); v.push([x, ok(y) ? y : 0, z]); const k = typeof cc === "string" ? (LAB3D_PAINT[cc] || LAB3D_COL[cc] || LAB3D_COL.ink) : cc; cs.push(k); }
+      let lo = 1e9, hi = -1e9; for (const q of v) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); } const m = solid([1, 1, 1], { rough: 0.5, ...o });
+      put({ mesh: "surf", v, cs, nx, nz, mat: m, bs: [(x0 + x1) / 2, (lo + hi) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0, hi - lo) / 2] }, o); },
+    /* a glass box's edges: the thicker, greener glass you see at its corners */
+    edges(p, h, c = "glassedge", o = {}) { const r = Math.max(0.006, Math.min(0.022, Math.min(...h) * 0.03)), X = [-1, 1], m = real(c) ? c : "glassedge";
+      for (const a of X) for (const b of X) { S.rod([p[0] - h[0], p[1] + a * h[1], p[2] + b * h[2]], [p[0] + h[0], p[1] + a * h[1], p[2] + b * h[2]], r, m, { bev: 0, a: o.a }); S.rod([p[0] + a * h[0], p[1] - h[1], p[2] + b * h[2]], [p[0] + a * h[0], p[1] + h[1], p[2] + b * h[2]], r, m, { bev: 0, a: o.a });
+        S.rod([p[0] + a * h[0], p[1] + b * h[1], p[2] - h[2]], [p[0] + a * h[0], p[1] + b * h[1], p[2] + h[2]], r, m, { bev: 0, a: o.a }); } },
+    /* turned on a lathe around `axis` (up by default) from `p`: profile [[radius, height], …] in scene units */
+    lathe(p, prof, c, o = {}) { if (!ok(p) || prof.length < 2 || !prof.every(q => ok(q))) return; const seg = o.seg || 48, g = L3keep("L" + seg + ":" + prof.map(q => q[0].toFixed(4) + "," + q[1].toFixed(4)).join(";"), () => L3geo.lathe(prof, seg)); S.mesh(p, g, c, o); },
+    /* an outline [[x, y], …] pushed out to `depth` along z, edges rounded by o.bev; placed at p, turned like a box */
+    extrude(p, shape, depth, c, o = {}) { if (!ok(p, depth) || shape.length < 3 || !shape.every(q => ok(q))) return; const bev = o.bev ?? Math.min(0.03, depth * 0.12), g = L3keep("E" + depth.toFixed(4) + ":" + bev.toFixed(4) + ":" + shape.map(q => q[0].toFixed(4) + "," + q[1].toFixed(4)).join(";"), () => L3geo.extrude(shape, depth, bev)); S.mesh(p, g, c, o); },
+    /* any surface fn(u, v) → [x, y, z]; give o.key when the shape does not change, so it is made only once */
+    param(p, fn, nu, nv, c, o = {}) { if (!ok(p)) return; let g; try { g = o.key ? L3keep("P" + o.key + ":" + nu + "," + nv, () => L3geo.param(fn, nu, nv, o.wrapU, o.wrapV)) : L3geo.param(fn, nu, nv, o.wrapU, o.wrapV); } catch (e) { return; } if (!g.p.every(Number.isFinite)) return; S.mesh(p, g, c, o); },
+    /* a ready mesh {p, n, i} placed at p, turned like a box, scaled by o.s */
+    mesh(p, g, c, o = {}) { if (!g.bs) g.bs = L3geo.bound(g.p); const [x, y, z] = turn(o), s = o.s || 1, sv = Array.isArray(s) ? s : [s, s, s], M = mat(sc(x, sv[0]), sc(y, sv[1]), sc(z, sv[2]), p), b = g.bs;
+      const ctr = [M[0] * b[0] + M[4] * b[1] + M[8] * b[2] + p[0], M[1] * b[0] + M[5] * b[1] + M[9] * b[2] + p[1], M[2] * b[0] + M[6] * b[1] + M[10] * b[2] + p[2]];
+      put({ mesh: "gen", g, m: M, mat: o.ov ? mark(c, o) : solid(c, o), bs: [ctr[0], ctr[1], ctr[2], b[3] * Math.max(...sv.map(Math.abs))] }, o); },
+    /* a lamp, LED or hot spot: the glowing thing and the soft light around it */
+    light(p, r, c = [1, 0.85, 0.55], k = 1) { if (!ok(p, r, k) || r <= 0 || k <= 0) return; const col = typeof c === "string" ? (LAB3D_COL[c] || LAB3D_PAINT[c]) : c; S.ball(p, r, col, { e: 2.5 * k, rough: 0.2 }); S.ball(p, r * (2.2 + k), "halo", { color: col, e: 0.6 * k }); },
+    /* words: a callout with a thin line to the point; o.free for a heading with no line */
+    label(p, text, c = "ink", o = {}) { if (ok(p)) labels.push({ p, text: String(text), c: typeof c === "string" ? (LAB3D_COL[c] || LAB3D_PAINT[c] || LAB3D_COL.ink) : c, big: !!o.big, free: !!o.free }); },
   };
   return S;
 }
@@ -49,188 +175,11 @@ function lab3dScene(id, v, t) { const def = LAB3D[id]; if (!def || !v) return nu
   try { cam = def.build(v, t || 0, S, LABMATH) || {}; } catch (e) { return null; }
   return { items: S.items, labels: S.labels, cam: { d: 9, yaw: 0.5, pitch: 0.32, at: [0, 1, 0], spin: 0.06, ...def.cam, ...cam } }; }
 
-/* ---- the experiments ---- */
+/* ---- helpers the models share (the models themselves are in lab3d_*.js) ---- */
 const L3fmt = (x, d = 2) => { if (!isFinite(x)) return "—"; const a = Math.abs(x); return a >= 1000 ? Math.round(x).toLocaleString("en") : a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : +x.toFixed(d) + ""; };
 const L3tri = x => { x = ((x % 2) + 2) % 2; return x < 1 ? x : 2 - x; };
 
-LAB3D.projectile = { cam: { d: 14, yaw: 0.32, pitch: 0.22 }, build(p, t, S, M) {
-  const f = M.flight(p.v0, p.deg, p.g, p.k, p.h0), ideal = p.k > 0 ? M.flight(p.v0, p.deg, p.g, 0, p.h0) : null, span = Math.max(f.R, (f.H) * 1.6, 1e-6), s = 8 / span, x0 = -4;
-  const P = q => [x0 + q[0] * s, q[1] * s, 0];
-  S.grid(5, 1, 0); if (p.h0 > 0) S.box([x0, p.h0 * s / 2, 0], [0.35, p.h0 * s / 2, 0.35], "steel", { a: 0.9 });
-  if (ideal) S.path(ideal.pts.map(P), 0.025, "dim", { a: 0.5 });
-  S.path(f.pts.map(P), 0.045, "mint", { glow: 0.3 });
-  const T = f.T, sp = Math.max(0.3, T / 3), u = Math.min((t * sp) % (T + 1.2 * sp), T); let q = f.pts[f.pts.length - 1]; for (const r of f.pts) if (r[2] >= u) { q = r; break; }
-  const b = P(q); S.ball(b, 0.22, "hot", { glow: 0.4 }); S.ring([b[0], 0.01, 0], 0.22, 0.02, "dim", { a: 0.5, n: 24 });
-  S.rod([b[0], 0, 0], b, 0.01, "dim", { a: 0.35 });
-  const top = f.pts.reduce((m, r) => r[1] > m[1] ? r : m, f.pts[0]); S.label(P(top), "最高 " + L3fmt(f.H) + " m", "gold"); S.label(P([f.R, 0]), "落地 " + L3fmt(f.R) + " m", "mint");
-  const a = M.rad(p.deg), v = [Math.cos(a), Math.sin(a), 0]; S.arrow(P([0, p.h0]), [P([0, p.h0])[0] + v[0] * 1.4, P([0, p.h0])[1] + v[1] * 1.4, 0], 0.04, "blue");
-  return { at: [0, Math.min(4, f.H * s / 2 + 0.6), 0] }; } };
-
-LAB3D.pendulum = { cam: { d: 7, yaw: 0.5, pitch: 0.12 }, build(p, t, S, M) {
-  const r = M.pendulum(p.L, p.g, p.deg), span = p.b > 0 ? Math.max(20, r.exact * 3) : r.exact * 3, tt = t % span, dt = Math.max(0.002, span / 8000), n = Math.floor(tt / dt); let th = M.rad(p.deg), w = 0;
-  for (let i = 0; i < n; i++) { w += (-p.g / p.L * Math.sin(th) - p.b * w) * dt; th += w * dt; }
-  const len = 1.2 + Math.min(3, p.L) / 3 * 2.3, top = [0, 4.2, 0], bob = [len * Math.sin(th), top[1] - len * Math.cos(th), 0];
-  S.box([0, 4.3, 0], [1.4, 0.08, 0.5], "steel"); S.rod([-1.2, 0, -0.4], [-1.2, 4.3, -0.4], 0.05, "steel", { a: 0.6 }); S.rod([-1.2, 0, 0.4], [-1.2, 4.3, 0.4], 0.05, "steel", { a: 0.6 });
-  S.rod(top, bob, 0.02, "ink"); S.ball(bob, 0.26, "mint", { glow: 0.35 }); S.ball(top, 0.06, "ink");
-  const a0 = M.rad(p.deg), arc = []; for (let k = 0; k <= 40; k++) { const a = -a0 + 2 * a0 * k / 40; arc.push([len * Math.sin(a), top[1] - len * Math.cos(a), 0]); } S.path(arc, 0.015, "dim", { a: 0.5 });
-  S.rod([0, top[1], 0], [0, top[1] - len - 0.3, 0], 0.008, "dim", { a: 0.35 }); S.grid(3, 0.5, 0);
-  S.label([0, top[1] + 0.45, 0], "周期 " + L3fmt(r.exact) + " s", "gold"); return { at: [0, 2.5, 0] }; } };
-
-LAB3D.orbit = { cam: { d: 9, yaw: 0.3, pitch: 0.55 }, build(p, t, S, M) {
-  const o = M.orbit(p.k), sc = 2.4 / Math.max(1, Math.min(o.rmax, 3)), P = q => [q[0] * sc, 0, -q[1] * sc];
-  S.ball([0, 0, 0], 0.55, "earth", { glow: 0.15 }); S.ring([0, 0, 0], 0.62, 0.012, "glass", { a: 0.3, n: 48 });
-  const pts = o.pts.filter(q => Math.hypot(q[0], q[1]) * sc < 7); S.path(pts.map(P), 0.03, "mint", { a: 0.9, closed: o.bound && pts.length === o.pts.length });
-  const per = o.bound ? o.period : 30, i = Math.floor(((t * 1.2) % per) / per * (pts.length - 1)), sat = P(pts[Math.max(0, Math.min(pts.length - 1, i))] || [1, 0]);
-  S.ball(sat, 0.14, "hot", { glow: 0.5 }); S.rod([0, 0, 0], sat, 0.006, "dim", { a: 0.4 });
-  const trail = pts.slice(Math.max(0, i - 40), i + 1).map(P); if (trail.length > 2) S.path(trail, 0.05, "gold", { fade: 1, a: 0.8 });
-  S.label([0, 0.85, 0], !o.bound ? "飞走了，不再回来" : o.rmax / o.rmin < 1.02 ? "圆轨道" : o.rmin < 0.12 ? "椭圆，快撞上了" : "椭圆轨道", !o.bound || o.rmin < 0.12 ? "bad" : "mint"); return { at: [0, 0, 0] }; } };
-
-LAB3D.collide = { cam: { d: 11.5, yaw: 0.3, pitch: 0.3 }, build(p, t, S, M) {
-  const c = M.collide(p.m1, p.v1, p.m2, p.v2, p.e), r1 = 0.25 + 0.12 * Math.cbrt(p.m1), r2 = 0.25 + 0.12 * Math.cbrt(p.m2), x1 = -2.5, x2 = 1.5, gap = x2 - x1 - r1 - r2, rel = p.v1 - p.v2;
-  /* played so that the hit comes about two seconds in, and the whole run repeats every six seconds */
-  const tHit = rel > 1e-9 ? gap / rel : Infinity, sp = isFinite(tHit) ? Math.max(0.05, Math.min(3, tHit / 2)) : 0.4, tau = (t % 6) * sp, after = tau >= tHit;
-  let a = after ? x1 + p.v1 * tHit + c.u1 * (tau - tHit) : x1 + p.v1 * tau, b = after ? x2 + p.v2 * tHit + c.u2 * (tau - tHit) : x2 + p.v2 * tau;
-  if (after && p.e === 0) b = a + r1 + r2; a = Math.max(-5.2, Math.min(5.2, a)); b = Math.max(-5.2, Math.min(5.2, b));
-  S.box([0, -0.06, 0], [5.4, 0.06, 0.6], "steel", { a: 0.7 }); S.grid(5, 1, -0.13);
-  S.ball([a, r1, 0], r1, "mint", { glow: 0.2 }); S.ball([b, r2, 0], r2, "hot", { glow: 0.2 });
-  S.label([a, 2 * r1 + 0.35, 0], p.m1 + " kg", "mint"); S.label([b, 2 * r2 + 0.35, 0], p.m2 + " kg", "hot");
-  const va = after ? c.u1 : p.v1, vb = after ? c.u2 : p.v2;
-  if (Math.abs(va) > 0.05) S.arrow([a, 2 * r1 + 0.1, 0], [a + va * 0.25, 2 * r1 + 0.1, 0], 0.03, "blue");
-  if (Math.abs(vb) > 0.05) S.arrow([b, 2 * r2 + 0.1, 0], [b + vb * 0.25, 2 * r2 + 0.1, 0], 0.03, "blue");
-  S.label([0, 2.1, 0], after ? "碰撞后" : "碰撞前", after ? "gold" : "dim"); return { at: [0, 0.6, 0] }; } };
-
-LAB3D.lever = { cam: { d: 8, yaw: 0.45, pitch: 0.25 }, build(p, t, S) {
-  const t1 = p.m1 * p.d1, t2 = p.m2 * p.d2, bal = Math.abs(t1 - t2) / Math.max(t1, t2) < 0.03, tilt = bal ? 0 : (t2 > t1 ? -1 : 1) * 0.2, sx = 1.6;
-  S.cone([0, 0, 0], [0, 1, 0], 0.4, "steel", { a: 0.9 }); S.grid(4, 0.5, 0);
-  const at = d => [d * Math.cos(tilt), 1.08 + d * Math.sin(tilt), 0]; S.box(at(0), [4.4 / 2 * 1.05, 0.05, 0.25], "wood", { rz: tilt });
-  const box = (d, m, c) => { const h = 0.2 + 0.25 * Math.cbrt(m / 10), q = at(d); S.box([q[0], q[1] + 0.05 + h * Math.cos(tilt), q[2]], [h, h, h], c, { rz: tilt }); S.label([q[0], q[1] + 2 * h + 0.45, 0], m + " kg", c); };
-  box(-p.d1 * sx, p.m1, "mint"); box(p.d2 * sx, p.m2, "hot");
-  S.label([0, -0.35, 0], bal ? "平衡" : t1 > t2 ? "左边沉下去" : "右边沉下去", bal ? "mint" : "gold"); return { at: [0, 1, 0] }; } };
-
-LAB3D.resonance = { cam: { d: 7, yaw: 0.5, pitch: 0.18 }, build(p, t, S, M) {
-  const r = p.f / p.f0, A = M.resonance(r, p.z), amp = Math.min(1.6, 0.18 * A), ph = Math.atan2(2 * p.z * r, 1 - r * r), w = 2 * Math.PI * Math.min(p.f, 2.5) * 0.6;
-  const drive = 0.18 * Math.sin(w * t), y = 1.9 + amp * Math.sin(w * t - ph), top = 4.2 + drive;
-  S.box([0, top + 0.08, 0], [0.9, 0.08, 0.5], "steel"); const coil = []; const turns = 12; for (let k = 0; k <= 240; k++) { const f = k / 240, a = f * turns * Math.PI * 2; coil.push([0.3 * Math.cos(a), top - (top - y - 0.3) * f, 0.3 * Math.sin(a)]); }
-  S.path(coil, 0.025, "ink"); S.box([0, y, 0], [0.45, 0.3, 0.45], "mint", { glow: 0.2 }); S.grid(3, 0.5, 0);
-  S.label([1.3, y, 0], "放大 " + L3fmt(A) + " 倍", A > 3 ? "bad" : "gold"); return { at: [0, 2.4, 0] }; } };
-
-LAB3D.gas = { cam: { d: 8, yaw: 0.6, pitch: 0.3 }, build(p, t, S, M) {
-  const h = 0.6 + Math.min(50, p.V) / 50 * 3.2, n = Math.round(10 + Math.min(5, p.n) * 16), sp = Math.sqrt(p.T / 300) * 0.55, rnd = M.rng(7), P = M.gasP(p.n, p.T, p.V / 1000);
-  S.box([0, h / 2, 0], [1.5, h / 2, 1.5], "glass", { a: 0.1 }); S.edges([0, h / 2, 0], [1.5, h / 2, 1.5]); S.box([0, h + 0.1, 0], [1.5, 0.1, 1.5], "steel", { a: 0.9 }); S.rod([0, h + 0.2, 0], [0, 4.8, 0], 0.08, "steel");
-  const hot = Math.min(1, (p.T - 100) / 900), c = [0.45 + 0.55 * hot, 0.9 - 0.4 * hot, 0.74 - 0.5 * hot];
-  for (let i = 0; i < n; i++) { const a = [rnd(), rnd(), rnd()], v = [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5]; S.ball([-1.4 + 2.8 * L3tri(a[0] * 2 + v[0] * t * sp), 0.1 + (h - 0.2) * L3tri(a[1] * 2 + v[1] * t * sp * 1.2), -1.4 + 2.8 * L3tri(a[2] * 2 + v[2] * t * sp)], 0.07, c, { glow: 0.4 }); }
-  S.grid(3, 0.5, 0); S.label([0, 5.1, 0], "压强 " + L3fmt(P / 1000) + " kPa", "gold"); return { at: [0, 2, 0] }; } };
-
-LAB3D.lorentz = { cam: { d: 8, yaw: 0.7, pitch: 0.35 }, build(p, t, S, M) {
-  const m = [9.109e-31, 1.673e-27, 6.645e-27][p.kind], q = [1.602e-19, 1.602e-19, 3.204e-19][p.kind], g = M.gyro(m, q, p.v * 1e6, p.B / 1000), neg = p.kind === 0, cw = (neg ? 1 : -1) * (p.dir ? -1 : 1);
-  const R = 1.6, up = p.dir ? 1 : -1; for (let x = -3; x <= 3; x += 1.5) for (let z = -3; z <= 3; z += 1.5) S.arrow([x, up > 0 ? -0.2 : 3.2, z], [x, up > 0 ? 3.2 : -0.2, z], 0.012, "blue", { a: 0.35 });
-  /* a little drift along the field lines turns the circle into a spiral, so the depth shows */
-  const a = t * 2.2 * cw, drift = 0.25, hgt = 1.5 + ((t * drift) % 1.6) - 0.8, pts = [];
-  for (let k = 0; k <= 120; k++) { const b = a - cw * k * 0.06; pts.push([R * Math.cos(b), hgt - k * 0.06 * drift / 2.2, R * Math.sin(b)]); }
-  S.path(pts, 0.035, "gold", { fade: 1, glow: 0.3 }); const pos = [R * Math.cos(a), hgt, R * Math.sin(a)]; S.ball(pos, 0.15, "hot", { glow: 0.6 });
-  S.arrow(pos, [pos[0] * 0.55, hgt, pos[2] * 0.55], 0.03, "mint"); S.ring([0, hgt, 0], R, 0.008, "dim", { a: 0.35 });
-  const lenTxt = v => v >= 1000 ? L3fmt(v / 1000) + " km" : v >= 1 ? L3fmt(v) + " m" : v >= 0.01 ? L3fmt(v * 100) + " cm" : v >= 1e-3 ? L3fmt(v * 1000) + " mm" : L3fmt(v * 1e6) + " μm";
-  S.label([0, hgt + 0.4, 0], "半径 " + lenTxt(g.r), "gold"); S.label([2.6, 3.4, 2.6], "磁场 B", "blue"); return { at: [0, 1.5, 0] }; } };
-
-LAB3D.lens = { cam: { d: 14, yaw: 0.42, pitch: 0.2 }, build(p, t, S, M) {
-  const f = p.kind ? -p.f : p.f, r = M.lens(f, p.u), s = 5.5 / Math.max(p.u, Math.min(Math.abs(r.v), 80) || 1, Math.abs(f) * 1.2, 1), ho = 1.1, X = x => x * s, xo = -X(p.u);
-  S.rod([-6.5, 0, 0], [6.5, 0, 0], 0.01, "dim", { a: 0.6 }); S.blob([0, 0, 0], [p.kind ? 0.2 : 0.14, 1.8, 1.8], "glass", { a: 0.25 }); S.ring([0, 0, 0], 1.8, 0.02, "glass", { axis: "x", a: 0.6 });
-  for (const sg of [-1, 1]) { S.ball([X(f) * sg, 0, 0], 0.07, "gold"); }
-  S.label([X(Math.abs(f)), -0.4, 0], "焦点", "gold");
-  S.arrow([xo, 0, 0], [xo, ho, 0], 0.05, "mint"); const tip = [xo, ho, 0], far = !isFinite(r.v) || Math.abs(r.v) > 1e4, xi = X(r.v), hi = ho * r.m, real = r.v > 0, img = [xi, hi, 0];
-  if (!far && Math.abs(xi) < 9) S.arrow([xi, 0, 0], [xi, hi, 0], 0.05, real ? "hot" : "violet", { a: real ? 1 : 0.6 });
-  /* the light leaving the tip spreads to the whole lens, and the lens bends every ray to the same image point */
-  const nR = 10; for (let k = 0; k < nR; k++) { const a = k / nR * Math.PI * 2, L = [0, 1.25 * Math.cos(a) * 0.9, 1.25 * Math.sin(a)];
-    S.path([tip, L], 0.012, "gold", { a: 0.75 });
-    let d = far ? [-xo, -ho, 0] : real ? [img[0] - L[0], img[1] - L[1], img[2] - L[2]] : [L[0] - img[0], L[1] - img[1], L[2] - img[2]]; const n = Math.hypot(...d) || 1, go = real && !far ? Math.min(n * 1.25, 9) : 6;
-    S.path([L, [L[0] + d[0] / n * go, L[1] + d[1] / n * go, L[2] + d[2] / n * go]], 0.012, "gold", { a: 0.75 });
-    if (!real && !far && Math.abs(xi) < 9 && k % 2 === 0) S.path([img, L], 0.006, "violet", { a: 0.35 }); }
-  S.label([xo, ho + 0.45, 0], "物体", "mint"); if (!far && Math.abs(xi) < 9) S.label([xi, hi + (hi >= 0 ? 0.45 : -0.45), 0], real ? "实像（倒立）" : "虚像（正立）", real ? "hot" : "violet");
-  return { at: [0, 0.2, 0] }; } };
-
-LAB3D.snell = { cam: { d: 8, yaw: 0.6, pitch: 0.28 }, build(p, t, S, M) {
-  const r = M.snell(p.n1, p.n2, p.deg), a = M.rad(p.deg), L = 3;
-  S.box([0, -1.25, 0], [2.6, 1.25, 1.6], "glass", { a: 0.1 + Math.min(0.25, (p.n2 - 1) * 0.15) }); S.edges([0, -1.25, 0], [2.6, 1.25, 1.6]);
-  S.rod([0, -2.5, 0], [0, 2.5, 0], 0.008, "dim", { a: 0.5 });
-  S.path([[-L * Math.sin(a), L * Math.cos(a), 0], [0, 0, 0]], 0.04, "gold", { glow: 0.5 });
-  const R = r === null ? 1 : Math.pow((p.n1 * Math.cos(a) - p.n2 * Math.cos(M.rad(r))) / (p.n1 * Math.cos(a) + p.n2 * Math.cos(M.rad(r))), 2);
-  S.path([[0, 0, 0], [L * Math.sin(a), L * Math.cos(a), 0]], 0.012 + 0.03 * R, "gold", { a: 0.4 + 0.6 * R });
-  if (r !== null) { const b = M.rad(r); S.path([[0, 0, 0], [2.4 * Math.sin(b), -2.4 * Math.cos(b), 0]], 0.035, "gold", { glow: 0.4, a: 0.95 }); S.label([2.2 * Math.sin(b), -2.4 * Math.cos(b) - 0.3, 0], "折射角 " + L3fmt(r) + "°", "gold"); }
-  else S.label([0, -0.6, 0], "全反射", "bad");
-  S.label([-L * Math.sin(a), L * Math.cos(a) + 0.35, 0], "入射角 " + L3fmt(p.deg) + "°", "ink"); return { at: [0, 0, 0] }; } };
-
-LAB3D.fringe = { cam: { d: 11, yaw: 0.5, pitch: 0.6 }, build(p, t, S, M) {
-  const wl = 0.35 + (p.nm - 380) / 370 * 0.35, d = Math.min(2.2, 0.25 + p.d * 2.2), cc = M.wavelengthColor(p.nm).map(x => x / 255), lift = Math.max(0.35, ...cc), col = cc.map(x => Math.min(1, x / lift * 0.9 + 0.08));
-  const k = 2 * Math.PI / wl, ph = t * 3, s1 = [-3, 0, -d / 2], s2 = [-3, 0, d / 2];
-  S.box([-3, 0.2, 0], [0.06, 0.45, 2.8], "steel", { a: 0.85 });
-  S.surface(-2.9, 3, -2.6, 2.6, 70, 52, (x, z) => { const r1 = Math.hypot(x - s1[0], z - s1[2]), r2 = Math.hypot(x - s2[0], z - s2[2]), y = 0.18 * (Math.cos(k * r1 - ph) / Math.sqrt(r1 + 0.3) + Math.cos(k * r2 - ph) / Math.sqrt(r2 + 0.3)), b = 0.1 + 0.75 * Math.min(1, Math.abs(y) * 3.2);
-    return [y, [col[0] * b, col[1] * b, col[2] * b]]; }, { a: 0.95 });
-  const sp = M.fringe(p.nm, p.d, p.L); for (let i = 0; i < 60; i++) { const z = -2.6 + 5.2 * i / 59, r1 = Math.hypot(6, z + d / 2), r2 = Math.hypot(6, z - d / 2), I = Math.cos(k * (r1 - r2) / 2) ** 2; S.box([3.15, 0.15 + I * 0.5, z], [0.03, 0.15 + I * 0.5, 0.045], col, { a: 0.3 + 0.7 * I, glow: I * 0.5 }); }
-  S.label([2.6, 1.7, 0], "条纹间距 " + L3fmt(sp) + " mm", "gold"); return { at: [0, 0, 0] }; } };
-
-LAB3D.circle = { cam: { d: 9, yaw: 1.0, pitch: 0.22 }, build(p, t, S, M) {
-  const a = M.rad(p.deg), R = 1.6, c = [Math.cos(a) * R, Math.sin(a) * R, 0];
-  S.ring([0, 0, 0], R, 0.02, "dim", { axis: "z" }); S.rod([-2.2, 0, 0], [2.2, 0, 0], 0.01, "dim", { a: 0.6 }); S.rod([0, -2.2, 0], [0, 2.2, 0], 0.01, "dim", { a: 0.6 });
-  S.rod([0, 0, 0], c, 0.03, "ink"); S.ball(c, 0.1, "hot", { glow: 0.5 }); S.rod([c[0], 0, 0], c, 0.03, "mint"); S.rod([0, 0, 0], [c[0], 0, 0], 0.03, "blue");
-  /* the angle drawn out along the depth: the point's height traces the sine curve, its side the cosine */
-  const hel = [], k = 0.7; for (let i = 0; i <= 200; i++) { const b = Math.min(a, Math.max(-a, 0)) + (a >= 0 ? 1 : -1) * Math.abs(a) * i / 200; hel.push([Math.cos(b) * R, Math.sin(b) * R, -b * k]); }
-  if (Math.abs(a) > 0.01) S.path(hel, 0.02, "gold", { a: 0.85 }); const sw = []; for (let i = 0; i <= 200; i++) { const b = a * i / 200; sw.push([2.6, Math.sin(b) * R, -b * k]); } if (Math.abs(a) > 0.01) S.path(sw, 0.025, "mint");
-  S.label([c[0], c[1] + 0.4, 0], "sin " + L3fmt(Math.sin(a), 3) + "　cos " + L3fmt(Math.cos(a), 3), "ink"); return { at: [0.4, 0, -Math.abs(a) * k / 2] }; } };
-
-LAB3D.gears = { cam: { d: 8, yaw: 0.3, pitch: 0.5 }, build(p, t, S) {
-  const m = 0.07, r1 = p.z1 * m / 2, r2 = p.z2 * m / 2, kfit = 3.6 / Math.max(3.6, r1 + r2) , R1 = r1 * kfit, R2 = r2 * kfit, w = Math.min(p.rpm, 120) / 60 * 2 * Math.PI * 0.25, a1 = w * t, a2 = -a1 * p.z1 / p.z2 + Math.PI / p.z2;
-  const gear = (x, R, z, a, c) => { S.rod([x, -0.15, 0], [x, 0.15, 0], R * 0.94, c, { a: 0.95 }); S.rod([x, -0.4, 0], [x, 0.4, 0], Math.max(0.06, R * 0.12), "steel");
-    const tw = Math.min(0.35, Math.PI * R / z * 0.55), th = Math.min(0.25, R * 0.12); for (let i = 0; i < Math.min(z, 160); i++) { const b = a + i * 2 * Math.PI / z; S.box([x + Math.cos(b) * (R * 0.94 + th / 2), 0, Math.sin(b) * (R * 0.94 + th / 2)], [th / 2 + 0.01, 0.15, tw / 2], c, { ry: -b }); }
-    S.rod([x, 0.16, 0], [x + Math.cos(a) * R * 0.8, 0.16, Math.sin(a) * R * 0.8], 0.03, "gold"); };
-  const x1 = -(R1 + R2) / 2 + 0, x2 = x1 + R1 + R2 + 0.06; gear(x1, R1, p.z1, a1, "mint"); gear(x2, R2, p.z2, a2, "hot");
-  S.label([x1, 0.8, 0], p.z1 + " 齿", "mint"); S.label([x2, 0.8, 0], p.z2 + " 齿　慢 " + L3fmt(p.z2 / p.z1) + " 倍", "hot"); return { at: [0, 0, 0] }; } };
-
-LAB3D.arm = { cam: { d: 8, yaw: 0.6, pitch: 0.25 }, build(p, t, S, M) {
-  const l1 = 1.2 * 1.4, l2 = 0.9 * 1.4, r = M.fk(l1, l2, p.t1, p.t2), base = [0, 0.5, 0], e = [r.ex, 0.5 + r.ey, 0], h = [r.x, 0.5 + r.y, 0];
-  S.rod([0, 0, 0], [0, 0.4, 0], 0.55, "steel"); S.ball(base, 0.22, "ink"); S.rod(base, e, 0.13, "mint"); S.ball(e, 0.17, "ink"); S.rod(e, h, 0.1, "mint");
-  S.ball(h, 0.12, "gold"); if (p.load > 0) { const s = 0.12 + 0.08 * Math.cbrt(p.load); S.box([h[0], h[1] - 0.12 - s, 0], [s, s, s], "hot"); S.label([h[0], h[1] - 2 * s - 0.5, 0], p.load + " kg", "hot"); }
-  S.grid(4, 0.5, 0); return { at: [0.6, 1.2, 0] }; } };
-
-LAB3D.solar = { cam: { d: 12, yaw: 0.8, pitch: 0.2 }, build(p, t, S, M) {
-  const irr = [1000, 500, 150][p.sky], P = M.solar(p.A, p.eff / 100, p.sun, p.tilt) * irr / 1000, sa = M.rad(p.sun), ta = M.rad(p.tilt), sun = [-5 * Math.cos(sa), 5 * Math.sin(sa) + 0.2, -1];
-  S.grid(4, 0.5, 0); S.ball(sun, 0.45, "gold", { glow: 1 }); const c = [0.6, 0.8, 0];
-  S.box(c, [1.1, 0.04, 1.3], "blue", { rz: ta, glow: 0.15 }); S.rod([0.6, 0, 0], [0.6, 0.78, 0], 0.05, "steel");
-  const n = [-Math.sin(ta), Math.cos(ta), 0]; S.arrow(c, [c[0] + n[0] * 1.4, c[1] + n[1] * 1.4, 0], 0.03, "mint");
-  if (p.sun > 0) for (const z of [-0.8, 0, 0.8]) { const d = [c[0] - sun[0], c[1] - sun[1], z - sun[2]], L = Math.hypot(...d); S.path([[sun[0] + d[0] / L * 0.6, sun[1] + d[1] / L * 0.6, sun[2] + d[2] / L * 0.6], [c[0], c[1], z]], 0.015, "gold", { a: [0.9, 0.55, 0.25][p.sky] }); }
-  S.label([c[0], 2.2, 0], "发电 " + L3fmt(P) + " W", "gold"); return { at: [-1, 2.2, 0] }; } };
-
-LAB3D.beam = { cam: { d: 8, yaw: 0.5, pitch: 0.25 }, build(p, t, S, M) {
-  const E = [200e9, 69e9, 11e9, 70e9][p.mat], r = M.beam(p.F, p.L, p.b / 1000, p.h / 1000, E), span = 5, hh = Math.max(0.05, p.h / 300 * 0.35), bw = Math.max(0.08, p.b / 300 * 0.6), sag = Math.min(1.2, r.defl / p.L * 60 + (r.defl > 0 ? 0.02 : 0)), n = 30;
-  const col = ["steel", "steel", "wood", [0.35, 0.35, 0.4]][p.mat];
-  for (let i = 0; i < n; i++) { const x0 = -span / 2 + span * i / n, x1 = -span / 2 + span * (i + 1) / n, y = x => 1.2 - sag * (1 - (2 * x / span) ** 2), ym = (y(x0) + y(x1)) / 2;
-    S.box([(x0 + x1) / 2, ym, 0], [(x1 - x0) / 2 + 0.005, hh, bw], col, { rz: Math.atan2(y(x1) - y(x0), x1 - x0) }); }
-  for (const s of [-1, 1]) S.cone([s * span / 2, 0, 0], [s * span / 2, 1.2 - hh, 0], 0.3, "dim");
-  S.arrow([0, 3, 0], [0, 1.25 + hh - sag, 0], 0.05, "hot"); S.label([0, 3.3, 0], "下弯 " + L3fmt(r.defl * 1000) + " mm", "gold"); return { at: [0, 1.2, 0] }; } };
-
-LAB3D.lift = { cam: { d: 9, yaw: 0.9, pitch: 0.3 }, build(p, t, S, M) {
-  const rho = 1.225 * Math.exp(-p.h / 8.5), L = M.lift(rho, p.v, p.S, M.cl(p.aoa)), W = p.m * 1000 * 9.81, a = M.rad(p.aoa), span = 3 + Math.min(5, Math.sqrt(p.S) * 0.6);
-  S.box([0, 1.5, 0], [0.7, 0.06, span / 2], "steel", { rz: a, glow: 0.1 }); S.blob([-0.2, 1.5, 0], [1.6, 0.22, 0.22], "steel", { a: 0.6 });
-  const flow = Math.min(1, p.v / 150); for (let i = 0; i < 7; i++) { const z = -span / 2 + span * i / 6, pts = []; for (let k = 0; k <= 30; k++) { const x = -3 + 6 * k / 30, bend = Math.exp(-x * x) * 0.3 * Math.sin(a) * 4; pts.push([x, 1.5 + 0.35 + bend * (x > 0 ? -1 : 0.5), z]); } S.path(pts, 0.012, "glass", { a: 0.25 + 0.5 * flow }); }
-  const sc = 2 / Math.max(L, W); S.arrow([0, 1.6, 0], [0, 1.6 + L * sc, 0], 0.05, L >= W ? "mint" : "gold"); S.arrow([0.25, 1.4, 0], [0.25, 1.4 - W * sc, 0], 0.05, "hot");
-  S.label([0, 1.9 + L * sc, 0], "升力 " + L3fmt(L / 1000) + " kN", "mint"); S.label([0.25, 1.1 - W * sc, 0], "重力 " + L3fmt(W / 1000) + " kN", "hot"); return { at: [0, 1.5, 0] }; } };
-
-LAB3D.satellite = { cam: { d: 9, yaw: 0.4, pitch: 0.35 }, build(p, t, S, M) {
-  const Re = 6371, R = 1.6, rr = R * (Re + p.h) / Re, sc = Math.min(1, 4.2 / rr), Rs = R * sc, Ro = rr * sc, per = 2 * Math.PI * Math.sqrt(((Re + p.h) * 1e3) ** 3 / 3.986e14), a = t * 2 * Math.PI / Math.max(6, Math.min(30, per / 600));
-  S.ball([0, 0, 0], Rs, "earth", { glow: 0.12 }); S.ring([0, 0, 0], Rs * 1.02, 0.01, "glass", { a: 0.3 });
-  const tilt = 0.35, P = b => [Ro * Math.cos(b), Ro * Math.sin(b) * Math.sin(tilt), Ro * Math.sin(b) * Math.cos(tilt)], ring = []; for (let i = 0; i <= 96; i++) ring.push(P(i / 96 * Math.PI * 2)); S.path(ring, 0.012, "mint", { a: 0.7, closed: true });
-  const s = P(a), pw = 0.12 + Math.min(0.5, Math.sqrt(p.panel) * 0.12); S.box(s, [0.1, 0.1, 0.1], "gold", { glow: 0.3 }); S.box([s[0], s[1] + pw + 0.1, s[2]], [0.02, pw, 0.1], "blue"); S.box([s[0], s[1] - pw - 0.1, s[2]], [0.02, pw, 0.1], "blue");
-  S.label([s[0], s[1] + 2 * pw + 0.4, s[2]], "绕一圈 " + L3fmt(per / 60) + " 分钟", "gold"); return { at: [0, 0, 0] }; } };
-
-LAB3D.drone = { cam: { d: 5.5, yaw: 0.6, pitch: 0.38 }, build(p, t, S) {
-  const total = p.frame + p.payload + p.S * p.mah * 0.0075, lift = 4 * p.tmax, ratio = lift / total, R = 0.25 + Math.min(1, p.inch / 30) * 0.7, arm = R * 1.25 + 0.2, hover = ratio > 1, y = 1.4 + (hover ? 0.12 * Math.sin(t * 2) : -0.6);
-  S.box([0, y, 0], [0.35, 0.12, 0.35], "steel"); S.grid(3, 0.5, 0);
-  for (let i = 0; i < 4; i++) { const b = Math.PI / 4 + i * Math.PI / 2, m = [Math.cos(b) * arm, y + 0.05, Math.sin(b) * arm]; S.rod([0, y, 0], m, 0.05, "steel"); S.rod([m[0], y - 0.05, m[2]], [m[0], y + 0.15, m[2]], 0.08, "ink");
-    const spin = (i % 2 ? 1 : -1) * t * (hover ? 18 : 2); for (const k of [0, Math.PI]) { const q = spin + k; S.box([m[0] + Math.cos(q) * R / 2, y + 0.17, m[2] + Math.sin(q) * R / 2], [R / 2, 0.01, 0.04], "mint", { ry: -q, a: 0.85 }); }
-    S.ring([m[0], y + 0.17, m[2]], R, 0.008, "mint", { a: 0.35, n: 32 }); }
-  if (p.payload > 0) { const s = 0.12 + Math.cbrt(p.payload / 1000) * 0.12; S.rod([0, y - 0.12, 0], [0, y - 0.4, 0], 0.01, "dim"); S.box([0, y - 0.4 - s, 0], [s, s, s], "hot"); }
-  S.label([0, y + 0.8, 0], "推重比 " + L3fmt(ratio) + (hover ? "" : "　飞不起来"), hover ? "gold" : "bad"); return { at: [0, 1.3, 0] }; } };
-
-/* ---- drawing it ---- */
+/* ---- drawing it: a studio light, shadows, real materials ---- */
 const G3D = (() => {
   const mul = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -239,74 +188,168 @@ const G3D = (() => {
   /* an off-axis frustum: each eye looks straight ahead, and the two pictures agree at the distance `focus` */
   function frustum(fovy, aspect, n, f, shift) { const top = n * Math.tan(fovy / 2), bot = -top, right = top * aspect + shift, left = -top * aspect + shift;
     return [2 * n / (right - left), 0, 0, 0, 0, 2 * n / (top - bot), 0, 0, (right + left) / (right - left), (top + bot) / (top - bot), -(f + n) / (f - n), -1, 0, 0, -2 * f * n / (f - n), 0]; }
+  const ortho = (l, r, b, t, n, f) => [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1];
   /* the camera for one eye: -1 left, 0 middle, 1 right; `sep` is the distance between the eyes in scene units */
   function camera(cam, aspect, eye, sep) { const cp = Math.cos(cam.pitch), dir = [cp * Math.sin(cam.yaw), Math.sin(cam.pitch), cp * Math.cos(cam.yaw)], at = cam.at, pos = [at[0] + dir[0] * cam.d, at[1] + dir[1] * cam.d, at[2] + dir[2] * cam.d];
     const right = nrm(cross([0, 1, 0], dir)), o = eye * sep / 2, e = [pos[0] + right[0] * o, pos[1] + right[1] * o, pos[2] + right[2] * o], t = [at[0] + right[0] * o, at[1] + right[1] * o, at[2] + right[2] * o];
-    const n = 0.1, P = frustum(cam.fov || 0.7, aspect, n, 200, -o * n / cam.d); return { V: look(e, t, [0, 1, 0]), P, eye: e }; }
+    const n = Math.max(0.05, cam.d * 0.02), P = frustum(cam.fov || 0.7, aspect, n, Math.max(200, cam.d * 30), -o * n / cam.d); return { V: look(e, t, [0, 1, 0]), P, eye: e }; }
 
-  /* unit meshes: [positions, normals, indices] */
-  function sphere(nu = 20, nv = 14) { const p = [], n = [], i = []; for (let v = 0; v <= nv; v++) for (let u = 0; u <= nu; u++) { const th = v / nv * Math.PI, ph = u / nu * Math.PI * 2, x = Math.sin(th) * Math.cos(ph), y = Math.cos(th), z = Math.sin(th) * Math.sin(ph); p.push(x, y, z); n.push(x, y, z); }
-    for (let v = 0; v < nv; v++) for (let u = 0; u < nu; u++) { const a = v * (nu + 1) + u, b = a + nu + 1; i.push(a, b, a + 1, a + 1, b, b + 1); } return [p, n, i]; }
-  function cyl(cone, k = 18) { const p = [], n = [], i = []; for (let s = 0; s <= k; s++) { const a = s / k * Math.PI * 2, c = Math.cos(a), si = Math.sin(a), ny = cone ? 0.7 : 0; p.push(c, 0, si, cone ? 0 : c, 1, cone ? 0 : si); n.push(c, ny, si, c, ny, si); }
-    for (let s = 0; s < k; s++) { const a = s * 2; i.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
-    const cap = (y, up) => { const base = p.length / 3; p.push(0, y, 0); n.push(0, up, 0); for (let s = 0; s <= k; s++) { const a = s / k * Math.PI * 2; p.push(Math.cos(a), y, Math.sin(a)); n.push(0, up, 0); } for (let s = 0; s < k; s++) i.push(base, base + 1 + s, base + 2 + s); };
-    cap(0, -1); if (!cone) cap(1, 1); return [p, n, i]; }
-  function cube() { const p = [], n = [], i = []; const F = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
-    for (const f of F) { const a = f[0] ? [0, 1, 0] : [1, 0, 0], b = cross(f, a), base = p.length / 3; for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(f[0] + a[0] * s + b[0] * t, f[1] + a[1] * s + b[1] * t, f[2] + a[2] * s + b[2] * t); n.push(...f); } i.push(base, base + 1, base + 2, base, base + 2, base + 3); }
-    return [p, n, i]; }
-  function tube(pts, r, closed, fade) { const k = 10, p = [], n = [], c = [], i = [], N = pts.length; let ref = null;
-    for (let j = 0; j < N; j++) { const a = pts[Math.max(0, j - 1)], b = pts[Math.min(N - 1, j + 1)], d = nrm(sub(closed && (j === 0 || j === N - 1) ? (j === 0 ? pts[1] : pts[0]) : b, closed && j === 0 ? pts[N - 1] : a));
-      if (!ref) ref = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; let x = nrm(cross(ref, d)); if (!isFinite(x[0])) x = [1, 0, 0]; const y = cross(d, x); ref = y;
-      const f = fade ? 0.15 + 0.85 * j / (N - 1) : 1;
-      for (let s = 0; s <= k; s++) { const ang = s / k * Math.PI * 2, cs = Math.cos(ang), sn = Math.sin(ang), q = [x[0] * cs + y[0] * sn, x[1] * cs + y[1] * sn, x[2] * cs + y[2] * sn]; p.push(pts[j][0] + q[0] * r, pts[j][1] + q[1] * r, pts[j][2] + q[2] * r); n.push(...q); c.push(f, f, f); } }
-    const M = closed ? N : N - 1; for (let j = 0; j < M; j++) { const j2 = (j + 1) % N; for (let s = 0; s < k; s++) { const a = j * (k + 1) + s, b = j2 * (k + 1) + s; i.push(a, b, a + 1, a + 1, b, b + 1); } }
-    return [p, n, i, c]; }
-  function surf(o) { const p = [], n = [], c = [], i = [], W = o.nx + 1; for (const q of o.v) p.push(...q); for (const q of o.cs) c.push(...q);
-    for (let j = 0; j <= o.nz; j++) for (let x = 0; x <= o.nx; x++) { const at = (a, b) => o.v[Math.max(0, Math.min(o.nz, b)) * W + Math.max(0, Math.min(o.nx, a))], dx = sub(at(x + 1, j), at(x - 1, j)), dz = sub(at(x, j + 1), at(x, j - 1)); n.push(...nrm(cross(dz, dx))); }
-    for (let j = 0; j < o.nz; j++) for (let x = 0; x < o.nx; x++) { const a = j * W + x, b = a + W; i.push(a, b, a + 1, a + 1, b, b + 1); } return [p, n, i, c]; }
+  /* the studio: a big soft light above front-left (it casts the shadows), a tall strip on the right, a low strip behind */
+  const panel = (a, w, h) => { const A = nrm(a), u = nrm(cross([0, 1, 0], A)), v = cross(A, u); return { A, u, v, w, h }; };
+  const KEY = panel([-0.22, 1, 0.18], 0.5, 0.34), FILL = panel([1, 0.3, 0.25], 0.1, 0.8), RIM = panel([-0.3, 0.35, -1], 0.8, 0.1), LD = KEY.A;
+  const v3 = a => "vec3(" + a.map(x => x.toFixed(5)).join(",") + ")", box = q => "sbox(d," + v3(q.A) + "," + v3(q.u) + "," + v3(q.v) + ",vec2(" + q.w + "," + q.h + "),w)";
 
-  const VS = "attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 M,VP;uniform vec3 eye;varying vec3 vn,vc,vw;void main(){vec4 w=M*vec4(p,1.);vw=w.xyz;" +
+  /* unit meshes: {p, n, i}; a box and a cylinder are drawn at any size with the same rounded edge (see the vertex shader) */
+  function sphere(nu = 40, nv = 28) { const p = [], n = [], i = []; for (let v = 0; v <= nv; v++) for (let u = 0; u <= nu; u++) { const th = v / nv * Math.PI, ph = u / nu * Math.PI * 2, x = Math.sin(th) * Math.cos(ph), y = Math.cos(th), z = Math.sin(th) * Math.sin(ph); p.push(x, y, z); n.push(x, y, z); }
+    for (let v = 0; v < nv; v++) for (let u = 0; u < nu; u++) { const a = v * (nu + 1) + u, b = a + nu + 1; i.push(a, b, a + 1, a + 1, b, b + 1); } return { p, n, i }; }
+  function rcyl(k = 40, kb = 4) { const p = [], n = [], i = [], rows = []; for (let j = 0; j <= kb; j++) { const f = -Math.PI / 2 + j / kb * Math.PI / 2; rows.push([0, Math.sin(f), Math.cos(f)]); } for (let j = 0; j <= kb; j++) { const f = j / kb * Math.PI / 2; rows.push([1, Math.sin(f), Math.cos(f)]); }
+    for (const [yf, ny, nr] of rows) for (let s = 0; s <= k; s++) { const a = s / k * Math.PI * 2, c = Math.cos(a), si = Math.sin(a); p.push(c, yf, si); n.push(c * nr, ny, si * nr); }
+    for (let r = 0; r < rows.length - 1; r++) for (let s = 0; s < k; s++) { const a = r * (k + 1) + s, b = a + k + 1; i.push(a, b, a + 1, a + 1, b, b + 1); }
+    for (const [yf, up] of [[0, -1], [1, 1]]) { const base = p.length / 3; p.push(0, yf, 0); n.push(0, up, 0); for (let s = 0; s <= k; s++) { const a = s / k * Math.PI * 2; p.push(Math.cos(a), yf, Math.sin(a)); n.push(0, up, 0); } for (let s = 0; s < k; s++) i.push(base, base + 1 + s, base + 2 + s); }
+    return { p, n, i }; }
+  function cone(k = 40) { const p = [], n = [], i = [], s2 = Math.SQRT1_2; for (let s = 0; s <= k; s++) { const a = s / k * Math.PI * 2, am = (s + 0.5) / k * Math.PI * 2, c = Math.cos(a), si = Math.sin(a); p.push(c, 0, si, 0, 1, 0); n.push(c * s2, s2, si * s2, Math.cos(am) * s2, s2, Math.sin(am) * s2); }
+    for (let s = 0; s < k; s++) { const a = s * 2; i.push(a, a + 1, a + 2); } const base = p.length / 3; p.push(0, 0, 0); n.push(0, -1, 0); for (let s = 0; s <= k; s++) { const a = s / k * Math.PI * 2; p.push(Math.cos(a), 0, Math.sin(a)); n.push(0, -1, 0); } for (let s = 0; s < k; s++) i.push(base, base + 1 + s, base + 2 + s);
+    return { p, n, i }; }
+  function rbox(k = 4) { const p = [], n = [], i = [], add = (s, q) => { p.push(...s); n.push(...q); };
+    for (let ax = 0; ax < 3; ax++) for (const sg of [-1, 1]) { const u = (ax + 1) % 3, v = (ax + 2) % 3, base = p.length / 3; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const s = [0, 0, 0], q = [0, 0, 0]; s[ax] = sg; s[u] = a; s[v] = b; q[ax] = sg; add(s, q); } i.push(base, base + 1, base + 2, base, base + 2, base + 3); }
+    for (let ax = 0; ax < 3; ax++) { const u = (ax + 1) % 3, v = (ax + 2) % 3; for (const su of [-1, 1]) for (const sv of [-1, 1]) { const base = p.length / 3;
+      for (let j = 0; j <= k; j++) { const a = j / k * Math.PI / 2, q = [0, 0, 0]; q[u] = su * Math.cos(a); q[v] = sv * Math.sin(a); for (const e of [-1, 1]) { const s = [0, 0, 0]; s[ax] = e; s[u] = su; s[v] = sv; add(s, q); } }
+      for (let j = 0; j < k; j++) { const a = base + j * 2; i.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } } }
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) { const base = p.length / 3;
+      for (let a = 0; a <= k; a++) for (let b = 0; b <= k; b++) { const th = a / k * Math.PI / 2, ph = b / k * Math.PI / 2; add([sx, sy, sz], [sx * Math.cos(th) * Math.cos(ph), sy * Math.sin(th), sz * Math.cos(th) * Math.sin(ph)]); }
+      for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) { const q = base + a * (k + 1) + b; i.push(q, q + k + 1, q + 1, q + 1, q + k + 1, q + k + 2); } }
+    return { p, n, i }; }
+  function disc(k = 96) { const p = [0, 0, 0], n = [0, 1, 0], i = []; for (let s = 0; s <= k; s++) { const a = s / k * Math.PI * 2; p.push(Math.cos(a), 0, Math.sin(a)); n.push(0, 1, 0); } for (let s = 0; s < k; s++) i.push(0, 1 + s, 2 + s); return { p, n, i }; }
+
+  /* a vertex is p·K1 + K2 + n·B: plain meshes use K1 = 1; a rounded box puts its corners at ±(half size − B) and pushes out by B */
+  const VS = "attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 M,VP;uniform vec3 K1,K2;uniform float B;varying vec3 vn,vc,vw,vl;void main(){vec3 q=p*K1+K2+n*B;vec4 w=M*vec4(q,1.);vw=w.xyz;vl=q;" +
     "vec3 a=M[0].xyz,b=M[1].xyz,d=M[2].xyz;vn=n.x*a/max(dot(a,a),1e-12)+n.y*b/max(dot(b,b),1e-12)+n.z*d/max(dot(d,d),1e-12);vc=c;gl_Position=VP*w;}";
-  const FS = "precision mediump float;uniform vec3 col,eye;uniform float alpha,glow,unlit;varying vec3 vn,vc,vw;void main(){vec3 base=col*vc;if(unlit>.5){gl_FragColor=vec4(base,alpha);return;}" +
-    "vec3 N=normalize(vn),V=normalize(eye-vw);if(dot(N,V)<0.)N=-N;vec3 L1=normalize(vec3(.5,.9,.6)),L2=normalize(vec3(-.7,.2,-.4));float d=max(dot(N,L1),0.)*.75+max(dot(N,L2),0.)*.25;" +
-    "float h=pow(max(dot(N,normalize(L1+V)),0.),40.);float rim=pow(1.-max(dot(N,V),0.),2.5);vec3 o=base*(.28+.72*d)+vec3(h*.35)+base*rim*.45;o=mix(o,base*1.1,glow);gl_FragColor=vec4(o,alpha);}";
+  const FS = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n" +
+    "uniform vec3 col,eye;uniform float alpha,metal,rough,tex,emit,op,ov,ts,add,shOn;uniform vec4 fade;uniform vec2 shk;uniform sampler2D sh;uniform mat4 LVP;varying vec3 vn,vc,vw,vl;" +
+    "float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}" +
+    "float nz(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}" +
+    "float fbm(vec3 x){float s=0.,a=.5;for(int k=0;k<5;k++){s+=a*nz(x);x=x*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}" +
+    "float sbox(vec3 d,vec3 ax,vec3 u,vec3 v,vec2 hs,float w){float t=dot(d,ax);if(t<=0.)return 0.;vec3 q=d/t;return smoothstep(hs.x+w,hs.x-w,abs(dot(q,u)))*smoothstep(hs.y+w,hs.y-w,abs(dot(q,v)))*hs.x*hs.y/((hs.x+w)*(hs.y+w));}" +
+    "vec3 env(vec3 d,float r){float w=.02+r*r*1.4;vec3 c=mix(vec3(.045,.043,.04),vec3(.17,.175,.18),smoothstep(-.3,.12,d.y));c=mix(c,vec3(.34,.35,.37),smoothstep(.12,1.,d.y));" +
+    "c+=vec3(7.,6.8,6.4)*" + box(KEY) + ";c+=vec3(2.8,2.9,3.1)*" + box(FILL) + ";c+=vec3(1.7,1.7,1.8)*" + box(RIM) + ";return c;}" +
+    "vec3 eb(vec3 F0,float r,float NdV){vec4 q=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a=min(q.x*q.x,exp2(-9.28*NdV))*q.x+q.y;vec2 AB=vec2(-1.04,1.04)*a+q.zw;return F0*AB.x+AB.y;}" +
+    "float up(vec4 c){return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.));}" +
+    "float shade(vec3 w,vec3 N,float nl){if(shOn<.5)return 1.;vec4 q=LVP*vec4(w+N*shk.y*3.,1.);vec3 s=q.xyz/q.w*.5+.5;if(s.x<.002||s.x>.998||s.y<.002||s.y>.998)return 1.;float z=min(s.z,.9995)-.0012-.004*(1.-nl),l=0.,a=h1(floor(gl_FragCoord.xyx))*6.2832;" +
+    "for(int i=0;i<12;i++){float t=float(i)*2.3998+a,r=sqrt((float(i)+.5)/12.)*7.;l+=step(z,up(texture2D(sh,s.xy+vec2(cos(t),sin(t))*r*shk.x)));}return l/12.;}" +
+    "vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}" +
+    "void main(){vec3 base=col*vc;vec3 N=normalize(vn),V=normalize(eye-vw);if(dot(N,V)<0.)N=-N;float NdV=max(dot(N,V),.001);" +
+    "if(ov>.5){gl_FragColor=vec4(base*(.72+.28*NdV)*alpha,alpha);return;}" +
+    "vec3 L=pow(max(base,vec3(0.)),vec3(2.2));float ro=rough,A=alpha;vec3 P=vl*ts;" +
+    "if(tex>.5&&(tex<10.5||tex>12.5)){" +
+    "if(tex<1.5){float g=nz(vec3(P.x*2.,P.y*90.,P.z*90.));L*=.95+.07*g;ro=clamp(ro+(g-.5)*.08,.03,1.);}" +                                   /* brushed metal */
+    "else if(tex<2.5){float g=fbm(P*vec3(1.5,9.,9.));float r=fract(length(P.yz)*11.+g*2.6);L*=mix(.7,1.06,smoothstep(0.,.45,r)*smoothstep(1.,.62,r))*(.92+.16*nz(P*vec3(3.,80.,80.)));}" +   /* wood */
+    "else if(tex<3.5){float g=fbm(P*6.);L*=.84+.32*g;ro=clamp(ro+(g-.5)*.22,.03,1.);}" +                                                        /* grain: cast metal, stone, skin */
+    "else if(tex<4.5){vec3 d=normalize(vl);float ld=smoothstep(.5,.535,fbm(d*2.4+vec3(3.1,1.,7.)));L=mix(vec3(.004,.022,.075),mix(vec3(.04,.1,.025),vec3(.3,.22,.1),smoothstep(.45,.62,fbm(d*7.))),ld);ro=mix(.22,.85,ld);" +
+    "float ic=smoothstep(.8,.86,abs(d.y)+(fbm(d*9.)-.5)*.12);L=mix(L,vec3(.78,.82,.88),ic);float cl=smoothstep(.52,.72,fbm(d*4.5+vec3(8.,2.,1.)));L=mix(L,vec3(.82),cl*.8);ro=mix(ro,.9,cl);}" +   /* the Earth */
+    "else if(tex<5.5){vec3 d=normalize(vl);L=vec3(1.,.5,.13)*(.7+.6*fbm(d*16.));}" +                                                         /* the Sun */
+    "else if(tex<6.5){vec3 d=normalize(vl);float b=d.y*6.+(fbm(d*vec3(2.,8.,2.))-.5)*1.6;L*=.72+.22*sin(b*3.1)+.14*sin(b*7.3);}" +             /* a gas giant's bands */
+    "else if(tex<7.5){vec2 g=abs(fract(P.xz*5.)-.5);float l=smoothstep(.46,.49,max(g.x,g.y));L=mix(L,vec3(.55),l*.6);ro=mix(ro,.3,l);}" +       /* cells and tracks */
+    "else if(tex<8.5){vec2 g=P.xz*28.;float k=step(.5,fract(g.x*.5+step(.5,fract(g.y*.5))*.5));L*=.75+.5*k*abs(sin(g.y*3.1416));}" +           /* carbon weave */
+    "else if(tex<9.5){L*=.8+.28*nz(vec3(P.x*70.,P.y*3.,P.z*70.));}" +                                                                         /* muscle fibres */
+    "else if(tex<10.5){vec3 d=normalize(vl);L*=.62+.5*fbm(d*4.)+.18*fbm(d*16.);}else{vec2 g=abs(fract(P.xz*vec2(7.,3.)+vec2(fbm(P*3.)*.3,0.))-.5);L*=.9+.18*smoothstep(.44,.5,max(g.x,g.y));}}" +                                                                        /* craters and dust */
+    "if(tex>11.5&&tex<12.5)A*=pow(1.-NdV,2.5);else if(tex>10.5&&tex<11.5)A*=pow(NdV,1.6);" +
+    "if(fade.w>.5)A*=1.-smoothstep(.25,1.,length(vw.xz-fade.xy)/fade.z);" +
+    "if(add>.5){vec3 o=pow(aces(L*emit),vec3(1./2.2))*A;gl_FragColor=vec4(o,max(o.r,max(o.g,o.b))*.5);return;}" +
+    "float NdL=max(dot(N," + v3(LD) + "),0.),s=shade(vw,N,NdL);vec3 F0=mix(vec3(.04),L,metal);vec3 sp=env(reflect(-V,N),ro)*eb(F0,ro,NdV)*mix(.45,1.,s);" +
+    "vec3 irr=mix(vec3(.045,.04,.035),vec3(.32,.33,.35),N.y*.5+.5)+vec3(2.7,2.6,2.45)*NdL*s+vec3(.5,.52,.58)*max(dot(N," + v3(FILL.A) + "),0.)+vec3(.32)*max(dot(N," + v3(RIM.A) + "),0.);" +
+    "vec3 df=L*(1.-metal)*irr*.318;vec3 o=df+sp+L*emit;" +
+    "if(op<.999){float fr=.04+.96*pow(1.-NdV,5.);A=alpha*clamp(op+fr*.8,0.,1.);o=df*op+sp+L*emit;gl_FragColor=vec4(pow(aces(o*1.1),vec3(1./2.2))*alpha,A);return;}" +
+    "gl_FragColor=vec4(pow(aces(o*1.1),vec3(1./2.2))*A,A);}";
+  /* the shadow map: the depth of everything as the key light sees it, packed into a colour */
+  const SVS = "attribute vec3 p;attribute vec3 n;uniform mat4 M,VP;uniform vec3 K1,K2;uniform float B;void main(){gl_Position=VP*M*vec4(p*K1+K2+n*B,1.);}";
+  const SFS = "precision highp float;vec4 pk(float d){vec4 e=fract(d*vec4(1.,255.,65025.,16581375.));e-=e.yzww*vec4(1./255.,1./255.,1./255.,0.);return e;}void main(){gl_FragColor=pk(gl_FragCoord.z);}";
 
   function create(canvas) {
-    let gl = null; try { gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true }) || canvas.getContext("experimental-webgl"); } catch (e) { gl = null; }
+    let gl = null; try { gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true }) || canvas.getContext("experimental-webgl"); } catch (e) { gl = null; }
     if (!gl) return null;
-    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }, prog = gl.createProgram();
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null; gl.useProgram(prog);
-    const A = { p: gl.getAttribLocation(prog, "p"), n: gl.getAttribLocation(prog, "n"), c: gl.getAttribLocation(prog, "c") }, U = {}; for (const k of ["M", "VP", "eye", "col", "alpha", "glow", "unlit"]) U[k] = gl.getUniformLocation(prog, k);
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const program = (vs, fs, names) => { const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; const U = {}; for (const k of names) U[k] = gl.getUniformLocation(pr, k); return { pr, U, A: { p: gl.getAttribLocation(pr, "p"), n: gl.getAttribLocation(pr, "n"), c: gl.getAttribLocation(pr, "c") } }; };
+    const main = program(VS, FS, ["M", "VP", "K1", "K2", "B", "eye", "col", "alpha", "metal", "rough", "tex", "emit", "op", "ov", "ts", "add", "shOn", "fade", "shk", "sh", "LVP"]); if (!main) return null;
+    /* shadows need exact depth in the fragment shader; without it (or a frame buffer) the scene is drawn without them */
+    let shadow = null, SZ = 1536; try { const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (hp && hp.precision > 0) shadow = program(SVS, SFS, ["M", "VP", "K1", "K2", "B"]); } catch (e) { shadow = null; }
+    let fbo = null, stex = null; if (shadow) { SZ = Math.min(SZ, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 1024); stex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, stex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SZ, SZ, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, SZ, SZ); fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, stex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) shadow = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
     const ext = gl.getExtension("OES_element_index_uint");
-    const upload = (m, buf) => { buf = buf || { p: gl.createBuffer(), n: gl.createBuffer(), c: gl.createBuffer(), i: gl.createBuffer() }; gl.bindBuffer(gl.ARRAY_BUFFER, buf.p); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m[0]), gl.DYNAMIC_DRAW);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf.n); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m[1]), gl.DYNAMIC_DRAW); if (m[3]) { gl.bindBuffer(gl.ARRAY_BUFFER, buf.c); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m[3]), gl.DYNAMIC_DRAW); }
-      const big = m[0].length / 3 > 65535 && ext; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(m[2]) : new Uint16Array(m[2]), gl.DYNAMIC_DRAW); buf.count = m[2].length; buf.type = big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; buf.vc = !!m[3]; return buf; };
-    const units = { sphere: upload(sphere()), cyl: upload(cyl(false)), cone: upload(cyl(true)), cube: upload(cube()) }, pool = []; let used = 0;
-    const lineBuf = gl.createBuffer(), I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-    function bind(buf) { gl.bindBuffer(gl.ARRAY_BUFFER, buf.p); gl.enableVertexAttribArray(A.p); gl.vertexAttribPointer(A.p, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, buf.n); gl.enableVertexAttribArray(A.n); gl.vertexAttribPointer(A.n, 3, gl.FLOAT, false, 0, 0);
-      if (buf.vc) { gl.bindBuffer(gl.ARRAY_BUFFER, buf.c); gl.enableVertexAttribArray(A.c); gl.vertexAttribPointer(A.c, 3, gl.FLOAT, false, 0, 0); } else { gl.disableVertexAttribArray(A.c); gl.vertexAttrib3f(A.c, 1, 1, 1); }
+    const upload = (m, buf) => { buf = buf || { p: gl.createBuffer(), n: gl.createBuffer(), c: gl.createBuffer(), i: gl.createBuffer() }; gl.bindBuffer(gl.ARRAY_BUFFER, buf.p); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.p), gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf.n); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.n), gl.DYNAMIC_DRAW); if (m.c) { gl.bindBuffer(gl.ARRAY_BUFFER, buf.c); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.c), gl.DYNAMIC_DRAW); }
+      const big = m.p.length / 3 > 65535 && ext; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(m.i) : new Uint16Array(m.i), gl.DYNAMIC_DRAW); buf.count = m.i.length; buf.type = big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; buf.vc = !!m.c; return buf; };
+    const units = { sphere: upload(sphere()), cyl: upload(rcyl()), cone: upload(cone()), cube: upload(rbox()), disc: upload(disc()) }, pool = [], kept = new Map(); let used = 0;
+    const lineBuf = gl.createBuffer(), I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ONE = [1, 1, 1], ZERO = [0, 0, 0];
+    /* the buffers for an item this frame: unit meshes are shared, kept shapes stay on the card, the rest is sent each frame */
+    function bufFor(it) { if (units[it.mesh]) return units[it.mesh];
+      if (it.mesh === "gen" && it.g.key) { let b = kept.get(it.g.key); if (b) { kept.delete(it.g.key); kept.set(it.g.key, b); return b; } b = upload(it.g); kept.set(it.g.key, b);
+        if (kept.size > 300) { const [k0, b0] = kept.entries().next().value; kept.delete(k0); for (const x of [b0.p, b0.n, b0.c, b0.i]) gl.deleteBuffer(x); } return b; }
+      const m = it.mesh === "gen" ? it.g : it.mesh === "tube" ? L3geo.tube(it.pts, it.r, it.closed, it.fade, it.cap) : L3geo.surf(it.v, it.cs, it.nx, it.nz); const b = upload(m, pool[used]); pool[used++] = b; return b; }
+    function bind(pg, buf) { const A = pg.A; gl.bindBuffer(gl.ARRAY_BUFFER, buf.p); gl.enableVertexAttribArray(A.p); gl.vertexAttribPointer(A.p, 3, gl.FLOAT, false, 0, 0);
+      if (A.n >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, buf.n); gl.enableVertexAttribArray(A.n); gl.vertexAttribPointer(A.n, 3, gl.FLOAT, false, 0, 0); }
+      if (A.c >= 0) { if (buf.vc) { gl.bindBuffer(gl.ARRAY_BUFFER, buf.c); gl.enableVertexAttribArray(A.c); gl.vertexAttribPointer(A.c, 3, gl.FLOAT, false, 0, 0); } else { gl.disableVertexAttribArray(A.c); gl.vertexAttrib3f(A.c, 1, 1, 1); } }
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf.i); }
+    const shape = (U, it) => { gl.uniformMatrix4fv(U.M, false, it.mesh === "tube" || it.mesh === "surf" ? I4 : it.m); gl.uniform3fv(U.K1, it.k1 || ONE); gl.uniform3fv(U.K2, it.k2 || ZERO); gl.uniform1f(U.B, it.b || 0); };
+    let prepared = null, LVP = I4, shOn = 0, shk = [0, 0];
+    /* once a frame: send the shapes, then draw the shadow map from the key light, fitted to what casts shadows */
+    function prepare(scene) { prepared = scene; used = 0; for (const it of scene.items) if (it.mesh !== "lines") it._b = bufFor(it); shOn = 0; if (!shadow) return;
+      const cast = scene.items.filter(it => it.mesh !== "lines" && it.mesh !== "disc" && !it.mat.ov && !it.mat.add && (it.mat.op ?? 1) >= 0.5 && it.a >= 0.5 && it.bs && it.bs[3] > 0 && it.bs.every(Number.isFinite)); if (!cast.length) return;
+      let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const it of cast) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], it.bs[k] - it.bs[3]); hi[k] = Math.max(hi[k], it.bs[k] + it.bs[3]); }
+      const c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2], R = Math.min(60, Math.max(0.5, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2)), V = look([c[0] + LD[0] * R * 3, c[1] + LD[1] * R * 3, c[2] + LD[2] * R * 3], c, [0, 0, -1]);
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (const it of cast) { const b = it.bs, r = Math.min(b[3], R * 2), x = V[0] * b[0] + V[4] * b[1] + V[8] * b[2] + V[12], y = V[1] * b[0] + V[5] * b[1] + V[9] * b[2] + V[13], z = -(V[2] * b[0] + V[6] * b[1] + V[10] * b[2] + V[14]);
+        x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); z0 = Math.min(z0, z - r); z1 = Math.max(z1, z + r); }
+      const m = R * 0.05, P = ortho(x0 - m, x1 + m, y0 - m, y1 + m, Math.max(0.01, z0 - m), z1 + R * 3); LVP = mul(P, V); shk = [1 / SZ, Math.max(x1 - x0, y1 - y0) / SZ];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, SZ, SZ); gl.disable(gl.SCISSOR_TEST); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); gl.useProgram(shadow.pr); gl.uniformMatrix4fv(shadow.U.VP, false, LVP);
+      for (const it of cast) { shape(shadow.U, it); bind(shadow, it._b); gl.drawElements(gl.TRIANGLES, it._b.count, it._b.type, 0); }
+      gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); shOn = 1; }
     /* draw a scene into the part (x, y, w, h) of the canvas for one eye; returns where each label lands */
-    function draw(scene, view, eye, sep, bg) { const { x, y, w, h } = view; gl.viewport(x, y, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, w, h);
-      gl.clearColor(bg[0], bg[1], bg[2], bg[3]); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      const C = camera(scene.cam, w / h, eye, sep), VP = mul(C.P, C.V); gl.uniformMatrix4fv(U.VP, false, VP); gl.uniform3fv(U.eye, C.eye); used = 0;
-      const one = it => { gl.uniform3fv(U.col, it.c || [1, 1, 1]); gl.uniform1f(U.alpha, it.a); gl.uniform1f(U.glow, it.glow || 0); gl.uniform1f(U.unlit, it.mesh === "lines" ? 1 : 0);
-        if (it.mesh === "lines") { gl.uniformMatrix4fv(U.M, false, I4); gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(it.v.flat()), gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(A.p); gl.vertexAttribPointer(A.p, 3, gl.FLOAT, false, 0, 0);
-          gl.disableVertexAttribArray(A.n); gl.vertexAttrib3f(A.n, 0, 1, 0); gl.disableVertexAttribArray(A.c); gl.vertexAttrib3f(A.c, 1, 1, 1); gl.drawArrays(gl.LINES, 0, it.v.length); return; }
-        let buf; if (it.mesh === "tube" || it.mesh === "surf") { if (!it._m) it._m = it.mesh === "tube" ? tube(it.pts, it.r, it.closed, it.fade) : surf(it); buf = upload(it._m, pool[used]); pool[used++] = buf; gl.uniformMatrix4fv(U.M, false, I4); if (it.mesh === "surf") gl.uniform3fv(U.col, [1, 1, 1]); }
-        else { buf = units[it.mesh]; gl.uniformMatrix4fv(U.M, false, it.m); }
-        bind(buf); gl.drawElements(gl.TRIANGLES, buf.count, buf.type, 0); };
-      const solid = scene.items.filter(i => i.a >= 0.999), clear = scene.items.filter(i => i.a < 0.999);
-      gl.depthMask(true); solid.forEach(one); gl.depthMask(false); clear.forEach(one); gl.depthMask(true); gl.disable(gl.SCISSOR_TEST);
+    function draw(scene, view, eye, sep, bg) { if (prepared !== scene) prepare(scene); const { x, y, w, h } = view, U = main.U; gl.useProgram(main.pr); gl.viewport(x, y, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, w, h);
+      gl.clearColor(bg[0] * bg[3], bg[1] * bg[3], bg[2] * bg[3], bg[3]); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      const C = camera(scene.cam, w / h, eye, sep), VP = mul(C.P, C.V); gl.uniformMatrix4fv(U.VP, false, VP); gl.uniform3fv(U.eye, C.eye); gl.uniformMatrix4fv(U.LVP, false, LVP); gl.uniform1f(U.shOn, shOn); gl.uniform2fv(U.shk, shk);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shOn ? stex : null); gl.uniform1i(U.sh, 0);
+      const one = it => { const m = it.mat; gl.uniform3fv(U.col, it.mesh === "surf" ? ONE : m.c); gl.uniform1f(U.alpha, it.a); gl.uniform1f(U.metal, m.m || 0); gl.uniform1f(U.rough, m.r ?? 0.4); gl.uniform1f(U.tex, m.t || 0); gl.uniform1f(U.emit, m.e || 0);
+        gl.uniform1f(U.op, m.op ?? 1); gl.uniform1f(U.ov, m.ov ? 1 : 0); gl.uniform1f(U.ts, m.ts || 1); gl.uniform1f(U.add, m.add ? 1 : 0); gl.uniform4fv(U.fade, it.fade ? [it.fade[0], it.fade[1], it.fade[2], 1] : [0, 0, 1, 0]);
+        if (it.mesh === "lines") { gl.uniformMatrix4fv(U.M, false, I4); gl.uniform3fv(U.K1, ONE); gl.uniform3fv(U.K2, ZERO); gl.uniform1f(U.B, 0); gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(it.v.flat()), gl.DYNAMIC_DRAW);
+          gl.enableVertexAttribArray(main.A.p); gl.vertexAttribPointer(main.A.p, 3, gl.FLOAT, false, 0, 0); gl.disableVertexAttribArray(main.A.n); gl.vertexAttrib3f(main.A.n, 0, 1, 0); gl.disableVertexAttribArray(main.A.c); gl.vertexAttrib3f(main.A.c, 1, 1, 1); gl.drawArrays(gl.LINES, 0, it.v.length); return; }
+        shape(U, it); bind(main, it._b); gl.drawElements(gl.TRIANGLES, it._b.count, it._b.type, 0); };
+      const far = it => { const b = it.bs || [0, 0, 0]; return -Math.hypot(b[0] - C.eye[0], b[1] - C.eye[1], b[2] - C.eye[2]); };
+      const floor = [], solid = [], clear = [], glow = []; for (const it of scene.items) (it.mesh === "disc" ? floor : it.mat.add ? glow : it.a >= 0.999 && (it.mat.op ?? 1) >= 0.999 ? solid : clear).push(it);
+      gl.depthMask(true); floor.forEach(one); solid.forEach(one); gl.depthMask(false); clear.sort((a, b) => far(a) - far(b)).forEach(one);
+      gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE); glow.forEach(one); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true); gl.disable(gl.SCISSOR_TEST);
       return scene.labels.map(l => { const p = l.p, cx = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], cy = VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], cw = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15];
         return cw > 0 ? { ...l, x: (cx / cw * 0.5 + 0.5) * w, y: (1 - (cy / cw * 0.5 + 0.5)) * h } : null; }).filter(Boolean); }
-    return { gl, draw, lost: () => gl.isContextLost() };
+    return { gl, draw, lost: () => gl.isContextLost(), shadows: () => !!shadow };
   }
   return { create, camera };
 })();
 
+/* The words over the picture, like callouts on an engineering drawing: a small dot on the thing, a thin line up to the
+   words; the name in soft white, the number brighter, a message in its own colour. Kept apart so none overlap, and inside
+   opts.band (top and bottom as parts of the height) so they stay clear of a title above and readings below. */
+function lab3dCallouts(x, labels, ox, w, H, fs, opts = {}) {
+  const font = opts.font || "system-ui,'PingFang SC','Microsoft YaHei',sans-serif", mid = ox + w / 2, placed = [];
+  const list = labels.filter(l => l.x > -40 && l.x < w + 40 && l.y > -40 && l.y < H + 40).map(l => ({ ...l, ax: ox + l.x, ay: l.y })).sort((a, b) => a.ay - b.ay);
+  for (const l of list) { const f = l.big ? fs * 1.25 : fs, m = /^(.*?)\s*([-+−]?\d[\s\S]*)$/.exec(l.text), name = m ? m[1] : "", val = m ? m[2] : l.text, col = l.c.map(v => Math.round(v * 255));
+    x.font = "500 " + (f * 0.86).toFixed(1) + "px " + font; const wn = name ? x.measureText(name).width + f * 0.32 : 0; x.font = "650 " + f.toFixed(1) + "px " + font; const wv = x.measureText(val).width, tw = wn + wv, th = f * 1.3, pad = f * 0.34;
+    const dir = l.ax < mid ? -1 : 1; let tx = l.free ? l.ax - tw / 2 : dir > 0 ? l.ax + f * 0.9 : l.ax - f * 0.9 - tw, ty = l.free ? l.ay - th / 2 : l.ay - f * 1.6 - th / 2;
+    const hit = () => placed.some(b => tx - pad < b[2] && tx + tw + pad > b[0] && ty - pad < b[3] && ty + th + pad > b[1]), lo = H * (opts.band ? opts.band[0] : 0) + f * 0.2;
+    for (let k = 0; k < 10 && hit(); k++) ty = ty - th * 0.9 < lo ? ty + th * 1.8 : ty - th * 0.9; const band = opts.band || [0, 1]; tx = Math.max(ox + f * 0.3, Math.min(ox + w - tw - f * 0.3, tx)); ty = Math.max(H * band[0] + f * 0.2, Math.min(H * band[1] - th - f * 0.2, ty)); placed.push([tx - pad, ty - pad, tx + tw + pad, ty + th + pad]);
+    x.fillStyle = opts.plate || "rgba(0,0,0,.42)"; x.beginPath(); if (x.roundRect) x.roundRect(tx - pad, ty - pad * 0.6, tw + pad * 2, th + pad * 1.2, f * 0.3); else x.rect(tx - pad, ty - pad * 0.6, tw + pad * 2, th + pad * 1.2); x.fill();
+    if (!l.free) { const base = ty + th + pad * 0.35, ex = dir > 0 ? tx - pad * 0.2 : tx + tw + pad * 0.2, lw = Math.max(1, f * 0.06);
+      x.strokeStyle = "rgba(" + col.join(",") + ",.85)"; x.lineWidth = lw; x.beginPath(); x.moveTo(l.ax, l.ay); x.lineTo(ex, base); x.lineTo(dir > 0 ? tx + tw + pad * 0.2 : tx - pad * 0.2, base); x.stroke();
+      x.fillStyle = "rgba(0,0,0,.55)"; x.beginPath(); x.arc(l.ax, l.ay, f * 0.17, 0, Math.PI * 2); x.fill(); x.fillStyle = "rgb(" + col.join(",") + ")"; x.beginPath(); x.arc(l.ax, l.ay, f * 0.11, 0, Math.PI * 2); x.fill(); }
+    x.textAlign = "left"; x.textBaseline = "middle"; const yy = ty + th / 2;
+    if (name) { x.font = "500 " + (f * 0.86).toFixed(1) + "px " + font; x.fillStyle = "rgba(224,228,222,.8)"; x.fillText(name, tx, yy); }
+    x.font = "650 " + f.toFixed(1) + "px " + font; x.fillStyle = m ? "rgb(248,249,246)" : "rgb(" + col.map(v => Math.round(v * 0.7 + 255 * 0.3)).join(",") + ")"; x.fillText(val, tx + wn, yy); }
+}
+
 /* Puts a live 3D view of an experiment in `box`: one picture, or one for each eye (`opts.sbs`), with the labels
-   drawn as text on top. `get()` returns {id, vals} each frame; a drag turns the camera; it turns slowly by itself. */
+   drawn as callouts on top. `get()` returns {id, vals} each frame; a drag turns the camera; it turns slowly by itself. */
 function lab3dView(box, get, opts = {}) {
   if (typeof document === "undefined") return null;
   const cv = document.createElement("canvas"), ov = document.createElement("canvas"); cv.className = "l3d-gl"; ov.className = "l3d-text";
@@ -321,24 +364,24 @@ function lab3dView(box, get, opts = {}) {
     cv.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.5, Math.min(2.2, zoom * (e.deltaY > 0 ? 1.08 : 0.93))); lastIn = performance.now(); }, { passive: false }); }
   /* turned from elsewhere (the phone turning the model in the glasses): eased toward, and the slow turn pauses for a while */
   const far = { yaw: 0, pitch: 0, zoom: 1, n: -1 }; let last = 0;
+  /* how sharp the 3D picture is drawn (the words stay sharp): a phone that cannot keep up gets a little less, and more again when it can */
+  let q = 1, slow = 0, quick = 0;
   function frame(now) { if (!alive) return; raf = requestAnimationFrame(frame); const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016); last = now; if (document.hidden || !box.isConnected) return;
+    if (dt > 0.03) { slow += dt; quick = 0; } else if (dt < 0.014) { quick += dt; slow = Math.max(0, slow - dt); } if (slow > 1.5 && q > 0.55) { q = Math.max(0.55, q * 0.85); slow = 0; } if (quick > 5 && q < 1) { q = Math.min(1, q * 1.12); quick = 0; }
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(box.clientWidth * dpr), H = Math.round(box.clientHeight * dpr); if (!W || !H) return;   /* hidden: nothing to draw */
-    const g = get(); if (!g || !g.id) return; const k = g.id; if (k !== key) { key = k; yaw = 0; pitch = 0; zoom = 1; t0 = now; }
+    const g = get(); if (!g || !g.id) return; const k = g.id; if (k !== key) { key = k; yaw = 0; pitch = 0; zoom = 1; t0 = now; cv.style.transition = "none"; cv.style.opacity = "0"; requestAnimationFrame(() => { cv.style.transition = "opacity .6s ease"; cv.style.opacity = "1"; }); }
     const sc = lab3dScene(g.id, g.vals, (now - t0) / 1000); if (!sc) return;
-    if (cv.width !== W || cv.height !== H) { cv.width = ov.width = W; cv.height = ov.height = H; }
+    const Wg = Math.max(2, Math.round(W * q)), Hg = Math.max(2, Math.round(H * q)); if (cv.width !== Wg || cv.height !== Hg) { cv.width = Wg; cv.height = Hg; } if (ov.width !== W || ov.height !== H) { ov.width = W; ov.height = H; }
     const rv = opts.view ? opts.view() : null; if (rv && rv.n !== far.n) { if (far.n !== -1) lastIn = now; far.n = rv.n; } const ease = 1 - Math.exp(-dt * 10);
     if (rv) { far.yaw += ((rv.yaw || 0) - far.yaw) * ease; far.pitch += ((rv.pitch || 0) - far.pitch) * ease; far.zoom += ((rv.zoom || 1) - far.zoom) * ease; }
     const idle = now - lastIn > 4000 && !(rv && rv.auto === false), spin = opts.spin === false ? 0 : sc.cam.spin; if (idle && spin && !matchMedia("(prefers-reduced-motion: reduce)").matches) yaw += spin * dt * (opts.spinBoost || 1);
-    sc.cam = { ...sc.cam, fov: opts.fov || sc.cam.fov, yaw: sc.cam.yaw + yaw + far.yaw + Math.sin(now / 9000) * 0.12 * (idle ? 1 : 0), pitch: Math.max(-0.3, Math.min(1.2, sc.cam.pitch + pitch + far.pitch + (opts.tilt || 0))), d: sc.cam.d * zoom * far.zoom * (opts.zoom || 1) };
+    sc.cam = { ...sc.cam, fov: opts.fov || sc.cam.fov, yaw: sc.cam.yaw + yaw + far.yaw + Math.sin(now / 9000) * 0.12 * (idle ? 1 : 0), pitch: Math.max(-0.3, Math.min(1.2, sc.cam.pitch + pitch + far.pitch + (opts.tilt || 0))), d: sc.cam.d * zoom * far.zoom * (opts.zoom || 1) * (1 + 0.22 * Math.exp(-(now - t0) / 260)) };   /* a new model eases in */
     const bg = opts.bg ? opts.bg() : [0, 0, 0, 0], sbs = st.sbs, depth = opts.depth ? opts.depth() : 1, sep = sc.cam.d * 0.035 * depth, x = ov.getContext("2d");
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
     const eyes = opts.eye ? [[opts.eye, 0, W]] : sbs ? [[-1, 0, W / 2], [1, W / 2, W / 2]] : [[0, 0, W]];
-    for (const [e, ox, w] of eyes) { const labels = R.draw(sc, { x: Math.round(ox), y: 0, w: Math.round(w), h: H }, e, sep, bg);
-      const fs = Math.max(12 * dpr, Math.min(H, w) * (opts.text || 0.045)); x.font = "600 " + fs + "px " + (opts.font || "system-ui,'PingFang SC','Microsoft YaHei',sans-serif"); x.textAlign = "center"; x.textBaseline = "middle";
-      for (const l of labels) { const tx = ox + l.x, ty = l.y; if (l.x < -50 || l.x > w + 50) continue; const c = l.c.map(v => Math.round(v * 255)), m = x.measureText(l.text).width;
-        x.fillStyle = opts.plate || "rgba(0,0,0,.55)"; x.beginPath(); if (x.roundRect) x.roundRect(tx - m / 2 - fs * 0.4, ty - fs * 0.72, m + fs * 0.8, fs * 1.44, fs * 0.5); else x.rect(tx - m / 2 - fs * 0.4, ty - fs * 0.72, m + fs * 0.8, fs * 1.44); x.fill();
-        x.fillStyle = "rgb(" + c.join(",") + ")"; x.fillText(l.text, tx, ty); } }
+    for (const [e, ox, w] of eyes) { const labels = R.draw(sc, { x: Math.round(ox * q), y: 0, w: Math.round(w * q), h: Hg }, e, sep, bg).map(l => ({ ...l, x: l.x / q, y: l.y / q }));
+      lab3dCallouts(x, labels, ox, w, H, Math.max(12 * dpr, Math.min(H, w) * (opts.text || 0.045)), opts); }
     if (opts.onFrame) opts.onFrame(); }
   raf = requestAnimationFrame(frame);
-  return { stop() { alive = false; cancelAnimationFrame(raf); try { const x = R.gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch (e) { /* already gone */ } cv.remove(); ov.remove(); }, canvas: cv, get gl() { return R.gl; } };
+  return { stop() { alive = false; cancelAnimationFrame(raf); try { const x = R.gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch (e) { /* already gone */ } cv.remove(); ov.remove(); }, canvas: cv, get gl() { return R.gl; }, get quality() { return q; } };
 }

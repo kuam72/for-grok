@@ -108,7 +108,7 @@ function stage(d,first,eye){const full=!!(d&&d.lab&&has3d(d.lab.id)),st=mk("div"
   if(d.head)st.append(id(mk("h1","head",d.head),"head"));
   if(full){const box=id(mk("div","l3d"),"l3d");box.setAttribute("role","img");box.setAttribute("aria-label",(d.head||"实验")+"的 3D 模型");st.l3d=box;st.append(mk("div","gap"));
     /* R1: 57° across the diagonal of a 16:9 picture is about 30° from top to bottom */
-    const v=lab3dView(box,()=>cur3,{eye,turn:false,fov:.52,tilt:.06,zoom:d.kind=="talk"?2.1:1.5,view:()=>last&&last.view||null,depth:()=>DEPTH3[last&&last.depth]||1,text:.032,plate:"rgba(0,0,0,.62)",font:getComputedStyle(document.body).fontFamily});
+    const v=lab3dView(box,()=>cur3,{eye,turn:false,fov:.52,tilt:.06,zoom:d.kind=="talk"?2.1:1.75,band:[.25,.75],view:()=>last&&last.view||null,depth:()=>DEPTH3[last&&last.depth]||1,text:.032,plate:"rgba(0,0,0,.62)",font:getComputedStyle(document.body).fontFamily});
     if(v)views.push(v);else{st.l3d=null;st.append(mk("p","note","这台设备画不了 3D 模型。"))}}
   else if(d.frame){const im=id(mk("img","pic frame"),"pic");im.src=d.frame;im.alt=d.head||"实验画面";st.append(im)}
   else if(d.pic){const im=id(mk("img","pic"+(d.diagram?" diagram":"")),"pic");im.src=d.pic;im.alt=d.head||"图";st.append(im)}
