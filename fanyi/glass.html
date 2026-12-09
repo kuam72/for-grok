@@ -5,54 +5,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>fanyi 眼镜画面</title>
 <style>
-/* Shown in AR glasses as a screen of their own (made for the ROG XREAL R1: 1920×1080 a eye, 57° wide).
-   Black is see-through in such glasses, so the page is black and only the words and the picture light up.
-   Everything stays in the middle 80 %: the edges of the view are the hardest part to read. */
-:root{--size:56px;color-scheme:dark}
-html,body{margin:0;height:100%;background:#000;color:#f2f2f2;font-family:system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;overflow:hidden}
-#stage{position:absolute;inset:10vh 10vw;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2.2vh;text-align:center}
-#stage.top{justify-content:flex-start}#stage.bottom{justify-content:flex-end}
-#title{font-size:calc(var(--size)*.5);color:#8fd3b6;letter-spacing:.04em;margin:0}
-#head{font-size:calc(var(--size)*.72);font-weight:700;margin:0;color:#fff}
-#pic{max-width:100%;max-height:46vh;object-fit:contain;border-radius:12px}
-#pic.diagram{filter:invert(1) hue-rotate(180deg)}           /* a white drawing turns black, so its paper is see-through */
-#lines{display:flex;flex-direction:column;gap:1.4vh;max-width:100%}
-.dst{font-size:var(--size);line-height:1.32;font-weight:600;margin:0;overflow-wrap:anywhere}
-.src{font-size:calc(var(--size)*.55);line-height:1.35;color:#9aa5a0;margin:0;overflow-wrap:anywhere}
-.old{opacity:.45}
-#step{font-size:calc(var(--size)*.42);color:#8fd3b6;margin:0}
-#wait{font-size:28px;line-height:1.6;color:#7c8783;max-width:60vw}
-#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:12px;justify-content:center;padding:14px;opacity:0;transition:opacity .3s}
+/* Shown in AR glasses as a screen of their own. Black is see-through in such glasses, so the page is black and only
+   the words, a thin line or two and the picture light up.
+   Any resolution and shape: every size is a share of the screen (a unit u = the shorter side / 1080), so 720p, 1080p,
+   1200p, 1440p, 4K, an ultrawide 32:9, a phone held upright and a small window all look the same, only sharper or
+   softer. The words stay in a 16:9 middle part (80 % of it): the edges of the view are the hardest to read.
+   In the glasses' left-right 3D mode each eye sees one half, so the same picture is drawn once in each half. */
+:root{--k:56;--u:calc(min(100vh,100vw)/1080);--fs:max(15px,calc(var(--k)*var(--u)));--mint:#7fe3bf;--mint2:#4fc79c;--dim:#8f9a96;color-scheme:dark}
+html,body{margin:0;height:100%;background:#000;color:#f4f6f5;font-family:system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#eyes{position:absolute;inset:0;display:flex}
+.eye{position:relative;flex:1;min-width:0;container-type:size}
+body.sbs{--u:calc(min(100vh,50vw)/1080)}
+.stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(80%,calc(80cqh*16/9));height:80%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--fs)*.38);text-align:center}
+@supports not (height:1cqh){.stage{width:min(80%,calc(80vh*16/9))}}
+.stage.top{justify-content:flex-start}.stage.bottom{justify-content:flex-end}
+.title{display:inline-flex;align-items:center;gap:.6em;font-size:calc(var(--fs)*.46);letter-spacing:.08em;color:var(--mint);margin:0;padding:.28em .9em;border:1px solid rgba(127,227,191,.35);border-radius:999px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.title::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--mint);box-shadow:0 0 .6em var(--mint);flex:none}
+.head{font-size:calc(var(--fs)*.78);font-weight:700;margin:0;color:#fff;letter-spacing:.02em;text-shadow:0 0 .7em rgba(127,227,191,.28);max-width:100%;overflow-wrap:anywhere}
+.head::after{content:"";display:block;width:2.2em;height:2px;margin:.38em auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,var(--mint),transparent)}
+.pic{max-width:100%;max-height:44%;min-height:0;object-fit:contain;border-radius:calc(var(--fs)*.3);flex:0 1 auto}
+.pic.diagram{filter:invert(1) hue-rotate(180deg)}           /* a white drawing turns black, so its paper is see-through */
+.lines{display:flex;flex-direction:column;gap:calc(var(--fs)*.22);max-width:100%;min-height:0}
+.dst{font-size:var(--fs);line-height:1.34;font-weight:600;margin:0;overflow-wrap:anywhere;color:#fff;text-shadow:0 0 .5em rgba(255,255,255,.12)}
+.src{font-size:calc(var(--fs)*.56);line-height:1.4;color:var(--dim);margin:0;overflow-wrap:anywhere}
+.old{opacity:.42;font-size:calc(var(--fs)*.78)}.src.old{font-size:calc(var(--fs)*.46)}
+.lines>p:last-child{animation:rise .32s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(.25em)}to{opacity:1;transform:none}}
+.meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(var(--fs)*.36);font-size:calc(var(--fs)*.4);color:var(--dim)}
+.dots{display:flex;gap:.45em;align-items:center}.dots i{width:.55em;height:.55em;border-radius:50%;border:1px solid rgba(127,227,191,.55)}
+.dots i.done{background:rgba(127,227,191,.45);border-color:transparent}.dots i.on{background:var(--mint);border-color:var(--mint);box-shadow:0 0 .6em var(--mint);width:1.3em;border-radius:1em}
+.step{margin:0;letter-spacing:.04em}
+.timer{display:inline-flex;align-items:center;gap:.45em;font-size:calc(var(--fs)*.62);font-weight:700;color:var(--mint);font-variant-numeric:tabular-nums;padding:.18em .8em;border:2px solid var(--mint);border-radius:999px;box-shadow:0 0 .8em rgba(127,227,191,.25)}
+.timer::before{content:"";width:.7em;height:.7em;border:2px solid currentColor;border-radius:50%;border-top-color:transparent;animation:spin 1.6s linear infinite}
+.timer.soon{color:#ffb36b;border-color:#ffb36b;box-shadow:0 0 .8em rgba(255,179,107,.35)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wait{display:flex;flex-direction:column;align-items:center;gap:calc(var(--fs)*.34)}
+.mark{width:calc(var(--fs)*1.5);height:calc(var(--fs)*1.5);border-radius:50%;border:2px solid var(--mint);box-shadow:0 0 1.2em rgba(127,227,191,.35),inset 0 0 .8em rgba(127,227,191,.25);display:grid;place-items:center;color:var(--mint);font-weight:700;font-size:calc(var(--fs)*.62);animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 2em rgba(127,227,191,.55),inset 0 0 1em rgba(127,227,191,.35)}}
+.word{font-size:calc(var(--fs)*.62);font-weight:700;letter-spacing:.2em;margin:0;color:#fff}
+.hint{font-size:calc(var(--fs)*.4);line-height:1.6;color:var(--dim);margin:0;max-width:26em}
+#gone{position:fixed;top:14px;right:18px;display:flex;align-items:center;gap:8px;font-size:max(13px,calc(20*var(--u)));color:#ffb36b}
+#gone[hidden]{display:none}
+#gone::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffb36b;animation:breathe 1.4s infinite}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:14px;opacity:0;transition:opacity .3s}
 body.mouse #bar{opacity:1}
-#bar button{font:inherit;font-size:18px;color:#f2f2f2;background:#18231f;border:1px solid #3d4a45;border-radius:10px;padding:10px 18px;cursor:pointer}
-#gone{position:fixed;top:12px;right:16px;font-size:16px;color:#c98d6a}
-@media (max-width:700px){:root{--size:34px}#stage{inset:6vh 6vw}}
+#bar button{font:inherit;font-size:16px;color:#f4f6f5;background:#121a17;border:1px solid #2f3d38;border-radius:999px;padding:10px 20px;cursor:pointer}
+#bar button:hover{border-color:var(--mint);color:var(--mint)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="stage" aria-live="polite">
-  <p id="title"></p>
-  <img id="pic" alt="" hidden>
-  <h1 id="head" hidden></h1>
-  <div id="lines"></div>
-  <p id="step"></p>
-  <p id="wait">fanyi 眼镜画面<br>在手机（或电脑）上打开“字幕屏”或“听讲解”，内容就会显示在这里。</p>
-</div>
+<div id="eyes" aria-live="polite"></div>
 <p id="gone" hidden>和手机断开了，正在重连…</p>
-<div id="bar"><button type="button" id="full">全屏到眼镜</button><button type="button" id="full-here">在这块屏幕全屏</button></div>
+<div id="bar"><button type="button" id="full">全屏到眼镜</button><button type="button" id="full-here">在这块屏幕全屏</button><button type="button" id="sbs">左右双眼（3D 模式）</button></div>
 <script>
-const TOKEN="__TOKEN__",$=id=>document.getElementById(id);let seq=-1,shown="";
-function show(d){const s=JSON.stringify(d||null);if(s===shown)return;shown=s;
-  const st=$("stage"),lines=$("lines"),pic=$("pic"),head=$("head");lines.textContent="";
-  document.documentElement.style.setProperty("--size",Math.max(24,Math.min(140,+(d&&d.size)||56))+"px");
-  st.className=d&&d.pos?d.pos:"";
-  $("wait").hidden=!!(d&&d.kind&&d.kind!="idle");$("title").textContent=d&&d.title||"";$("step").textContent=d&&d.step||"";
-  head.hidden=!(d&&d.head);head.textContent=d&&d.head||"";
-  if(d&&d.pic){if(pic.getAttribute("src")!==d.pic)pic.src=d.pic;pic.hidden=false;pic.classList.toggle("diagram",!!d.diagram);pic.alt=d.head||"图"}else{pic.hidden=true;pic.removeAttribute("src")}
-  const rows=d&&d.rows||[];rows.forEach((r,i)=>{const old=i<rows.length-1?" old":"";
-    if(r.src&&d.showSrc)lines.append(Object.assign(document.createElement("p"),{className:"src"+old,textContent:r.src}));
-    if(r.dst||!d.showSrc&&r.src)lines.append(Object.assign(document.createElement("p"),{className:"dst"+old,textContent:r.dst||r.src}))});
-  if(d&&d.line)lines.append(Object.assign(document.createElement("p"),{className:"dst",textContent:d.line}))}
+const TOKEN="__TOKEN__",$=id=>document.getElementById(id),mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+let seq=-1,shown="",last=null,sbsHere=null;
+/* one eye's picture; the first one carries the ids */
+function stage(d,first){const st=mk("div","stage"+(d&&d.pos?" "+d.pos:""));const id=(e,x)=>{if(first)e.id=x;return e};
+  if(!d||!d.kind||d.kind=="idle"){const w=id(mk("div","wait"),"wait");w.append(mk("div","mark","译"),mk("p","word","fanyi"),mk("p","hint","在手机（或电脑）上打开“字幕屏”或“听讲解”，内容就会显示在这里。"));st.append(w);return st}
+  if(d.title)st.append(id(mk("p","title",d.title),"title"));
+  if(d.pic){const im=id(mk("img","pic"+(d.diagram?" diagram":"")),"pic");im.src=d.pic;im.alt=d.head||"图";st.append(im)}
+  if(d.head)st.append(id(mk("h1","head",d.head),"head"));
+  const lines=id(mk("div","lines"),"lines"),rows=d.rows||[];
+  rows.forEach((r,i)=>{const old=i<rows.length-1?" old":"";if(r.src&&d.showSrc)lines.append(mk("p","src"+old,r.src));if(r.dst||!d.showSrc&&r.src)lines.append(mk("p","dst"+old,r.dst||r.src))});
+  if(d.line)lines.append(mk("p","dst",d.line));st.append(lines);
+  const meta=mk("div","meta");
+  if(d.n>1){const dots=mk("div","dots");dots.setAttribute("aria-hidden","true");for(let k=0;k<d.n&&k<24;k++)dots.append(mk("i",k==d.i?"on":k<d.i?"done":""));meta.append(dots)}
+  if(d.step)meta.append(id(mk("p","step",d.step),"step"));
+  if(d.timer){const t=id(mk("span","timer",d.timer),"timer");const m=String(d.timer).match(/(\d+):(\d\d)(?!.*\d:\d\d)/);if(m&&+m[1]*60+ +m[2]<=10)t.classList.add("soon");meta.append(t)}
+  if(meta.childNodes.length)st.append(meta);
+  return st}
+function draw(){const d=last,sbs=sbsHere===null?!!(d&&d.sbs):sbsHere;document.body.classList.toggle("sbs",sbs);
+  document.documentElement.style.setProperty("--k",String(Math.max(24,Math.min(140,+(d&&d.size)||56))));
+  const eyes=$("eyes");eyes.textContent="";for(let n=0;n<(sbs?2:1);n++){const e=mk("div","eye");e.append(stage(d,n==0));if(n)e.setAttribute("aria-hidden","true");eyes.append(e)}}
+function show(d){const s=JSON.stringify(d||null);if(s===shown)return;const before=last;shown=s;last=d;
+  /* only the timer moved: change its text in place, so the rest does not flicker */
+  if(before&&d&&before.kind==d.kind&&JSON.stringify({...before,timer:""})===JSON.stringify({...d,timer:""})&&document.querySelector(".timer")){
+    for(const t of document.querySelectorAll(".timer")){t.textContent=d.timer||"";const m=String(d.timer||"").match(/(\d+):(\d\d)(?!.*\d:\d\d)/);t.classList.toggle("soon",!!m&&+m[1]*60+ +m[2]<=10)}return}
+  draw()}
 async function loop(){for(;;){try{const r=await fetch("/api/glass?"+new URLSearchParams({k:TOKEN,since:seq}),{cache:"no-store"});if(!r.ok)throw new Error(r.status);
       const j=await r.json();$("gone").hidden=true;if(j.seq!==seq){seq=j.seq;show(j.d)}}
     catch(e){$("gone").hidden=false;await new Promise(f=>setTimeout(f,1500))}}}
@@ -61,8 +92,9 @@ let quiet=0;addEventListener("mousemove",()=>{document.body.classList.add("mouse
 $("full").onclick=async()=>{try{if(window.getScreenDetails){const d=await getScreenDetails(),s=d.screens.find(x=>!x.isPrimary)||d.currentScreen;await document.documentElement.requestFullscreen({screen:s});return}}catch(e){}
   try{await document.documentElement.requestFullscreen()}catch(e){}};
 $("full-here").onclick=()=>document.documentElement.requestFullscreen().catch(()=>{});
+$("sbs").onclick=()=>{sbsHere=!document.body.classList.contains("sbs");$("sbs").textContent=sbsHere?"一个画面（普通模式）":"左右双眼（3D 模式）";draw()};
 if(!matchMedia("(pointer:fine)").matches)$("bar").remove();
-loop();
+draw();loop();
 </script>
 </body>
 </html>

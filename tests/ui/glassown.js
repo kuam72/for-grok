@@ -19,33 +19,38 @@ const { chromium } = require('playwright');
     const [g] = await Promise.all([cx.waitForEvent('page'), p.click('#gl-own')]);
     g.on('pageerror', e => errs.push(who + ' glass: ' + e.message.slice(0, 200)));
     await g.setViewportSize({ width: 1920, height: 1080 }); await g.waitForLoadState();
-    say(who + ' the glasses page opens and waits', new URL(g.url()).pathname === '/glass' && await g.isVisible('#wait'));
+    say(who + ' the glasses page opens and waits', new URL(g.url()).pathname === '/glass' && await g.isVisible('#wait') && !(await g.isVisible('#gone')));
     await p.waitForFunction(() => /已连上/.test(document.getElementById('gl-own-st').textContent), null, { timeout: 30000 });
     say(who + ' the main page sees the glasses page', (await p.$eval('#gl-own', e => e.textContent)).includes('停止单独显示') );
     // the narrated player: its part, the sentence being said and the drawing go to the glasses
     await p.evaluate(svg => talkOpen('测试讲解', [{ head: '第一段', lines: ['这是第一句。', '这是第二句。'], pic: svg }, { head: '第二段', lines: ['再讲一句。'] }], { auto: true }), SVG);
-    await g.waitForFunction(() => document.getElementById('head').textContent === '第一段', null, { timeout: 8000 }).catch(() => {});
+    await g.waitForFunction(() => (document.getElementById('head') || {}).textContent === '第一段', null, { timeout: 8000 }).catch(() => {});
     const t1 = await g.evaluate(() => ({ title: document.getElementById('title').textContent, head: document.getElementById('head').textContent, line: document.getElementById('lines').textContent,
-      step: document.getElementById('step').textContent, pic: !document.getElementById('pic').hidden && document.getElementById('pic').classList.contains('diagram'), wait: !document.getElementById('wait').hidden }));
-    say(who + ' the narrated part shows in the glasses, its drawing turned black', t1.title === '测试讲解' && t1.head === '第一段' && /这是第.句。/.test(t1.line) && t1.step === '第 1 段，共 2 段' && t1.pic && !t1.wait, t1);
+      step: document.getElementById('step').textContent, pic: !!document.getElementById('pic') && document.getElementById('pic').classList.contains('diagram'), wait: !!document.getElementById('wait'),
+      dots: [...document.querySelectorAll('.dots i')].map(i => i.className).join(',') }));
+    say(who + ' the narrated part shows in the glasses, its drawing turned black', t1.title === '测试讲解' && t1.head === '第一段' && /这是第.句。/.test(t1.line) && t1.step === '第 1 段，共 2 段' && t1.pic && !t1.wait && t1.dots === 'on,', t1);
     say(who + ' and the phone keeps its player', await p.isVisible('#talk'));
+    // a running timer (a recipe step, a rest between sets) counts down in the glasses too, warm when nearly done
+    await p.evaluate(() => { const t = document.createElement('button'); t.className = 'rtimer on'; t.textContent = '还剩 0:08'; document.getElementById('talk-stage').append(t); });
+    await g.waitForFunction(() => document.getElementById('timer') && /0:08/.test(document.getElementById('timer').textContent), null, { timeout: 8000 }).catch(() => {});
+    say(who + ' a running timer shows in the glasses', await g.evaluate(() => !!document.getElementById('timer') && document.getElementById('timer').classList.contains('soon')));
     await p.evaluate(() => talkGo(1));
-    await g.waitForFunction(() => document.getElementById('head').textContent === '第二段', null, { timeout: 8000 }).catch(() => {});
-    say(who + ' the next part follows', (await g.$eval('#head', e => e.textContent)) === '第二段' && (await g.$eval('#pic', e => e.hidden)) && (await g.$eval('#step', e => e.textContent)) === '第 2 段，共 2 段');
+    await g.waitForFunction(() => (document.getElementById('head') || {}).textContent === '第二段', null, { timeout: 8000 }).catch(() => {});
+    say(who + ' the next part follows', (await g.$eval('#head', e => e.textContent)) === '第二段' && !(await g.$('#pic')) && (await g.$eval('#step', e => e.textContent)) === '第 2 段，共 2 段');
     await p.evaluate(() => talkClose());
-    await g.waitForFunction(() => !document.getElementById('wait').hidden, null, { timeout: 8000 }).catch(() => {});
+    await g.waitForFunction(() => !!document.getElementById('wait'), null, { timeout: 8000 }).catch(() => {});
     say(who + ' closing the player empties the glasses', await g.isVisible('#wait'));
     // the subtitle screen: the words go to the glasses, the phone stays free with a small bar
     await p.evaluate(() => hud2Open(() => [{ src: 'Good morning.', dst: '早上好。' }, { src: 'How are you?', dst: '你好吗？' }], '还没有字幕。'));
-    await g.waitForFunction(() => /你好吗？/.test(document.getElementById('lines').textContent), null, { timeout: 8000 }).catch(() => {});
+    await g.waitForFunction(() => /你好吗？/.test((document.getElementById('lines') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
     const rows = await g.$$eval('#lines p', e => e.map(x => x.className + ':' + x.textContent));
     say(who + ' the subtitles show in the glasses, the newest bright', JSON.stringify(rows) === JSON.stringify(['dst old:早上好。', 'dst:你好吗？']), rows);
     say(who + ' the phone is not covered, a bar says where they are', (await p.$eval('#hud2', e => e.hidden)) && /字幕正显示在眼镜里/.test(await p.$eval('#glfeed', e => e.textContent)) && !(await wide()));
     const box = await g.$eval('#lines', e => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; });
     say(who + ' the words stay in the middle of the view', box[0] >= 1920 * 0.1 - 1 && box[1] <= 1920 * 0.9 + 1 && box[2] >= 1080 * 0.1 - 1 && box[3] <= 1080 * 0.9 + 1, box);
     await p.click('#gl-bigger');
-    await g.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--size').trim() === '64px', null, { timeout: 8000 }).catch(() => {});
-    say(who + ' bigger words in the glasses', (await g.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--size').trim())) === '64px');
+    await g.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--k').trim() === '64', null, { timeout: 8000 }).catch(() => {});
+    say(who + ' bigger words in the glasses', (await g.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--k').trim())) === '64');
     await p.click('#gl-smaller');
     await p.click('#glf-here');
     say(who + ' the subtitles can come back to the phone', !(await p.$eval('#hud2', e => e.hidden)) && !(await p.$('#glfeed')));
@@ -74,7 +79,33 @@ const { chromium } = require('playwright');
   const m = await g.goto('http://127.0.0.1:8765/'); const tok = await g.evaluate(() => TOKEN);
   await g.goto('http://127.0.0.1:8765/glass?k=' + encodeURIComponent(tok));
   say('the glasses page needs the key, and fits a phone', bad.status() === 403 && m.ok() && await g.isVisible('#wait') && !(await g.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)));
+  // any glasses, any resolution: words and pictures scale with the screen and stay in the middle 16:9 part
+  const c2 = await b.newContext({ viewport: { width: 1366, height: 850 } }); const p2 = await c2.newPage();
+  await p2.goto('http://127.0.0.1:8765/'); await p2.waitForFunction(() => window.LAB && ST.version && ST.routes);
+  await p2.evaluate(() => { window.FanyiNative = { glassShow: () => '' }; go('settings'); });
+  await p2.click('#gl-own');
+  await p2.evaluate(() => hud2Open(() => [{ src: 'Good morning.', dst: '早上好，今天我们一起学习怎么做番茄炒蛋。' }], ''));
+  const shapes = [[1280, 720], [1920, 1080], [1920, 1200], [2560, 1440], [3840, 2160], [3840, 1080], [640, 360], [393, 852]];
+  const fit = [];
+  for (const [w, h] of shapes) {
+    await g.setViewportSize({ width: w, height: h }); await g.goto('http://127.0.0.1:8765/glass?k=' + encodeURIComponent(tok));
+    await g.waitForFunction(() => /番茄炒蛋/.test((document.getElementById('lines') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
+    fit.push(await g.evaluate(([w, h]) => { const l = document.getElementById('lines'); if (!l) return { w, h, none: true }; const r = l.getBoundingClientRect(), fs = parseFloat(getComputedStyle(l.lastElementChild).fontSize);
+      const sw = Math.min(0.8 * w, 0.8 * h * 16 / 9), want = Math.max(15, 56 * Math.min(w, h) / 1080);
+      return { w, h, ok: r.left >= (w - sw) / 2 - 1 && r.right <= (w + sw) / 2 + 1 && r.top >= 0.1 * h - 1 && r.bottom <= 0.9 * h + 1 && Math.abs(fs - want) < 1.5 && document.documentElement.scrollWidth <= w, fs, want }; }, [w, h]));
+  }
+  say('any resolution: the words scale with the screen and stay in the middle', fit.every(x => x.ok), fit.filter(x => !x.ok));
+  // the glasses' left-right 3D mode: one full picture for each eye
+  await g.setViewportSize({ width: 3840, height: 1080 }); await g.goto('http://127.0.0.1:8765/glass?k=' + encodeURIComponent(tok));
+  await p2.click('#gl-sbs label:nth-child(2)');
+  await g.waitForFunction(() => document.querySelectorAll('.eye').length === 2, null, { timeout: 8000 }).catch(() => {});
+  const eyes = await g.evaluate(() => [...document.querySelectorAll('.eye')].map((e, i) => { const r = e.querySelector('.lines').getBoundingClientRect(); return { text: e.querySelector('.lines').textContent, inside: r.left >= i * 1920 && r.right <= (i + 1) * 1920 }; }));
+  say('3D mode: each eye gets the whole picture in its own half', eyes.length === 2 && eyes.every(e => e.inside && /番茄炒蛋/.test(e.text)), eyes);
+  await p2.click('#gl-sbs label:nth-child(1)');
+  await g.waitForFunction(() => document.querySelectorAll('.eye').length === 1, null, { timeout: 8000 }).catch(() => {});
+  say('and back to one picture', (await g.$$('.eye')).length === 1);
+  await c2.close();
   await cx.close(); await b.close();
   console.log('errors', JSON.stringify(errs));
-  console.log('glasses screen:', good, 'of', all, 'right'); if (good === all && all === 37 && !errs.length) console.log('glasses screen ok');
+  console.log('glasses screen:', good, 'of', all, 'right'); if (good === all && all === 42 && !errs.length) console.log('glasses screen ok');
 })();
