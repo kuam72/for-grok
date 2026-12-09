@@ -59,6 +59,8 @@ def test_every_3d_model_builds():
     assert sorted(o["models"]) == sorted(o["labs"]), set(o["labs"]) ^ set(o["models"])     # every experiment has a 3D model
     assert o["built"] > 5000
     assert max(o["most"].values()) <= 400, o["most"]                                         # light enough for a phone
+    few = {k: n for k, n in o["steps"].items() if not 3 <= n <= 10}                           # each can be put together step by step
+    assert sorted(o["steps"]) == sorted(o["models"]) and not few, few
 
 
 @needs_node

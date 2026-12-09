@@ -52,11 +52,22 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
     if (deep) { const body = $("lab-deep-body"); body.textContent = ""; for (const [k, title] of [["why", "公式从哪来"], ["limits", "这个模型的边界"], ["pro", "专业上怎么做"], ["make", "自己创作"]]) { const para = el("p"); para.append(el("b", "", title + "："), deep[k]); body.append(para); } }
     scenes(); const lw = $("lab-laws"); lw.textContent = ""; for (const n of lab.laws) { const b = el("button", "ghost", n); b.type = "button"; b.dataset.law = n; lw.append(b); }
     const lm = $("lab-media"); if (lm && typeof mediaBar === "function") { lm.textContent = ""; lm.append(mediaBar(lab.name, "实验 原理"));
-      if (typeof talkButton === "function") { const tb = talkButton("听讲解", talk); tb.id = "lab-talk"; lm.querySelector(".media").prepend(tb); } }
+      if (typeof talkButton === "function") { const tb = talkButton("听讲解", talk); tb.id = "lab-talk"; lm.querySelector(".media").prepend(tb);
+        if (asmSteps(lab.id).length) { const bb = talkButton("一步步搭起来", assemble); bb.id = "lab-build"; tb.after(bb); } } }
     tasks(); render(); arm(); }
   /* ---- every experiment also has a 3D model (lab3d*.js): the phone keeps the flat picture, which suits a finger;
      the model is drawn in the glasses, and the phone turns it there (see glassPad in the main page) ---- */
   const has3d = id => typeof LAB3D !== "undefined" && !!LAB3D[id] && typeof lab3dView === "function";
+  /* how the experiment is put together, step by step (from its 3D model) */
+  const asmSteps = id => { if (!has3d(id) || typeof lab3dScene !== "function") return []; try { const sc = lab3dScene(id, snapshot(), 0); return sc && sc.steps ? sc.steps : []; } catch (e) { return []; } };
+  /* "put it together": one part a step, told aloud, waiting after each step; in the glasses the part comes down into its
+     place (the main page sends which step), on the phone each step has a picture of the model so far, made when it is shown */
+  function assemble() { const id = lab.id, v = snapshot(), st = asmSteps(id), n = st.length; if (!n) return null;
+    const seg = (head, lines, k) => { let pic; return { head, lines, get pic() { if (pic === undefined) { try { pic = typeof lab3dShot === "function" ? lab3dShot(id, v, k < n ? { asm: k } : {}) : ""; } catch (e) { pic = ""; } } return pic; } }; };
+    const segs = st.map((s, k) => seg("第 " + (k + 1) + " 步：" + s.name, talkSentences(s.say), k));
+    const knobs = lab.params.map(q => String(q[1]).replace(/\s*[（(][^）)]*[)）]\s*/g, "").trim()).filter(Boolean);
+    segs.push(seg("装好了", ["装好了！" + n + " 步全部完成，实验已经开始。"].concat(knobs.length ? ["现在可以调：" + knobs.join("、") + "。在下面改一改，模型和读数会跟着变。"] : [], ["想知道背后的道理，点“听讲解”。"]), n));
+    return { title: "实验：" + lab.name, segs, opts: { auto: false, asm: true } }; }
   /* a reading in words to be heard: "20 m/s" is said "20 米每秒", not letter by letter */
   const UNIT_WORDS = [["kg·m/s", "千克米每秒"], ["m/s²", "米每二次方秒"], ["km/s", "千米每秒"], ["km/h", "千米每小时"], ["m/s", "米每秒"], ["kg/m³", "千克每立方米"], ["mm³", "立方毫米"], ["N·m", "牛米"], ["N·s", "牛秒"],
     ["MPa", "兆帕"], ["kPa", "千帕"], ["GHz", "吉赫兹"], ["Hz", "赫兹"], ["kW", "千瓦"], ["mW", "毫瓦"], ["kN", "千牛"], ["km", "千米"], ["kg", "千克"], ["mm", "毫米"], ["cm", "厘米"], ["nm", "纳米"], ["ns", "纳秒"], ["ms", "毫秒"],
@@ -128,7 +139,7 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
     window.LAB.last = { rows: res, note }; }
   function loop() { if (lab.animated && $("lab").classList.contains("on") && !document.hidden) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) { /* still picture only */ } else { render(); const now = performance.now(); if (now - lastTask > 700) { lastTask = now; check(); } } } raf = requestAnimationFrame(loop); }
 
-  window.LAB = { render, words: labWords, snap: snapshot, has3d, open(id) { return open(id); }, get current() { return lab; }, get values() { return vals; }, last: null,
+  window.LAB = { render, words: labWords, snap: snapshot, has3d, steps: asmSteps, assemble, open(id) { return open(id); }, get current() { return lab; }, get values() { return vals; }, last: null,
     forLaw(name) { return LABS.filter(l => l.laws.includes(name)).map(l => [l.id, l.name]); },
     name(id) { const l = LABS.find(x => x.id === id); return l ? l.name : id; },
     forProduct(name) { return (LAB_PRODUCTS[name] || []).map(id => LABS.find(l => l.id === id)).filter(Boolean).map(l => [l.id, l.name]); },

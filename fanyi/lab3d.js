@@ -95,7 +95,7 @@ const L3geo = (() => {
 
 /* ---- building a scene ---- */
 function lab3dBuilder() {
-  const items = [], labels = [];
+  const items = [], labels = [], steps = []; let cur = -1;
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = a => Math.hypot(a[0], a[1], a[2]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, sc = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
   const ok = (...v) => v.every(a => Array.isArray(a) ? a.every(Number.isFinite) : Number.isFinite(a));
@@ -114,9 +114,12 @@ function lab3dBuilder() {
   /* a mark drawn over the scene: a path, an arrow, a field line */
   const mark = (c, o) => ({ ov: 1, c: (typeof c === "string" ? (LAB3D_COL[c] || LAB3D_PAINT[c] || LAB3D_COL.ink) : c).map(v => Math.min(1, v * (1 + (o.glow || 0) * 0.35))) });
   const lineLike = (c, o) => o.ov === false ? false : o.ov === true ? true : !(typeof c === "string" && LAB3D_MAT[c] && (!LAB3D_COL[c] || c === "steel" || c === "wood"));
-  const put = (it, o) => { let a = o.a ?? 1; if (!it.mat.ov && !it.mat.add && (it.mat.op ?? 1) >= 0.999 && a >= 0.8) a = 1; it.a = a; it.c = it.mat.c; items.push(it); return it; };
+  const put = (it, o) => { let a = o.a ?? 1; if (!it.mat.ov && !it.mat.add && (it.mat.op ?? 1) >= 0.999 && a >= 0.8) a = 1; it.a = a; it.c = it.mat.c; it.st = cur; items.push(it); return it; };
   const S = {
-    items, labels,
+    items, labels, steps,
+    /* putting it together: what is drawn from here on is mounted in this step ("夹上滴定管"), told in `say` as to a
+       beginner; what comes before the first step (the bench) is always there. o.at: where the words about it point */
+    step(name, say, o = {}) { steps.push({ name: String(name), say: String(say || ""), at: ok(o.at || []) && o.at ? o.at : null }); cur = steps.length - 1; },
     ball(p, r, c, o = {}) { if (ok(p, r) && r > 0) put({ mesh: "sphere", m: mat([r, 0, 0], [0, r, 0], [0, 0, r], p), mat: o.ov ? mark(c, o) : solid(c, o), bs: [p[0], p[1], p[2], r] }, o); },
     blob(p, rs, c, o = {}) { if (!ok(p, rs)) return; const [x, y, z] = turn(o); put({ mesh: "sphere", m: mat(sc(x, rs[0]), sc(y, rs[1]), sc(z, rs[2]), p), mat: o.ov ? mark(c, o) : solid(c, o), bs: [p[0], p[1], p[2], Math.max(...rs.map(Math.abs))] }, o); },
     /* a cylinder from a to b with gently rounded rims (bev) */
@@ -165,15 +168,34 @@ function lab3dBuilder() {
     /* a lamp, LED or hot spot: the glowing thing and the soft light around it */
     light(p, r, c = [1, 0.85, 0.55], k = 1) { if (!ok(p, r, k) || r <= 0 || k <= 0) return; const col = typeof c === "string" ? (LAB3D_COL[c] || LAB3D_PAINT[c]) : c; S.ball(p, r, col, { e: 2.5 * k, rough: 0.2 }); S.ball(p, r * (2.2 + k), "halo", { color: col, e: 0.6 * k }); },
     /* words: a callout with a thin line to the point; o.free for a heading with no line */
-    label(p, text, c = "ink", o = {}) { if (ok(p)) labels.push({ p, text: String(text), c: typeof c === "string" ? (LAB3D_COL[c] || LAB3D_PAINT[c] || LAB3D_COL.ink) : c, big: !!o.big, free: !!o.free }); },
+    label(p, text, c = "ink", o = {}) { if (ok(p)) labels.push({ p, text: String(text), c: typeof c === "string" ? (LAB3D_COL[c] || LAB3D_PAINT[c] || LAB3D_COL.ink) : c, big: !!o.big, free: !!o.free, st: cur }); },
   };
   return S;
 }
 
 /* the scene for an experiment now: null when this one has none */
-function lab3dScene(id, v, t) { const def = LAB3D[id]; if (!def || !v) return null; const S = lab3dBuilder(); let cam;
+/* o.building: it is being put together (any step but the last, which starts it), so a model may stand in its resting pose
+   (a drone on the bench, a lever level, a lamp not yet lit) */
+function lab3dScene(id, v, t, o) { const def = LAB3D[id]; if (!def || !v) return null; const S = lab3dBuilder(); S.building = !!(o && o.building); let cam;
   try { cam = def.build(v, t || 0, S, LABMATH) || {}; } catch (e) { return null; }
-  return { items: S.items, labels: S.labels, cam: { d: 9, yaw: 0.5, pitch: 0.32, at: [0, 1, 0], spin: 0.06, ...def.cam, ...cam } }; }
+  return { items: S.items, labels: S.labels, steps: S.steps, cam: { d: 9, yaw: 0.5, pitch: 0.32, at: [0, 1, 0], spin: 0.06, ...def.cam, ...cam } }; }
+
+/* The experiment being put together, step k of its steps (0 the first): what was mounted before stands in place, the
+   part of step k comes down from above and settles (p from 0 to 1), the rest is not there yet. Its readings are left out
+   until it is all together; one callout names the part being mounted. The last step is starting it (switching on, letting
+   go): what it brings (light, a trail, a drop) appears where it is. k at or past the last step: the whole thing. */
+function lab3dAssemble(sc, k, p) {
+  const n = sc && sc.steps ? sc.steps.length : 0; if (!n || !(k >= 0) || k >= n) return sc;
+  p = Math.max(0, Math.min(1, p)); const e = 1 - Math.pow(1 - p, 3), lift = k === n - 1 ? 0 : Math.max(0.8, sc.cam.d * 0.22) * (1 - e), fade = Math.min(1, p * (k === n - 1 ? 1.6 : 2.5));
+  const up = q => [q[0], q[1] + lift, q[2]], items = [];
+  let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], any = false;
+  for (const it of sc.items) { if (it.st > k) continue; if (it.st !== k) { items.push(it); continue; }
+    if (it.bs && it.bs[3] > 0 && it.bs.every(Number.isFinite) && !it.mat.ov) { any = true; for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], it.bs[j] - it.bs[3] * 0.5); hi[j] = Math.max(hi[j], it.bs[j] + it.bs[3] * 0.5); } }
+    if (!lift && fade >= 1) { items.push(it); continue; }
+    const c = { ...it, a: it.a * fade }; if (it.m) { c.m = it.m.slice(); c.m[13] += lift; } if (it.pts) c.pts = it.pts.map(up); if (it.v) c.v = it.v.map(up); if (it.bs) c.bs = [it.bs[0], it.bs[1] + lift, it.bs[2], it.bs[3]]; items.push(c); }
+  const s = sc.steps[k], at = s.at || (any ? [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2] : sc.cam.at);
+  /* a step that only starts it (no part of its own, nowhere given to point) is named by the words above, not by a line to nothing */
+  return { ...sc, items, labels: p > 0.35 && (any || s.at) ? [{ p: [at[0], at[1] + (s.at ? 0 : lift), at[2]], text: s.name, c: LAB3D_COL.gold, big: true, free: false, whole: true, st: k }] : [] }; }
 
 /* ---- helpers the models share (the models themselves are in lab3d_*.js) ---- */
 const L3fmt = (x, d = 2) => { if (!isFinite(x)) return "—"; const a = Math.abs(x); return a >= 1000 ? Math.round(x).toLocaleString("en") : a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : +x.toFixed(d) + ""; };
@@ -335,7 +357,7 @@ const G3D = (() => {
 function lab3dCallouts(x, labels, ox, w, H, fs, opts = {}) {
   const font = opts.font || "system-ui,'PingFang SC','Microsoft YaHei',sans-serif", mid = ox + w / 2, placed = [];
   const list = labels.filter(l => l.x > -40 && l.x < w + 40 && l.y > -40 && l.y < H + 40).map(l => ({ ...l, ax: ox + l.x, ay: l.y })).sort((a, b) => a.ay - b.ay);
-  for (const l of list) { const f = l.big ? fs * 1.25 : fs, m = /^(?:(?=[-+−]?\d)|(.*?)\s+)([-+−]?\d[\s\S]*)$/.exec(l.text), name = m ? m[1] || "" : "", val = m ? m[2] : l.text, col = l.c.map(v => Math.round(v * 255));
+  for (const l of list) { const f = l.big ? fs * 1.25 : fs, m = l.whole ? null : /^(?:(?=[-+−]?\d)|(.*?)\s+)([-+−]?\d[\s\S]*)$/.exec(l.text), name = m ? m[1] || "" : "", val = m ? m[2] : l.text, col = l.c.map(v => Math.round(v * 255));
     x.font = "500 " + (f * 0.86).toFixed(1) + "px " + font; const wn = name ? x.measureText(name).width + f * 0.32 : 0; x.font = "650 " + f.toFixed(1) + "px " + font; const wv = x.measureText(val).width, tw = wn + wv, th = f * 1.3, pad = f * 0.34;
     /* where the words go: beside the point, outward from the middle; kept inside the picture first, then moved up or down
        (and if that is not enough, to the other side) until they cover no other label; if nothing is free, the least covered place */
@@ -354,6 +376,21 @@ function lab3dCallouts(x, labels, ox, w, H, fs, opts = {}) {
     x.font = "650 " + f.toFixed(1) + "px " + font; x.fillStyle = m ? "rgb(248,249,246)" : "rgb(" + col.map(v => Math.round(v * 0.7 + 255 * 0.3)).join(",") + ")"; x.fillText(val, tx + wn, yy); }
 }
 
+/* The camera turns freely: from straight above (nearly) down to the bench top, never under a bench it would see from below */
+function lab3dPitch(sc, pitch, d) { let fy = Infinity; for (const it of sc.items) if (it.mesh === "disc" && it.m) fy = Math.min(fy, it.m[13]);
+  const lo = isFinite(fy) ? Math.asin(Math.max(-0.95, Math.min(0.3, (fy + 0.12 - sc.cam.at[1]) / Math.max(0.1, d)))) : -0.7; return Math.max(lo, Math.min(1.45, pitch)); }
+
+/* A still picture of an experiment, for the narration on the phone (the phone shows pictures, the glasses the live model):
+   o.asm the step being put together (the part of it in place, named), o.w × o.h pixels. "" when this device has no WebGL. */
+const lab3dShot = (() => { let cv = null, R = null;
+  return function (id, vals, o = {}) { if (typeof document === "undefined") return ""; const W = o.w || 960, H = o.h || 640;
+    try { if (R === false) return ""; if (!R || R.lost()) { cv = document.createElement("canvas"); R = G3D.create(cv) || false; } if (!R) return ""; let sc = lab3dScene(id, vals, o.t || 0); if (!sc) return ""; if (o.asm >= 0 && o.asm < sc.steps.length - 1) sc = lab3dScene(id, vals, o.t || 0, { building: true }) || sc;
+      if (o.asm >= 0) sc = lab3dAssemble(sc, o.asm, 1); cv.width = W; cv.height = H; sc.cam = { ...sc.cam, fov: 0.62, yaw: sc.cam.yaw + (o.yaw || 0), pitch: lab3dPitch(sc, sc.cam.pitch + (o.pitch || 0), sc.cam.d), d: sc.cam.d * (o.zoom || 1) };
+      const out = document.createElement("canvas"); out.width = W; out.height = H; const x = out.getContext("2d"), bg = x.createRadialGradient(W * 0.5, H * 0.42, H * 0.05, W * 0.5, H * 0.5, W * 0.75);
+      bg.addColorStop(0, "#2a2f33"); bg.addColorStop(1, "#0c0e10"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      const labels = R.draw(sc, { x: 0, y: 0, w: W, h: H }, 0, 0, [0, 0, 0, 0]); x.drawImage(cv, 0, 0); lab3dCallouts(x, labels, 0, W, H, Math.max(14, H * 0.04), {});
+      return out.toDataURL("image/jpeg", 0.88); } catch (e) { return ""; } }; })();
+
 /* Puts a live 3D view of an experiment in `box`: one picture, or one for each eye (`opts.sbs`), with the labels
    drawn as callouts on top. `get()` returns {id, vals} each frame; a drag turns the camera; it turns slowly by itself. */
 function lab3dView(box, get, opts = {}) {
@@ -361,11 +398,11 @@ function lab3dView(box, get, opts = {}) {
   const cv = document.createElement("canvas"), ov = document.createElement("canvas"); cv.className = "l3d-gl"; ov.className = "l3d-text";
   for (const c of [cv, ov]) Object.assign(c.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block" }); ov.style.pointerEvents = "none";
   box.append(cv, ov); const R = G3D.create(cv); if (!R) { cv.remove(); ov.remove(); return null; }
-  let raf = 0, alive = true, yaw = 0, pitch = 0, zoom = 1, drag = null, t0 = performance.now(), lastIn = 0, key = "";
+  let raf = 0, alive = true, yaw = 0, pitch = 0, zoom = 1, drag = null, t0 = performance.now(), tb = t0, lastIn = 0, key = "", nS = 0, asmK = -1, asmT = 0, aim = null;
   const st = { get sbs() { return !!(typeof opts.sbs === "function" ? opts.sbs() : opts.sbs); } };
   if (opts.turn !== false) { cv.style.touchAction = "none"; cv.style.cursor = "grab";
     cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, yaw, pitch]; lastIn = performance.now(); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ } });
-    cv.addEventListener("pointermove", e => { if (!drag) return; yaw = drag[2] - (e.clientX - drag[0]) / 160; pitch = Math.max(-0.5, Math.min(0.9, drag[3] + (e.clientY - drag[1]) / 200)); lastIn = performance.now(); });
+    cv.addEventListener("pointermove", e => { if (!drag) return; yaw = drag[2] - (e.clientX - drag[0]) / 160; pitch = Math.max(-1, Math.min(1.3, drag[3] + (e.clientY - drag[1]) / 200)); lastIn = performance.now(); });
     for (const ev of ["pointerup", "pointercancel"]) cv.addEventListener(ev, () => { drag = null; });
     cv.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.5, Math.min(2.2, zoom * (e.deltaY > 0 ? 1.08 : 0.93))); lastIn = performance.now(); }, { passive: false }); }
   /* turned from elsewhere (the phone turning the model in the glasses): eased toward, and the slow turn pauses for a while */
@@ -375,13 +412,21 @@ function lab3dView(box, get, opts = {}) {
   function frame(now) { if (!alive) return; raf = requestAnimationFrame(frame); const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016); last = now; if (document.hidden || !box.isConnected) return;
     if (dt > 0.03) { slow += dt; quick = 0; } else if (dt < 0.014) { quick += dt; slow = Math.max(0, slow - dt); } if (slow > 1.5 && q > 0.55) { q = Math.max(0.55, q * 0.85); slow = 0; } if (quick > 5 && q < 1) { q = Math.min(1, q * 1.12); quick = 0; }
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(box.clientWidth * dpr), H = Math.round(box.clientHeight * dpr); if (!W || !H) return;   /* hidden: nothing to draw */
-    const g = get(); if (!g || !g.id) return; const k = g.id; if (k !== key) { key = k; yaw = 0; pitch = 0; zoom = 1; t0 = now; cv.style.transition = "none"; cv.style.opacity = "0"; requestAnimationFrame(() => { cv.style.transition = "opacity .6s ease"; cv.style.opacity = "1"; }); }
-    const sc = lab3dScene(g.id, g.vals, (now - t0) / 1000); if (!sc) return;
+    const g = get(); if (!g || !g.id) return; const k = g.id; if (k !== key) { key = k; yaw = 0; pitch = 0; zoom = 1; t0 = tb = now; asmK = -1; aim = null; const s0 = lab3dScene(g.id, g.vals, 0); nS = s0 && s0.steps ? s0.steps.length : 0;
+      cv.style.transition = "none"; cv.style.opacity = "0"; requestAnimationFrame(() => { cv.style.transition = "opacity .6s ease"; cv.style.opacity = "1"; }); }
+    /* being put together (g.asm.k, the step): it stands still, the part of that step comes down; once it is all together the experiment starts from its beginning */
+    const ak = g.asm && g.asm.k >= 0 && g.asm.k < nS ? Math.floor(g.asm.k) : -1; if (ak !== asmK) { if (asmK >= 0 && ak < 0) tb = now; asmK = ak; asmT = now; }
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches, sc0 = ak >= 0 ? lab3dScene(g.id, g.vals, 0, { building: ak < nS - 1 }) : lab3dScene(g.id, g.vals, (now - tb) / 1000); if (!sc0) return;
+    const sc = ak >= 0 ? lab3dAssemble(sc0, ak, still ? 1 : (now - asmT) / 900) : sc0;
     const Wg = Math.max(2, Math.round(W * q)), Hg = Math.max(2, Math.round(H * q)); if (cv.width !== Wg || cv.height !== Hg) { cv.width = Wg; cv.height = Hg; } if (ov.width !== W || ov.height !== H) { ov.width = W; ov.height = H; }
     const rv = opts.view ? opts.view() : null; if (rv && rv.n !== far.n) { if (far.n !== -1) lastIn = now; far.n = rv.n; } const ease = 1 - Math.exp(-dt * 10);
     if (rv) { far.yaw += ((rv.yaw || 0) - far.yaw) * ease; far.pitch += ((rv.pitch || 0) - far.pitch) * ease; far.zoom += ((rv.zoom || 1) - far.zoom) * ease; }
-    const idle = now - lastIn > 4000 && !(rv && rv.auto === false), spin = opts.spin === false ? 0 : sc.cam.spin; if (idle && spin && !matchMedia("(prefers-reduced-motion: reduce)").matches) yaw += spin * dt * (opts.spinBoost || 1);
-    sc.cam = { ...sc.cam, fov: opts.fov || sc.cam.fov, yaw: sc.cam.yaw + yaw + far.yaw + Math.sin(now / 9000) * 0.12 * (idle ? 1 : 0), pitch: Math.max(-0.3, Math.min(1.2, sc.cam.pitch + pitch + far.pitch + (opts.tilt || 0))), d: sc.cam.d * zoom * far.zoom * (opts.zoom || 1) * (1 + 0.22 * Math.exp(-(now - t0) / 260)) };   /* a new model eases in */
+    const idle = now - lastIn > 4000 && !(rv && rv.auto === false), spin = opts.spin === false ? 0 : sc.cam.spin; if (idle && spin && !still) yaw += spin * dt * (opts.spinBoost || 1);
+    /* where the camera looks glides there (a drone that takes off at the end of putting it together, a model that reframes itself) */
+    const ga = 1 - Math.exp(-dt * 3); if (!aim) aim = { at: sc.cam.at.slice(), d: sc.cam.d }; else { for (let j = 0; j < 3; j++) aim.at[j] += (sc.cam.at[j] - aim.at[j]) * ga; aim.d += (sc.cam.d - aim.d) * ga; }
+    sc.cam = { ...sc.cam, at: aim.at.slice(), d: aim.d };
+    const d = sc.cam.d * zoom * far.zoom * (opts.zoom || 1) * (1 + 0.22 * Math.exp(-(now - t0) / 260));   /* a new model eases in */
+    sc.cam = { ...sc.cam, fov: opts.fov || sc.cam.fov, yaw: sc.cam.yaw + yaw + far.yaw + Math.sin(now / 9000) * 0.12 * (idle ? 1 : 0), pitch: lab3dPitch(sc, sc.cam.pitch + pitch + far.pitch + (opts.tilt || 0), d), d };
     const bg = opts.bg ? opts.bg() : [0, 0, 0, 0], sbs = st.sbs, depth = opts.depth ? opts.depth() : 1, sep = sc.cam.d * 0.035 * depth, x = ov.getContext("2d");
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
     const eyes = opts.eye ? [[opts.eye, 0, W]] : sbs ? [[-1, 0, W / 2], [1, W / 2, W / 2]] : [[0, 0, W]];

@@ -58,20 +58,27 @@ if (mode === "sweep") {
   const glassSrc = ["lab.js"].concat(fs.readdirSync(dir).filter(f => /^lab3d.*\.js$/.test(f)).sort()).map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
   const gm = { exports: {} }; new Function("module", glassSrc + "\nmodule.exports = { scene: lab3dScene, LABS };")(gm);
   if (gm.exports.LABS.length) throw new Error("the glasses page should not have the experiments");
-  const problems = []; let built = 0; const most = {};
+  const problems = []; let built = 0; const most = {}, steps = {}, sig = {};
   for (const id of Object.keys(LAB3D)) { const lab = LABS.find(l => l.id === id); if (!lab) { problems.push(id + ": no such experiment"); continue; }
     const sets = [fresh(lab).p]; for (const [, v] of lab.scenes || []) sets.push({ ...fresh(lab).p, ...v });
     for (const q of lab.params) { if (Array.isArray(q[2])) q[2].forEach((_, i) => sets.push({ ...fresh(lab).p, [q[0]]: i })); else if (q[2] !== "text") for (const v of [q[2], q[3], ...labRange(q)]) sets.push({ ...fresh(lab).p, [q[0]]: v }); }
     for (const p of sets) { const keep = JSON.stringify(p); for (const t of [0, 0.5, 2.3, 17, 123.4]) { const sc = gm.exports.scene(id, JSON.parse(keep), t); built++;
       if (!sc || !sc.items.length) { problems.push(id + " " + JSON.stringify(p) + " t=" + t + ": nothing"); continue; }
       most[id] = Math.max(most[id] || 0, sc.items.length);
+      /* how it is put together: the same steps for every setting and time; each step but the last puts a real part down,
+         the last (starting it) brings something; a short name and a sentence to be heard */
+      const names = sc.steps.map(x => x.name).join("|"); if (!(id in sig)) { sig[id] = names; steps[id] = sc.steps.length;
+        sc.steps.forEach((x, k) => { const last = k === sc.steps.length - 1; if (x.name.length < 2 || x.name.length > 14 || x.say.length < 14 || x.say.length > 140) problems.push(id + " step " + (k + 1) + ": name or sentence length");
+          if (last ? !sc.items.some(it => it.st === k) && !sc.labels.some(l => l.st === k) : !sc.items.some(it => it.st === k && !it.mat.ov)) problems.push(id + " step " + (k + 1) + ": puts nothing in place"); }); }
+      else if (sig[id] !== names) problems.push(id + ": the steps change with the settings or time");
+      if (t === 0) { const b = gm.exports.scene(id, JSON.parse(keep), 0, { building: true }); if (!b || b.steps.map(x => x.name).join("|") !== names) problems.push(id + ": the steps differ while it is being put together"); }
       const nums = []; const walk = x => { if (Array.isArray(x)) x.forEach(walk); else if (typeof x === "number") nums.push(x); };
       for (const it of sc.items) for (const k of ["m", "pts", "v", "r", "c", "a"]) if (it[k] !== undefined) walk(it[k]); for (const l of sc.labels) walk(l.p);
       if (nums.some(x => !Number.isFinite(x)) || sc.labels.some(l => /NaN|undefined|Infinity/.test(l.text))) problems.push(id + " " + JSON.stringify(p) + " t=" + t + ": not a number"); }
       if (JSON.stringify(p) !== keep) problems.push(id + ": the model changed the experiment's values"); } }
   /* a phone drives the glasses: no scene may have more than 400 parts */
   for (const [id, n] of Object.entries(most)) if (n > 400) problems.push(id + ": " + n + " parts in one scene (at most 400)");
-  console.log(JSON.stringify({ models: Object.keys(LAB3D), labs: LABS.map(l => l.id), built, most, problems: problems.slice(0, 20) }));
+  console.log(JSON.stringify({ models: Object.keys(LAB3D), labs: LABS.map(l => l.id), built, most, steps, problems: [...new Set(problems)].slice(0, 20) }));
 } else if (mode === "tasks") {
   /* every task must be achievable: by the default, by a built-in scene, by the steps written here, or by some slider setting */
   const run = (lab, p, secs) => { for (let t = 0; t <= secs; t += 0.04) draw(lab, p, 820, 410, t); };
