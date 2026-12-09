@@ -564,6 +564,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "这台设备不需要这样打开链接。"})
             mobile.open_hook(link)
             return self._json({"ok": True})
+        if route == "/api/screens":
+            # iPhone, for the glasses check: the phone's own screen and any other it drives, [{w, h, hz, main}].
+            from . import mobile
+
+            if mobile.screens_hook is None:
+                return self._json({"screens": None})
+            try:
+                return self._json({"screens": mobile.screens_hook()})
+            except Exception as e:  # the check says it could not read them; nothing else depends on it
+                return self._json({"screens": None, "error": str(e)[:200]})
         if route == "/api/awake":
             # iPhone: keep the screen on while the cook follows a recipe or the user trains (the page's own wake lock
             # does not work in every version of the system web view).

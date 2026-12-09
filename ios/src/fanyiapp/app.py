@@ -15,6 +15,7 @@ class Fanyi(toga.App):
         mobile.share_hook = self.share_file
         mobile.open_hook = self.open_link
         mobile.awake_hook = self.keep_awake
+        mobile.screens_hook = self.screens
         url = mobile.start(str(data), platform="ios")
         print("fanyi: server started at", url)
         self.main_window = toga.MainWindow(title="fanyi")
@@ -117,6 +118,27 @@ class Fanyi(toga.App):
             print("fanyi: opened in the browser:", link.split("?")[0])
         except Exception as e:
             print("fanyi: could not open the link:", repr(e))
+
+    def screens(self):
+        """Called from the server thread for the glasses check: the screens the phone drives, read on the main thread."""
+        import concurrent.futures
+
+        got = concurrent.futures.Future()
+
+        def read():
+            try:
+                from rubicon.objc import ObjCClass
+
+                out = []
+                for i, s in enumerate(ObjCClass("UIScreen").screens):
+                    size, scale = s.bounds.size, float(s.nativeScale)
+                    out.append({"w": int(size.width * scale), "h": int(size.height * scale), "hz": int(s.maximumFramesPerSecond), "main": i == 0, "name": ""})
+                got.set_result(out)
+            except Exception as e:
+                got.set_exception(e)
+
+        self.loop.call_soon_threadsafe(read)
+        return got.result(timeout=3)
 
     def keep_awake(self, on):
         """Called from the server thread; the idle timer belongs to the main thread."""

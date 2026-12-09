@@ -70,6 +70,7 @@ if [ "$what" = sizes ] || [ "$what" = all ]; then
   check "listening: voice and pictures" "talk ok"              -- node "$here/talk.js"
   check "second audit: no key, back, timers, formulas" "audit2 ok" -- node "$here/audit2.js"
   check "training along with the voice" "train ok"            -- node "$here/train.js"
+  check "the glasses check"           "glasses ok"             -- node "$here/glasses.js"
 fi
 if [ "$what" = click-desk ] || [ "$what" = all ]; then
   check "every control clicked, computer" "0 个有情况" -- node "$here/clickall.js" desk

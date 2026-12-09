@@ -57,7 +57,10 @@ fi
 # Chat messages and spoken commands: give fanyi notification access, restart it in test mode, post a notification
 # the way a chat app would, and let it listen to a recording that contains the start command.
 adb shell cmd notification allow_listener app.fanyi/app.fanyi.NotifyListener
-extras="--ez selftest_notify true"
+# The glasses check: a stand-in second screen, as AR glasses on the USB-C port would be, must show up in what the app reads.
+adb shell settings put global overlay_display_devices 1920x1080/320
+sleep 3
+extras="--ez selftest_notify true --ez selftest_glasses true"
 if [ -f wake-test.raw ]; then
   give wake-test.raw
   extras="$extras --es selftest_wake $inbox/wake-test.raw --es selftest_wake_start 'start translating' --es selftest_wake_stop 'stop translating'"
@@ -71,6 +74,7 @@ for i in $(seq 1 24); do
   log=$(adb logcat -d -s fanyi:I)
   echo "$log" | grep -q "message kept from" && { [ ! -f wake-test.raw ] || echo "$log" | grep -q "selftest wake:"; } && break
 done
+adb shell settings delete global overlay_display_devices
 # The verdict the publishing step goes by: the app runs and its page came up.
 if adb shell pidof app.fanyi >/dev/null && adb logcat -d -s fanyi:I | grep -q "page loaded"; then echo ok > smoke-verdict.txt; else echo failed > smoke-verdict.txt; fi
 running=$(adb shell pidof app.fanyi || echo "app is NOT running")
@@ -129,6 +133,8 @@ adb logcat -d -v brief > logcat-full.txt
   grep -E "selftest speech:|fanyi selftest:" logcat-full.txt | cut -c1-400 | tail -6
   echo "--- chat message read from a notification (posted: Maria / Hola como estas)"
   grep -E "notification access is on|selftest notify:|message kept from" logcat-full.txt | cut -c1-240 | tail -4
+  echo "--- glasses check (a stand-in second screen 1920x1080 was added)"
+  grep -E "selftest glasses" logcat-full.txt | cut -c1-600 | tail -2
   echo "--- spoken command (spoken: good morning, please start translating now, thank you)"
   grep -E "selftest wake:" logcat-full.txt | cut -c1-300 | tail -2
   cat smoke-update.txt 2>/dev/null

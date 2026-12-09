@@ -342,6 +342,15 @@ def test_share_endpoint(monkeypatch, tmp_path):
         monkeypatch.setattr(mobile, "awake_hook", awake.append)
         assert post({"on": True}, route="/api/awake") == {"ok": True} and post({"on": False}, route="/api/awake") == {"ok": True}
         assert awake == [True, False]
+        # iPhone, the glasses check: the screens the phone drives, or None where they cannot be read
+        monkeypatch.setattr(mobile, "screens_hook", None)
+        assert post({}, route="/api/screens") == {"screens": None}
+        two = [{"w": 1179, "h": 2556, "hz": 120, "main": True, "name": ""}, {"w": 1920, "h": 1080, "hz": 60, "main": False, "name": ""}]
+        monkeypatch.setattr(mobile, "screens_hook", lambda: two)
+        assert post({}, route="/api/screens") == {"screens": two}
+        monkeypatch.setattr(mobile, "screens_hook", lambda: 1 / 0)
+        got = post({}, route="/api/screens")
+        assert got["screens"] is None and "division" in got["error"]
     finally:
         httpd.shutdown()
 

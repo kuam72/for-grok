@@ -149,6 +149,70 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun messages(): String = Inbox.take()
 
+        /**
+         * What is plugged in, for the glasses check: every screen the phone drives (the phone's own and any other, such
+         * as AR glasses on the USB-C port), and every way sound goes out and comes in. A JSON object
+         * {displays: [{id, name, w, h, hz, main}], outputs: [{name, kind}], inputs: [{name, kind}], route: name}.
+         */
+        @JavascriptInterface
+        fun glasses(): String {
+            val out = org.json.JSONObject()
+            try {
+                val dm = getSystemService(DISPLAY_SERVICE) as android.hardware.display.DisplayManager
+                val shows = org.json.JSONArray()
+                for (d in dm.displays) {
+                    val m = android.util.DisplayMetrics()
+                    @Suppress("DEPRECATION") d.getRealMetrics(m)
+                    shows.put(org.json.JSONObject().put("id", d.displayId).put("name", d.name ?: "").put("w", m.widthPixels).put("h", m.heightPixels)
+                        .put("hz", Math.round(d.refreshRate.toDouble())).put("main", d.displayId == android.view.Display.DEFAULT_DISPLAY))
+                }
+                out.put("displays", shows)
+            } catch (e: Exception) {
+                out.put("displays", org.json.JSONArray()).put("displayError", e.message ?: "")
+            }
+            val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+            fun kind(t: Int): String = when (t) {
+                AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_ACCESSORY -> "usb"
+                AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO, 26 /* BLE headset */, 27 /* BLE speaker */ -> "bluetooth"
+                AudioDeviceInfo.TYPE_HDMI, AudioDeviceInfo.TYPE_HDMI_ARC, AudioDeviceInfo.TYPE_DOCK -> "screen"
+                AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "wired"
+                AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_BUILTIN_EARPIECE, AudioDeviceInfo.TYPE_BUILTIN_MIC, AudioDeviceInfo.TYPE_TELEPHONY -> "phone"
+                else -> "other"
+            }
+            fun list(flag: Int): org.json.JSONArray {
+                val a = org.json.JSONArray()
+                for (d in audio.getDevices(flag)) a.put(org.json.JSONObject().put("name", d.productName?.toString() ?: "").put("kind", kind(d.type)))
+                return a
+            }
+            out.put("outputs", list(AudioManager.GET_DEVICES_OUTPUTS)).put("inputs", list(AudioManager.GET_DEVICES_INPUTS))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) out.put("route", audio.communicationDevice?.productName?.toString() ?: "")
+            return out.toString()
+        }
+
+        /**
+         * Hear and speak through glasses (or a headset) plugged into the USB-C port, or back through the phone.
+         * Returns a sentence for the user saying what happened.
+         */
+        @JavascriptInterface
+        fun glassesAudio(on: Boolean): String {
+            val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return "这台手机的系统较旧，由系统自己决定声音走哪里：一般插上眼镜后声音会自动从眼镜出来。"
+            return try {
+                if (!on) {
+                    audio.clearCommunicationDevice()
+                    audio.mode = AudioManager.MODE_NORMAL
+                    return "已改回手机收音和出声。"
+                }
+                val usb = audio.availableCommunicationDevices.firstOrNull {
+                    it.type == AudioDeviceInfo.TYPE_USB_HEADSET || it.type == AudioDeviceInfo.TYPE_USB_DEVICE
+                } ?: return "没有找到插在 USB-C 口上、带麦克风的设备。眼镜接上了吗？有的眼镜只出画面和声音，不提供麦克风。"
+                audio.mode = AudioManager.MODE_IN_COMMUNICATION
+                if (audio.setCommunicationDevice(usb)) "已改用 ${usb.productName} 收音和出声。" else "没能切到 ${usb.productName}，仍然用手机收音。"
+            } catch (e: Exception) {
+                "切换没有成功：${e.message}"
+            }
+        }
+
         /** Who signed the installed app (SHA-256 of the certificate). A new version must carry the same signature to install over this one. */
         @JavascriptInterface
         fun signer(): String = try {
@@ -317,6 +381,11 @@ class MainActivity : ComponentActivity() {
                     Inbox.logEach = true
                     Inbox.watch(setOf("com.android.shell"))
                     Log.i("fanyi", "selftest notify: access=${Speaker().notifyAccess()}")
+                }
+                // Used only by the automated test: what the glasses check sees (the test adds a stand-in second screen first).
+                if (intent.getBooleanExtra("selftest_glasses", false)) {
+                    Log.i("fanyi", "selftest glasses: ${Speaker().glasses()}")
+                    Log.i("fanyi", "selftest glasses audio: ${Speaker().glassesAudio(true)} / ${Speaker().glassesAudio(false)}")
                 }
                 // Used only by the automated test: listen for a spoken command in a recording.
                 intent.getStringExtra("selftest_wake")?.let { path ->

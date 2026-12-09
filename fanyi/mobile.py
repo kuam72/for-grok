@@ -10,6 +10,7 @@ import threading
 share_hook = None
 open_hook = None      # iPhone: open an address in the system browser
 awake_hook = None     # iPhone: keep the screen on (True) or let it sleep again (False)
+screens_hook = None   # iPhone: the screens the phone drives, its own and any other (AR glasses on the USB-C port)
 
 
 def start(data_dir: str, platform: str = "android") -> str:
