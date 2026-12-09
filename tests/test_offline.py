@@ -876,6 +876,16 @@ def test_the_first_dishes_a_beginner_learns():
     assert not recipes.problems([recipes.RECIPES[k] for k in first])
 
 
+def test_every_recipe_is_taught_to_a_beginner():
+    """The whole collection, not only the first dishes: the order said in words (先 … 再 … 最后), a pot named whenever
+    the heat is on, no spoonfuls of its own, and how it should taste with what to do when it does not."""
+    from fanyi import recipes
+
+    for k, r in recipes.RECIPES.items():
+        assert recipes._untaught(r["steps"]) == [], k
+        assert r["taste"]["is"] and 3 <= len(r["taste"]["fix"]) <= 5, k
+
+
 def test_recipes_are_precise_and_follow_the_cook():
     """Every recipe gives every ingredient in grams and uses each of them in its steps; the steps carry no numbers
     of their own, so that the amounts can follow the number of people or the weight of a main ingredient."""
