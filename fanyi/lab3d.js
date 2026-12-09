@@ -194,9 +194,10 @@ const G3D = (() => {
     const right = nrm(cross([0, 1, 0], dir)), o = eye * sep / 2, e = [pos[0] + right[0] * o, pos[1] + right[1] * o, pos[2] + right[2] * o], t = [at[0] + right[0] * o, at[1] + right[1] * o, at[2] + right[2] * o];
     const n = Math.max(0.05, cam.d * 0.02), P = frustum(cam.fov || 0.7, aspect, n, Math.max(200, cam.d * 30), -o * n / cam.d); return { V: look(e, t, [0, 1, 0]), P, eye: e }; }
 
-  /* the studio: a big soft light above front-left (it casts the shadows), a tall strip on the right, a low strip behind */
+  /* the studio: a big soft light above front-left (it casts the shadows), a tall strip on the right, a low strip behind,
+     and a wide dim card in front so upright metal faces turned to the viewer have something to mirror */
   const panel = (a, w, h) => { const A = nrm(a), u = nrm(cross([0, 1, 0], A)), v = cross(A, u); return { A, u, v, w, h }; };
-  const KEY = panel([-0.22, 1, 0.18], 0.5, 0.34), FILL = panel([1, 0.3, 0.25], 0.1, 0.8), RIM = panel([-0.3, 0.35, -1], 0.8, 0.1), LD = KEY.A;
+  const KEY = panel([-0.22, 1, 0.18], 0.5, 0.34), FILL = panel([1, 0.3, 0.25], 0.1, 0.8), RIM = panel([-0.3, 0.35, -1], 0.8, 0.1), FRONT = panel([0.12, 0.3, 1], 0.95, 0.2), LD = KEY.A;
   const v3 = a => "vec3(" + a.map(x => x.toFixed(5)).join(",") + ")", box = q => "sbox(d," + v3(q.A) + "," + v3(q.u) + "," + v3(q.v) + ",vec2(" + q.w + "," + q.h + "),w)";
 
   /* unit meshes: {p, n, i}; a box and a cylinder are drawn at any size with the same rounded edge (see the vertex shader) */
@@ -231,7 +232,7 @@ const G3D = (() => {
     "float fbm(vec3 x){float s=0.,a=.5;for(int k=0;k<5;k++){s+=a*nz(x);x=x*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}" +
     "float sbox(vec3 d,vec3 ax,vec3 u,vec3 v,vec2 hs,float w){float t=dot(d,ax);if(t<=0.)return 0.;vec3 q=d/t;return smoothstep(hs.x+w,hs.x-w,abs(dot(q,u)))*smoothstep(hs.y+w,hs.y-w,abs(dot(q,v)))*hs.x*hs.y/((hs.x+w)*(hs.y+w));}" +
     "vec3 env(vec3 d,float r){float w=.02+r*r*1.4;vec3 c=mix(vec3(.045,.043,.04),vec3(.17,.175,.18),smoothstep(-.3,.12,d.y));c=mix(c,vec3(.34,.35,.37),smoothstep(.12,1.,d.y));" +
-    "c+=vec3(7.,6.8,6.4)*" + box(KEY) + ";c+=vec3(2.8,2.9,3.1)*" + box(FILL) + ";c+=vec3(1.7,1.7,1.8)*" + box(RIM) + ";return c;}" +
+    "c+=vec3(7.,6.8,6.4)*" + box(KEY) + ";c+=vec3(2.8,2.9,3.1)*" + box(FILL) + ";c+=vec3(1.7,1.7,1.8)*" + box(RIM) + ";c+=vec3(1.25,1.25,1.3)*" + box(FRONT) + ";return c;}" +
     "vec3 eb(vec3 F0,float r,float NdV){vec4 q=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a=min(q.x*q.x,exp2(-9.28*NdV))*q.x+q.y;vec2 AB=vec2(-1.04,1.04)*a+q.zw;return F0*AB.x+AB.y;}" +
     "float up(vec4 c){return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.));}" +
     "float shade(vec3 w,vec3 N,float nl){if(shOn<.5)return 1.;vec4 q=LVP*vec4(w+N*shk.y*3.,1.);vec3 s=q.xyz/q.w*.5+.5;if(s.x<.002||s.x>.998||s.y<.002||s.y>.998)return 1.;float z=min(s.z,.9995)-.0012-.004*(1.-nl),l=0.,a=h1(floor(gl_FragCoord.xyx))*6.2832;" +
@@ -334,11 +335,16 @@ const G3D = (() => {
 function lab3dCallouts(x, labels, ox, w, H, fs, opts = {}) {
   const font = opts.font || "system-ui,'PingFang SC','Microsoft YaHei',sans-serif", mid = ox + w / 2, placed = [];
   const list = labels.filter(l => l.x > -40 && l.x < w + 40 && l.y > -40 && l.y < H + 40).map(l => ({ ...l, ax: ox + l.x, ay: l.y })).sort((a, b) => a.ay - b.ay);
-  for (const l of list) { const f = l.big ? fs * 1.25 : fs, m = /^(.*?)\s*([-+−]?\d[\s\S]*)$/.exec(l.text), name = m ? m[1] : "", val = m ? m[2] : l.text, col = l.c.map(v => Math.round(v * 255));
+  for (const l of list) { const f = l.big ? fs * 1.25 : fs, m = /^(?:(.*?)\s+)?([-+−]?\d[\s\S]*)$/.exec(l.text), name = m ? m[1] || "" : "", val = m ? m[2] : l.text, col = l.c.map(v => Math.round(v * 255));
     x.font = "500 " + (f * 0.86).toFixed(1) + "px " + font; const wn = name ? x.measureText(name).width + f * 0.32 : 0; x.font = "650 " + f.toFixed(1) + "px " + font; const wv = x.measureText(val).width, tw = wn + wv, th = f * 1.3, pad = f * 0.34;
-    const dir = l.ax < mid ? -1 : 1; let tx = l.free ? l.ax - tw / 2 : dir > 0 ? l.ax + f * 0.9 : l.ax - f * 0.9 - tw, ty = l.free ? l.ay - th / 2 : l.ay - f * 1.6 - th / 2;
-    const hit = () => placed.some(b => tx - pad < b[2] && tx + tw + pad > b[0] && ty - pad < b[3] && ty + th + pad > b[1]), lo = H * (opts.band ? opts.band[0] : 0) + f * 0.2;
-    for (let k = 0; k < 10 && hit(); k++) ty = ty - th * 0.9 < lo ? ty + th * 1.8 : ty - th * 0.9; const band = opts.band || [0, 1]; tx = Math.max(ox + f * 0.3, Math.min(ox + w - tw - f * 0.3, tx)); ty = Math.max(H * band[0] + f * 0.2, Math.min(H * band[1] - th - f * 0.2, ty)); placed.push([tx - pad, ty - pad, tx + tw + pad, ty + th + pad]);
+    /* where the words go: beside the point, outward from the middle; kept inside the picture first, then moved up or down
+       (and if that is not enough, to the other side) until they cover no other label; if nothing is free, the least covered place */
+    const band = opts.band || [0, 1], lo = H * band[0] + f * 0.2, hi = H * band[1] - th - f * 0.2, cx = v => Math.max(ox + f * 0.3, Math.min(ox + w - tw - f * 0.3, v)), cy = v => Math.max(lo, Math.min(hi, v));
+    const cover = (a, b) => placed.reduce((s, p) => s + Math.max(0, Math.min(a + tw + pad, p[2]) - Math.max(a - pad, p[0])) * Math.max(0, Math.min(b + th + pad, p[3]) - Math.max(b - pad, p[1])), 0);
+    const side0 = l.ax < mid ? -1 : 1, y0 = l.free ? l.ay - th / 2 : l.ay - f * 1.6 - th / 2, step = th + pad * 2.2; let tx = 0, ty = 0, best = Infinity;
+    for (const side of l.free ? [0] : [side0, -side0]) { const x0 = cx(l.free ? l.ax - tw / 2 : side > 0 ? l.ax + f * 0.9 : l.ax - f * 0.9 - tw);
+      for (const k of [0, -1, 1, -2, 2, -3, 3, -4, 4]) { const yk = cy(y0 + k * step), c = cover(x0, yk); if (c < best - 0.5) { best = c; tx = x0; ty = yk; } if (!c) break; } if (!best) break; }
+    const dir = tx + tw / 2 >= l.ax ? 1 : -1; placed.push([tx - pad, ty - pad, tx + tw + pad, ty + th + pad]);
     x.fillStyle = opts.plate || "rgba(0,0,0,.42)"; x.beginPath(); if (x.roundRect) x.roundRect(tx - pad, ty - pad * 0.6, tw + pad * 2, th + pad * 1.2, f * 0.3); else x.rect(tx - pad, ty - pad * 0.6, tw + pad * 2, th + pad * 1.2); x.fill();
     if (!l.free) { const base = ty + th + pad * 0.35, ex = dir > 0 ? tx - pad * 0.2 : tx + tw + pad * 0.2, lw = Math.max(1, f * 0.06);
       x.strokeStyle = "rgba(" + col.join(",") + ",.85)"; x.lineWidth = lw; x.beginPath(); x.moveTo(l.ax, l.ay); x.lineTo(ex, base); x.lineTo(dir > 0 ? tx + tw + pad * 0.2 : tx - pad * 0.2, base); x.stroke();

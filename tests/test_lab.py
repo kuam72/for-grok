@@ -58,6 +58,7 @@ def test_every_3d_model_builds():
     assert not o["problems"], o["problems"]
     assert sorted(o["models"]) == sorted(o["labs"]), set(o["labs"]) ^ set(o["models"])     # every experiment has a 3D model
     assert o["built"] > 5000
+    assert max(o["most"].values()) <= 400, o["most"]                                         # light enough for a phone
 
 
 @needs_node
