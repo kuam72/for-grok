@@ -5,51 +5,81 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>fanyi 眼镜画面</title>
 <style>
-/* Shown in AR glasses as a screen of their own. Black is see-through in such glasses, so the page is black and only
-   the words, a thin line or two and the picture light up.
-   Any resolution and shape: every size is a share of the screen (a unit u = the shorter side / 1080), so 720p, 1080p,
-   1200p, 1440p, 4K, an ultrawide 32:9, a phone held upright and a small window all look the same, only sharper or
-   softer. The words stay in a 16:9 middle part (80 % of it): the edges of the view are the hardest to read.
-   In the glasses' left-right 3D mode each eye sees one half, so the same picture is drawn once in each half. */
-:root{--k:56;--u:calc(min(100vh,100vw)/1080);--fs:max(15px,calc(var(--k)*var(--u)));--mint:#7fe3bf;--mint2:#4fc79c;--dim:#8f9a96;color-scheme:dark}
-html,body{margin:0;height:100%;background:#000;color:#f4f6f5;font-family:system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
-#eyes{position:absolute;inset:0;display:flex}
-.eye{position:relative;flex:1;min-width:0;container-type:size}
+/* Shown in AR glasses as a screen of their own (made for the ROG XREAL R1: micro-OLED, 1920×1080 a eye, 57° wide).
+   Such glasses only add light to what the eye sees: black is see-through, a bright area glares, a thin stroke or a
+   grey word fades into the world behind it, and the edges of the view are softer than the middle. So: black page,
+   words a little warm and never thin, nothing large and bright, the content in the middle, gentle motion only.
+   Any resolution and shape: every size is a share of the screen (u = the shorter side / 1080), so 720p, 1080p, 1200p,
+   1440p, 4K, an ultrawide 32:9, an upright phone and a small window all look alike, only sharper or softer. The words
+   stay in a 16:9 middle part (80 % of it), a subtitle line at about 22 characters.
+   In the glasses' left-right 3D mode each eye sees one half, so the same picture is drawn once in each half, with
+   each layer moved a little the other way for the other eye: the words float in front, pictures sit in the middle,
+   the title stays behind. An experiment with a 3D model is drawn here, with a camera for each eye, so it stands in the air. */
+:root{--k:56;--u:calc(min(100vh,100vw)/1080);--fs:max(15px,calc(var(--k)*var(--u)));--small:max(13px,calc(var(--fs)*.42),calc(22*var(--u)));
+  --pk:6;--ink:#f1f3ee;--mint:#86e8c4;--mint-dim:rgba(134,232,196,.38);--dim:#b4bdb8;--amber:#ffbe7a;--b:.9;color-scheme:dark}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#eyes{position:absolute;inset:0;display:flex;filter:brightness(var(--b))}
+.eye{position:relative;flex:1;min-width:0;container-type:size;--e:0;--par:calc(var(--pk)*var(--u))}
+body.sbs .eye.l{--e:1}body.sbs .eye.r{--e:-1}
+/* depth: a layer moved toward the nose in each eye comes forward, away from it goes back */
+.title,.clock{transform:translateX(calc(var(--e)*var(--par)*-1))}.pic{transform:translateX(calc(var(--e)*var(--par)*-.4))}
+.lines{transform:translateX(calc(var(--e)*var(--par)))}.meta,.reads,.note{transform:translateX(calc(var(--e)*var(--par)*.6))}
 body.sbs{--u:calc(min(100vh,50vw)/1080)}
-.stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(80%,calc(80cqh*16/9));height:80%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--fs)*.38);text-align:center}
+.stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(80%,calc(80cqh*16/9));height:80%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--fs)*.36);text-align:center}
 @supports not (height:1cqh){.stage{width:min(80%,calc(80vh*16/9))}}
-.stage.top{justify-content:flex-start}.stage.bottom{justify-content:flex-end}
-.title{display:inline-flex;align-items:center;gap:.6em;font-size:calc(var(--fs)*.46);letter-spacing:.08em;color:var(--mint);margin:0;padding:.28em .9em;border:1px solid rgba(127,227,191,.35);border-radius:999px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.title::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--mint);box-shadow:0 0 .6em var(--mint);flex:none}
-.head{font-size:calc(var(--fs)*.78);font-weight:700;margin:0;color:#fff;letter-spacing:.02em;text-shadow:0 0 .7em rgba(127,227,191,.28);max-width:100%;overflow-wrap:anywhere}
-.head::after{content:"";display:block;width:2.2em;height:2px;margin:.38em auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,var(--mint),transparent)}
-.pic{max-width:100%;max-height:44%;min-height:0;object-fit:contain;border-radius:calc(var(--fs)*.3);flex:0 1 auto}
-.pic.diagram{filter:invert(1) hue-rotate(180deg)}           /* a white drawing turns black, so its paper is see-through */
-.lines{display:flex;flex-direction:column;gap:calc(var(--fs)*.22);max-width:100%;min-height:0}
-.dst{font-size:var(--fs);line-height:1.34;font-weight:600;margin:0;overflow-wrap:anywhere;color:#fff;text-shadow:0 0 .5em rgba(255,255,255,.12)}
-.src{font-size:calc(var(--fs)*.56);line-height:1.4;color:var(--dim);margin:0;overflow-wrap:anywhere}
-.old{opacity:.42;font-size:calc(var(--fs)*.78)}.src.old{font-size:calc(var(--fs)*.46)}
-.lines>p:last-child{animation:rise .32s ease-out}
-@keyframes rise{from{opacity:0;transform:translateY(.25em)}to{opacity:1;transform:none}}
-.meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(var(--fs)*.36);font-size:calc(var(--fs)*.4);color:var(--dim)}
-.dots{display:flex;gap:.45em;align-items:center}.dots i{width:.55em;height:.55em;border-radius:50%;border:1px solid rgba(127,227,191,.55)}
-.dots i.done{background:rgba(127,227,191,.45);border-color:transparent}.dots i.on{background:var(--mint);border-color:var(--mint);box-shadow:0 0 .6em var(--mint);width:1.3em;border-radius:1em}
+.stage.top{justify-content:flex-start}.stage.bottom{justify-content:flex-end;padding-bottom:4%;box-sizing:border-box}
+/* the title: a quiet pill, a lit dot */
+.title{display:inline-flex;align-items:center;gap:.6em;font-size:var(--small);font-weight:500;letter-spacing:.06em;color:var(--mint);margin:0;padding:.32em 1em;border:1.5px solid var(--mint-dim);border-radius:999px;max-width:min(100%,30em);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
+.title::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--mint);box-shadow:0 0 .7em var(--mint);flex:none}
+.head{font-size:calc(var(--fs)*.8);font-weight:700;margin:0;color:#fff;letter-spacing:.03em;max-width:min(100%,20em);text-wrap:balance;overflow-wrap:anywhere}
+.head::after{content:"";display:block;width:2.4em;height:2px;margin:.4em auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,var(--mint),transparent);opacity:.8}
+/* pictures: a drawing turns black (its paper is see-through) and a little softer; a photo fades out at its edges */
+.pic{max-width:100%;max-height:44%;min-height:0;object-fit:contain;border-radius:calc(var(--fs)*.3);flex:0 1 auto;filter:brightness(.9)}
+.pic.frame{height:50%;max-height:none;width:auto;max-width:100%;-webkit-mask-image:none;mask-image:none;filter:none}
+/* the experiment: a 3D model drawn here, or the live picture from the phone */
+.l3d{position:relative;width:100%;height:54%;flex:none}.talkview .l3d{height:44%}
+.reads{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--fs)*.22) calc(var(--fs)*.3);max-width:100%}
+.rd{display:inline-flex;align-items:baseline;gap:.5em;padding:.22em .8em;border:1.5px solid var(--mint-dim);border-radius:999px;font-size:var(--small);color:var(--dim);font-weight:500}
+.rd b{color:#fff;font-weight:700;font-size:1.22em;font-variant-numeric:tabular-nums}
+.note{margin:0;font-size:var(--small);font-weight:600;color:var(--mint);max-width:min(100%,30em);text-wrap:balance}.note.warn{color:var(--amber)}.note.bad{color:#ff8a80}
+.pic.diagram{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(1.05)}
+.pic:not(.diagram):not(.frame){-webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 60%,transparent 100%)}
+/* the words: never thin, a line of about 22 characters, lines evened out so no word is left alone */
+.lines{display:flex;flex-direction:column;align-items:center;gap:calc(var(--fs)*.2);max-width:min(100%,22em);min-height:0;font-size:var(--fs)}
+.dst{font-size:var(--fs);line-height:1.36;font-weight:600;margin:0;overflow-wrap:anywhere;text-wrap:balance;color:#fff;letter-spacing:.01em}
+.src{font-size:max(var(--small),calc(var(--fs)*.56));line-height:1.42;font-weight:500;color:var(--dim);margin:0;overflow-wrap:anywhere;text-wrap:balance}
+.dst.old{opacity:.5;font-size:calc(var(--fs)*.76);font-weight:500}.src.old{opacity:.6;font-size:var(--small)}
+.lines>p:last-child{animation:rise .36s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(.3em)}to{opacity:1;transform:none}}
+/* the line under it: which part, the voice, a running timer */
+.meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(var(--fs)*.34);font-size:var(--small);color:var(--dim);font-weight:500}
+.dots{display:flex;gap:.5em;align-items:center}.dots i{width:.5em;height:.5em;border-radius:50%;border:1.5px solid var(--mint-dim);box-sizing:border-box}
+.dots i.done{background:var(--mint-dim);border-color:transparent}.dots i.on{background:var(--mint);border-color:var(--mint);box-shadow:0 0 .6em var(--mint);width:1.4em;border-radius:1em}
 .step{margin:0;letter-spacing:.04em}
-.timer{display:inline-flex;align-items:center;gap:.45em;font-size:calc(var(--fs)*.62);font-weight:700;color:var(--mint);font-variant-numeric:tabular-nums;padding:.18em .8em;border:2px solid var(--mint);border-radius:999px;box-shadow:0 0 .8em rgba(127,227,191,.25)}
-.timer::before{content:"";width:.7em;height:.7em;border:2px solid currentColor;border-radius:50%;border-top-color:transparent;animation:spin 1.6s linear infinite}
-.timer.soon{color:#ffb36b;border-color:#ffb36b;box-shadow:0 0 .8em rgba(255,179,107,.35)}
-@keyframes spin{to{transform:rotate(360deg)}}
-.wait{display:flex;flex-direction:column;align-items:center;gap:calc(var(--fs)*.34)}
-.mark{width:calc(var(--fs)*1.5);height:calc(var(--fs)*1.5);border-radius:50%;border:2px solid var(--mint);box-shadow:0 0 1.2em rgba(127,227,191,.35),inset 0 0 .8em rgba(127,227,191,.25);display:grid;place-items:center;color:var(--mint);font-weight:700;font-size:calc(var(--fs)*.62);animation:breathe 3.2s ease-in-out infinite}
-@keyframes breathe{50%{box-shadow:0 0 2em rgba(127,227,191,.55),inset 0 0 1em rgba(127,227,191,.35)}}
-.word{font-size:calc(var(--fs)*.62);font-weight:700;letter-spacing:.2em;margin:0;color:#fff}
-.hint{font-size:calc(var(--fs)*.4);line-height:1.6;color:var(--dim);margin:0;max-width:26em}
-#gone{position:fixed;top:14px;right:18px;display:flex;align-items:center;gap:8px;font-size:max(13px,calc(20*var(--u)));color:#ffb36b}
+.voice{display:inline-flex;gap:.16em;align-items:center;height:1em}.voice i{width:.16em;height:30%;border-radius:.1em;background:var(--mint);animation:bar 1s ease-in-out infinite}
+.voice i:nth-child(2){animation-delay:-.75s}.voice i:nth-child(3){animation-delay:-.5s}.voice i:nth-child(4){animation-delay:-.25s}
+.voice.still i{animation:none;height:22%;opacity:.5}
+@keyframes bar{0%,100%{height:28%}50%{height:100%}}
+.timer{display:inline-flex;align-items:center;gap:.5em;font-size:calc(var(--fs)*.64);font-weight:700;color:var(--mint);font-variant-numeric:tabular-nums;padding:.16em .85em;border:2px solid var(--mint);border-radius:999px}
+.timer::before{content:"";width:.62em;height:.62em;border-radius:50%;background:currentColor;box-shadow:0 0 .6em currentColor;flex:none}
+.timer.soon{color:var(--amber);border-color:var(--amber);animation:soon 1s ease-in-out infinite}
+@keyframes soon{50%{opacity:.55}}
+/* a small clock: the phone is out of sight while the glasses are on */
+.clock{position:absolute;top:4%;right:calc(50% - min(40%,calc(40cqh*16/9)));font-size:var(--small);font-weight:500;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.04em;margin:0}
+/* waiting: the time, large and calm, and where the words will come from */
+.wait{display:flex;flex-direction:column;align-items:center;gap:calc(var(--fs)*.3)}
+.bigclock{font-size:calc(var(--fs)*2.1);font-weight:300;letter-spacing:.04em;margin:0;color:#fff;font-variant-numeric:tabular-nums;-webkit-text-stroke:.012em #fff}
+.date{font-size:var(--small);color:var(--dim);margin:0;letter-spacing:.12em;font-weight:500}
+.brand{display:flex;align-items:center;gap:.6em;margin-top:calc(var(--fs)*.5);font-size:var(--small);color:var(--mint);font-weight:600;letter-spacing:.24em}
+.mark{width:1.9em;height:1.9em;border-radius:50%;border:1.5px solid var(--mint);display:grid;place-items:center;font-weight:700;letter-spacing:0;box-shadow:0 0 1em rgba(134,232,196,.3);animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 1.8em rgba(134,232,196,.5)}}
+.hint{font-size:var(--small);line-height:1.6;color:var(--dim);margin:0;max-width:24em;font-weight:500;text-wrap:balance}
+#gone{position:fixed;top:4%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.6em;font-size:max(14px,calc(24*var(--u)));font-weight:500;color:var(--amber);margin:0}
 #gone[hidden]{display:none}
-#gone::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffb36b;animation:breathe 1.4s infinite}
+#gone::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--amber);animation:soon 1.2s infinite}
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:14px;opacity:0;transition:opacity .3s}
 body.mouse #bar{opacity:1}
-#bar button{font:inherit;font-size:16px;color:#f4f6f5;background:#121a17;border:1px solid #2f3d38;border-radius:999px;padding:10px 20px;cursor:pointer}
+#bar button{font:inherit;font-size:16px;color:var(--ink);background:#111815;border:1px solid #2f3d38;border-radius:999px;padding:10px 20px;cursor:pointer}
 #bar button:hover{border-color:var(--mint);color:var(--mint)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -58,32 +88,59 @@ body.mouse #bar{opacity:1}
 <div id="eyes" aria-live="polite"></div>
 <p id="gone" hidden>和手机断开了，正在重连…</p>
 <div id="bar"><button type="button" id="full">全屏到眼镜</button><button type="button" id="full-here">在这块屏幕全屏</button><button type="button" id="sbs">左右双眼（3D 模式）</button></div>
+<script>/*__LAB3D__*/</script>
 <script>
 const TOKEN="__TOKEN__",$=id=>document.getElementById(id),mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
-let seq=-1,shown="",last=null,sbsHere=null;
+const BRIGHT={soft:.72,std:.9,max:1},DEPTH={lo:3,mid:6,hi:10},DEPTH3={lo:.5,mid:1,hi:1.6};
+let seq=-1,shown="",last=null,sbsHere=null,views=[];
+const cur3={id:"",vals:null},has3d=id=>typeof LAB3D!=="undefined"&&!!LAB3D[id]&&typeof lab3dView==="function";
+const two=n=>String(n).padStart(2,"0"),now=()=>{const d=new Date();return two(d.getHours())+":"+two(d.getMinutes())};
+const today=()=>{const d=new Date();return (d.getMonth()+1)+" 月 "+d.getDate()+" 日　星期"+"日一二三四五六"[d.getDay()]};
+const soon=t=>{const m=String(t||"").match(/(\d+):(\d\d)(?!.*\d:\d\d)/);return!!m&&+m[1]*60+ +m[2]<=10};
 /* one eye's picture; the first one carries the ids */
-function stage(d,first){const st=mk("div","stage"+(d&&d.pos?" "+d.pos:""));const id=(e,x)=>{if(first)e.id=x;return e};
-  if(!d||!d.kind||d.kind=="idle"){const w=id(mk("div","wait"),"wait");w.append(mk("div","mark","译"),mk("p","word","fanyi"),mk("p","hint","在手机（或电脑）上打开“字幕屏”或“听讲解”，内容就会显示在这里。"));st.append(w);return st}
+function stage(d,first,eye){const st=mk("div","stage"+(d&&d.pos?" "+d.pos:"")+(d&&d.kind=="talk"&&d.lab?" talkview":""));const id=(e,x)=>{if(first)e.id=x;return e};
+  if(!d||!d.kind||d.kind=="idle"){const w=id(mk("div","wait"),"wait");const b=mk("div","brand");b.append(mk("span","mark","译"),mk("span","","FANYI"));
+    w.append(mk("p","bigclock",now()),mk("p","date",today()),b,mk("p","hint","在手机上打开“字幕屏”或“听讲解”，内容就会显示在这里。"));st.append(w);return st}
   if(d.title)st.append(id(mk("p","title",d.title),"title"));
-  if(d.pic){const im=id(mk("img","pic"+(d.diagram?" diagram":"")),"pic");im.src=d.pic;im.alt=d.head||"图";st.append(im)}
   if(d.head)st.append(id(mk("h1","head",d.head),"head"));
+  if(d.lab&&has3d(d.lab.id)){const box=id(mk("div","l3d"),"l3d");box.setAttribute("role","img");box.setAttribute("aria-label",(d.head||"实验")+"的 3D 模型");st.append(box);
+    const v=lab3dView(box,()=>cur3,{eye,turn:false,zoom:.78,depth:()=>DEPTH3[last&&last.depth]||1,text:.06,plate:"rgba(0,0,0,.62)",font:getComputedStyle(document.body).fontFamily});
+    if(v)views.push(v);else{box.remove();st.append(mk("p","note","这台设备画不了 3D 模型。"))}}
+  else if(d.frame){const im=id(mk("img","pic frame"),"pic");im.src=d.frame;im.alt=d.head||"实验画面";st.append(im)}
+  else if(d.pic){const im=id(mk("img","pic"+(d.diagram?" diagram":"")),"pic");im.src=d.pic;im.alt=d.head||"图";st.append(im)}
+  if(d.kind=="lab"){const rs=id(mk("div","reads"),"reads");for(const [label,value] of (d.rows||[]).slice(0,4)){const r=mk("span","rd");r.append(mk("b","",value),mk("span","",label));rs.append(r)}if(rs.childNodes.length)st.append(rs);
+    const nt=id(mk("p","note"+(d.note&&d.note[0]!="ok"?" "+d.note[0]:""),d.note&&d.note[1]?(d.note[0]=="bad"?"出事了：":d.note[0]=="warn"?"注意：":"")+d.note[1]:""),"note");nt.hidden=!(d.note&&d.note[1]);st.append(nt)}
   const lines=id(mk("div","lines"),"lines"),rows=d.rows||[];
   rows.forEach((r,i)=>{const old=i<rows.length-1?" old":"";if(r.src&&d.showSrc)lines.append(mk("p","src"+old,r.src));if(r.dst||!d.showSrc&&r.src)lines.append(mk("p","dst"+old,r.dst||r.src))});
-  if(d.line)lines.append(mk("p","dst",d.line));st.append(lines);
+  if(d.line)lines.append(mk("p","dst live",d.line));st.append(lines);
   const meta=mk("div","meta");
+  if(d.kind=="talk"){const v=id(mk("span","voice"+(d.talking?"":" still")),"voice");v.setAttribute("aria-label",d.talking?"正在讲":"停着");for(let k=0;k<4;k++)v.append(mk("i"));meta.append(v)}
   if(d.n>1){const dots=mk("div","dots");dots.setAttribute("aria-hidden","true");for(let k=0;k<d.n&&k<24;k++)dots.append(mk("i",k==d.i?"on":k<d.i?"done":""));meta.append(dots)}
   if(d.step)meta.append(id(mk("p","step",d.step),"step"));
-  if(d.timer){const t=id(mk("span","timer",d.timer),"timer");const m=String(d.timer).match(/(\d+):(\d\d)(?!.*\d:\d\d)/);if(m&&+m[1]*60+ +m[2]<=10)t.classList.add("soon");meta.append(t)}
+  if(d.timer){const t=id(mk("span","timer"+(soon(d.timer)?" soon":""),d.timer),"timer");meta.append(t)}
   if(meta.childNodes.length)st.append(meta);
   return st}
 function draw(){const d=last,sbs=sbsHere===null?!!(d&&d.sbs):sbsHere;document.body.classList.toggle("sbs",sbs);
   document.documentElement.style.setProperty("--k",String(Math.max(24,Math.min(140,+(d&&d.size)||56))));
-  const eyes=$("eyes");eyes.textContent="";for(let n=0;n<(sbs?2:1);n++){const e=mk("div","eye");e.append(stage(d,n==0));if(n)e.setAttribute("aria-hidden","true");eyes.append(e)}}
+  document.documentElement.style.setProperty("--b",String(BRIGHT[d&&d.bright]||BRIGHT.std));
+  document.documentElement.style.setProperty("--pk",String(DEPTH[d&&d.depth]||DEPTH.mid));
+  for(const v of views)v.stop();views=[];cur3.id=d&&d.lab?d.lab.id:"";cur3.vals=d&&d.lab?d.lab.vals:null;
+  const eyes=$("eyes");eyes.textContent="";
+  for(let n=0;n<(sbs?2:1);n++){const e=mk("div","eye"+(sbs?n?" r":" l":""));e.append(stage(d,n==0,sbs?(n?1:-1):0));if(d&&d.kind&&d.kind!="idle"){const c=mk("p","clock",now());if(n==0)c.id="clock";e.append(c)}if(n)e.setAttribute("aria-hidden","true");eyes.append(e)}}
+/* what decides the layout; everything else is changed in place, so nothing flickers and the 3D model keeps turning */
+const layout=d=>d?JSON.stringify({...d,timer:!!d.timer,talking:0,line:d.kind=="talk"?!!d.line:d.line,frame:!!d.frame,note:0,lab:d.lab?d.lab.id:"",rows:d.kind=="lab"?(d.rows||[]).map(r=>r[0]):d.rows}):"";
+function patch(d){for(const t of document.querySelectorAll(".timer")){t.textContent=d.timer||"";t.classList.toggle("soon",soon(d.timer))}
+  for(const v of document.querySelectorAll(".voice")){v.classList.toggle("still",!d.talking);v.setAttribute("aria-label",d.talking?"正在讲":"停着")}
+  if(d.kind=="talk")for(const L of document.querySelectorAll(".lines")){const p=L.querySelector(".live");if(p&&p.textContent!==d.line)p.replaceWith(mk("p","dst live",d.line))}
+  if(d.frame)for(const im of document.querySelectorAll(".pic.frame"))if(im.src!==d.frame)im.src=d.frame;
+  if(d.kind=="lab"){for(const rs of document.querySelectorAll(".reads"))[...rs.children].forEach((r,i)=>{const v=(d.rows[i]||[])[1]||"";if(r.firstChild.textContent!==v)r.firstChild.textContent=v});
+    const txt=d.note&&d.note[1]?(d.note[0]=="bad"?"出事了：":d.note[0]=="warn"?"注意：":"")+d.note[1]:"";
+    for(const n of document.querySelectorAll(".note")){if(n.textContent!==txt)n.textContent=txt;n.className="note"+(d.note&&d.note[0]!="ok"?" "+d.note[0]:"");n.hidden=!txt}}
+  if(d.lab)cur3.vals=d.lab.vals}
 function show(d){const s=JSON.stringify(d||null);if(s===shown)return;const before=last;shown=s;last=d;
-  /* only the timer moved: change its text in place, so the rest does not flicker */
-  if(before&&d&&before.kind==d.kind&&JSON.stringify({...before,timer:""})===JSON.stringify({...d,timer:""})&&document.querySelector(".timer")){
-    for(const t of document.querySelectorAll(".timer")){t.textContent=d.timer||"";const m=String(d.timer||"").match(/(\d+):(\d\d)(?!.*\d:\d\d)/);t.classList.toggle("soon",!!m&&+m[1]*60+ +m[2]<=10)}return}
+  if(before&&d&&layout(before)===layout(d))return patch(d);
   draw()}
+setInterval(()=>{for(const c of document.querySelectorAll(".clock,.bigclock"))if(c.textContent!==now())c.textContent=now();for(const c of document.querySelectorAll(".date"))c.textContent=today()},5000);
 async function loop(){for(;;){try{const r=await fetch("/api/glass?"+new URLSearchParams({k:TOKEN,since:seq}),{cache:"no-store"});if(!r.ok)throw new Error(r.status);
       const j=await r.json();$("gone").hidden=true;if(j.seq!==seq){seq=j.seq;show(j.d)}}
     catch(e){$("gone").hidden=false;await new Promise(f=>setTimeout(f,1500))}}}

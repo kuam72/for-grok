@@ -48,12 +48,30 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
       b.onclick = () => { if (demo) stopDemo(true); else startDemo(nums.find(q => q[0] === sel.value) || nums[0], b); }; sel.onchange = () => { if (demo) { stopDemo(true); startDemo(nums.find(q => q[0] === sel.value), b); } };
       wrap.append(b, sel); acts.append(wrap); box.addEventListener("input", () => { if (demo) stopDemo(false, true); }); }
     const reset = el("button", "ghost", "恢复默认"); reset.type = "button"; reset.onclick = () => open(lab.id, true); acts.append(reset);
+    if (has3d(lab.id)) { const b3 = el("button", "ghost", ""); b3.type = "button"; b3.id = "lab-3d"; b3.onclick = () => { store.set("fanyi-lab-3d", !store.get("fanyi-lab-3d", false)); stage3d(); }; acts.prepend(b3); }
+    stage3d();
     const deep = typeof LAB_DEEP !== "undefined" && LAB_DEEP[lab.id], dbox = $("lab-deep"); dbox.hidden = !deep; dbox.open = false;
     if (deep) { const body = $("lab-deep-body"); body.textContent = ""; for (const [k, title] of [["why", "公式从哪来"], ["limits", "这个模型的边界"], ["pro", "专业上怎么做"], ["make", "自己创作"]]) { const para = el("p"); para.append(el("b", "", title + "："), deep[k]); body.append(para); } }
     scenes(); const lw = $("lab-laws"); lw.textContent = ""; for (const n of lab.laws) { const b = el("button", "ghost", n); b.type = "button"; b.dataset.law = n; lw.append(b); }
     const lm = $("lab-media"); if (lm && typeof mediaBar === "function") { lm.textContent = ""; lm.append(mediaBar(lab.name, "实验 原理"));
       if (typeof talkButton === "function") { const tb = talkButton("听讲解", talk); tb.id = "lab-talk"; lm.querySelector(".media").prepend(tb); } }
     tasks(); render(); arm(); }
+  /* ---- the same experiment as a 3D model: laid over the flat picture (which keeps running for the readings), turned with a finger ---- */
+  const has3d = id => typeof LAB3D !== "undefined" && !!LAB3D[id] && typeof lab3dView === "function";
+  let view3d = null;
+  function stage3d() { const on = has3d(lab.id) && store.get("fanyi-lab-3d", false), st = cvs.parentNode, b = $("lab-3d");
+    if (b) { b.textContent = on ? "回到平面" : "立体 3D"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.title = on ? "回到平面画面（可以在画面上拖、点）" : "用 3D 模型看这个实验，手指拖动可以转着看"; }
+    let box = $("lab-3d-box");
+    if (!on) { if (view3d) { view3d.stop(); view3d = null; } if (box) box.remove(); cvs.removeAttribute("aria-hidden"); return; }
+    if (!box) { box = el("div", "lab-3d"); box.id = "lab-3d-box"; box.setAttribute("role", "img"); const tip = el("p", "l3d-tip", "拖动可以转着看，滚轮或双指缩放。戴着眼镜打开“眼镜单独显示”，会在眼镜里立体显示。"); box.append(tip); st.append(box); }
+    box.setAttribute("aria-label", lab.name + "的 3D 模型");
+    if (!view3d) { view3d = lab3dView(box, () => ({ id: lab.id, vals }), { bg: () => [0.035, 0.05, 0.045, 1], text: 0.05 });
+      if (!view3d) { box.remove(); store.set("fanyi-lab-3d", false); if (b) { b.textContent = "这台设备不能显示 3D"; b.disabled = true; } return; }
+      /* pinch with two fingers to zoom */
+      const pts = new Map(); let pinch = 0; view3d.canvas.addEventListener("pointerdown", e => pts.set(e.pointerId, [e.clientX, e.clientY]));
+      view3d.canvas.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, c] = [...pts.values()], d = Math.hypot(a[0] - c[0], a[1] - c[1]); if (pinch) view3d.canvas.dispatchEvent(new WheelEvent("wheel", { deltaY: (pinch - d) * 3, cancelable: true })); pinch = d; } });
+      for (const ev of ["pointerup", "pointercancel"]) view3d.canvas.addEventListener(ev, e => { pts.delete(e.pointerId); pinch = 0; }); }
+    cvs.setAttribute("aria-hidden", "true"); }
   /* a reading in words to be heard: "20 m/s" is said "20 米每秒", not letter by letter */
   const UNIT_WORDS = [["kg·m/s", "千克米每秒"], ["m/s²", "米每二次方秒"], ["km/s", "千米每秒"], ["km/h", "千米每小时"], ["m/s", "米每秒"], ["kg/m³", "千克每立方米"], ["mm³", "立方毫米"], ["N·m", "牛米"], ["N·s", "牛秒"],
     ["MPa", "兆帕"], ["kPa", "千帕"], ["GHz", "吉赫兹"], ["Hz", "赫兹"], ["kW", "千瓦"], ["mW", "毫瓦"], ["kN", "千牛"], ["km", "千米"], ["kg", "千克"], ["mm", "毫米"], ["cm", "厘米"], ["nm", "纳米"], ["ns", "纳秒"], ["ms", "毫秒"],
@@ -125,7 +143,7 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
     window.LAB.last = { rows: res, note }; }
   function loop() { if (lab.animated && $("lab").classList.contains("on") && !document.hidden) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) { /* still picture only */ } else { render(); const now = performance.now(); if (now - lastTask > 700) { lastTask = now; check(); } } } raf = requestAnimationFrame(loop); }
 
-  window.LAB = { render, words: labWords, open(id) { return open(id); }, get current() { return lab; }, get values() { return vals; }, last: null,
+  window.LAB = { render, words: labWords, snap: snapshot, has3d, open(id) { return open(id); }, get current() { return lab; }, get values() { return vals; }, last: null,
     forLaw(name) { return LABS.filter(l => l.laws.includes(name)).map(l => [l.id, l.name]); },
     name(id) { const l = LABS.find(x => x.id === id); return l ? l.name : id; },
     forProduct(name) { return (LAB_PRODUCTS[name] || []).map(id => LABS.find(l => l.id === id)).filter(Boolean).map(l => [l.id, l.name]); },

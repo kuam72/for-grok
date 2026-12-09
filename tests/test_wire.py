@@ -355,6 +355,7 @@ def test_share_endpoint(monkeypatch, tmp_path):
         base = f"http://127.0.0.1:{httpd.server_address[1]}"
         page = urllib.request.urlopen(f"{base}/glass?k={server.TOKEN}").read().decode()
         assert "fanyi 眼镜画面" in page and server.TOKEN in page and "__TOKEN__" not in page
+        assert "__LAB3D__" not in page and "const LABMATH" in page and "LAB3D.lorentz" in page    # it draws the lab's 3D models itself
         with pytest.raises(urllib.error.HTTPError):
             urllib.request.urlopen(f"{base}/glass?k=wrong")
         with pytest.raises(urllib.error.HTTPError):

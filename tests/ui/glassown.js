@@ -101,11 +101,54 @@ const { chromium } = require('playwright');
   await g.waitForFunction(() => document.querySelectorAll('.eye').length === 2, null, { timeout: 8000 }).catch(() => {});
   const eyes = await g.evaluate(() => [...document.querySelectorAll('.eye')].map((e, i) => { const r = e.querySelector('.lines').getBoundingClientRect(); return { text: e.querySelector('.lines').textContent, inside: r.left >= i * 1920 && r.right <= (i + 1) * 1920 }; }));
   say('3D mode: each eye gets the whole picture in its own half', eyes.length === 2 && eyes.every(e => e.inside && /番茄炒蛋/.test(e.text)), eyes);
+  // depth: the words are moved toward the nose in each eye (so they float in front), more with "更深"
+  const gap = () => g.evaluate(() => { const e = [...document.querySelectorAll('.eye')]; if (e.length !== 2) return null; const x = i => e[i].querySelector('.lines').getBoundingClientRect().left - e[i].getBoundingClientRect().left; return Math.round(x(0) - x(1)); });
+  const g1 = await gap(); await p2.click('#gl-depth label:nth-child(3)');
+  await g.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--pk').trim() === '10', null, { timeout: 8000 }).catch(() => {});
+  const g2 = await gap();
+  say('3D mode: the words stand in front, deeper when asked', g1 === 12 && g2 === 20, [g1, g2]);
+  await p2.click('#gl-depth label:nth-child(2)');
   await p2.click('#gl-sbs label:nth-child(1)');
   await g.waitForFunction(() => document.querySelectorAll('.eye').length === 1, null, { timeout: 8000 }).catch(() => {});
   say('and back to one picture', (await g.$$('.eye')).length === 1);
+  // brightness: softer indoors
+  await p2.click('#gl-bright label:nth-child(1)');
+  await g.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--b').trim() === '0.72', null, { timeout: 8000 }).catch(() => {});
+  say('brightness: "柔和" dims the glasses', (await g.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--b').trim())) === '0.72');
+  await p2.click('#gl-bright label:nth-child(2)');
+  // the lab, live in the glasses: a 3D model drawn there, its readings beside it
+  await g.setViewportSize({ width: 1920, height: 1080 });
+  await p2.evaluate(() => { glassFeedStop(); go('lab'); LAB.open('pendulum'); });
+  await g.waitForFunction(() => (document.getElementById('head') || {}).textContent === '单摆' && document.querySelectorAll('.rd').length, null, { timeout: 8000 }).catch(() => {});
+  const lab1 = await g.evaluate(() => ({ gl: !!document.querySelector('#l3d canvas'), none: /画不了 3D/.test(document.body.textContent), reads: [...document.querySelectorAll('.rd')].map(r => r.textContent) }));
+  say('the lab shows in the glasses: the 3D model and the readings', (lab1.gl || lab1.none) && lab1.reads.length >= 2, lab1);
+  if (!lab1.gl) console.log('note: no WebGL in this browser, the glasses said so');
+  await g.evaluate(() => { window.C0 = document.querySelector('#l3d canvas'); window.R0 = document.querySelector('.rd b').textContent; });
+  await p2.evaluate(() => { LAB.values.L = 2.5; LAB.render(); });
+  await g.waitForFunction(() => document.querySelector('.rd b') && document.querySelector('.rd b').textContent !== window.R0, null, { timeout: 8000 }).catch(() => {});
+  say('a changed value shows at once, the model is not drawn anew', await g.evaluate(() => document.querySelector('.rd b').textContent !== window.R0 && document.querySelector('#l3d canvas') === window.C0));
+  await p2.evaluate(() => LAB.open('money'));
+  await g.waitForFunction(() => document.querySelector('.pic.frame'), null, { timeout: 8000 }).catch(() => {});
+  say('an experiment without a model shows its live picture', await g.evaluate(() => !!document.querySelector('.pic.frame') && /^data:image\/jpeg/.test(document.querySelector('.pic.frame').src) && !document.querySelector('.l3d')));
+  // the 3D button on the lab page
+  await p2.evaluate(() => LAB.open('gears')); await p2.click('#lab-3d');
+  const on3 = await p2.evaluate(() => ({ box: !!document.getElementById('lab-3d-box'), t: document.getElementById('lab-3d').textContent }));
+  await p2.click('#lab-3d');
+  const off3 = await p2.evaluate(() => ({ box: !!document.getElementById('lab-3d-box'), t: document.getElementById('lab-3d').textContent }));
+  say('the lab page has a 3D view, and back', (on3.box && on3.t === '回到平面' || /不能显示 3D/.test(on3.t)) && !off3.box && off3.t === '立体 3D', [on3, off3]);
+  // an experiment told aloud: the model, the sentence, the voice, the clock
+  await p2.click('#lab-talk');
+  await g.waitForFunction(() => document.querySelector('.talkview') && (document.getElementById('lines') || {}).textContent, null, { timeout: 8000 }).catch(() => {});
+  const tk = await g.evaluate(() => ({ model: !!document.querySelector('.talkview #l3d') || /画不了 3D/.test(document.body.textContent), line: (document.getElementById('lines') || {}).textContent, voice: !!document.getElementById('voice'), clock: /^\d\d:\d\d$/.test((document.getElementById('clock') || {}).textContent || '') }));
+  say('narrating an experiment: its 3D model, the words, the voice and the clock', tk.model && tk.line.length > 4 && tk.voice && tk.clock, tk);
+  await p2.evaluate(() => talkClose());
+  await g.waitForFunction(() => (document.getElementById('head') || {}).textContent === '齿轮传动' && !document.querySelector('.talkview'), null, { timeout: 8000 }).catch(() => {});
+  say('after the narration the live lab comes back', await g.evaluate(() => (document.getElementById('head') || {}).textContent === '齿轮传动' && !!document.querySelector('.rd')));
+  await p2.evaluate(() => go('learn'));
+  await g.waitForFunction(() => !!document.getElementById('wait'), null, { timeout: 8000 }).catch(() => {});
+  say('leaving the lab: the waiting screen with the time and the date', await g.evaluate(() => /^\d\d:\d\d$/.test(document.querySelector('.bigclock').textContent) && /月.*日.*星期/.test(document.querySelector('.date').textContent)));
   await c2.close();
   await cx.close(); await b.close();
   console.log('errors', JSON.stringify(errs));
-  console.log('glasses screen:', good, 'of', all, 'right'); if (good === all && all === 42 && !errs.length) console.log('glasses screen ok');
+  console.log('glasses screen:', good, 'of', all, 'right'); if (good === all && all === 51 && !errs.length) console.log('glasses screen ok');
 })();
