@@ -127,9 +127,9 @@ const { chromium } = require('playwright');
   await p2.evaluate(() => { LAB.values.L = 2.5; LAB.render(); });
   await g.waitForFunction(() => document.querySelector('.rd b') && document.querySelector('.rd b').textContent !== window.R0, null, { timeout: 8000 }).catch(() => {});
   say('a changed value shows at once, the model is not drawn anew', await g.evaluate(() => document.querySelector('.rd b').textContent !== window.R0 && document.querySelector('#l3d canvas') === window.C0));
-  // the model fills the glasses' whole view, the words keep to the top and the bottom
-  const imm = await g.evaluate(() => { const b = document.getElementById('l3d'), r = b && b.getBoundingClientRect(); return { full: !!r && r.width >= 1919 && r.height >= 1079, top: document.getElementById('head').getBoundingClientRect().bottom, reads: document.getElementById('reads').getBoundingClientRect().top }; });
-  say('the glasses view: the model fills the view, the words at the top and the bottom', lab1.none || imm.full && imm.top < 1080 * 0.3 && imm.reads > 1080 * 0.6, imm);
+  // the model fills the glasses' view from side to side and nearly all the room between the title and the readings, and runs under neither
+  const imm = await g.evaluate(() => { const b = document.getElementById('l3d'), r = b && b.getBoundingClientRect(); return { w: r ? r.width : 0, h: r ? r.height : 0, top3: r ? r.top : 0, bot3: r ? r.bottom : 0, top: document.getElementById('head').getBoundingClientRect().bottom, reads: document.getElementById('reads').getBoundingClientRect().top }; });
+  say('the glasses view: the model fills the room between the title and the readings', lab1.none || imm.w >= 1919 && imm.top3 >= imm.top - 2 && imm.bot3 <= imm.reads + 2 && imm.h >= (imm.reads - imm.top) * 0.85 && imm.h >= 1080 * 0.3 && imm.top < 1080 * 0.3 && imm.reads > 1080 * 0.6, imm);
   // an experiment without a model would still show its live picture
   await p2.evaluate(() => { window.KEPT = LAB3D.money; delete LAB3D.money; LAB.open('money'); });
   await g.waitForFunction(() => document.querySelector('.pic.frame'), null, { timeout: 8000 }).catch(() => {});

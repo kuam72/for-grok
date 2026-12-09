@@ -386,7 +386,7 @@ function lab3dView(box, get, opts = {}) {
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
     const eyes = opts.eye ? [[opts.eye, 0, W]] : sbs ? [[-1, 0, W / 2], [1, W / 2, W / 2]] : [[0, 0, W]];
     for (const [e, ox, w] of eyes) { const labels = R.draw(sc, { x: Math.round(ox * q), y: 0, w: Math.round(w * q), h: Hg }, e, sep, bg).map(l => ({ ...l, x: l.x / q, y: l.y / q }));
-      lab3dCallouts(x, labels, ox, w, H, Math.max(12 * dpr, Math.min(H, w) * (opts.text || 0.045)), opts); }
+      lab3dCallouts(x, labels, ox, w, H, Math.max(12 * dpr, Math.min(H, w) * ((typeof opts.text === "function" ? opts.text() : opts.text) || 0.045)), opts); }
     if (opts.onFrame) opts.onFrame(); }
   raf = requestAnimationFrame(frame);
   return { stop() { alive = false; cancelAnimationFrame(raf); try { const x = R.gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch (e) { /* already gone */ } cv.remove(); ov.remove(); }, canvas: cv, get gl() { return R.gl; }, get quality() { return q; } };
