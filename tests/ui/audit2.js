@@ -67,6 +67,15 @@ const { chromium } = require('playwright');
     await p.evaluate(() => { go('settings'); const s = document.getElementById('s-zoom'); s.value = '1.3'; s.dispatchEvent(new Event('change')); go('home'); });
     say(name + ' everything larger, nothing sideways', (await p.evaluate(() => document.documentElement.style.zoom)) === '1.3' && !(await wide()));
     await p.evaluate(() => { const s = document.getElementById('s-zoom'); s.value = '1'; s.dispatchEvent(new Event('change')); });
+    // the colours chosen by hand: black for AR glasses, dark, light, and back to the system's
+    const colours = v => p.evaluate(v => { const s = document.getElementById('s-theme'); s.value = v; s.dispatchEvent(new Event('change')); const b = getComputedStyle(document.body), m = x => x.match(/\d+/g).slice(0, 3).map(Number);
+      return { bg: m(b.backgroundColor), ink: m(b.color), kept: localStorage.getItem('fanyi.theme'), set: document.documentElement.dataset.theme || '' }; }, v);
+    const black = await colours('black'); await p.evaluate(() => go('fit')); const blackWide = await wide();
+    say(name + ' pure black for AR glasses, light letters, remembered', black.bg.join() === '0,0,0' && Math.min(...black.ink) > 180 && black.kept === 'black' && black.set === 'black' && !blackWide, black);
+    const dark = await colours('dark'), light = await colours('light');
+    say(name + ' dark and light by hand, whatever the system says', Math.max(...dark.bg) < 40 && Math.min(...dark.ink) > 180 && Math.min(...light.bg) > 200 && Math.max(...light.ink) < 90, { dark, light });
+    const back = await colours(''); await p.evaluate(() => go('home'));
+    say(name + ' back to the system', back.set === '' && !back.kept && Math.min(...back.bg) > 200 && (await p.evaluate(() => document.documentElement.style.colorScheme)) === '', back);
     // the word book: added from a translation, reviewed, back after a day when remembered, again today when forgotten
     await p.evaluate(() => { go('text'); document.getElementById('t-src').value = 'reliable'; document.getElementById('t-out').textContent = '可靠的'; document.getElementById('t-word').click(); });
     const added = await p.evaluate(() => vWords());
@@ -91,5 +100,5 @@ const { chromium } = require('playwright');
     say(name + ' each line in its own voice', JSON.stringify(await p.evaluate(() => ['How are you?', '你好，hello', 'こんにちは', '안녕하세요', 'Bonjour, ça va ?'].map(voiceLang))) === JSON.stringify(['en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'fr-FR']));
     say(name + ' a formula read in words', (await p.evaluate(() => talkSentences('位移是 `x = v0*t + a*t^2/2`。')[0])) === '位移是 x 等于 v0 乘 t 加 a 乘 t 的平方 除以 2。');
     await cx.close(); }
-  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 60) console.log('audit2 ok');
+  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 66) console.log('audit2 ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });
