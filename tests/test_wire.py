@@ -351,6 +351,27 @@ def test_share_endpoint(monkeypatch, tmp_path):
         monkeypatch.setattr(mobile, "screens_hook", lambda: 1 / 0)
         got = post({}, route="/api/screens")
         assert got["screens"] is None and "division" in got["error"]
+        # the glasses as a screen of their own: the /glass page waits for what the main page sends
+        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+        page = urllib.request.urlopen(f"{base}/glass?k={server.TOKEN}").read().decode()
+        assert "fanyi 眼镜画面" in page and server.TOKEN in page and "__TOKEN__" not in page
+        with pytest.raises(urllib.error.HTTPError):
+            urllib.request.urlopen(f"{base}/glass?k=wrong")
+        with pytest.raises(urllib.error.HTTPError):
+            urllib.request.urlopen(f"{base}/api/glass?k=wrong&since=-1&wait=0")
+        server.GLASS.update(seen=0.0)
+        assert post({"ping": 1}, route="/api/glass") == {"ok": True, "seen": False}
+        now = json.load(urllib.request.urlopen(f"{base}/api/glass?k={server.TOKEN}&since=-1&wait=0"))
+        assert post({"ping": 1}, route="/api/glass")["seen"] is True        # a glasses page asked just now
+        waiting = {}
+        t = threading.Thread(target=lambda: waiting.update(json.load(urllib.request.urlopen(f"{base}/api/glass?k={server.TOKEN}&since={now['seq']}&wait=10"))))
+        t.start()
+        sent = {"kind": "lines", "rows": [{"src": "Hi", "dst": "你好"}]}
+        assert post({"d": sent}, route="/api/glass") == {"ok": True, "seen": True}
+        t.join(5)
+        assert not t.is_alive() and waiting == {"seq": now["seq"] + 1, "d": sent}        # the waiting page got it at once
+        quiet = json.load(urllib.request.urlopen(f"{base}/api/glass?k={server.TOKEN}&since={now['seq'] + 1}&wait=0.2"))
+        assert quiet == {"seq": now["seq"] + 1, "d": sent}                               # nothing new: the same, after the wait
     finally:
         httpd.shutdown()
 

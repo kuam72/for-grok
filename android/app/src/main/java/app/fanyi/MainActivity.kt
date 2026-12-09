@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
     private var pendingPermission: PermissionRequest? = null
     private var tts: TextToSpeech? = null
     @Volatile private var ttsReady = false
+    private var glassScreen: android.app.Presentation? = null    // the glasses as a screen of their own
 
     /** Reading aloud for the page, which has no speech synthesis of its own inside a WebView. */
     inner class Speaker {
@@ -215,6 +216,10 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        /** The glasses as a screen of their own: show the app's /glass page there ("" takes it away). */
+        @JavascriptInterface
+        fun glassShow(url: String): String = showGlass(url)
+
         /** Who signed the installed app (SHA-256 of the certificate). A new version must carry the same signature to install over this one. */
         @JavascriptInterface
         fun signer(): String = try {
@@ -259,7 +264,46 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Show [url] (the app's /glass page) on the second screen, the AR glasses, while the phone keeps its own page.
+     * An empty url takes it away. Returns "" when done, or a sentence for the user saying why not.
+     */
+    fun showGlass(url: String): String {
+        if (url.isEmpty()) {
+            runOnUiThread { glassScreen?.dismiss(); glassScreen = null }
+            return ""
+        }
+        if (!url.startsWith("http://127.0.0.1:")) return "只能显示软件自己的页面。"
+        val dm = getSystemService(DISPLAY_SERVICE) as android.hardware.display.DisplayManager
+        val screen = dm.getDisplays(android.hardware.display.DisplayManager.DISPLAY_CATEGORY_PRESENTATION).firstOrNull()
+            ?: dm.displays.firstOrNull { it.displayId != android.view.Display.DEFAULT_DISPLAY }
+            ?: return "没有找到第二块屏幕：眼镜插好了吗？有的手机的 USB-C 口不能输出画面，这样眼镜就只能显示和手机一样的画面，或者没有画面。"
+        runOnUiThread {
+            try {
+                glassScreen?.dismiss()
+                val p = android.app.Presentation(this, screen)
+                val view = WebView(p.context)
+                view.settings.javaScriptEnabled = true
+                view.settings.domStorageEnabled = true
+                view.setBackgroundColor(android.graphics.Color.BLACK)
+                view.webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean = request.url.host != "127.0.0.1"
+                    override fun onPageFinished(v: WebView, u: String) { Log.i("fanyi", "glass page loaded on screen ${screen.displayId}: ${u.substringBefore('?')}") }
+                }
+                p.setContentView(view)
+                p.setOnDismissListener { if (glassScreen === p) glassScreen = null }
+                p.show()
+                view.loadUrl(url)
+                glassScreen = p
+            } catch (e: Exception) {
+                Log.e("fanyi", "glass screen failed", e)
+            }
+        }
+        return ""
+    }
+
     override fun onDestroy() {
+        glassScreen?.dismiss()
         tts?.shutdown()
         super.onDestroy()
     }
@@ -388,6 +432,9 @@ class MainActivity : ComponentActivity() {
                 if (intent.getBooleanExtra("selftest_glasses", false)) {
                     Log.i("fanyi", "selftest glasses: ${Speaker().glasses()}")
                     Log.i("fanyi", "selftest glasses audio: ${Speaker().glassesAudio(true)} / ${Speaker().glassesAudio(false)}")
+                    val own = address.substringBefore("/?") + "/glass?k=" + address.substringAfter("?k=")
+                    Log.i("fanyi", "selftest glass screen: [${showGlass(own)}]")
+                    Python.getInstance().getModule("fanyi.mobile").callAttr("selftest_glass")
                 }
                 // Used only by the automated test: listen for a spoken command in a recording.
                 intent.getStringExtra("selftest_wake")?.let { path ->

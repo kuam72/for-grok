@@ -48,6 +48,16 @@ def start(data_dir: str, platform: str = "android") -> str:
     return f"http://127.0.0.1:{httpd.server_address[1]}/?k={server.TOKEN}"
 
 
+def selftest_glass() -> None:
+    """Used only by the automated test: put a subtitle on the glasses' own screen, for the screenshot."""
+    from . import server
+
+    with server.GLASS_CV:
+        server.GLASS["seq"] += 1
+        server.GLASS["d"] = {"kind": "lines", "size": 56, "rows": [{"src": "Good morning everyone.", "dst": "大家早上好。"}], "showSrc": True}
+        server.GLASS_CV.notify_all()
+
+
 def selftest_speech(audio_path: str, language: str = "en") -> str:
     """Recognise one file offline and return the text; used by the automated emulator test."""
     from pathlib import Path

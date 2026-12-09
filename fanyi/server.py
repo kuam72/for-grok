@@ -7,6 +7,7 @@ import os
 import secrets
 import tempfile
 import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -47,6 +48,11 @@ LAN = False  # True when serving phones on the local network over HTTPS
 # saved keys, so there the page itself is only given to whoever already has the token: the app's own window.
 GATED = False
 WS_PORT = 0
+# What the glasses show on their own (the /glass page on a second screen): the newest thing the main page sent,
+# a number that goes up with each change, and when a glasses page last asked.
+GLASS = {"seq": 0, "d": None, "seen": 0.0}
+GLASS_CV = threading.Condition()
+GLASS_PAGE = Path(__file__).with_name("glass.html")
 WORK = Path(tempfile.mkdtemp(prefix="fanyi-ui-"))
 DOWNLOADS: dict[str, Path] = {}
 
@@ -231,6 +237,27 @@ class Handler(BaseHTTPRequestHandler):
             return self.wfile.write(body)
         if not self._authed(q):
             return self.send_error(403)
+        if url.path == "/glass":                         # the page shown in the glasses: black, big text, a picture
+            body = GLASS_PAGE.read_text(encoding="utf-8").replace("__TOKEN__", TOKEN).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.end_headers()
+            return self.wfile.write(body)
+        if url.path == "/api/glass":                     # the glasses page waits here (up to 20 s) for something new
+            try:
+                since = int((q.get("since") or ["-1"])[0])
+            except ValueError:
+                since = -1
+            with GLASS_CV:
+                GLASS["seen"] = time.time()
+                wait = (q.get("wait") or ["20"])[0]
+                GLASS_CV.wait_for(lambda: GLASS["seq"] != since, timeout=min(30.0, float(wait)) if wait.replace(".", "", 1).isdigit() else 20.0)
+                GLASS["seen"] = time.time()
+                return self._json({"seq": GLASS["seq"], "d": GLASS["d"]})
         if url.path == "/api/state":
             cfg = config.load()
             s = config.resolve()
@@ -403,6 +430,20 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": str(e)}, 413)
         route = url.path
 
+        if route == "/api/glass":      # the main page: show this in the glasses
+            try:
+                got = json.loads(raw or b"{}")
+                d = got.get("d")
+            except (ValueError, AttributeError):
+                return self._json({"error": "看不懂发来的内容。"}, 400)
+            if got.get("ping"):        # only "is a glasses page there?"
+                return self._json({"ok": True, "seen": time.time() - GLASS["seen"] < 25})
+            with GLASS_CV:
+                GLASS["seq"] += 1
+                GLASS["d"] = d
+                GLASS_CV.notify_all()
+                seen = time.time() - GLASS["seen"] < 25
+            return self._json({"ok": True, "seen": seen})
         if route == "/api/wake":       # a piece of microphone sound: was a spoken command in it?
             from . import wake
 

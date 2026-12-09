@@ -25,6 +25,8 @@ const { chromium } = require('playwright');
       await p.evaluate(() => go('settings')); await p.click('#gl-go'); await p.waitForSelector('#gl-report');
       const first = await p.$eval('#gl-out .glrow p', e => ({ text: e.textContent, ok: e.classList.contains('glok') }));
       if (native) say(who + ' the glasses are found as a second screen', first.ok && first.text.includes('发现第二块屏幕：XREAL One 1920×1080，60 赫兹'), first);
+      if (native) say(who + ' the refresh rate is explained for the R1', /现在是 60 赫兹：手机只给了这么多/.test(await p.$eval('#gl-out .glrow', e => e.textContent))
+        && /插帧加速[\s\S]*120 赫兹/.test(await p.evaluate(() => glHzSay(240))) && /清晰模式/.test(await p.evaluate(() => glHzSay(120))));
       else say(who + ' one screen: says so, and asks to look', !first.ok && /没发现第二块屏幕|读不到/.test(first.text), first);
       await p.click('#gl-see-no');
       say(who + ' no picture: what to do', /USB-C 口要能输出画面/.test(await p.$eval('#gl-out', e => e.textContent)) && (await p.$eval('#gl-see-no', e => e.classList.contains('primary'))));
@@ -56,5 +58,5 @@ const { chromium } = require('playwright');
   }
   await b.close();
   console.log('errors', JSON.stringify(errs));
-  console.log('glasses check:', good, 'of', all, 'right'); if (good === all && all === 44 && !errs.length) console.log('glasses ok');
+  console.log('glasses check:', good, 'of', all, 'right'); if (good === all && all === 46 && !errs.length) console.log('glasses ok');
 })();

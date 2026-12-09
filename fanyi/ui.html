@@ -105,6 +105,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .hud2{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(18px + var(--sat)) calc(22px + var(--sar)) calc(22px + var(--sab)) calc(22px + var(--sal));font-size:var(--hud-size,40px);line-height:1.35;overflow:hidden}
 .glrow{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:12px}.glrow h4{margin:0 0 4px;font-size:15px}.glrow p{margin:4px 0}.glrow .bar{margin:8px 0 0;flex-wrap:wrap;gap:8px}
 .glok{color:var(--accent)}.glno{color:var(--danger)}.glmeter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0;max-width:360px}.glmeter i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s}
+.glr1{margin-top:8px}.glr1 ul{margin:6px 0 0;padding-left:20px;line-height:1.7}.glfeed{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sab,0px));z-index:58;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:calc(100vw - 24px);box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #gl-report{white-space:pre-wrap;font:13px/1.5 var(--mono);background:var(--soft);border-radius:10px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
 .hud2[hidden]{display:none}.hud2.top{justify-content:flex-start}.hud2.mid{justify-content:center}.hud2.mirror .hud2-lines{transform:scaleX(-1)}
 .hud2-lines div{margin:.35em 0;overflow-wrap:anywhere}.hud2-lines div.old{opacity:.45}.hud2-lines small{display:block;font-size:.55em;color:#9ad;opacity:.9}
@@ -967,6 +968,17 @@ section.on{animation:rise .34s var(--ease)}
   <h2 class="subhead">AR 眼镜</h2>
   <div class="card" id="gl-card"><p class="hint" style="margin:0 0 10px">先把眼镜用线插到手机（或电脑）上，再点“检查眼镜”。软件会一项一项查：眼镜里有没有画面、声音从哪里出来、能不能用眼镜的麦克风。查完有一份报告，可以复制下来发给帮你调软件的人。</p>
     <button type="button" class="primary" id="gl-go">检查眼镜</button><div id="gl-out" aria-live="polite"></div></div>
+  <div class="card" id="gl-own-card"><h3 style="margin:0 0 6px">眼镜单独显示</h3>
+    <p class="hint" style="margin:0 0 10px">平常眼镜里看到的和手机上一模一样。打开这一项，眼镜里只放字幕和讲解：黑底大字，配图也换成黑底（黑色在眼镜里是透明的），手机上照常点、照常用。打开以后，点“字幕屏”或“听讲解”，内容就到眼镜里去。</p>
+    <div class="bar"><button type="button" class="primary" id="gl-own">在眼镜上单独显示</button><button type="button" class="ghost" id="gl-smaller">眼镜里字小一点</button><button type="button" class="ghost" id="gl-bigger">眼镜里字大一点</button></div>
+    <p class="hint" id="gl-own-st" role="status" aria-live="polite"></p>
+    <details class="glr1"><summary>ROG XREAL R1 怎么设置看字最清楚</summary><ul class="hint">
+      <li><b>刷新率</b>：R1 平常是 120 赫兹，开“插帧加速”（Frame Rate Boost）能到 240 赫兹。240 赫兹是把每帧缩小一半再放大，画面更顺，但字会稍微糊一点。看字幕、讲义、菜谱，用 120 赫兹最清楚；240 赫兹留给快节奏的游戏。</li>
+      <li><b>手机给多少就是多少</b>：手机通过 USB-C 输出画面，多数只给 60 赫兹（有的能给 120）。看字完全够用。要 240 赫兹，得接能输出 240 赫兹的电脑或掌机，或者用盒里的 ROG 底座接电脑、游戏机。</li>
+      <li><b>调暗镜片</b>：R1 的镜片能电动变暗，一共 3 档。在亮的地方调深一档，字更清楚；走路时调浅，看得见路。</li>
+      <li><b>画面固定在空中</b>：R1 自己能把画面钉在空中（转头时画面不跟着走），适合坐着看讲义；走动时用跟着头走的模式。这些都在眼镜自己的菜单里调，软件不用管。</li>
+      <li><b>字放在中间</b>：R1 视野约 57 度，边上的字最难看清。眼镜画面里的内容都放在中间八成的地方。</li>
+      <li>以上按 ROG 官网公布的参数写的，按键和菜单的具体位置以眼镜说明书为准。</li></ul></details></div>
   <h2 class="subhead">下载与更新</h2>
   <table><tr><td>当前版本</td><td id="s-ver"></td></tr>
     <tr><td>更新</td><td><button class="ghost" id="upd2" type="button">检查更新</button> <label class="hint" style="margin-left:6px"><input type="checkbox" id="upd-auto" checked> 每天自动检查一次</label> <span id="s-upd"></span></td></tr>
@@ -1012,6 +1024,7 @@ async function glCheck(){const out=$("gl-out");out.textContent="";for(const k of
   const more=sc&&sc.list?sc.list.filter(d=>!d.main):[];
   r1.append(el("p",more.length||(sc&&sc.extended)?"glok":"",more.length?"发现第二块屏幕："+more.map(d=>(d.name?d.name+" ":"")+d.w+"×"+d.h+(d.hz?"，"+d.hz+" 赫兹":"")).join("；")+"。眼镜接上了。"
     :sc&&sc.extended?"这台电脑接着第二块屏幕，眼镜可能就是它。":sc&&sc.list?"没发现第二块屏幕：眼镜没接上，或者这个接口不能输出画面。":"这台设备读不到接了几块屏幕，请直接看眼镜。"));
+  const hz=more.length?Math.max(...more.map(d=>+d.hz||0)):0;GL.hz=hz;if(hz)r1.append(el("p","hint",glHzSay(hz)));
   r1.append(el("p","hint","眼镜里看得到这一页吗？"));
   glAsk(r1,"see",[["gl-see-yes","看得到",true],["gl-see-no","看不到",false]],v=>{const h=r1.querySelector(".glhelp");if(h)h.remove();if(!v)r1.append(el("p","hint glhelp","手机的 USB-C 口要能输出画面才行（iPhone 15 及以后、多数安卓旗舰可以；很多中低端安卓不行）。拔下来重插一次，用眼镜盒里带的线，眼镜要插弯头那一端。"))});
   // 2. the sound
@@ -1045,12 +1058,54 @@ async function glCheck(){const out=$("gl-out");out.textContent="";for(const k of
   // the report
   const r5=glRow(out,"报告");const pre=el("div","");pre.id="gl-report";const cp=el("button","ghost","复制报告");cp.type="button";cp.id="gl-copy";
   cp.onclick=async()=>{cp.textContent=await copyText(pre.textContent)?"已复制":"没能复制，请长按上面的文字自己复制"};r5.append(pre,cp);glReport()}
+/* the refresh rate the glasses get, in words for the ROG XREAL R1 (120 Hz, or 240 Hz with its frame rate boost) */
+function glHzSay(hz){return hz>=200?"现在是 "+hz+" 赫兹：R1 开着插帧加速，画面最顺，但字会稍微糊一点。看字幕、讲义、菜谱，建议在眼镜菜单里关掉加速，用 120 赫兹。"
+  :hz>=100?"现在是 "+hz+" 赫兹：这是 R1 平常的清晰模式，看字最清楚。":"现在是 "+hz+" 赫兹：手机只给了这么多。看字幕、讲义、菜谱完全够用；R1 的 120、240 赫兹要接能输出高刷新率的电脑、掌机，或者用 ROG 底座。"}
 function glReport(){const pre=$("gl-report");if(!pre)return;const sc=GL.screens,n=GL.native,yes=v=>v===true?"看得到":v===false?"看不到":"还没答";
   pre.textContent=["fanyi 眼镜检查 "+new Date().toLocaleString("zh-CN"),"设备："+(sc?sc.how:(ST.platform||"网页"))+"；"+navigator.userAgent.replace(/\s+/g," ").slice(0,140),
     "屏幕："+(sc&&sc.list&&sc.list.length?sc.list.map(d=>(d.main?"手机/主屏 ":"另一块 ")+(d.name||"")+" "+d.w+"×"+d.h+(d.hz?" "+d.hz+"Hz":"")).join("；"):sc&&"extended" in sc?(sc.extended?"接着第二块屏幕":"只有一块屏幕"):"读不到"),
     "眼镜里看得到画面："+yes(GL.see),"出声设备："+(n?glNames(n.outputs)||"无":"读不到")+"；声音从："+(GL.hear||"还没试"),
     "收音设备："+(n?glNames(n.inputs)||"无":"读不到")+"；试收音："+(GL.mic?GL.mic+(GL.micName?"（"+GL.micName+"）":""):"还没试"),GL.route?"切换："+GL.route:""].filter(Boolean).join("\n")}
 $("gl-go").onclick=()=>glCheck().catch(e=>{$("gl-out").textContent="检查没能做完："+plain(e)});
+/* the glasses as a screen of their own: the /glass page shows what this page sends it (subtitles, the narrated part),
+   while this page goes on as usual. Android shows it on the second screen itself; a computer opens it in a window. */
+const GLASS={on:false,last:"",feed:null,timer:0,win:null,seen:false};
+const glassSize=()=>Math.max(24,Math.min(140,+load("glass.size")||56));
+function glassPut(d){if(!GLASS.on)return;d={size:glassSize(),...d};const s=JSON.stringify(d);if(s===GLASS.last)return;GLASS.last=s;
+  api("/api/glass",{method:"POST",body:JSON.stringify({d})}).then(r=>r.json()).then(j=>{if(j.seen!==GLASS.seen){GLASS.seen=!!j.seen;glassSay()}}).catch(()=>{})}
+function glassTalk(line){if(!GLASS.on||!TALK.on)return;const sg=TALK.segs[TALK.i]||{},n=TALK.segs.length;let pic=sg.pic||"",diagram=false;
+  if(/^</.test(pic)){let svg=pic;if(!/xmlns=/.test(svg))svg=svg.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');pic="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);diagram=true}
+  else if(/diagram|\.svg|^data:image\/svg/.test(pic))diagram=true;
+  glassPut({kind:"talk",title:TALK.title||"",head:sg.head||"",pic,diagram,line:line||"",step:n>1?(TALK.auto?"第 "+(TALK.i+1)+" 段，共 "+n+" 段":"第 "+(TALK.i+1)+" 步，共 "+n+" 步"):""})}
+function glassTick(){if(!GLASS.on)return;if(Date.now()-(GLASS.pinged||0)>(GLASS.seen?5000:1500)){GLASS.pinged=Date.now();
+    api("/api/glass",{method:"POST",body:'{"ping":1}'}).then(r=>r.json()).then(j=>{if(GLASS.on&&!!j.seen!==GLASS.seen){GLASS.seen=!!j.seen;glassSay()}}).catch(()=>{})}
+  if(TALK.on)return;
+  if(GLASS.feed){const rows=(GLASS.feed()||[]).filter(r=>r&&(r.dst||r.src)).slice(-3);
+    glassPut(rows.length?{kind:"lines",rows,showSrc:load("hud.src")==="1",pos:{"":"bottom",mid:"",top:"top"}[load("hud.pos")]||""}:{kind:"lines",rows:[],line:GLASS.hint||"还没有字幕。"})}
+  else glassPut({kind:"idle"})}
+function glassSay(){const st=$("gl-own-st");if(!st)return;$("gl-own").textContent=GLASS.on?"停止单独显示":"在眼镜上单独显示";$("gl-own").classList.toggle("primary",!GLASS.on);
+  st.textContent=GLASS.on?(GLASS.seen?"眼镜画面已连上。现在点“字幕屏”或“听讲解”，内容会显示在眼镜里。":"已打开，等眼镜画面连上…"):GLASS.msg||"";if(window.icons)icons($("gl-own").parentNode)}
+function glassOwn(on){GLASS.msg="";const url=location.origin+"/glass?k="+encodeURIComponent(TOKEN);
+  if(on){if(window.FanyiNative&&FanyiNative.glassShow){const r=FanyiNative.glassShow(url);if(r){GLASS.msg=r;on=false}}
+    else if(ST.platform=="ios"){GLASS.msg="iPhone 上眼镜暂时只能显示和手机一样的画面，软件还做不到分开显示。可以用“字幕屏”：它把字幕铺满黑屏，在眼镜里就是浮在眼前的字。";on=false}
+    else{GLASS.win=window.open(url,"fanyiglass","popup,width=1280,height=720");
+      GLASS.msg=GLASS.win?"":"浏览器没让开新窗口。请允许这个页面弹出窗口，再点一次。"; if(!GLASS.win)on=false}}
+  else{if(window.FanyiNative&&FanyiNative.glassShow)FanyiNative.glassShow("");if(GLASS.win){try{GLASS.win.close()}catch(e){}GLASS.win=null}
+    if(GLASS.feed)glassFeedStop()}
+  GLASS.on=on;GLASS.seen=false;GLASS.last="";clearInterval(GLASS.timer);
+  if(on){GLASS.timer=setInterval(glassTick,400);if(TALK.on)glassTalk($("talk-sub")?$("talk-sub").textContent:"");else glassTick();
+    if(!GLASS.msg&&!(window.FanyiNative&&FanyiNative.glassShow))GLASS.msg="";}
+  glassSay();if(on&&!(window.FanyiNative&&FanyiNative.glassShow))$("gl-own-st").textContent+=" 新开的窗口拖到眼镜那块屏幕上，再点窗口里的“全屏到眼镜”。"}
+/* subtitles go to the glasses instead of covering the phone; a small bar on the phone says so */
+function glassFeed(feed,hint){GLASS.feed=feed;GLASS.hint=hint||"";let bar=$("glfeed");if(!bar){bar=el("div","glfeed");bar.id="glfeed";bar.setAttribute("role","status");
+    const here=el("button","ghost","在手机上看"),stop=el("button","ghost","停止");here.type=stop.type="button";here.id="glf-here";stop.id="glf-stop";
+    here.onclick=()=>{const f=GLASS.feed,h=GLASS.hint;glassFeedStop();hud2Here(f,h)};stop.onclick=glassFeedStop;bar.append(el("span","","字幕正显示在眼镜里"),here,stop);document.body.append(bar);if(window.icons)icons(bar)}
+  glassTick()}
+function glassFeedStop(){GLASS.feed=null;const b=$("glfeed");if(b)b.remove();glassTick()}
+$("gl-own").onclick=()=>glassOwn(!GLASS.on);
+$("gl-smaller").onclick=()=>{save("glass.size",String(Math.max(24,glassSize()-8)));GLASS.last="";$("gl-own-st").textContent="眼镜里的字："+glassSize()+" 像素高。";if(TALK.on)glassTalk($("talk-sub").textContent);else glassTick()};
+$("gl-bigger").onclick=()=>{save("glass.size",String(Math.min(140,glassSize()+8)));GLASS.last="";$("gl-own-st").textContent="眼镜里的字："+glassSize()+" 像素高。";if(TALK.on)glassTalk($("talk-sub").textContent);else glassTick()};
+addEventListener("pagehide",()=>{if(GLASS.win)try{GLASS.win.close()}catch(e){}});
 /* the colours: as the system has them, or always light, dark, or black (black is see-through in AR glasses) */
 let THEMED=null;
 function themeSet(t){t=["light","dark","black"].includes(t)?t:"";const dark=t=="dark"||t=="black",root=document.documentElement;
@@ -1114,7 +1169,7 @@ function talkShow(){const sg=TALK.segs[TALK.i],st=$("talk-stage");if(!sg||!st)re
   const pr=$("talk-prog");pr.textContent="";TALK.segs.forEach((x,k)=>{const d=el("button","talk-dot"+(k==TALK.i?" on":k<TALK.i?" done":""));d.type="button";d.setAttribute("aria-label","第 "+(k+1)+" 段"+(x.head?"："+x.head:""));d.onclick=()=>talkGo(k);pr.append(d)});
   $("talk-prev").disabled=TALK.i==0;$("talk-next").disabled=TALK.i>=TALK.segs.length-1}
 function talkSay(){const gen=++TALK.gen,sg=TALK.segs[TALK.i];clearTimeout(TALK.timer);hush();if(!sg||!TALK.on)return;
-  const line=sg.lines[TALK.j],lit=$("talk-lit");$("talk-sub").textContent=lit?"":line||"";
+  const line=sg.lines[TALK.j],lit=$("talk-lit");$("talk-sub").textContent=lit?"":line||"";glassTalk(line);
   if(lit){for(const sp of lit.children)sp.classList.toggle("now",+sp.dataset.k===TALK.j);const cur=lit.querySelector(".now");if(cur&&lit.scrollHeight>lit.clientHeight)lit.scrollTop=cur.offsetTop-lit.offsetTop-lit.clientHeight/3}if(!line){talkNext(gen);return}
   TALK.wait=false;$("talk-play").textContent="暂停";if(window.icons)icons($("talk-play").parentNode);
   const est=Math.max(1200,line.length*230/TALK.rate),t0=Date.now();let seen=false;
@@ -1129,13 +1184,13 @@ function voiceLang(s){if(/[\u3040-\u30ff]/.test(s))return"ja-JP";if(/[\uac00-\ud
   if(/[\u0400-\u04ff]/.test(s))return"ru-RU";if(!/[A-Za-zÀ-ÿ]{2}/.test(s))return"zh-CN";if(/[ñ¿¡]/i.test(s))return"es-ES";if(/[äöß]/i.test(s))return"de-DE";if(/[àâçèêëîïôûœ]/i.test(s))return"fr-FR";return"en-US"}
 function voiceFor(lang){try{const vs=speechSynthesis.getVoices(),l=lang.toLowerCase();return vs.find(v=>v.lang.toLowerCase()==l)||vs.find(v=>v.lang.toLowerCase().startsWith(l.slice(0,2)))||null}catch(e){return null}}
 function talkNext(gen){if(gen!=TALK.gen)return;
-  if(TALK.i>=TALK.segs.length-1){TALK.wait=true;$("talk-play").textContent="从头再讲";$("talk-sub").textContent="讲完了。";if(window.icons)icons($("talk-play").parentNode);return}
-  if(!TALK.auto){TALK.wait=true;$("talk-play").textContent="继续";$("talk-sub").textContent="这一步做完了，点“下一步”接着讲。";if(window.icons)icons($("talk-play").parentNode);return}
+  if(TALK.i>=TALK.segs.length-1){TALK.wait=true;$("talk-play").textContent="从头再讲";$("talk-sub").textContent="讲完了。";glassTalk("讲完了。");if(window.icons)icons($("talk-play").parentNode);return}
+  if(!TALK.auto){TALK.wait=true;$("talk-play").textContent="继续";$("talk-sub").textContent="这一步做完了，点“下一步”接着讲。";glassTalk("这一步做完了，点“下一步”接着讲。");if(window.icons)icons($("talk-play").parentNode);return}
   TALK.timer=setTimeout(()=>{if(gen==TALK.gen)talkGo(TALK.i+1)},700)}
 function talkGo(k){if(k<0||k>=TALK.segs.length)return;TALK.i=k;TALK.j=0;talkShow();talkSay()}
 function talkToggle(){if(!TALK.on)return;if(TALK.wait){if(TALK.i>=TALK.segs.length-1&&TALK.j>=TALK.segs[TALK.i].lines.length)talkGo(0);else if(TALK.j>=TALK.segs[TALK.i].lines.length)talkGo(TALK.i+1);else talkSay();return}
   TALK.gen++;clearTimeout(TALK.timer);hush();TALK.wait=true;$("talk-play").textContent="继续";if(window.icons)icons($("talk-play").parentNode)}
-function talkClose(quiet,keep){TALK.on=false;TALK.gen++;clearTimeout(TALK.timer);if(!quiet)hush();const b=$("talk");if(b){b.remove();document.body.classList.remove("talking")}if(!keep)layerDone("talk");wakeKeep("talk",false)}
+function talkClose(quiet,keep){TALK.on=false;if(GLASS.on)setTimeout(glassTick,0);TALK.gen++;clearTimeout(TALK.timer);if(!quiet)hush();const b=$("talk");if(b){b.remove();document.body.classList.remove("talking")}if(!keep)layerDone("talk");wakeKeep("talk",false)}
 function talkButton(label,make){const b=el("button","ghost tell talkbtn",label);b.type="button";b.onclick=()=>{const x=make();if(x)talkOpen(x.title,x.segs,x.opts)};return b}
 function hush(){if(window.FanyiNative&&FanyiNative.stop)FanyiNative.stop();else if(window.speechSynthesis)speechSynthesis.cancel()}
 function speaking(){return window.FanyiNative&&FanyiNative.speaking?FanyiNative.speaking():!!(window.speechSynthesis&&speechSynthesis.speaking)}
@@ -1518,7 +1573,8 @@ function hud2Render(){const box=$("hud2-lines"),rows=(HUD2.feed?HUD2.feed():[]).
 function hud2Style(){const h=$("hud2");h.style.setProperty("--hud-size",Math.max(18,Math.min(140,+load("hud.size")||40))+"px");
   h.classList.toggle("top",load("hud.pos")==="top");h.classList.toggle("mid",load("hud.pos")==="mid");h.classList.toggle("mirror",load("hud.mirror")==="1");HUD2.sig=""}
 function hud2Touch(){const h=$("hud2");h.classList.remove("quiet");clearTimeout(HUD2.quiet);HUD2.quiet=setTimeout(()=>h.classList.add("quiet"),4500)}
-function hud2Open(feed,hint){const h=$("hud2");HUD2.feed=feed;HUD2.hint=hint||"";HUD2.sig="";h.hidden=false;hud2Style();hud2Render();hud2Touch();clearInterval(HUD2.timer);HUD2.timer=setInterval(hud2Render,250);
+function hud2Open(feed,hint){if(GLASS.on)return glassFeed(feed,hint);hud2Here(feed,hint)}
+function hud2Here(feed,hint){const h=$("hud2");HUD2.feed=feed;HUD2.hint=hint||"";HUD2.sig="";h.hidden=false;hud2Style();hud2Render();hud2Touch();clearInterval(HUD2.timer);HUD2.timer=setInterval(hud2Render,250);
   try{if(h.requestFullscreen)h.requestFullscreen().catch(()=>{})}catch{}
   try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{HUD2.lock=w}).catch(()=>{})}catch{}}
 function hud2Close(){const h=$("hud2");if(h.hidden)return;h.hidden=true;clearInterval(HUD2.timer);clearTimeout(HUD2.quiet);HUD2.feed=null;
@@ -2510,7 +2566,7 @@ const BI_CHIP=[[/^全部|^不限/,"grid"],[/汽车|车辆|电动车/,"car"],[/�
   [/专业文档/,"file"],[/营销/,"horn"],[/^男$|^女$/,"person"],[/方形/,"square"],[/横幅/,"wide"],[/竖幅/,"tall"],[/基础|进阶/,"layers"],[/腹肌|^胸$|^背$|^肩$|手臂|^臀$|^腿$/,"target"]];
 const BI_CHIPBOX=[["#rc-set","food"],["#rc-region","globe"],["#rc-cuisine","map"],["#rc-kind","grid"],["#h-avoid","x"],["#lab-list","flask"],["#m-list","cube"],["#h-limits","alert"],["#h-focus","target"],["#w-fields","book"],["#lab-fields","flask"],["#e-subject","cap"]];
 function chipPick(sp){const t=sp.textContent.trim();for(const[re,name]of BI_CHIP)if(re.test(t))return name;for(const[box,name]of BI_CHIPBOX)if(sp.closest(box))return name;return"dot"}
-const BI_ID={"gl-go":"screen","gl-see-yes":"check","gl-see-no":"x","gl-say":"play","gl-hear-glass":"check","gl-hear-phone":"phone","gl-hear-none":"x","gl-mic":"mic","gl-route":"mic","gl-unroute":"refresh","gl-copy":"copy","t-go":"translate","f-go":"translate","i-go":"eye","g-go":"spark","x-go":"scan","x-full":"expand","a-go":"mic","l-go":"mic","k-go":"phone","l-hud":"screen","c-go":"code","s-save":"save",
+const BI_ID={"gl-go":"screen","gl-own":"screen","gl-smaller":"square","gl-bigger":"expand","glf-here":"phone","glf-stop":"x","gl-see-yes":"check","gl-see-no":"x","gl-say":"play","gl-hear-glass":"check","gl-hear-phone":"phone","gl-hear-none":"x","gl-mic":"mic","gl-route":"mic","gl-unroute":"refresh","gl-copy":"copy","t-go":"translate","f-go":"translate","i-go":"eye","g-go":"spark","x-go":"scan","x-full":"expand","a-go":"mic","l-go":"mic","k-go":"phone","l-hud":"screen","c-go":"code","s-save":"save",
   "sc-go":"shield","sc-copy":"copy","bk-out":"download","bk-in":"upload","upd2":"refresh","quit":"power","p-go":"calendar","e-go":"send","e-map":"map","e-review":"history","e-clear":"refresh",
   "lab-save":"star","lab-ask":"chat","h-go":"calendar","wk-go":"mic","t-clear":"trash","l-clear":"trash","c-clear":"trash","upd-now":"download","bk-yes":"check","upd":"refresh","newver-go":"download","newver-later":"x"};
 const BI_TEXT=[[/已复制|已保存|^✓/,"check"],[/动起来/,"play"],[/现写/,"pen"],[/^(播放讲解|听讲解|跟着做|听.*讲|讲一遍)/,"play"],[/^暂停$/,"stop"],[/^(继续|从头再讲)$/,"play"],[/^(下一段|下一步)$/,"arrow"],[/^上一段$/,"history"],[/^接着上次学|下一节：/,"play"],[/三步图/,"layers"],[/计时|还剩|时间到/,"history"],[/^做法：|^配.+：/,"food"],[/^[少多] 1 人$/,"users"],[/恢复原量/,"refresh"],[/现在录音/,"mic"],[/结束录音/,"stop"],[/自动演示/,"play"],[/停止演示/,"stop"],[/复制/,"copy"],[/清空|删除/,"trash"],[/停止|结束|挂断/,"stop"],[/立即更新|下载|导出/,"download"],[/导入|上传|选择文件/,"upload"],

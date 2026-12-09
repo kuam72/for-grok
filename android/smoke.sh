@@ -74,6 +74,7 @@ for i in $(seq 1 24); do
   log=$(adb logcat -d -s fanyi:I)
   echo "$log" | grep -q "message kept from" && { [ ! -f wake-test.raw ] || echo "$log" | grep -q "selftest wake:"; } && break
 done
+adb exec-out screencap -p > smoke-3-glasses.png        # the stand-in glasses screen shows on top of the phone
 adb shell settings delete global overlay_display_devices
 # The verdict the publishing step goes by: the app runs and its page came up.
 if adb shell pidof app.fanyi >/dev/null && adb logcat -d -s fanyi:I | grep -q "page loaded"; then echo ok > smoke-verdict.txt; else echo failed > smoke-verdict.txt; fi
@@ -134,7 +135,7 @@ adb logcat -d -v brief > logcat-full.txt
   echo "--- chat message read from a notification (posted: Maria / Hola como estas)"
   grep -E "notification access is on|selftest notify:|message kept from" logcat-full.txt | cut -c1-240 | tail -4
   echo "--- glasses check (a stand-in second screen 1920x1080 was added)"
-  grep -E "selftest glasses" logcat-full.txt | cut -c1-600 | tail -2
+  grep -E "selftest glass|glass page loaded|glass screen failed" logcat-full.txt | cut -c1-600 | tail -5
   echo "--- spoken command (spoken: good morning, please start translating now, thank you)"
   grep -E "selftest wake:" logcat-full.txt | cut -c1-300 | tail -2
   cat smoke-update.txt 2>/dev/null
