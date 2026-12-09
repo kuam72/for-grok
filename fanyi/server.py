@@ -53,6 +53,10 @@ WS_PORT = 0
 GLASS = {"seq": 0, "d": None, "seen": 0.0}
 GLASS_CV = threading.Condition()
 GLASS_PAGE = Path(__file__).with_name("glass.html")
+# the hand tracker (MediaPipe, Apache-2.0) and its model, kept compressed in vendor/: public files, so no token is needed
+VENDOR = Path(__file__).with_name("vendor")
+VENDOR_TYPES = {".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".wasm": "application/wasm",
+                ".task": "application/octet-stream"}
 WORK = Path(tempfile.mkdtemp(prefix="fanyi-ui-"))
 DOWNLOADS: dict[str, Path] = {}
 
@@ -202,6 +206,31 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:  # show unexpected failures instead of hanging the page
             send({"error": f"内部错误：{type(e).__name__}: {e}"})
 
+    def _vendor(self, rel: str):
+        """A file of vendor/, kept as name.gz and sent compressed (or opened here for a client that cannot take that)."""
+        rel = unquote(rel)
+        f = (VENDOR / rel).resolve()
+        ext = Path(rel).suffix
+        if ext not in VENDOR_TYPES or ".." in rel.split("/") or not str(f).startswith(str(VENDOR.resolve()) + os.sep):
+            return self.send_error(404)
+        gz = f.with_name(f.name + ".gz")
+        if not gz.is_file():
+            return self.send_error(404)
+        body = gz.read_bytes()
+        packed = "gzip" in (self.headers.get("Accept-Encoding") or "")
+        if not packed:
+            import gzip
+
+            body = gzip.decompress(body)
+        self.send_response(200)
+        self.send_header("Content-Type", VENDOR_TYPES[ext])
+        if packed:
+            self.send_header("Content-Encoding", "gzip")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "max-age=604800")       # the page asks with ?v=<version>, so a new one is fetched anew
+        self.end_headers()
+        self.wfile.write(body)
+
     # --------------------------------------------------------------------- GET
     def do_GET(self):
         url = urlparse(self.path)
@@ -212,6 +241,8 @@ class Handler(BaseHTTPRequestHandler):
             print("fanyi: request", url.path, flush=True)   # lets the simulator test tell "page never asked" from "page asked but did not draw"
         if url.path == "/api/hello":                     # "is fanyi running here?": nothing secret, no token needed
             return self._json({"app": "fanyi", "started": STARTED, "gated": GATED or LAN})
+        if url.path.startswith("/vendor/"):
+            return self._vendor(url.path[len("/vendor/"):])
         if url.path == "/":
             if (LAN or GATED) and not self._authed(q):
                 if GATED and not LAN:                          # the computer app: say how to get in, in words

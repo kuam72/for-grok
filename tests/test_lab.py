@@ -169,3 +169,45 @@ def test_whole_product_models():
     assert o["chip"]["tr"] == ap(1.4e10) and o["chip"]["Y"] == ap(math.exp(-0.1)) and o["chip"]["P"] < 5 and o["chipSlow"] < 4.5 and o["chipBig"] < 0.02
     assert o["charge"]["t80"] == ap((0.65 - 0.25 * math.log(1 - 0.05 / 0.25)) * 60) and o["charge"]["end"] > 99 and o["chargeFast"]["t80"] < 20 and o["chargeFast"]["cycles"] < o["charge"]["cycles"] < o["chargeCare"]
     assert o["llm"]["w"] == ap(3.5) and o["llm"]["tok"] == ap(0.8 * 1000 / 3.5) and o["llm"]["fits"] and not o["llmBig"] and o["llm70"]["fits"] and o["llm70"]["tok"] > 10
+
+
+@needs_node
+def test_gestures_read_from_the_hand():
+    """Gestures without a camera: made-up hands are moved and what the app makes of them is checked. A fist (thumb on
+    the finger) is no pinch; pinch and drag turns; pinch, bring down and let go puts the next part on, let go too high
+    puts it back; both hands pinching zoom; an open hand held still a second pauses once; a quick wave turns the step."""
+    out = subprocess.run(["node", str(ROOT / "hand_harness.js"), str(LAB)], capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0 and out.stdout.strip() == "hand ok", out.stdout[-2000:] + out.stderr[-2000:]
+
+
+def test_hand_tracker_is_kept_with_the_app_and_sends_nothing_away(monkeypatch):
+    """The hand tracker and its model are part of the app (no download, works offline), served compressed from
+    vendor/, with only its own files reachable there; its usage report to Google is switched off in our copy."""
+    import gzip, threading, urllib.error, urllib.request
+    from http.server import ThreadingHTTPServer
+    from fanyi import server
+
+    vendor = LAB / "vendor" / "mediapipe"
+    names = ["vision_bundle.mjs", "vision_wasm_internal.js", "vision_wasm_internal.wasm", "hand_landmarker.task"]
+    assert all((vendor / (n + ".gz")).is_file() for n in names) and (vendor / "LICENSE").is_file()
+    bundle = gzip.decompress((vendor / "vision_bundle.mjs.gz").read_bytes()).decode("utf-8")
+    assert "flush(t,e){if(this.i=[],1)return void t?.();" in bundle and "odml.pa.googleapis.com" in bundle
+    assert '"vendor/mediapipe/*"' in (ROOT.parent / "pyproject.toml").read_text(encoding="utf-8")
+    for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setattr(server, "GATED", True)                    # as on a phone: still needs no token, nothing secret
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}/vendor/mediapipe/"
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(base + "vision_wasm_internal.wasm?v=1", headers={"Accept-Encoding": "gzip"}))
+        body = r.read()
+        assert r.headers["Content-Type"] == "application/wasm" and r.headers["Content-Encoding"] == "gzip" and gzip.decompress(body)[:4] == b"\0asm"
+        r = urllib.request.urlopen(base + "vision_bundle.mjs")                      # a client that cannot unpack: unpacked here
+        assert r.headers["Content-Type"].startswith("text/javascript") and r.headers.get("Content-Encoding") is None and b"HandLandmarker" in r.read()
+        for bad in ("LICENSE", "README.md", "nothing.js", "../../server.py", "%2e%2e/%2e%2e/server.py", "..%2f..%2fserver.py"):
+            with pytest.raises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(base + bad)
+            assert e.value.code in (403, 404)
+    finally:
+        httpd.shutdown()

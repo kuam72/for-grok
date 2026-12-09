@@ -56,7 +56,7 @@ if (mode === "sweep") {
   /* every 3D model builds, with finite numbers, for the defaults, the scenes, both ends of every control and any time,
      and the way the glasses page has it: with only lab.js and the lab3d*.js files, not the experiments themselves */
   const glassSrc = ["lab.js"].concat(fs.readdirSync(dir).filter(f => /^lab3d.*\.js$/.test(f)).sort()).map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
-  const gm = { exports: {} }; new Function("module", glassSrc + "\nmodule.exports = { scene: lab3dScene, LABS };")(gm);
+  const gm = { exports: {} }; new Function("module", glassSrc + "\nmodule.exports = { scene: lab3dScene, assemble: lab3dAssemble, LABS };")(gm);
   if (gm.exports.LABS.length) throw new Error("the glasses page should not have the experiments");
   const problems = []; let built = 0; const most = {}, steps = {}, sig = {};
   for (const id of Object.keys(LAB3D)) { const lab = LABS.find(l => l.id === id); if (!lab) { problems.push(id + ": no such experiment"); continue; }
@@ -74,7 +74,13 @@ if (mode === "sweep") {
       if (t === 0) { const b = gm.exports.scene(id, JSON.parse(keep), 0, { building: true }); if (!b || b.steps.map(x => x.name).join("|") !== names) problems.push(id + ": the steps differ while it is being put together"); }
       const nums = []; const walk = x => { if (Array.isArray(x)) x.forEach(walk); else if (typeof x === "number") nums.push(x); };
       for (const it of sc.items) for (const k of ["m", "pts", "v", "r", "c", "a"]) if (it[k] !== undefined) walk(it[k]); for (const l of sc.labels) walk(l.p);
-      if (nums.some(x => !Number.isFinite(x)) || sc.labels.some(l => /NaN|undefined|Infinity/.test(l.text))) problems.push(id + " " + JSON.stringify(p) + " t=" + t + ": not a number"); }
+      if (nums.some(x => !Number.isFinite(x)) || sc.labels.some(l => /NaN|undefined|Infinity/.test(l.text))) problems.push(id + " " + JSON.stringify(p) + " t=" + t + ": not a number");
+      /* every point of a line or a surface is a point in space (x, y, z): a flat one is drawn nowhere */
+      if (sc.items.some(it => (it.pts || []).concat(it.v || []).some(q => !Array.isArray(q) || q.length !== 3))) problems.push(id + " t=" + t + ": a line or surface with points that are not x, y, z");
+      /* while it is put together by hand, the part held is drawn over its place, and on it when brought all the way down */
+      if (t === 0 && p === sets[0]) for (let k = 0; k + 1 < sc.steps.length - 1; k++) { const b = gm.exports.scene(id, JSON.parse(keep), 0, { building: true }), mine = b.items.filter(it => it.st === k + 1);
+        const lo = gm.exports.assemble(b, k, 1, { hold: 0 }), hi = gm.exports.assemble(b, k, 1, { hold: 1 }), at = r => JSON.stringify(r.items.filter(it => it.st === k + 1).map(it => [it.m, it.pts, it.v]));
+        if (mine.length && (lo.items.filter(it => it.st === k + 1).length !== mine.length || at(lo) === at(b) || at(hi) !== at(b) || !lo.labels.length || lo.labels[0].st !== k + 1)) problems.push(id + " step " + (k + 2) + ": the part in the hand is not drawn right"); } }
       if (JSON.stringify(p) !== keep) problems.push(id + ": the model changed the experiment's values"); } }
   /* a phone drives the glasses: no scene may have more than 400 parts */
   for (const [id, n] of Object.entries(most)) if (n > 400) problems.push(id + ": " + n + " parts in one scene (at most 400)");

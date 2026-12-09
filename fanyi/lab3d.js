@@ -184,18 +184,25 @@ function lab3dScene(id, v, t, o) { const def = LAB3D[id]; if (!def || !v) return
    part of step k comes down from above and settles (p from 0 to 1), the rest is not there yet. Its readings are left out
    until it is all together; one callout names the part being mounted. The last step is starting it (switching on, letting
    go): what it brings (light, a trail, a drop) appears where it is. k at or past the last step: the whole thing. */
-function lab3dAssemble(sc, k, p) {
+function lab3dAssemble(sc, k, p, o) {
   const n = sc && sc.steps ? sc.steps.length : 0; if (!n || !(k >= 0) || k >= n) return sc;
-  p = Math.max(0, Math.min(1, p)); const e = 1 - Math.pow(1 - p, 3), lift = k === n - 1 ? 0 : Math.max(0.8, sc.cam.d * 0.22) * (1 - e), fade = Math.min(1, p * (k === n - 1 ? 1.6 : 2.5));
-  const up = q => [q[0], q[1] + lift, q[2]], items = [];
-  let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], any = false;
-  for (const it of sc.items) { if (it.st > k) continue; if (it.st !== k) { items.push(it); continue; }
-    if (it.bs && it.bs[3] > 0 && it.bs.every(Number.isFinite) && !it.mat.ov) { any = true; for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], it.bs[j] - it.bs[3] * 0.5); hi[j] = Math.max(hi[j], it.bs[j] + it.bs[3] * 0.5); } }
-    if (!lift && fade >= 1) { items.push(it); continue; }
-    const c = { ...it, a: it.a * fade }; if (it.m) { c.m = it.m.slice(); c.m[13] += lift; } if (it.pts) c.pts = it.pts.map(up); if (it.v) c.v = it.v.map(up); if (it.bs) c.bs = [it.bs[0], it.bs[1] + lift, it.bs[2], it.bs[3]]; items.push(c); }
-  const s = sc.steps[k], at = s.at || (any ? [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2] : sc.cam.at);
+  /* o.hold (0 to 1): the part of the next step is in the hand, hovering above its place and brought down that far;
+     o.solid: it was let go there, so it goes on down from where it was without fading in again */
+  const H = Math.max(0.8, sc.cam.d * 0.22), held = o && typeof o.hold === "number" && k + 1 < n && sc.items.some(it => it.st === k + 1) ? Math.max(0, Math.min(1, o.hold)) : null;
+  if (held !== null) p = 1;
+  p = Math.max(0, Math.min(1, p)); const e = 1 - Math.pow(1 - p, 3), lift = k === n - 1 ? 0 : H * (1 - e), fade = o && o.solid ? 1 : Math.min(1, p * (k === n - 1 ? 1.6 : 2.5));
+  const moved = (it, dy, f) => { if (!dy && f >= 1) return it; const up = q => [q[0], q[1] + dy, q[2]], c = { ...it, a: it.a * f }; if (it.m) { c.m = it.m.slice(); c.m[13] += dy; } if (it.pts) c.pts = it.pts.map(up); if (it.v) c.v = it.v.map(up); if (it.bs) c.bs = [it.bs[0], it.bs[1] + dy, it.bs[2], it.bs[3]]; return c; };
+  /* the middle of what a step puts down */
+  const spot = st => { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; let any = false;
+    for (const it of sc.items) if (it.st === st && it.bs && it.bs[3] > 0 && it.bs.every(Number.isFinite) && !it.mat.ov) { any = true; for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], it.bs[j] - it.bs[3] * 0.5); hi[j] = Math.max(hi[j], it.bs[j] + it.bs[3] * 0.5); } }
+    return any ? [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2] : null; };
+  const items = [], hy = held === null ? 0 : H * (1 - held);
+  for (const it of sc.items) { if (it.st > k + (held === null ? 0 : 1)) continue; items.push(it.st === k + 1 ? moved(it, hy, 0.85) : it.st === k ? moved(it, lift, fade) : it); }
+  const lab = (s, c, dy, st) => [{ p: [c[0], c[1] + dy, c[2]], text: s.name, c: LAB3D_COL.gold, big: true, free: false, whole: true, st }];
+  if (held !== null) { const s = sc.steps[k + 1]; return { ...sc, items, labels: lab(s, s.at || spot(k + 1), s.at ? 0 : hy, k + 1) }; }
+  const s = sc.steps[k], c = spot(k), at = s.at || c || sc.cam.at;
   /* a step that only starts it (no part of its own, nowhere given to point) is named by the words above, not by a line to nothing */
-  return { ...sc, items, labels: p > 0.35 && (any || s.at) ? [{ p: [at[0], at[1] + (s.at ? 0 : lift), at[2]], text: s.name, c: LAB3D_COL.gold, big: true, free: false, whole: true, st: k }] : [] }; }
+  return { ...sc, items, labels: p > 0.35 && (c || s.at) ? lab(s, at, s.at ? 0 : lift, k) : [] }; }
 
 /* ---- helpers the models share (the models themselves are in lab3d_*.js) ---- */
 const L3fmt = (x, d = 2) => { if (!isFinite(x)) return "—"; const a = Math.abs(x); return a >= 1000 ? Math.round(x).toLocaleString("en") : a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : +x.toFixed(d) + ""; };
@@ -398,7 +405,7 @@ function lab3dView(box, get, opts = {}) {
   const cv = document.createElement("canvas"), ov = document.createElement("canvas"); cv.className = "l3d-gl"; ov.className = "l3d-text";
   for (const c of [cv, ov]) Object.assign(c.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block" }); ov.style.pointerEvents = "none";
   box.append(cv, ov); const R = G3D.create(cv); if (!R) { cv.remove(); ov.remove(); return null; }
-  let raf = 0, alive = true, yaw = 0, pitch = 0, zoom = 1, drag = null, t0 = performance.now(), tb = t0, lastIn = 0, key = "", nS = 0, asmK = -1, asmT = 0, aim = null;
+  let raf = 0, alive = true, yaw = 0, pitch = 0, zoom = 1, drag = null, t0 = performance.now(), tb = t0, lastIn = 0, key = "", nS = 0, asmK = -1, asmT = 0, aim = null, held = null, solid = false;
   const st = { get sbs() { return !!(typeof opts.sbs === "function" ? opts.sbs() : opts.sbs); } };
   if (opts.turn !== false) { cv.style.touchAction = "none"; cv.style.cursor = "grab";
     cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, yaw, pitch]; lastIn = performance.now(); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ } });
@@ -412,12 +419,16 @@ function lab3dView(box, get, opts = {}) {
   function frame(now) { if (!alive) return; raf = requestAnimationFrame(frame); const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016); last = now; if (document.hidden || !box.isConnected) return;
     if (dt > 0.03) { slow += dt; quick = 0; } else if (dt < 0.014) { quick += dt; slow = Math.max(0, slow - dt); } if (slow > 1.5 && q > 0.55) { q = Math.max(0.55, q * 0.85); slow = 0; } if (quick > 5 && q < 1) { q = Math.min(1, q * 1.12); quick = 0; }
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(box.clientWidth * dpr), H = Math.round(box.clientHeight * dpr); if (!W || !H) return;   /* hidden: nothing to draw */
-    const g = get(); if (!g || !g.id) return; const k = g.id; if (k !== key) { key = k; yaw = 0; pitch = 0; zoom = 1; t0 = tb = now; asmK = -1; aim = null; const s0 = lab3dScene(g.id, g.vals, 0); nS = s0 && s0.steps ? s0.steps.length : 0;
+    const g = get(); if (!g || !g.id) return; const k = g.id; if (k !== key) { key = k; yaw = 0; pitch = 0; zoom = 1; t0 = tb = now; asmK = -1; aim = null; held = null; const s0 = lab3dScene(g.id, g.vals, 0); nS = s0 && s0.steps ? s0.steps.length : 0;
       cv.style.transition = "none"; cv.style.opacity = "0"; requestAnimationFrame(() => { cv.style.transition = "opacity .6s ease"; cv.style.opacity = "1"; }); }
     /* being put together (g.asm.k, the step): it stands still, the part of that step comes down; once it is all together the experiment starts from its beginning */
-    const ak = g.asm && g.asm.k >= 0 && g.asm.k < nS ? Math.floor(g.asm.k) : -1; if (ak !== asmK) { if (asmK >= 0 && ak < 0) tb = now; asmK = ak; asmT = now; }
+    const ak = g.asm && g.asm.k >= 0 && g.asm.k < nS ? Math.floor(g.asm.k) : -1, hold = g.asm && typeof g.asm.hold === "number" ? g.asm.hold : null;
+    if (ak !== asmK) { if (asmK >= 0 && ak < 0) tb = now;
+      /* the part was in the hand and let go: it goes on down from where the hand left it */
+      solid = ak === asmK + 1 && held !== null && ak < nS - 1; asmT = solid ? now - (1 - Math.cbrt(1 - Math.min(0.99, held))) * 900 : now; asmK = ak; }
+    held = hold;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches, sc0 = ak >= 0 ? lab3dScene(g.id, g.vals, 0, { building: ak < nS - 1 }) : lab3dScene(g.id, g.vals, (now - tb) / 1000); if (!sc0) return;
-    const sc = ak >= 0 ? lab3dAssemble(sc0, ak, still ? 1 : (now - asmT) / 900) : sc0;
+    const sc = ak >= 0 ? lab3dAssemble(sc0, ak, still ? 1 : (now - asmT) / 900, { hold, solid }) : sc0;
     const Wg = Math.max(2, Math.round(W * q)), Hg = Math.max(2, Math.round(H * q)); if (cv.width !== Wg || cv.height !== Hg) { cv.width = Wg; cv.height = Hg; } if (ov.width !== W || ov.height !== H) { ov.width = W; ov.height = H; }
     const rv = opts.view ? opts.view() : null; if (rv && rv.n !== far.n) { if (far.n !== -1) lastIn = now; far.n = rv.n; } const ease = 1 - Math.exp(-dt * 10);
     if (rv) { far.yaw += ((rv.yaw || 0) - far.yaw) * ease; far.pitch += ((rv.pitch || 0) - far.pitch) * ease; far.zoom += ((rv.zoom || 1) - far.zoom) * ease; }

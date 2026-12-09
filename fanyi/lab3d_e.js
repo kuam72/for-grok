@@ -83,7 +83,7 @@ LAB3D.pendulum = { cam: { d: 7.6, yaw: 0.62, pitch: 0.12 }, build(p, t, S, M) {
   /* a clear acrylic protractor hanging behind the pivot: a scale line every 10 degrees, longer every 30 */
   const R = 0.62, sh = [[R, 0.08], [-R, 0.08]]; for (let k = 0; k <= 24; k++) { const q = Math.PI + Math.PI * k / 24; sh.push([R * Math.cos(q), R * Math.sin(q)]); }
   S.step("量角器", "接着在悬点后面挂上透明量角器，圆心对准悬点，零度线竖直朝下。这样摆线拉开了多少度，一眼就能读出来。");
-  S.extrude([0, top[1], -0.09], sh, 0.012, "glass", { op: 0.16, color: [0.9, 0.95, 1], bev: 0.004 }); S.path(sh.slice(2), 0.006, "glassedge", { ov: false });
+  S.extrude([0, top[1], -0.09], sh, 0.012, "glass", { op: 0.16, color: [0.9, 0.95, 1], bev: 0.004 }); S.path(sh.slice(2).map(q => [q[0], top[1] + q[1], -0.084]), 0.006, "glassedge", { ov: false });   /* the rim, at the middle of its thickness */
   for (let k = 0; k <= 18; k++) { const q = Math.PI + Math.PI * k / 18, l = k % 3 === 0 ? 0.1 : 0.055; S.box([(R - 0.015 - l / 2) * Math.cos(q), top[1] + (R - 0.015 - l / 2) * Math.sin(q), -0.082], [l / 2, 0.005, 0.0012], L3e_DARK, { rz: q, bev: 0 }); }
   /* the steel wire and the chrome bob with its brass neck */
   const neck = [bob[0] - d[0] * (br + 0.05), bob[1] - d[1] * (br + 0.05), 0];
