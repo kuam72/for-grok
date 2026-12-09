@@ -53,12 +53,16 @@ if (mode === "sweep") {
     laws: [...new Set(LABS.flatMap(l => l.laws))], ids: LABS.map(l => l.id), products: LAB_PRODUCTS, mathNames: Object.keys(M).length,
     deep: { keys: Object.keys(LAB_DEEP), bad: Object.entries(LAB_DEEP).flatMap(([k, d]) => ["why", "limits", "pro", "make"].filter(f => typeof d[f] !== "string" || d[f].length < 60 || d[f].length > 180).map(f => k + "." + f).concat(/[=∝≈]/.test(d.why || "") ? [] : [k + ".why has no formula"])) }, noTasks: LABS.filter(l => !(l.tasks || []).length).map(l => l.id), noScenes: LABS.filter(l => !(l.scenes || []).length && l.params.length).map(l => l.id) }));
 } else if (mode === "3d") {
-  /* every 3D model builds, with finite numbers, for the defaults, the scenes, both ends of every control and any time */
+  /* every 3D model builds, with finite numbers, for the defaults, the scenes, both ends of every control and any time,
+     and the way the glasses page has it: with only lab.js and the lab3d*.js files, not the experiments themselves */
+  const glassSrc = ["lab.js"].concat(fs.readdirSync(dir).filter(f => /^lab3d.*\.js$/.test(f)).sort()).map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+  const gm = { exports: {} }; new Function("module", glassSrc + "\nmodule.exports = { scene: lab3dScene, LABS };")(gm);
+  if (gm.exports.LABS.length) throw new Error("the glasses page should not have the experiments");
   const problems = []; let built = 0;
   for (const id of Object.keys(LAB3D)) { const lab = LABS.find(l => l.id === id); if (!lab) { problems.push(id + ": no such experiment"); continue; }
     const sets = [fresh(lab).p]; for (const [, v] of lab.scenes || []) sets.push({ ...fresh(lab).p, ...v });
     for (const q of lab.params) { if (Array.isArray(q[2])) q[2].forEach((_, i) => sets.push({ ...fresh(lab).p, [q[0]]: i })); else if (q[2] !== "text") for (const v of [q[2], q[3], ...labRange(q)]) sets.push({ ...fresh(lab).p, [q[0]]: v }); }
-    for (const p of sets) { const keep = JSON.stringify(p); for (const t of [0, 0.5, 2.3, 17, 123.4]) { const sc = lab3dScene(id, p, t); built++;
+    for (const p of sets) { const keep = JSON.stringify(p); for (const t of [0, 0.5, 2.3, 17, 123.4]) { const sc = gm.exports.scene(id, JSON.parse(keep), t); built++;
       if (!sc || !sc.items.length) { problems.push(id + " " + JSON.stringify(p) + " t=" + t + ": nothing"); continue; }
       const nums = []; const walk = x => { if (Array.isArray(x)) x.forEach(walk); else if (typeof x === "number") nums.push(x); };
       for (const it of sc.items) for (const k of ["m", "pts", "v", "r", "c", "a"]) if (it[k] !== undefined) walk(it[k]); for (const l of sc.labels) walk(l.p);

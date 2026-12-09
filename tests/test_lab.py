@@ -56,9 +56,8 @@ def test_every_task_can_be_done():
 def test_every_3d_model_builds():
     o = run("3d")
     assert not o["problems"], o["problems"]
-    assert len(o["models"]) >= 19 and o["built"] > 1000
-    for id in ("projectile", "pendulum", "orbit", "lorentz", "lens", "gears", "fringe"):
-        assert id in o["models"]
+    assert sorted(o["models"]) == sorted(o["labs"]), set(o["labs"]) ^ set(o["models"])     # every experiment has a 3D model
+    assert o["built"] > 5000
 
 
 @needs_node

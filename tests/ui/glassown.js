@@ -138,10 +138,12 @@ const { chromium } = require('playwright');
   // the phone keeps the flat picture and becomes the remote for the model in the glasses
   await p2.evaluate(() => LAB.open('gears'));
   await p2.waitForSelector('#glp-area', { timeout: 8000 }).catch(() => {});
-  await p2.locator('#glp-area').scrollIntoViewIfNeeded().catch(() => {});
-  const pad = await p2.$eval('#glp-area', e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }).catch(() => null);
-  if (pad) { await p2.mouse.move(pad[0], pad[1]); await p2.mouse.down(); await p2.mouse.move(pad[0] - 120, pad[1] + 40, { steps: 6 }); await p2.mouse.up(); }
-  await g.waitForFunction(() => last && last.view && last.view.yaw > 0.5 && last.view.pitch > 0.1, null, { timeout: 8000 }).catch(() => {});
+  // the page may still be settling after it scrolls: measure again each try, and make sure the pad is what is under the finger
+  let pad = null;
+  for (let k = 0; k < 3; k++) { await p2.locator('#glp-area').scrollIntoViewIfNeeded().catch(() => {}); await p2.waitForTimeout(400);
+    pad = await p2.$eval('#glp-area', e => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, at = document.elementFromPoint(x, y); return at && (at === e || e.contains(at)) ? [x, y] : null; }).catch(() => null);
+    if (pad) { await p2.mouse.move(pad[0], pad[1]); await p2.mouse.down(); await p2.mouse.move(pad[0] - 120, pad[1] + 40, { steps: 6 }); await p2.mouse.up(); }
+    if (await g.waitForFunction(() => last && last.view && last.view.yaw > 0.5 && last.view.pitch > 0.1, null, { timeout: 4000 }).then(() => true).catch(() => false)) break; }
   const turned = await g.evaluate(() => last && last.view);
   await p2.click('#glp-near'); await p2.click('#glp-front');
   await g.waitForFunction(() => last && last.view && last.view.yaw === 0 && last.view.zoom === 1, null, { timeout: 8000 }).catch(() => {});
