@@ -283,7 +283,7 @@ body.talking{overflow:hidden}
 /* hidden inputs must stay inside their label, or they widen the page */
 .chips label{position:relative}
 .chips input{left:0;top:0;width:1px;height:1px;margin:0}
-.msg{padding:12px 0;white-space:pre-wrap}
+.msg{padding:12px 0;white-space:pre-wrap}.msg .msgtalk{display:flex;margin-top:8px;white-space:normal}
 .krow .getkey{font-size:12.5px;font-weight:600;color:var(--accent);text-decoration:none;white-space:nowrap}.krow .getkey:hover{text-decoration:underline}
 .recbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 12px}#a-rec.on{border-color:#c2410c;color:#c2410c}
 body[data-sec="laws"] #banner,body[data-sec="lab"] #banner,body[data-sec="fit"] #banner,body[data-sec="make"] #banner,body[data-sec="settings"] #banner{display:none!important}
@@ -831,7 +831,7 @@ section.on{animation:rise .34s var(--ease)}
     <button class="ghost" data-say="把到目前为止学的内容整理成笔记。">整理笔记</button>
     <button class="ghost" data-say="请用一张图把刚才这个概念画出来，再用两三句话告诉我这张图怎么看。">画图讲解</button>
     <button class="ghost" id="e-review">复习学过的</button>
-    <label class="check"><input type="checkbox" id="e-speak">读给我听</label>
+    <label class="check"><input type="checkbox" id="e-speak">讲完自动播放讲解</label>
     <button class="ghost" id="e-clear">重新开始</button></div>
   <div class="bar" style="align-items:flex-end"><label class="field" style="flex:1"><span>随时提问，或回答上面的题</span><textarea id="e-in" rows="2" style="resize:vertical" placeholder="想到什么问什么，不必和当前这一节有关。Ctrl + Enter 发送"></textarea></label>
     <button class="primary" id="e-go">发送</button></div>
@@ -918,7 +918,7 @@ section.on{animation:rise .34s var(--ease)}
     <div class="pane"><textarea id="c-src" aria-label="输入"></textarea>
       <div class="foot"><span class="grow"></span><button class="ghost" id="c-clear">清空</button></div></div>
     <div class="pane"><div class="out" id="c-out" data-ph="结果会显示在这里" aria-live="polite"></div>
-      <div class="foot"><span id="c-status"></span><span class="grow"></span><button class="ghost" data-copy="c-out">复制</button></div></div>
+      <div class="foot"><span id="c-status"></span><span class="grow"></span><button class="ghost" id="c-talk" type="button" hidden>听讲解</button><button class="ghost" data-copy="c-out">复制</button></div></div>
   </div>
   <div class="actions stickbar"><button class="primary" id="c-go">开始</button><span class="hint">Ctrl + Enter</span></div>
 </section>
@@ -1575,7 +1575,7 @@ function hud2Style(){const h=$("hud2");h.style.setProperty("--hud-size",Math.max
 function hud2Touch(){const h=$("hud2");h.classList.remove("quiet");clearTimeout(HUD2.quiet);HUD2.quiet=setTimeout(()=>h.classList.add("quiet"),4500)}
 function hud2Open(feed,hint){if(GLASS.on)return glassFeed(feed,hint);hud2Here(feed,hint)}
 function hud2Here(feed,hint){const h=$("hud2");HUD2.feed=feed;HUD2.hint=hint||"";HUD2.sig="";h.hidden=false;hud2Style();hud2Render();hud2Touch();clearInterval(HUD2.timer);HUD2.timer=setInterval(hud2Render,250);
-  try{if(h.requestFullscreen)h.requestFullscreen().catch(()=>{})}catch{}
+  try{if(h.requestFullscreen)h.requestFullscreen().then(()=>{if(h.hidden&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}).catch(()=>{})}catch{}   /* closed before it got there: leave full screen again */
   try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{HUD2.lock=w}).catch(()=>{})}catch{}}
 function hud2Close(){const h=$("hud2");if(h.hidden)return;h.hidden=true;clearInterval(HUD2.timer);clearTimeout(HUD2.quiet);HUD2.feed=null;
   try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}
@@ -2154,7 +2154,10 @@ const FREE="自由提问";   /* a thread of its own: questions sent from the ref
 function ask(text){const r=document.querySelector('#e-subject input[value="'+FREE+'"]');r.checked=true;$("e-topic").value="";lessonSwitch();go("learn");lessonSay(text)}
 function chatIntoView(){const pane=$("e-out").closest(".pane"),m=document.querySelector("main"),r=pane.getBoundingClientRect(),mr=m.getBoundingClientRect();if(r.top<mr.top||r.top>mr.top+mr.height*0.45)m.scrollTop+=r.top-mr.top-10}
 const lessonKey=()=>"lesson."+picked("e-subject")+"."+$("e-topic").value.trim();
-function lessonShow(){const out=$("e-out");out.textContent="";for(const m of lesson){const d=document.createElement("div");d.className="msg"+(m.role=="user"?" me":"");renderMsg(d,m.content);out.append(d)}
+/* every answer of the teacher can be heard: voice, its drawings and subtitles, a part at a time */
+function msgTalkSegs(text){text=String(text).replace(/【本节完成】/g,"");const h=text.match(/^#{1,4}\s+(.+)/m);return{title:h?h[1].replace(/\*\*/g,"").trim():"老师的讲解",segs:talkFromMarkdown(text)}}
+function msgTalk(d,text){const x=msgTalkSegs(text);if(!x.segs.length)return;const t=talkButton("听讲解",()=>msgTalkSegs(text));t.classList.add("msgtalk");d.append(t)}
+function lessonShow(){const out=$("e-out");out.textContent="";for(const m of lesson){const d=document.createElement("div");d.className="msg"+(m.role=="user"?" me":"");renderMsg(d,m.content);if(m.role!="user")msgTalk(d,m.content);out.append(d)}
   if($("learn").classList.contains("on"))out.scrollTop=out.scrollHeight}
 function lessonLoad(){try{lesson=JSON.parse(load(lessonKey())||"[]")}catch{lesson=[]}lessonShow()}
 /* the word book: each word comes back after 1, 2, 4, 7, 15, 30, 60 days while it is remembered; forgotten, it starts again */
@@ -2220,7 +2223,7 @@ async function lessonSay(text){text=text.trim();if(!text||$("e-go").disabled)ret
     try{await stream("/api/learn",{subject:subjectName(),level:$("e-level").value,messages:lesson,lesson:picked("e-subject")==FREE?"":lessonNow},
         m=>{if(m.t){d.append(m.t);$("e-out").scrollTop=$("e-out").scrollHeight}});
       const reply=d.textContent;lesson.push({role:"assistant",content:reply});save(lessonKey(),JSON.stringify(lesson.slice(-40)));
-      renderMsg(d,reply);$("e-out").scrollTop=$("e-out").scrollHeight;if($("e-speak").checked)speak(reply);
+      renderMsg(d,reply);msgTalk(d,reply);$("e-out").scrollTop=$("e-out").scrollHeight;if($("e-speak").checked){const x=msgTalkSegs(reply);talkOpen(x.title,x.segs)}
       if(lessonNow&&picked("e-subject")!=FREE&&reply.includes("【本节完成】")){let done=[];try{done=JSON.parse(load("done."+lessonKey())||"[]")}catch{}   /* a lesson counts only once the tutor confirms mastery */
         if(!done.includes(lessonNow)){done.push(lessonNow);save("done."+lessonKey(),JSON.stringify(done))}roadShow()}}
     catch(e){lesson.pop();d.remove();lessonShow();throw e}})}
@@ -2367,11 +2370,14 @@ const MODES={generate:["用自己的话说你想让电脑做什么，例如：\n
   explain:["把看不懂的代码、报错信息、日志或命令粘贴到这里","讲给我听",""],convert:["把要转换的代码粘贴到这里","转换","转成哪种编程语言"]};
 function setMode(){const[m0,m1,m2]=MODES[picked("c-mode")];$("c-src").placeholder=m0;$("c-go").textContent=m1;
   $("c-langbar").style.display=m2?"flex":"none";if(m2)$("c-langbar").querySelector("label").firstChild.textContent=m2;
-  $("c-src").classList.toggle("code",picked("c-mode")!="generate");$("c-out").classList.toggle("code",picked("c-mode")!="explain")}
+  $("c-talk").hidden=true;$("c-src").classList.toggle("code",picked("c-mode")!="generate");$("c-out").classList.toggle("code",picked("c-mode")!="explain")}
 $("c-mode").onchange=setMode;setMode();
-$("c-clear").onclick=()=>{$("c-src").value="";$("c-out").textContent="";$("c-src").focus()};
-$("c-go").onclick=()=>busy($("c-go"),$("c-status"),async()=>{const out=$("c-out");out.textContent="";
-  await stream("/api/code",{mode:picked("c-mode"),source:$("c-src").value,lang:$("c-lang").value},m=>{if(m.t)out.append(m.t)})});
+$("c-clear").onclick=()=>{$("c-src").value="";$("c-out").textContent="";$("c-talk").hidden=true;$("c-src").focus()};
+$("c-go").onclick=()=>busy($("c-go"),$("c-status"),async()=>{const out=$("c-out"),mode=picked("c-mode");out.textContent="";$("c-talk").hidden=true;
+  await stream("/api/code",{mode,source:$("c-src").value,lang:$("c-lang").value},m=>{if(m.t)out.append(m.t)});
+  $("c-talk").hidden=!(mode=="explain"&&msgTalkSegs(out.textContent).segs.length)});
+/* an explanation of code can be heard too; the code itself stays in the written version */
+$("c-talk").onclick=()=>{const x=msgTalkSegs($("c-out").textContent);talkOpen(x.title=="老师的讲解"?"代码讲解":x.title,x.segs)};
 $("c-src").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=="Enter")$("c-go").click()};
 
 mark("code");

@@ -51,8 +51,25 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
     const deep = typeof LAB_DEEP !== "undefined" && LAB_DEEP[lab.id], dbox = $("lab-deep"); dbox.hidden = !deep; dbox.open = false;
     if (deep) { const body = $("lab-deep-body"); body.textContent = ""; for (const [k, title] of [["why", "公式从哪来"], ["limits", "这个模型的边界"], ["pro", "专业上怎么做"], ["make", "自己创作"]]) { const para = el("p"); para.append(el("b", "", title + "："), deep[k]); body.append(para); } }
     scenes(); const lw = $("lab-laws"); lw.textContent = ""; for (const n of lab.laws) { const b = el("button", "ghost", n); b.type = "button"; b.dataset.law = n; lw.append(b); }
-    const lm = $("lab-media"); if (lm && typeof mediaBar === "function") { lm.textContent = ""; lm.append(mediaBar(lab.name, "实验 原理")); }
+    const lm = $("lab-media"); if (lm && typeof mediaBar === "function") { lm.textContent = ""; lm.append(mediaBar(lab.name, "实验 原理"));
+      if (typeof talkButton === "function") { const tb = talkButton("听讲解", talk); tb.id = "lab-talk"; lm.querySelector(".media").prepend(tb); } }
     tasks(); render(); arm(); }
+  /* a reading in words to be heard: "20 m/s" is said "20 米每秒", not letter by letter */
+  const UNIT_WORDS = [["kg·m/s", "千克米每秒"], ["m/s²", "米每二次方秒"], ["km/s", "千米每秒"], ["km/h", "千米每小时"], ["m/s", "米每秒"], ["kg/m³", "千克每立方米"], ["mm³", "立方毫米"], ["N·m", "牛米"], ["N·s", "牛秒"],
+    ["MPa", "兆帕"], ["kPa", "千帕"], ["GHz", "吉赫兹"], ["Hz", "赫兹"], ["kW", "千瓦"], ["mW", "毫瓦"], ["kN", "千牛"], ["km", "千米"], ["kg", "千克"], ["mm", "毫米"], ["cm", "厘米"], ["nm", "纳米"], ["ns", "纳秒"], ["ms", "毫秒"],
+    ["mA", "毫安"], ["mL", "毫升"], ["mg", "毫克"], ["eV", "电子伏"], ["°C", "摄氏度"], ["Ah", "安时"], ["GB", "吉字节"], ["Ω", "欧"], ["J", "焦"], ["W", "瓦"], ["V", "伏"], ["A", "安"], ["N", "牛"], ["C", "库"], ["m", "米"], ["s", "秒"], ["g", "克"]];
+  const UNIT_RE = new RegExp("(\\d)\\s*(" + UNIT_WORDS.map(([u]) => u.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|") + ")(?![A-Za-z²³])", "g"), UNIT_MAP = Object.fromEntries(UNIT_WORDS);
+  function labWords(v) { return String(v).replace(UNIT_RE, (m, d, u) => d + " " + UNIT_MAP[u]).replace(/\s*[／/]\s*(?=[\d-−])/g, "，").replace(/\s*→\s*/g, " 变成 ").replace(/±/g, "正负").replace(/π/g, "派"); }
+  /* the experiment told aloud: what it is, what the picture shows now (a snapshot of it), the laws, the tasks, and the deeper notes */
+  function talk() { render(); let pic = ""; try { pic = cvs.width ? cvs.toDataURL("image/png") : ""; } catch (e) { pic = ""; }
+    const say = t => talkSentences(t), nums = "一二三四五六七八九十", segs = [{ head: lab.name, pic, lines: say(lab.about) }];
+    const last = window.LAB.last || { rows: [], note: ["ok", ""] }, rows = (last.rows || []).filter(r => r && r[0] && r[1]);
+    if (rows.length) segs.push({ head: "现在的读数", pic, lines: rows.map(([label, value]) => label + "：" + labWords(value) + "。").concat(last.note && last.note[1] ? say((last.note[0] === "bad" ? "出事了：" : last.note[0] === "warn" ? "注意：" : "") + last.note[1]) : [], ["把上面的数值改一改，再点听讲解，会按新的数值讲。"]) });
+    if (lab.laws && lab.laws.length) segs.push({ head: "用到的定律", lines: ["这个实验用到这些定律：" + lab.laws.join("、") + "。", "在实验下面点它们，可以看公式，也能听公式的讲解。"] });
+    if (lab.tasks && lab.tasks.length) segs.push({ head: "动手任务", lines: lab.tasks.map((t, i) => "任务" + (nums[i] || i + 1) + "：" + t[0] + (done.has(lab.id + ":" + i) ? "。这一项你已经做到了。" : "。")) });
+    const deep = typeof LAB_DEEP !== "undefined" && LAB_DEEP[lab.id];
+    if (deep) for (const [k, title] of [["why", "公式从哪来"], ["limits", "这个模型的边界"], ["pro", "专业上怎么做"], ["make", "自己创作"]]) if (deep[k]) segs.push({ head: title, lines: say(deep[k]) });
+    return { title: "实验：" + lab.name, segs }; }
   function sync() { document.querySelectorAll("#lab-params [data-k]").forEach(inp => { const v = vals[inp.dataset.k]; if (document.activeElement !== inp && String(inp.value) !== String(v)) inp.value = v; }); document.querySelectorAll("#lab-params [data-n]").forEach(inp => { const v = vals[inp.dataset.n]; if (document.activeElement !== inp) inp.value = typeof v === "number" ? +v.toPrecision(10) : v; }); }
   function changed() { render(); check(); }
   let demo = null;
@@ -108,7 +125,7 @@ function labRange(q) { if (q[7]) return q[7]; if (LAB_STRICT.has(q[6])) return [
     window.LAB.last = { rows: res, note }; }
   function loop() { if (lab.animated && $("lab").classList.contains("on") && !document.hidden) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) { /* still picture only */ } else { render(); const now = performance.now(); if (now - lastTask > 700) { lastTask = now; check(); } } } raf = requestAnimationFrame(loop); }
 
-  window.LAB = { render, open(id) { return open(id); }, get current() { return lab; }, get values() { return vals; }, last: null,
+  window.LAB = { render, words: labWords, open(id) { return open(id); }, get current() { return lab; }, get values() { return vals; }, last: null,
     forLaw(name) { return LABS.filter(l => l.laws.includes(name)).map(l => [l.id, l.name]); },
     name(id) { const l = LABS.find(x => x.id === id); return l ? l.name : id; },
     forProduct(name) { return (LAB_PRODUCTS[name] || []).map(id => LABS.find(l => l.id === id)).filter(Boolean).map(l => [l.id, l.name]); },
