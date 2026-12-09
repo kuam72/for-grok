@@ -335,7 +335,7 @@ const G3D = (() => {
 function lab3dCallouts(x, labels, ox, w, H, fs, opts = {}) {
   const font = opts.font || "system-ui,'PingFang SC','Microsoft YaHei',sans-serif", mid = ox + w / 2, placed = [];
   const list = labels.filter(l => l.x > -40 && l.x < w + 40 && l.y > -40 && l.y < H + 40).map(l => ({ ...l, ax: ox + l.x, ay: l.y })).sort((a, b) => a.ay - b.ay);
-  for (const l of list) { const f = l.big ? fs * 1.25 : fs, m = /^(?:(.*?)\s+)?([-+−]?\d[\s\S]*)$/.exec(l.text), name = m ? m[1] || "" : "", val = m ? m[2] : l.text, col = l.c.map(v => Math.round(v * 255));
+  for (const l of list) { const f = l.big ? fs * 1.25 : fs, m = /^(?:(?=[-+−]?\d)|(.*?)\s+)([-+−]?\d[\s\S]*)$/.exec(l.text), name = m ? m[1] || "" : "", val = m ? m[2] : l.text, col = l.c.map(v => Math.round(v * 255));
     x.font = "500 " + (f * 0.86).toFixed(1) + "px " + font; const wn = name ? x.measureText(name).width + f * 0.32 : 0; x.font = "650 " + f.toFixed(1) + "px " + font; const wv = x.measureText(val).width, tw = wn + wv, th = f * 1.3, pad = f * 0.34;
     /* where the words go: beside the point, outward from the middle; kept inside the picture first, then moved up or down
        (and if that is not enough, to the other side) until they cover no other label; if nothing is free, the least covered place */

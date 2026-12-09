@@ -6,7 +6,7 @@
    dial; the battery pack is real cells with nickel strips, a BMS board and a fan motor; the elbow is an anatomical arm
    holding a dumbbell, with an exoskeleton when it helps; the heart beats on its stand next to an ECG monitor; a drug is
    capsules dropping into a beaker next to its level trace; the fish live in an aquarium; compound interest is stacks of
-   coins; the sandboxes are glossy balls in a glass box and real planets round the Sun. Paths, forces and readings are
+   coins; the sandboxes are glossy balls in a glass box and marbles rolling round a chrome ball in a stretched-sheet gravity well. Paths, forces and readings are
    thin marks over the scene, like notes in AR. Same LABMATH formulas as the flat drawings in lab_3.js / lab_4.js; the
    models only read the experiment's values. Loaded after lab3d.js (LAB3D, L3fmt); the parts (L3P) are used only while
    a scene is being built. */
@@ -381,21 +381,62 @@ LAB3D.sandbox = { cam: { d: 11, yaw: 0.35, pitch: 0.22 }, build(p, t, S, M) {
   if (p.e > 1) S.label([Wh, yb, D + 0.15], "能量凭空变多", "bad"); else if (B.length) S.label([Wh, yb, D + 0.15], "动能+势能 " + L3fmt(ke + pe), "gold");
   return { at: [0, yb + Ht / 2 + 0.3, 0], d: 8.5 + Ht * 1.1 }; } };
 
-/* the gravity sandbox in space: the Sun in the middle, real planets where the flat page has moved them (a gas giant when
-   it is heavy), their trails fading behind them, and under them the gravity well as faint rings */
-LAB3D.gravity = { cam: { d: 10, yaw: 0.4, pitch: 0.62 }, build(p, t, S, M) {
-  const B = (Array.isArray(p.bodies) ? p.bodies : []).filter(b => b && [b.x, b.y].every(Number.isFinite)).slice(0, 24), s = 0.9, P = (x, y) => [x * s, 0, -y * s];
-  const kinds = ["earth", "neptune", "mars", "moon", "uranus"], trail = [[0.4, 0.62, 1], [0.45, 0.55, 1], [1, 0.55, 0.3], [0.75, 0.75, 0.72], [0.45, 0.9, 0.85]];
-  L3P.planet(S, [0, 0, 0], 0.24, "sun");
-  /* the well: rings at the height of the potential -1/r, spokes between them */
-  const wy = rl => -0.35 - 0.45 * Math.min(3.5, 1 / rl), rs = [0.35, 0.5, 0.75, 1.1, 1.6, 2.3, 3.2, 4.3], spokes = [];
-  for (const rl of rs) S.ring([0, wy(rl), 0], rl * s, 0.007, "violet", { a: 0.22, n: 56 });
-  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; for (let j = 0; j < rs.length - 1; j++) spokes.push([rs[j] * s * Math.cos(a), wy(rs[j]), rs[j] * s * Math.sin(a)], [rs[j + 1] * s * Math.cos(a), wy(rs[j + 1]), rs[j + 1] * s * Math.sin(a)]); }
-  S.lines(spokes, "violet", { a: 0.18 });
-  for (const b of B) { const ci = Math.abs(b.c | 0) % 5, tr = (Array.isArray(b.trail) ? b.trail : []).filter(q => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1]) && Math.hypot(q[0], q[1]) < 6).map(q => P(q[0], q[1]));
-    if (tr.length > 2) S.path(tr, 0.02, trail[ci], { fade: 1, a: 0.75 }); const m = Number.isFinite(b.m) ? b.m : 0, q = P(b.x, b.y);
-    if (Math.hypot(b.x, b.y) < 7) { const big = m > 0.01, rr = 0.15 + Math.sqrt(Math.max(0, m) * 1000) * 0.03; L3P.planet(S, q, rr, big ? "jupiter" : kinds[ci], t * 0.6 + ci); S.rod(q, [q[0], wy(Math.max(0.35, Math.hypot(b.x, b.y))), q[2]], 0.006, trail[ci], { ov: true, a: 0.3 }); } }
+/* the gravity sandbox as the science-museum "gravity well": a dark stretchy sheet clamped in a polished hoop on four
+   legs, pulled down in the middle by a heavy chrome ball, the star. The sheet sags as -1/r, the same well the star makes
+   on the flat page (printed rings and spokes on it show the shape), and wraps the ball where it touches it. The planets
+   roll round it where the flat page has moved them: glass marbles when they weigh nothing, coloured steel balls (bigger
+   when heavier) when they have mass, with thin fading trails on the sheet. The star's mass is fixed on the flat page,
+   so the chrome ball always has one size */
+LAB3D.gravity = { cam: { d: 13.2, yaw: 0.35, pitch: 0.6 }, build(p, t, S, M) {
+  const B = (Array.isArray(p.bodies) ? p.bodies : []).filter(b => b && [b.x, b.y].every(Number.isFinite)).slice(0, 24), s = 0.9;
+  /* the sheet: its edge 4.7 page units out; its height r page units from the middle is -1/r as before */
+  const Rs = 4.7, Rw = Rs * s, Yh = 1.95, wy = r => -0.35 - 0.45 * Math.min(3.5, 1 / Math.max(1e-6, r)), well = r => Yh + wy(r) - wy(Rs);
+  /* the ball rests where its side has the same slope as the sheet; inside that the sheet is wrapped round the ball */
+  const Rb = 0.4, wslope = R => 0.45 * s / (R * R); let lo = 0.26, hi = Rb - 1e-6;
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (m / Math.sqrt(Rb * Rb - m * m) < wslope(m)) lo = m; else hi = m; }
+  const Rc = lo, rc = Rc / s, sc = [0, well(rc) + Math.sqrt(Rb * Rb - Rc * Rc), 0];
+  const H = r => r * s >= Rc ? well(r) : sc[1] - Math.sqrt(Math.max(0, Rb * Rb - r * r * s * s)) - 0.012, slope = r => r * s > Rc && r < Rs ? wslope(r * s) : 0;
+  const prof = []; for (let i = 0; i <= 8; i++) prof.push([Rc * i / 8, H(rc * i / 8 * 0.999) - Yh]);
+  for (let i = 0; i <= 30; i++) { const r = rc * Math.pow(Rs / rc, i / 30); prof.push([r * s, H(r) - Yh]); } prof.push([Rw + 0.03, 0]);
+  S.floor(8, 0); S.lathe([0, Yh, 0], prof, "rubber", { color: [0.3, 0.305, 0.32], rough: 0.85, tex: 3, ts: 1.5, seg: 72 });
+  /* the printed lines: rings at even steps out and spokes down into the well, a little lighter than the cloth */
+  const ink = { color: [0.43, 0.44, 0.46], rough: 0.6, metal: 0 }, torus = (R, rt) => { const q = []; for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + i / 16 * Math.PI * 2; q.push([R + rt * Math.cos(a), rt * Math.sin(a)]); } return q; };
+  for (const r of [0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5]) S.lathe([0, H(r) + 0.004, 0], torus(r * s, 0.012), "plastic", { ...ink, seg: 72 });
+  const spoke = (u, v) => { const r = rc * Math.pow(Rs / rc, u), w = (v - 0.5) * 0.026; return [r * s, H(r) - Yh + 0.006, w]; };
+  for (let i = 0; i < 16; i++) S.param([0, Yh, 0], spoke, 36, 1, "plastic", { ...ink, key: "gwell-spoke", ry: i / 16 * Math.PI * 2 });
+  /* the polished hoop the sheet is pulled over, the brushed frame ring under it with its bolts and a brass plaque */
+  S.lathe([0, Yh - 0.01, 0], torus(Rw + 0.03, 0.075), "chrome", { seg: 96 });
+  S.lathe([0, Yh - 0.215, 0], [[Rw - 0.05, 0], [Rw + 0.15, 0], [Rw + 0.17, 0.02], [Rw + 0.17, 0.12], [Rw + 0.15, 0.14], [Rw - 0.05, 0.14]], "alu", { seg: 96 });
+  for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * Math.PI * 2, c = Math.cos(a), z = Math.sin(a); S.rod([(Rw + 0.165) * c, Yh - 0.145, (Rw + 0.165) * z], [(Rw + 0.2) * c, Yh - 0.145, (Rw + 0.2) * z], 0.03, "steel", { bev: 0.008 }); }
+  S.box([0, Yh - 0.145, Rw + 0.178], [0.32, 0.045, 0.006], "brass", { bev: 0.004 });
+  /* four splayed brushed-steel legs with rubber feet and a ring tying them together low down */
+  const legR = y => Rw + 0.04 + 0.28 * (1 - (y - 0.04) / (Yh - 0.25));
+  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, c = Math.cos(a), z = Math.sin(a), lo = legR(0.04);
+    S.rod([(Rw + 0.04) * c, Yh - 0.21, (Rw + 0.04) * z], [lo * c, 0.05, lo * z], 0.05, "steel"); S.rod([lo * c, 0, lo * z], [lo * c, 0.06, lo * z], 0.075, "rubber", { color: [0.2, 0.2, 0.21] }); }
+  S.lathe([0, 0.55, 0], torus(legR(0.55), 0.028), "steel", { seg: 72 });
+  /* the star: a heavy chrome ball */
+  S.ball(sc, Rb, "chrome");
+  /* the planets' colours, the same order as the flat page's dots */
+  const cols = [[0.1, 0.66, 0.68], [0.2, 0.42, 0.95], [0.95, 0.38, 0.15], [0.62, 0.4, 0.86], [0.22, 0.72, 0.4]]; let heavy = null;
+  for (const b of B) { const ci = Math.abs(b.c | 0) % 5, col = cols[ci], on = q => { const r = Math.hypot(q[0], q[1]); return [q[0] * s, H(r) + 0.025, -q[1] * s]; };
+    /* the trail as thin lines lying on the sheet; broken where it runs off the sheet */
+    const segs = []; let cur = [], last = null; for (const q of Array.isArray(b.trail) ? b.trail : []) { const fine = Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1]) && Math.hypot(q[0], q[1]) < Rs;
+      if (!fine || (last && Math.hypot(q[0] - last[0], q[1] - last[1]) > 0.6)) { if (cur.length > 2) segs.push(cur); cur = []; } if (fine) { cur.push(on(q)); last = q; } else last = null; }
+    if (cur.length > 2) segs.push(cur); for (const g of segs.slice(-3)) S.path(g, 0.014, L3c_mix(col, [1, 1, 1], 0.25), { fade: 1, a: 0.7 });
+    /* the ball itself, sitting on the sheet (just past the hoop it is flying off the edge) */
+    const r = Math.hypot(b.x, b.y); if (!(r < Rs + 1.3) || r < 1e-6) continue;
+    const m = Number.isFinite(b.m) ? L3c_cl(b.m, 0, 0.2) : 0, rr = 0.15 + Math.sqrt(m * 1000) * 0.03, u = [b.x / r, 0, -b.y / r], g = slope(r), gl = Math.hypot(g, 1);
+    const n = [-g * u[0] / gl, 1 / gl, -g * u[2] / gl], c = [b.x * s + n[0] * rr, H(Math.min(r, Rs)) + n[1] * rr, -b.y * s + n[2] * rr];
+    if (m > 0.01 && (!heavy || rr > heavy[3])) heavy = [c[0], c[1] + rr + 0.05, c[2], rr];
+    if (m > 0) { S.ball(c, rr, "steel", { color: L3c_mix(col, [1, 1, 1], 0.2), metal: 1, rough: 0.2, tex: 0 }); continue; }
+    /* a glass marble with a coloured twist inside that turns as it rolls along its orbit */
+    const vx = Number.isFinite(b.vx) ? b.vx : 0, vy = Number.isFinite(b.vy) ? b.vy : 0; let v = [vx, 0, -vy]; const vd = v[0] * n[0] + v[2] * n[2]; v = [v[0] - vd * n[0], -vd * n[1], v[2] - vd * n[2]];
+    const vl = Math.hypot(...v); v = vl > 1e-9 ? v.map(x => x / vl) : [n[1], -n[0], 0];
+    const k = Math.max(1, Math.round((Number.isFinite(b.r0) ? b.r0 : r) * s / rr)), a = (b.x * vy - b.y * vx >= 0 ? 1 : -1) * Math.atan2(b.y, b.x) * k, ca = Math.cos(a), sa = Math.sin(a);
+    S.ball(c, rr, "glass", { color: L3c_mix([0.92, 0.97, 1], col, 0.3), op: 0.3 });
+    S.blob(c, [rr * 0.24, rr * 0.86, rr * 0.24], col, { axis: n.map((x, j) => x * ca + v[j] * sa), rough: 0.3 });
+    S.blob(c, [rr * 0.24, rr * 0.86, rr * 0.24], col, { axis: v.map((x, j) => x * ca - n[j] * sa), rough: 0.3 }); }
   const cr = p.crashed | 0, es = p.escaped | 0, big = B.some(b => b.m > 0.01);
-  S.label([0, 1.0, 0], B.length ? "行星 " + B.length + " 颗" : "点一下放行星", B.length ? "ink" : "dim", { free: true });
-  if (cr || es) S.label([0, 0.3, 0], "坠入 " + cr + " / 逃走 " + es, cr ? "bad" : "gold"); else if (big) S.label([0, 0.3, 0], "大行星互相干扰", "gold");
-  return { at: [0, -0.3, 0] }; } };
+  S.label([0, Yh + 0.45, -Rw], B.length ? "行星 " + B.length + " 颗" : "点一下放行星", B.length ? "ink" : "dim", { free: true });
+  const top = [0, sc[1] + Rb + 0.05, 0]; if (cr || es) S.label(top, "坠入 " + cr + " / 逃走 " + es, cr ? "bad" : "gold"); else if (big) S.label(heavy ? heavy.slice(0, 3) : top, "大行星互相干扰", "gold");
+  return { at: [0, 1.0, 0], d: 13.2 }; } };
