@@ -1,8 +1,10 @@
-/* Virtual lab in three dimensions, part b: the 3D models for the chemistry, mathematics and computing experiments
-   of lab_3.js (balancing an equation on a scale of atoms, a titration with burette and flask, molecules climbing an
-   energy hill, a parabola and a derivative as tracks with a rolling ball and a tangent plank, dice and a histogram of
-   towers, data points with their squared residuals, a logic board with switches and a lamp, a 4-bit ripple adder,
-   a 16-cell computer around its processor, sorting towers and multi-core time towers).
+/* Virtual lab in three dimensions, part b: the chemistry, mathematics and computing experiments of lab_3.js, each built
+   as real things you could set out on a bench: a brass balance with ball-and-stick model molecules on its pans; a
+   titration with stand, burette, flask, white tile and a pH meter; a flask on a hot plate (or in an ice bath) beside a
+   carved wooden energy hill with ball bearings; bent steel wires over graph paper with beads, push pins and a steel
+   ruler; real dice on a felt tray and a wooden tally board; push pins, a taut string and rubber bands for the best
+   straight line; logic, adder and computer boards with chips, switches and LEDs that light; wooden blocks being sorted
+   on a rack; a processor with its lid off and its work stacked on the cores as wooden blocks.
    Each model reads the experiment's values only and uses the same LABMATH formulas as the flat drawing;
    state that the flat drawing keeps under "_" keys is recomputed here from the typed text. */
 
@@ -64,276 +66,475 @@ const L3b_X = M => typeof M.cpuParse === "function" && typeof M.equation === "fu
 /* the functions of the derivative experiment, copied from lab_3.js for the same reason */
 const L3b_FNS = [x => x * x, x => x * x * x - 3 * x, Math.sin, Math.abs, x => 1 / x], L3b_DFS = [x => 2 * x, x => 3 * x * x - 3, Math.cos, x => x === 0 ? null : Math.sign(x), x => x === 0 ? null : -1 / (x * x)];
 
-/* ---- chemistry ---- */
-/* colours of atoms, close to the usual model-kit colours */
-const L3b_ATOM = { H: [0.92, 0.94, 0.96], C: [0.42, 0.44, 0.5], O: [1, 0.32, 0.3], N: [0.35, 0.5, 1], S: [1, 0.86, 0.3], Cl: [0.4, 0.9, 0.35], Fe: [0.95, 0.5, 0.25], Na: [0.7, 0.5, 1], Ca: [0.55, 0.85, 0.55], K: [0.75, 0.45, 0.95], P: [1, 0.6, 0.2], Cu: [0.85, 0.55, 0.35], Mg: [0.5, 0.9, 0.5], Al: [0.75, 0.7, 0.75], Au: [1, 0.8, 0.3], Ag: [0.8, 0.82, 0.85], Zn: [0.6, 0.65, 0.85] };
-const L3b_PAL = ["gold", "violet", "green", "hot", "blue", "mint"];
+/* ---- small helpers shared by the models below ---- */
+const L3b_add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], L3b_sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], L3b_mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const L3b_dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], L3b_cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const L3b_unit = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+/* turn a point by rx, then rz, then ry: the same order the builder turns a box, so parts fixed to a turned box follow it */
+const L3b_rot = (o, v) => { let [x, y, z] = v; const cx = Math.cos(o.rx || 0), sx = Math.sin(o.rx || 0), cz = Math.cos(o.rz || 0), sz = Math.sin(o.rz || 0), cy = Math.cos(o.ry || 0), sy = Math.sin(o.ry || 0);
+  [y, z] = [y * cx - z * sx, y * sx + z * cx]; [x, y] = [x * cz - y * sz, x * sz + y * cz]; [x, z] = [x * cy + z * sy, -x * sy + z * cy]; return [x, y, z]; };
+/* a number in 0…1 that is always the same for the same inputs (how a die or a molecule happens to be turned) */
+const L3b_hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+/* LED colours when lit */
+const L3b_RED = [1, 0.16, 0.08], L3b_GRN = [0.25, 1, 0.35], L3b_AMB = [1, 0.6, 0.1], L3b_BLU = [0.25, 0.5, 1];
+/* a 3 mm LED standing on a board at p, its round-topped lens tinted when dark and glowing in its colour when lit */
+const L3b_led = (S, p, col, on, r = 0.055) => S.rod(p, [p[0], p[1] + r * 2.3, p[2]], r, on ? col : col.map(v => 0.3 + 0.38 * v), on ? { e: 1.7, rough: 0.1, bev: r * 0.9 } : { op: 0.85, rough: 0.12, bev: r * 0.9 });
+/* a circuit board lying on four brass standoffs, its top at height y; copper tracks [[x, z], …] measured from its centre c */
+function L3b_pcb(S, c, w, d, y, tracks) { L3P.board(S, [c[0], y, c[2]], w, d, tracks); const t = 0.016 + Math.min(w, d) * 0.006;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { S.rod([c[0] + sx * (w / 2 - 0.14), 0, c[2] + sz * (d / 2 - 0.14)], [c[0] + sx * (w / 2 - 0.14), y - 2 * t, c[2] + sz * (d / 2 - 0.14)], 0.05, "brass", { bev: 0.008 });
+    S.ball([c[0] + sx * (w / 2 - 0.14), y + 0.006, c[2] + sz * (d / 2 - 0.14)], 0.045, "chrome"); } }
+/* a chip in a DIP package lying along x with its top on the board at p: n legs on each long side going down into the board */
+function L3b_dip(S, p, n, s = 1) { const q = 0.1 * s, L = n * q + 0.08 * s, w = 0.32 * s, t = 0.055 * s, y0 = p[1] + 0.03 * s;
+  S.box([p[0], y0 + t, p[2]], [L / 2, t, w / 2], [0.15, 0.15, 0.16], { rough: 0.55, bev: t * 0.35 });
+  for (let k = 0; k < n; k++) for (const sg of [-1, 1]) S.box([p[0] - (n - 1) * q / 2 + k * q, p[1] + 0.032 * s, p[2] + sg * (w / 2 + 0.018 * s)], [0.022 * s, 0.035 * s, 0.018 * s], "tin", { bev: 0 });
+  S.rod([p[0] - L / 2 + 0.08 * s, y0 + 2 * t - 0.002, p[2]], [p[0] - L / 2 + 0.08 * s, y0 + 2 * t + 0.002, p[2]], 0.03 * s, [0.08, 0.08, 0.08], { bev: 0 }); }
 
-LAB3D.balance = { cam: { d: 10, yaw: 0.3, pitch: 0.42 }, build(p, t, S, M) {
-  const X = L3b_X(M); let eq = null; try { eq = X.equation(p.eq); } catch (e) { eq = null; }
-  S.grid(4, 0.5, 0); S.box([0, 0.08, 0], [1.1, 0.08, 0.6], "steel"); S.rod([0, 0.16, 0], [0, 3.05, 0], 0.07, "steel"); S.cone([0, 2.9, 0], [0, 3.12, 0], 0.16, "gold");
-  const Lb = 2.2, py = 3.15;
-  const scale = (tilt, ok) => { const end = s => [s * Lb * Math.cos(tilt), py + s * Lb * Math.sin(tilt), 0];
-    S.box([0, py, 0], [Lb + 0.05, 0.05, 0.08], ok ? "mint" : "steel", { rz: tilt, glow: ok ? 0.25 : 0 });
-    /* the pointer: a needle fixed to the beam */
-    S.rod([0, py, 0.1], [-Math.sin(tilt) * 0.8, py + Math.cos(tilt) * 0.8, 0.1], 0.025, ok ? "mint" : "bad", { glow: 0.3 });
-    const pans = []; for (const s of [-1, 1]) { const e = end(s), c = [e[0], e[1] - 1.65, 0]; S.ball(e, 0.06, "ink");
-      for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + 0.5; S.rod(e, [c[0] + Math.cos(a) * 0.95, c[1] + 0.04, Math.sin(a) * 0.95], 0.008, "dim", { a: 0.6 }); }
-      S.rod([c[0], c[1] - 0.03, 0], [c[0], c[1] + 0.03, 0], 1.0, [0.45, 0.5, 0.55], { a: 0.55 }); S.ring([c[0], c[1] + 0.03, 0], 1.0, 0.02, "steel", { n: 40 }); pans.push(c); }
+/* ---- chemistry: a ball-and-stick model kit ---- */
+/* glossy plastic atoms in the usual kit colours: carbon charcoal, hydrogen white, oxygen red, nitrogen blue, chlorine
+   green, sulphur yellow, phosphorus orange; metals in their own colours */
+const L3b_KIT = { H: [0.92, 0.92, 0.9], C: [0.2, 0.2, 0.22], O: [0.8, 0.1, 0.08], N: [0.14, 0.27, 0.8], S: [0.93, 0.76, 0.14], Cl: [0.18, 0.64, 0.22], F: [0.56, 0.86, 0.32], Br: [0.55, 0.13, 0.08], I: [0.42, 0.12, 0.56],
+  P: [0.93, 0.46, 0.1], Na: [0.52, 0.32, 0.8], K: [0.46, 0.26, 0.72], Li: [0.62, 0.36, 0.82], Ca: [0.6, 0.66, 0.58], Mg: [0.36, 0.64, 0.3], Fe: [0.72, 0.37, 0.17], Cu: "copper", Zn: [0.52, 0.54, 0.68],
+  Al: [0.74, 0.68, 0.7], Au: "gold", Ag: "steel", Si: [0.76, 0.63, 0.43], B: [0.95, 0.68, 0.6], Ba: [0.22, 0.6, 0.32] };
+/* how many bonds each atom makes (sulphur and phosphorus at their most, as in sulphate and phosphate) */
+const L3b_VAL = { H: 1, F: 1, Cl: 1, Br: 1, I: 1, Na: 1, K: 1, Li: 1, Ag: 1, Au: 1, O: 2, Ca: 2, Mg: 2, Zn: 2, Cu: 2, Ba: 2, N: 3, B: 3, Al: 3, Fe: 3, C: 4, Si: 4, P: 5, S: 6 };
+/* ball sizes of the kit (hydrogen small, carbon, oxygen and nitrogen alike, the rest larger) */
+const L3b_KR = { H: 0.3, C: 0.44, N: 0.42, O: 0.42, F: 0.38, Cl: 0.52 }, L3b_kr = e => L3b_KR[e] || 0.55;
+const L3b_TET = [[1, 0, 0], [-1 / 3, 0.9428, 0], [-1 / 3, -0.4714, 0.8165], [-1 / 3, -0.4714, -0.8165]];
+/* where the bonds of an atom with k neighbours point (the first one towards the atom it hangs from): four to the corners
+   of a tetrahedron, three flat (or a pyramid for nitrogen), two in a line or bent like water */
+function L3b_tpl(k, el, single) {
+  if (k <= 1) return [[1, 0, 0]];
+  if (k === 2) return single && /^(O|S|N|C)$/.test(el) ? [[1, 0, 0], [-0.334, 0.9426, 0]] : [[1, 0, 0], [-1, 0, 0]];
+  if (k === 3) return single && (el === "N" || el === "P") ? L3b_TET.slice(0, 3) : [[1, 0, 0], [-0.5, 0.866, 0], [-0.5, -0.866, 0]];
+  if (k === 4) return L3b_TET;
+  if (k === 5) return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -0.5, 0.866], [0, -0.5, -0.866]];
+  if (k === 6) return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  const o = []; for (let j = 0; j < k; j++) { const y = 1 - 2 * (j + 0.5) / k, r = Math.sqrt(1 - y * y), a = j * 2.39996; o.push([y, r * Math.cos(a), r * Math.sin(a)]); } return o; }
+const L3b_mols = new Map();
+/* one molecule as a kit model, made from its formula: the carbon backbone first (it zigzags), then the other atoms on the
+   atoms that still have bonds free, hydrogen last (on oxygen and nitrogen first), spare bonds made double or triple;
+   laid flat as it would rest on a pan. Kept once made. At most 36 atoms are built for a giant formula. */
+function L3b_molecule(at) { const key = Object.keys(at).sort().map(e => e + at[e]).join(""); if (L3b_mols.has(key)) return L3b_mols.get(key);
+  const less = (s, b) => { for (let k = 0; k < s.length; k++) if (s[k] !== b[k]) return s[k] < b[k]; return false; };
+  const els = Object.keys(at).filter(e => e !== "H" && at[e] > 0).sort((a, b) => (b === "C") - (a === "C") || (L3b_VAL[b] || 2) - (L3b_VAL[a] || 2) || at[a] - at[b] || (a < b ? -1 : 1));
+  let order = []; if (els.length) { const first = els[0]; order.push(first); if (first === "C") for (let k = 1; k < at.C; k++) order.push("C");
+    for (const e of els.slice(1)) for (let k = 0; k < at[e]; k++) order.push(e); if (first !== "C") for (let k = 1; k < at[first]; k++) order.push(first); }
+  order = order.slice(0, 36); const nH = Math.min(at.H || 0, 36 - order.length);
+  const A = order.map(el => ({ el, free: L3b_VAL[el] || 2, nb: [], par: -1 })), bonds = [];
+  const link = (i, j) => { bonds.push([i, j, 1]); A[i].nb.push(j); A[j].nb.push(i); A[i].free--; A[j].free--; A[j].par = i; };
+  for (let j = 1; j < A.length; j++) { const e = A[j].el; let best = 0, bs = null;
+    for (let i = 0; i < j; i++) { const a = A[i], s = [a.free > 0 ? 0 : 1, e === "C" ? (a.el === "C" ? 0 : 1) : (a.el !== e ? 0 : 1), e === "C" ? -i : a.nb.filter(k => A[k].el === e).length, -a.free, a.nb.length]; if (!bs || less(s, bs)) { best = i; bs = s; } }
+    link(best, j); }
+  const NEG = { O: 1, N: 1, S: 1, F: 1, Cl: 1, Br: 1, I: 1 };
+  for (let k = 0; k < nH; k++) { const h = A.length; A.push({ el: "H", free: 1, nb: [], par: -1 }); if (!h) continue; let best = 0, bs = null;
+    for (let i = 0; i < h; i++) { const a = A[i], s = [a.free > 0 ? 0 : 1, a.el === "H" ? 2 : NEG[a.el] ? 0 : 1, -a.free, a.nb.length]; if (!bs || less(s, bs)) { best = i; bs = s; } } link(best, h); }
+  for (const b of bonds) while (b[2] < 3 && A[b[0]].free > 0 && A[b[1]].free > 0) { b[2]++; A[b[0]].free--; A[b[1]].free--; }
+  /* positions: each atom carries a frame; a child's frame looks back at its parent and is flipped, so chains zigzag */
+  const P = [[0, 0, 0]], F = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]]], queue = A.length ? [0] : [];
+  while (queue.length) { const i = queue.shift(), a = A[i], kids = a.nb.filter(j => A[j].par === i).sort((p, q) => (A[p].el === "H") - (A[q].el === "H"));
+    const single = bonds.every(b => (b[0] !== i && b[1] !== i) || b[2] === 1), tpl = L3b_tpl(a.nb.length, a.el, single), slots = a.par >= 0 ? tpl.slice(1) : tpl, f = F[i];
+    kids.forEach((j, k) => { const t = slots[Math.min(k, slots.length - 1)], d = L3b_unit(L3b_add(L3b_add(L3b_mul(f[0], t[0]), L3b_mul(f[1], t[1])), L3b_mul(f[2], t[2])));
+      P[j] = L3b_add(P[i], L3b_mul(d, L3b_kr(a.el) + L3b_kr(A[j].el) + 0.5)); const x = L3b_mul(d, -1); let y = L3b_sub(f[1], L3b_mul(x, L3b_dot(f[1], x)));
+      if (Math.hypot(...y) < 1e-6) y = L3b_cross(x, Math.abs(x[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]); y = L3b_mul(L3b_unit(y), -1); F[j] = [x, y, L3b_cross(x, y)]; queue.push(j); }); }
+  /* laid flat (the zigzag plane horizontal) and centred */
+  const flat = A.map((a, i) => { const q = P[i] || [0, 0, 0]; return [q[0], -q[2], q[1]]; }), c = flat.reduce((s, q) => L3b_add(s, L3b_mul(q, 1 / Math.max(1, flat.length))), [0, 0, 0]);
+  const atoms = A.map((a, i) => ({ el: a.el, p: L3b_sub(flat[i], c), r: L3b_kr(a.el) })), rho = Math.max(0.3, ...atoms.map(q => Math.hypot(q.p[0], q.p[2]) + q.r)), ylo = Math.min(0, ...atoms.map(q => q.p[1] - q.r));
+  const m = { atoms, bonds, rho, ylo, items: atoms.length + bonds.reduce((s, b) => s + b[2], 0) }; if (L3b_mols.size > 200) L3b_mols.clear(); L3b_mols.set(key, m); return m; }
+/* one model molecule resting on a surface at q, kit size u, turned by ry; lite leaves out the sticks */
+function L3b_mol(S, m, q, u, ry, lite) { const c = Math.cos(ry), s = Math.sin(ry), w = m.atoms.map(a => [q[0] + (a.p[0] * c + a.p[2] * s) * u, q[1] + (a.p[1] - m.ylo) * u, q[2] + (-a.p[0] * s + a.p[2] * c) * u]);
+  m.atoms.forEach((a, i) => S.ball(w[i], a.r * u, L3b_KIT[a.el] || [0.82, 0.48, 0.66], { rough: 0.14 }));
+  if (!lite) for (const [i, j, o] of m.bonds) { const d = L3b_sub(w[j], w[i]), L = Math.hypot(...d); if (L < 1e-9) continue; const n = L3b_mul(d, 1 / L), a = L3b_add(w[i], L3b_mul(n, m.atoms[i].r * u * 0.5)), b = L3b_sub(w[j], L3b_mul(n, m.atoms[j].r * u * 0.5));
+    const side = L3b_unit(L3b_cross(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])); for (let k = 0; k < o; k++) { const off = L3b_mul(side, (k - (o - 1) / 2) * 0.17 * u); S.rod(L3b_add(a, off), L3b_add(b, off), (o > 1 ? 0.05 : 0.065) * u, [0.8, 0.8, 0.78], { rough: 0.4, bev: 0 }); } } }
+/* molecules packed side by side in rows (largest first) on a round pan: positions in kit units and how far the heap reaches */
+function L3b_pack(list) { const items = list.map((m, k) => ({ m, k, r: m.rho })).sort((a, b) => b.r - a.r), Wt = Math.sqrt(items.reduce((s, q) => s + 4 * q.r * q.r, 0)) * 1.12; let x = 0, z = 0, row = 0;
+  for (const q of items) { if (x > 0 && x + 2 * q.r > Wt) { z += row; x = 0; row = 0; } q.x = x + q.r; q.z = z + q.r; x += 2 * q.r; row = Math.max(row, 2 * q.r); }
+  const w = Math.max(0, ...items.map(q => q.x + q.r)), d = z + row; items.forEach(q => { q.x -= w / 2; q.z -= d / 2; }); return { out: items, ext: Math.max(0.3, ...items.map(q => Math.hypot(q.x, q.z) + q.r)) }; }
+
+LAB3D.balance = { cam: { d: 9.7, yaw: 0.26, pitch: 0.3, at: [0, 1.95, 0] }, build(p, t, S, M) {
+  const X = L3b_X(M), Lb = 2.55, py = 3.5, hang = 1.8, Rp = 1.22;
+  /* everything that depends only on the equation and the coefficients is worked out once */
+  const st = L3b_memo("balance", String(p.eq) + "|" + (Array.isArray(p.coef) ? p.coef.join(",") : ""), () => { let eq; try { eq = X.equation(p.eq); } catch (e) { return null; }
+    const sp = eq.left.concat(eq.right), n = sp.length, given = Array.isArray(p.coef) && p.coef.length === n && p.coef.every(v => Number.isFinite(v) && v >= 1);
+    const coef = given ? p.coef.slice() : new Array(n).fill(1), r = X.eqCheck(eq, coef), els = r.els, sum = o => els.reduce((s, e) => s + (o[e] || 0), 0), mols = sp.map(s => L3b_molecule(s.atoms));
+    /* each model on a pan stands for `unit` molecules when there are too many to build */
+    const cnt = u => mols.reduce((s, m, i) => s + Math.ceil(coef[i] / u) * m.items, 0); let unit = 1; while (cnt(unit) > 180 && unit < Math.max(...coef)) unit++;
+    const side = (a, b) => { const l = []; for (let i = a; i < b; i++) for (let k = 0; k < Math.ceil(coef[i] / unit); k++) l.push(mols[i]); return L3b_pack(l); }, packs = [side(0, eq.left.length), side(eq.left.length, n)];
+    const gcd = (a, b) => b ? gcd(b, a % b) : a;
+    return { r, els, tL: sum(r.L), tR: sum(r.R), unit, lite: cnt(unit) > 260, packs, u: Math.min(0.48, Rp * 0.8 / packs[0].ext, Rp * 0.8 / packs[1].ext), common: coef.reduce(gcd), okN: els.filter(e => r.L[e] === r.R[e]).length }; });
+  S.floor(6.5, 0);
+  /* a walnut plinth on brass feet, a turned brass pillar, a steel knife-edge block */
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) S.rod([sx * 1.4, 0, sz * 0.48], [sx * 1.4, 0.04, sz * 0.48], 0.07, "brass", { bev: 0.015 });
+  S.box([0, 0.15, 0], [1.6, 0.11, 0.62], "wood", { color: [0.5, 0.31, 0.18], bev: 0.04 }); S.box([0, 0.275, 0], [0.5, 0.015, 0.36], "brass", { bev: 0.01 });
+  const H = py - 0.36; S.lathe([0, 0.29, 0], [[0, 0], [0.2, 0], [0.2, 0.05], [0.13, 0.09], [0.095, 0.2], [0.075, 0.32], [0.068, H - 0.3], [0.09, H - 0.24], [0.11, H - 0.16], [0.07, H - 0.1], [0.06, H], [0, H]], "brass", { seg: 40 });
+  S.box([0, py - 0.03, 0], [0.09, 0.07, 0.12], "steel", { bev: 0.015 }); S.rod([0, py, -0.15], [0, py, 0.15], 0.03, "chrome");
+  /* the beam: brass, thicker in the middle, turned by the tilt; a pointer fixed under it swings over an ivory scale */
+  const scale = (tilt) => { S.extrude([0, py, 0], [[-Lb - 0.05, -0.028], [-0.35, -0.05], [0, -0.075], [0.35, -0.05], [Lb + 0.05, -0.028], [Lb + 0.05, 0.028], [0.35, 0.05], [0, 0.07], [-0.35, 0.05], [-Lb - 0.05, 0.028]], 0.08, "brass", { rz: tilt, bev: 0.012 });
+    const pd = [Math.sin(tilt), -Math.cos(tilt)]; S.rod([0, py, 0.11], [pd[0] * 1.9, py + pd[1] * 1.9, 0.11], 0.013, "steel", { bev: 0.004 }); S.cone([pd[0] * 1.9, py + pd[1] * 1.9, 0.11], [pd[0] * 1.98, py + pd[1] * 1.98, 0.11], 0.013, "steel");
+    const sy = py - 1.98; S.box([0, sy, 0.085], [0.4, 0.1, 0.01], "ceramic", { bev: 0.006 });
+    for (let k = -3; k <= 3; k++) { const a = k * 0.075; S.box([Math.sin(a) * 1.92, py - Math.cos(a) * 1.92 - (k ? 0.015 : 0.03), 0.097], [0.006, k ? 0.03 : 0.045, 0.002], k ? [0.1, 0.1, 0.1] : [0.7, 0.1, 0.08], { rz: a, bev: 0 }); }
+    const pans = []; for (const s of [-1, 1]) { const e = [s * Lb * Math.cos(tilt), py + s * Lb * Math.sin(tilt), 0], j = [e[0], e[1] - 0.2, 0], c = [e[0], e[1] - hang, 0];
+      S.ball([e[0], e[1] + 0.01, 0], 0.05, "brass"); S.rod([e[0], e[1] - 0.02, 0], j, 0.018, "brass"); S.ball(j, 0.035, "brass");
+      for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + 0.52; S.rod(j, [c[0] + Math.cos(a) * Rp * 0.97, c[1] + Rp * 0.12, Math.sin(a) * Rp * 0.97], 0.008, "steel", { bev: 0 }); }
+      S.lathe(c, [[0, 0], [Rp * 0.7, 0], [Rp * 0.93, Rp * 0.06], [Rp, Rp * 0.12], [Rp * 0.985, Rp * 0.135], [Rp * 0.91, Rp * 0.08], [Rp * 0.69, Rp * 0.024], [0, Rp * 0.024]], "brass", { seg: 56 }); pans.push(c); }
     return pans; };
-  if (!eq) { scale(0, false); S.label([0, 4.4, 0], "方程式有问题", "bad"); return { at: [0, 2, 0] }; }
-  const sp = eq.left.concat(eq.right), n = sp.length, given = Array.isArray(p.coef) && p.coef.length === n && p.coef.every(v => Number.isFinite(v) && v >= 1);
-  const coef = given ? p.coef : new Array(n).fill(1), r = X.eqCheck(eq, coef), els = r.els, sum = o => els.reduce((s, e) => s + (o[e] || 0), 0), tL = sum(r.L), tR = sum(r.R);
-  /* the heavier side (more atoms) goes down; equal counts of different atoms make it wobble */
-  const tilt = tL !== tR ? L3b_clamp((tL - tR) / Math.max(tL, tR, 1) * 0.6, -0.26, 0.26) : r.ok ? 0 : 0.05 * Math.sin(t * 2.6), pans = scale(tilt, r.ok);
-  /* atoms: one row per element, the same row on both pans, so the rows can be compared */
-  const per = Math.max(4, Math.floor(100 / Math.max(1, els.length))), most = Math.max(1, ...els.map(e => Math.max(r.L[e] || 0, r.R[e] || 0))), unit = Math.ceil(most / per), br = 0.14;
-  els.forEach((e, j) => { const z = els.length > 1 ? -0.7 + 1.4 * j / (els.length - 1) : 0, col = L3b_ATOM[e] || L3b_PAL[j % L3b_PAL.length], same = r.L[e] === r.R[e];
-    [r.L[e] || 0, r.R[e] || 0].forEach((cnt, side) => { const c = pans[side], k = Math.ceil(cnt / unit), cols = 5;
-      for (let i = 0; i < k; i++) { const lay = Math.floor(i / cols), q = i % cols; S.ball([c[0] - 0.6 + q * 0.3 + (lay % 2) * 0.12, c[1] + 0.03 + br + lay * 0.24, z], br, col, { glow: same ? 0.15 : 0 }); } }); });
-  const okN = els.filter(e => r.L[e] === r.R[e]).length, gcd = (a, b) => b ? gcd(b, a % b) : a, common = coef.reduce(gcd);
-  const status = r.orphan.length ? "不可能的反应：" + r.orphan.slice(0, 2).join("、") : r.ok ? (common > 1 ? "对上了，还能约分 " + common : "配平了") : "还没配平 " + okN + " / " + els.length;
-  S.label([0, 4.5, 0], status, r.orphan.length ? "bad" : r.ok ? (common > 1 ? "gold" : "mint") : "gold");
-  S.label([pans[0][0], pans[0][1] - 0.45, 0], "左 " + tL + " 个原子" + (unit > 1 ? "（每球 " + unit + "）" : ""), "ink"); S.label([pans[1][0], pans[1][1] - 0.45, 0], "右 " + tR + " 个原子", "ink");
-  return { at: [0, 2.1, 0] }; } };
+  if (!st) { scale(0); S.label([0, py + 0.1, 0], "方程式有问题", "bad"); return { at: [0, 1.95, 0] }; }
+  const { r, tL, tR } = st, tilt = tL !== tR ? L3b_clamp((tL - tR) / Math.max(tL, tR, 1) * 0.6, -0.26, 0.26) : r.ok ? 0 : 0.05 * Math.sin(t * 2.6), pans = scale(tilt);
+  /* the model molecules on the two pans: one model per molecule (or per `unit` molecules when there are very many) */
+  st.packs.forEach((pk, s) => { const c = pans[s]; for (const q of pk.out) L3b_mol(S, q.m, [c[0] + q.x * st.u, c[1] + Rp * 0.024, c[2] + q.z * st.u], st.u, L3b_hash(q.k + 1, s + 3) * 6.283, st.lite); });
+  const status = r.orphan.length ? "不可能的反应：" + r.orphan.slice(0, 2).join("、") : r.ok ? (st.common > 1 ? "对上了，还能约分 " + st.common : "配平了") : "还没配平 " + st.okN + " / " + st.els.length;
+  S.label([0, py + 0.08, 0], status, r.orphan.length ? "bad" : r.ok ? (st.common > 1 ? "gold" : "mint") : "gold");
+  S.label([pans[0][0] - Rp * 0.6, pans[0][1] + 0.05, Rp * 0.5], "左 " + tL + " 个原子" + (st.unit > 1 ? "（每个模型 = " + st.unit + " 个分子）" : ""), "ink"); S.label([pans[1][0] + Rp * 0.6, pans[1][1] + 0.05, Rp * 0.5], "右 " + tR + " 个原子", "ink");
+  return { at: [0, 1.95, 0] }; } };
 
-LAB3D.titration = { cam: { d: 10, yaw: 0.3, pitch: 0.22 }, build(p, t, S, M) {
+LAB3D.titration = { cam: { d: 9.3, yaw: -0.36, pitch: 0.22, at: [0.95, 2.05, -0.55] }, build(p, t, S, M) {
   const pH = M.titration(p.Ca, p.Va, p.Cb, p.Vb), Veq = p.Ca * p.Va / p.Cb, over = p.Vb > Veq * 1.03 + 0.05;
   const hex = p.ind === 0 ? (pH < 8.2 ? null : pH < 10 ? "#f7a8cf" : "#e0469a") : p.ind === 1 ? (pH < 3.1 ? "#e5484d" : pH < 4.4 ? "#f08a3c" : "#f5d33f") : (pH < 5 ? "#e5484d" : pH < 8 ? "#a678c8" : "#3b6fd4");
-  const liq = hex ? L3b_hex(hex) : [0.8, 0.9, 1], la = hex ? 0.85 : 0.42, lvl = L3b_clamp((p.Va + p.Vb) / 130, 0.15, 1);
-  S.grid(4, 0.5, 0); S.box([-0.6, 0.04, 0], [1.6, 0.04, 1.2], "steel", { a: 0.6 });
-  /* the conical flask: glass cone with a neck, the liquid as stacked discs that narrow upwards */
-  const Hc = 2.35, R0 = 1.0, hL = 1.35 * lvl, rad = y => R0 * (1 - y / Hc) * 0.95;
-  S.cone([0, 0.08, 0], [0, 0.08 + Hc, 0], R0, "glass", { a: 0.24 }); S.ring([0, 0.1, 0], R0, 0.02, "glass", { n: 40, a: 0.7 }); S.rod([0, 1.6, 0], [0, 2.35, 0], 0.3, "glass", { a: 0.2 }); S.ring([0, 2.35, 0], 0.3, 0.02, "glass", { n: 28 });
-  const k = 7; for (let i = 0; i < k; i++) { const y0 = hL * i / k, y1 = hL * (i + 1) / k; S.rod([0, 0.09 + y0, 0], [0, 0.09 + y1, 0], rad((y0 + y1) / 2), liq, { a: la, glow: hex ? 0.15 : 0 }); }
-  /* the burette: liquid level falls as base is let out (0 to 80 mL), a stopcock and a drop */
-  const b0 = 2.85, b1 = 5.1, rem = L3b_clamp((80 - p.Vb) / 80, 0, 1);
-  S.rod([0, b0, 0], [0, b1, 0], 0.12, "glass", { a: 0.22 }); if (rem > 0.005) S.rod([0, b0, 0], [0, b0 + (b1 - b0) * rem, 0], 0.095, [0.75, 0.88, 1], { a: 0.6, glow: 0.2 });
-  for (let m = 0; m <= 8; m++) S.ring([0, b1 - (b1 - b0) * m / 8, 0], 0.125, 0.01, "dim", { n: 20, a: 0.7 });
-  S.box([0, b0 - 0.08, 0], [0.22, 0.05, 0.05], "steel"); S.rod([0, b0 - 0.15, 0], [0, b0 - 0.02, 0], 0.05, "glass", { a: 0.4 }); S.cone([0, b0 - 0.15, 0], [0, b0 - 0.45, 0], 0.05, "glass", { a: 0.5 });
-  S.rod([-1.7, 0.08, 0], [-1.7, 5.4, 0], 0.05, "steel"); S.box([-0.85, 4.3, 0], [0.85, 0.04, 0.04], "steel"); S.box([0, 4.3, 0], [0.16, 0.08, 0.16], "steel");
-  if (p.Vb < 80) { const u = (t % 0.8) / 0.8, top = b0 - 0.5, bot = 0.09 + hL; S.blob([0, top - (top - bot) * u * u, 0], [0.05, 0.07, 0.05], [0.7, 0.85, 1], { a: 0.8, glow: 0.3 }); }
-  /* the pH meter beside it: the titration curve as a tube, with the endpoint and the present point */
-  const gx = v => 1.5 + v / 80 * 2.8, gy = h => 0.4 + L3b_clamp(h, 0, 14) / 14 * 3.2;
-  S.box([2.9, 2.0, -0.12], [1.55, 1.75, 0.03], [0.1, 0.12, 0.14], { a: 0.5 }); S.edges([2.9, 2.0, -0.12], [1.55, 1.75, 0.03], "dim", { a: 0.5 });
-  const cv = []; for (let i = 0; i <= 160; i++) { const v = i / 2; cv.push([gx(v), gy(M.titration(p.Ca, p.Va, p.Cb, v)), 0]); } S.path(cv, 0.03, "mint", { glow: 0.2 });
-  S.rod([gx(0), gy(7), 0], [gx(80), gy(7), 0], 0.008, "dim", { a: 0.5 }); if (Veq <= 80) S.rod([gx(Veq), gy(0), 0], [gx(Veq), gy(14), 0], 0.012, "gold", { a: 0.6 });
-  S.ball([gx(L3b_clamp(p.Vb, 0, 80)), gy(pH), 0], 0.1, over ? "bad" : "hot", { glow: 0.5 });
-  S.label([0, -0.35, 0], "pH " + pH.toFixed(2), over ? "bad" : pH > 4 && pH < 10 ? "gold" : "ink");
-  S.label([2.9, 4.1, 0], over ? "滴过头 " + L3b_num(p.Vb - Veq) + " mL" : "终点 " + L3b_num(Veq) + " mL", over ? "bad" : "gold");
-  S.label([0.9, b0 - 0.25, 0], "滴入 " + L3b_num(p.Vb) + " mL", "glass");
-  return { at: [1.3, 2.5, 0] }; } };
+  const lvl = L3b_clamp((p.Va + p.Vb) / 130, 0.15, 1), rem = L3b_clamp((80 - p.Vb) / 80, 0, 1), fz = -0.45, ty = 0.128;
+  S.floor(6.5, 0);
+  /* the retort stand; on its foot a white tile (so the colour change shows) and the conical flask with acid and indicator */
+  L3P.stand(S, -0.168, -1.2, 5.1); S.box([0, 0.113, fz], [0.56, 0.015, 0.56], "ceramic", { bev: 0.006 });
+  const surf = L3P.flask(S, [0, ty, fz], 0.55, 1.45, lvl, hex ? L3b_hex(hex) : null);
+  /* the burette in its clamp: sodium hydroxide falls from 0 to 80 mL as it is let out; the tap is open while it drips */
+  const bp = [0, ty + 1.25, fz], bh = 3.1, br = 0.075; L3P.clamp(S, [-0.168, 3.6, -1.2], [0, 3.6, fz - br - 0.02]); S.ring([0, 3.6, fz], br + 0.025, 0.014, "alu", { n: 20 });
+  L3P.burette(S, bp, br, bh, rem, null, p.Vb < 80); const lvY = bp[1] + bh * 0.12 + bh * 0.86 * rem;
+  if (p.Vb < 80) { const u = (t % 0.8) / 0.8, top = bp[1] - 0.01, y = top - (top - surf[1]) * u * u; S.blob([0, y, fz], [0.022, 0.032, 0.022], "water", { op: 0.6 }); }
+  /* the pH electrode dipping in the flask; its cable runs to a tablet */
+  const e0 = [0.075, ty + 0.2, fz + 0.02], e1 = [0.2, ty + 1.75, fz + 0.06], e2 = [0.235, ty + 2.25, fz + 0.07];
+  S.ball(e0, 0.042, "glass", { op: 0.4 }); S.rod(e0, e1, 0.032, "glass", { op: 0.3 }); S.rod(e1, e2, 0.038, [0.16, 0.17, 0.2], { rough: 0.4 });
+  /* the tablet leans back on an aluminium stand; its app draws the titration curve as the base goes in. P(x, v, w) is a
+     point of the tablet (x across, v up the screen, w out of it) */
+  const th = 0.26, ry = -0.3, T0 = [2.45, 1.3, -0.9], c = Math.cos(th), sn = Math.sin(th), cy = Math.cos(ry), sy = Math.sin(ry), o = { rx: -th, ry };
+  const P = (x, v, w = 0) => { const y = v * c + w * sn, z = -v * sn + w * c; return [T0[0] + x * cy + z * sy, T0[1] + y, T0[2] - x * sy + z * cy]; };
+  const foot = P(0, -0.3, -0.45); S.box([foot[0], 0.02, foot[2]], [0.5, 0.02, 0.32], "alu", { ry, bev: 0.015 }); S.rod([foot[0], 0.03, foot[2]], P(0, -0.25, -0.03), 0.06, "alu", { bev: 0.01 });
+  S.box(P(0, -0.87, 0.03), [0.55, 0.03, 0.07], "alu", { ...o, bev: 0.012 });
+  S.box(P(0, 0, -0.012), [1.23, 0.835, 0.022], [0.72, 0.73, 0.75], { ...o, metal: 1, rough: 0.35, bev: 0.03 }); S.box(P(0, 0, 0.011), [1.216, 0.821, 0.003], "black", { ...o, rough: 0.06, bev: 0.002 });
+  S.box(P(0, 0.01, 0.0145), [1.13, 0.74, 0.0015], [0.93, 0.95, 0.97], { ...o, e: 0.7, rough: 0.05, bev: 0 });
+  const cb = P(-1.23, -0.4, 0); S.path([e2, [0.32, ty + 2.55, fz + 0.04], [0.8, 2.55, -0.55], [1.1, 1.75, -0.55], [cb[0] - 0.12, cb[1] - 0.05, cb[2] + 0.04], cb], 0.018, [0.14, 0.14, 0.15], { ov: false, cap: true, rough: 0.5 });
+  const sw = 0.018, gx = v => -1.0 + L3b_clamp(v, 0, 80) / 80 * 2.0, gy = h => -0.56 + L3b_clamp(h, 0, 14) / 14 * 1.16, G = (v, h) => P(gx(v), gy(h), sw), cv = [];
+  for (let i = 0; i <= 160; i++) { const v = i / 2; cv.push(G(v, M.titration(p.Ca, p.Va, p.Cb, v))); } S.path(cv, 0.011, [0.1, 0.36, 0.78]);
+  S.rod(G(0, 7), G(80, 7), 0.005, [0.55, 0.58, 0.62], { ov: true, a: 0.7 }); S.rod(G(0, 0), G(80, 0), 0.006, [0.2, 0.22, 0.25], { ov: true, a: 0.8 }); S.rod(G(0, 0), G(0, 14), 0.006, [0.2, 0.22, 0.25], { ov: true, a: 0.8 });
+  if (Veq <= 80) S.rod(G(Veq, 0), G(Veq, 14), 0.007, [0.85, 0.6, 0.1], { ov: true, a: 0.85 });
+  S.ball(G(p.Vb, pH), 0.04, over ? [0.85, 0.15, 0.12] : [0.95, 0.45, 0.1], { ov: true });
+  S.label([0, surf[1] - 0.2, fz + 0.45], "pH " + pH.toFixed(2), over ? "bad" : pH > 4 && pH < 10 ? "gold" : "ink");
+  S.label(over ? G(p.Vb, pH) : G(Math.min(Veq, 80), 13), over ? "滴过头 " + L3b_num(p.Vb - Veq) + " mL" : "终点 " + L3b_num(Veq) + " mL", over ? "bad" : "gold");
+  S.label([0, lvY, fz + br], "滴入 " + L3b_num(p.Vb) + " mL", "glass");
+  return { at: [0.95, 2.05, -0.55] }; } };
 
-LAB3D.rate = { cam: { d: 10, yaw: 0.3, pitch: 0.45 }, build(p, t, S, M) {
+LAB3D.rate = { cam: { d: 10.4, yaw: 0.36, pitch: 0.3, at: [-0.45, 1.2, 0.1] }, build(p, t, S, M) {
   const k = M.arrhenius(p.Ea, 25, p.T), hill = 0.35 + p.Ea / 200 * 2.2, Tk = p.T + 273.15;
-  /* the energy landscape: reactants in the left valley, a hill as high as the activation energy, products lower on the right */
+  /* the energy curve: reactants in the left hollow, a ridge as high as the activation energy, products lower on the right */
   const E = x => 0.55 - 0.4 / (1 + Math.exp(-3 * x)) + (hill - 0.35) * Math.exp(-x * x / 0.55) + 0.9 * Math.max(0, Math.abs(x) - 2.5) ** 2;
-  S.surface(-3.2, 3.2, -1.2, 1.2, 64, 12, (x, z) => { const y = E(x), h = L3b_clamp(y / 2.6, 0, 1); return [y, [0.18 + 0.5 * h, 0.22 + 0.25 * h, 0.45 - 0.25 * h]]; }, { a: 0.85 });
-  S.grid(4, 0.5, 0);
-  /* molecules: they shake harder when hot; each one crosses the hill as often as the rate allows */
-  const rnd = M.rng(11), hot = L3b_clamp((Tk - 243) / 230, 0, 1), col = [0.4 + 0.6 * hot, 0.62 + 0.1 * hot - 0.25 * hot, 1 - 0.7 * hot], amp = 0.18 + 0.35 * L3b_clamp(Tk / 600, 0, 1.4), rate = L3b_clamp(0.05 * k, 0, 1.2);
+  S.floor(6.5, 0);
+  /* a block of wood carved to that curve */
+  const bx = 0.9, bz = -0.55, base = 0.16, prof = []; for (let i = 0; i <= 64; i++) { const x = -3.2 + 6.4 * i / 64; prof.push([x, base + E(x)]); } prof.push([3.2, 0], [-3.2, 0]);
+  S.extrude([bx, 0, bz], prof, 2.3, "wood", { color: [0.74, 0.53, 0.33], bev: 0.03 });
+  /* steel ball bearings for the molecules: they rattle harder when hot; each one rolls over the ridge as often as the rate
+     allows and comes out as product (brass) */
+  const rnd = M.rng(11), amp = 0.18 + 0.35 * L3b_clamp(Tk / 600, 0, 1.4), rate = L3b_clamp(0.05 * k, 0, 1.2);
   for (let i = 0; i < 22; i++) { const off = rnd(), z = -0.9 + 1.8 * rnd(), ph = rnd() * 6.3, sp = 0.6 + 0.8 * rnd(), w = 3 + 4 * rnd(), u = (off * 0.72 + t * rate * sp) % 1;
     const jig = Math.sin(t * w + ph) * amp; let x;
     if (u < 0.75) x = -1.8 + jig; else if (u < 0.88) { const s = (u - 0.75) / 0.13; x = -1.8 + 3.6 * s; } else x = 1.8 + jig;
-    S.ball([x, E(x) + 0.1, z + Math.sin(t * w * 0.7 + ph) * 0.08], 0.1, u >= 0.88 ? "mint" : col, { glow: 0.35 }); }
-  /* a thermometer */
-  const fr = L3b_clamp((p.T + 30) / 230, 0.02, 1), tx = -3.7; S.rod([tx, 0.45, 0], [tx, 3.6, 0], 0.11, "glass", { a: 0.25 }); S.ball([tx, 0.35, 0], 0.2, "bad", { glow: 0.3 });
-  S.rod([tx, 0.4, 0], [tx, 0.45 + 3.1 * fr, 0], 0.06, "bad", { glow: 0.3 }); for (let m = 0; m <= 4; m++) S.rod([tx - 0.15, 0.45 + 3.1 * m / 4, 0], [tx + 0.15, 0.45 + 3.1 * m / 4, 0], 0.012, "dim");
-  S.label([tx, 4.0, 0], L3b_num(p.T) + " °C", p.T > 200 || p.T < -30 ? "bad" : "ink");
-  S.label([0, hill + 0.9, 0], "活化能 " + L3b_num(p.Ea) + " kJ/mol", "gold");
-  S.label([1.8, 2.2, 1.2], k >= 1 ? "快 " + L3b_num(k) + " 倍" : "慢到 " + L3b_num(k) + " 倍", k > 1000 ? "bad" : k < 0.2 ? "blue" : "mint");
-  return { at: [-0.4, 1.3, 0] }; } };
+    S.ball([bx + x, base + E(x) + 0.1, bz + z + Math.sin(t * w * 0.7 + ph) * 0.06], 0.1, u >= 0.88 ? "brass" : "chrome"); }
+  /* the reaction flask: on a hot plate, or in a bowl of iced water when it is cold */
+  const fx = -3.3, fz = 0.8, cold = p.T < 15; let fy;
+  if (cold) { L3P.beaker(S, [fx, 0, fz], 1.08, 0.75, 0.72, null); fy = 0.04;
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.3, rr = 0.84 + 0.08 * L3b_hash(i, 1); S.box([fx + Math.cos(a) * rr, 0.5 + 0.03 * Math.sin(t * 1.3 + i), fz + Math.sin(a) * rr], [0.11, 0.09, 0.1], "ice", { rx: L3b_hash(i, 2) * 2, ry: L3b_hash(i, 3) * 3, rz: L3b_hash(i, 4), bev: 0.025 }); } }
+  else { S.box([fx, 0.2, fz], [0.82, 0.2, 0.84], [0.87, 0.88, 0.86], { rough: 0.35, bev: 0.06 }); S.box([fx, 0.415, fz - 0.03], [0.73, 0.016, 0.73], "ceramic", { bev: 0.01 }); fy = 0.43;
+    const knob = (x, a) => { S.lathe([x, 0.2, fz + 0.84], [[0, 0], [0.12, 0], [0.12, 0.06], [0.1, 0.085], [0, 0.085]], [0.15, 0.15, 0.16], { axis: [0, 0, 1], rough: 0.4 }); S.box([x + Math.cos(a) * 0.06, 0.2 + Math.sin(a) * 0.06, fz + 0.927], [0.055, 0.01, 0.003], "ceramic", { rz: a, bev: 0 }); };
+    knob(fx - 0.32, 2.2 - 4.4 * L3b_clamp(p.T / 300, 0, 1)); knob(fx + 0.18, 0.4); S.rod([fx + 0.55, 0.2, fz + 0.83], [fx + 0.55, 0.2, fz + 0.865], 0.035, p.T > 25 ? [1, 0.45, 0.1] : [0.45, 0.35, 0.28], p.T > 25 ? { e: 2 } : { rough: 0.2 }); }
+  const fr = 0.62, fh = 1.5, surf = L3P.flask(S, [fx, fy, fz], fr, fh, 0.55, null), nr = fr * 0.3, cy = fh * 0.68;
+  /* gas bubbles rising through the liquid: more and faster as the reaction speeds up */
+  const nb = k < 0.01 ? 0 : L3b_clamp(Math.round(3 * Math.pow(k, 0.4)), 1, 26), spd = 0.25 + 0.3 * L3b_clamp(Math.log10(k + 1), 0, 3), lh = surf[1] - fy - 0.06;
+  for (let i = 0; i < nb; i++) { const u = (t * spd * (0.7 + 0.6 * L3b_hash(i, 5)) + L3b_hash(i, 3)) % 1, y = fy + 0.05 + u * lh, rad = fr - (fr - nr) * L3b_clamp((y - fy) / cy, 0, 1), a = L3b_hash(i, 7) * 6.283, rr = (0.15 + 0.55 * L3b_hash(i, 9)) * rad * 0.8;
+    S.ball([fx + Math.cos(a) * rr, y, fz + Math.sin(a) * rr], 0.022 + 0.03 * u, "glass", { op: 0.6 }); }
+  /* a cork with the thermometer through it */
+  S.lathe([fx, fy + fh * 0.95, fz], [[0, 0], [nr * 0.92, 0], [nr * 1.12, 0.17], [0, 0.17]], [0.68, 0.5, 0.32], { rough: 0.85, tex: 3 });
+  L3P.thermometer(S, [fx + 0.05, fy + 0.06, fz], 2.55, L3b_clamp((p.T + 30) / 230, 0.02, 1), 1.1);
+  S.label([bx + 1.8, base + E(1.8) + 0.1, bz + 1.0], k >= 1 ? "快 " + L3b_num(k) + " 倍" : "慢到 " + L3b_num(k) + " 倍", k > 1000 ? "bad" : k < 0.2 ? "blue" : "mint");
+  S.label([fx + 0.05, fy + 0.2 + 2.55 * L3b_clamp((p.T + 30) / 230, 0.02, 1), fz], L3b_num(p.T) + " °C", p.T > 200 || p.T < -30 ? "bad" : "ink");
+  S.label([bx, base + E(0) + 0.02, bz - 1.0], "活化能 " + L3b_num(p.Ea) + " kJ/mol", "gold");
+  return { at: [-0.45, 1.2, 0.1] }; } };
 
-/* ---- mathematics ---- */
-/* a function drawn as a two-rail track with sleepers, so it has depth and a ball can roll on it */
-function L3b_track(S, f, x0, x1, ylo, yhi, X, Y, col) {
-  for (const zz of [-0.3, 0.3]) for (const seg of L3b_pieces(f, x0, x1, 200, ylo, yhi, (x, y) => [X(x), Y(y), zz])) S.path(seg, 0.035, col, { glow: 0.2 });
-  const step = (x1 - x0) / 24; for (let i = 0; i <= 24; i++) { const x = x0 + step * i, y = f(x), y2 = f(x + step * 0.1); if (!isFinite(y) || y < ylo || y > yhi) continue;
-    const sl = isFinite(y2) ? Math.atan2(Y(y2) - Y(y), X(x + step * 0.1) - X(x)) : 0; S.box([X(x), Y(y) - 0.03, 0], [0.035, 0.02, 0.36], "wood", { rz: sl, a: 0.8 }); } }
+/* ---- mathematics: wires over graph paper on a drawing board ---- */
+/* a drawing board leaning back like a drafting easel, so the studio light falls on the paper. P(x, v, w) takes a point of
+   the board (x across, v up the paper from the bench, w out of the paper) into the scene, d(…) a direction; o(ang) turns
+   a part lying on the paper by ang within it; n is the way the paper faces */
+function L3b_easel(th) { const c = Math.cos(th), s = Math.sin(th);
+  return { n: [0, s, c], P: (x, v, w = 0) => [x, v * c + w * s, -v * s + w * c], d: (dx, dv, dw = 0) => [dx, dv * c + dw * s, -dv * s + dw * c],
+    o: (ang = 0) => ({ rx: Math.atan2(-s, c * Math.cos(ang)), rz: Math.asin(c * Math.sin(ang)), ry: Math.atan2(s * Math.sin(ang), Math.cos(ang)) }) }; }
+/* a sheet of graph paper on that board in a thin aluminium frame, a ledge along the bottom and two struts behind; lines
+   printed every `step`, darker every fifth, lined up with the origin (ox, oy); the axes printed in black */
+function L3b_graph(S, E, x0, x1, v0, v1, ox, oy, step) { const cx = (x0 + x1) / 2, cv = (v0 + v1) / 2, hx = (x1 - x0) / 2, hv = (v1 - v0) / 2, o = E.o(0);
+  S.box(E.P(cx, cv, -0.04), [hx, hv, 0.036], "paper", { ...o, bev: 0.004 }); S.box(E.P(cx, v0 - 0.1, 0.03), [hx + 0.12, 0.035, 0.1], "alu", { ...o, bev: 0.015 });
+  for (const s of [-1, 1]) { S.box(E.P(cx, cv + s * (hv + 0.03), -0.04), [hx + 0.06, 0.03, 0.05], "alu", { ...o, bev: 0.012 }); S.box(E.P(cx + s * (hx + 0.03), cv, -0.04), [0.03, hv, 0.05], "alu", { ...o, bev: 0.012 });
+    const top = E.P(cx + s * (hx - 0.45), v1 - 0.35, -0.1); S.rod(top, [top[0], 0.02, top[2] - 1.1], 0.03, "alu", { bev: 0.01 }); S.rod([top[0], 0, top[2] - 1.1], [top[0], 0.03, top[2] - 1.1], 0.05, "rubber"); }
+  const minor = [], major = [], w = -0.002;
+  for (let k = Math.ceil((x0 - ox) / step - 1e-9); ox + k * step <= x1 + 1e-9; k++) { const x = ox + k * step; (k % 5 ? minor : major).push(E.P(x, v0, w), E.P(x, v1, w)); }
+  for (let k = Math.ceil((v0 - oy) / step - 1e-9); oy + k * step <= v1 + 1e-9; k++) { const v = oy + k * step; (k % 5 ? minor : major).push(E.P(x0, v, w), E.P(x1, v, w)); }
+  S.lines(minor, [0.4, 0.6, 0.7], { a: 0.35 }); S.lines(major, [0.28, 0.48, 0.6], { a: 0.65 });
+  if (ox >= x0 && ox <= x1) S.box(E.P(ox, cv, -0.003), [0.008, hv, 0.0025], [0.12, 0.12, 0.13], { ...o, bev: 0 }); if (oy >= v0 && oy <= v1) S.box(E.P(cx, oy, -0.003), [hx, 0.008, 0.0025], [0.12, 0.12, 0.13], { ...o, bev: 0 }); }
+/* a push pin stuck into the paper at p (its point), its coloured plastic head out along n */
+const L3b_pin = (S, p, n, col, s = 1) => { S.rod(p, L3b_add(p, L3b_mul(n, 0.035 * s)), 0.006 * s, "steel", { bev: 0 });
+  S.lathe(L3b_add(p, L3b_mul(n, 0.025 * s)), [[0, 0], [0.045 * s, 0], [0.047 * s, 0.012 * s], [0.026 * s, 0.022 * s], [0.022 * s, 0.038 * s], [0.052 * s, 0.045 * s], [0.054 * s, 0.056 * s], [0, 0.06 * s]], col, { axis: n, rough: 0.3 }); };
+/* a bead threaded on the wire at c, its hole along the wire's direction d */
+const L3b_bead = (S, c, d, col, s = 1) => S.lathe(c, [[0.032 * s, -0.07 * s], [0.07 * s, -0.064 * s], [0.094 * s, -0.03 * s], [0.1 * s, 0], [0.094 * s, 0.03 * s], [0.07 * s, 0.064 * s], [0.032 * s, 0.07 * s], [0.032 * s, -0.07 * s]], col, { axis: d, rough: 0.25 });
+/* a curve bent from steel wire (pieces of [x, v] on the board), held a little off the paper by a steel post at each end */
+function L3b_wire(S, E, segs, w) { for (const seg of segs) { S.path(seg.map(q => E.P(q[0], q[1], w)), 0.026, "steel", { ov: false, cap: true }); for (const q of [seg[0], seg[seg.length - 1]]) S.rod(E.P(q[0], q[1], -0.004), E.P(q[0], q[1], w), 0.012, "steel", { bev: 0.003 }); } }
 
-LAB3D.quadratic = { cam: { d: 10, yaw: 0.35, pitch: 0.28 }, build(p, t, S, M) {
-  const X = x => x * 0.4, Y = y => 2 + y * 0.09, f = x => p.a * x * x + p.b * x + p.c;
-  S.grid(4.5, 0.5, 0); S.box([0, Y(0), 0], [4.2, 0.004, 0.9], "glass", { a: 0.12 }); S.edges([0, Y(0), 0], [4.2, 0.004, 0.9], "glass", { a: 0.4 }); S.rod([X(0), Y(-20), 0], [X(0), Y(20), 0], 0.01, "dim", { a: 0.5 });
-  L3b_track(S, f, -10, 10, -20, 20, X, Y, "mint");
-  const root = x => { S.ball([X(x), Y(0), 0], 0.12, "hot", { glow: 0.5 }); S.ring([X(x), Y(0), 0], 0.3, 0.02, "hot", { n: 28, a: 0.7 }); };
-  let mid = 0, labs = [];
-  if (p.a === 0) { const r0 = p.b ? -p.c / p.b : null; if (r0 !== null && Math.abs(r0) <= 10) root(r0);
+LAB3D.quadratic = { cam: { d: 10.6, yaw: 0.18, pitch: 0.38, at: [0, 1.75, -0.8] }, build(p, t, S, M) {
+  const E = L3b_easel(0.45), X = x => x * 0.4, Y = y => 2 + y * 0.09, f = x => p.a * x * x + p.b * x + p.c, z = 0.1, B = (x, y, w = z) => E.P(X(x), Y(y), w);
+  S.floor(6, 0); L3b_graph(S, E, -4.25, 4.25, 0.14, 3.88, 0, 2, 0.2);
+  L3b_wire(S, E, L3b_pieces(f, -10, 10, 200, -20, 20, (x, y) => [X(x), Y(y)]), z);
+  /* red pins where it crosses the x axis, a blue pin at the vertex */
+  const RED = [0.78, 0.1, 0.08], BLUE = [0.15, 0.3, 0.75], root = x => L3b_pin(S, B(x, 0, 0), E.n, RED, 1.7);
+  let mid = 0, labs = [], anchor = [B(0, 19, 0), B(0, 0, 0.05)];
+  if (p.a === 0) { const r0 = p.b ? -p.c / p.b : null; if (r0 !== null && Math.abs(r0) <= 10) { root(r0); anchor[1] = B(r0, 0, 0.05); }
     labs = [["a = 0：一条直线", "gold"], [r0 === null ? (p.c === 0 ? "处处在横轴上" : "没有交点") : "交点 x = " + L3b_num(r0), "hot"]]; }
-  else { const r = M.quad(p.a, p.b, p.c); mid = L3b_clamp(r.vx, -8, 8); r.roots.forEach(x => { if (Math.abs(x) <= 10) root(x); });
-    if (Math.abs(r.vx) <= 10 && Math.abs(r.vy) <= 20) { S.ball([X(r.vx), Y(r.vy), 0], 0.11, "blue", { glow: 0.5 }); S.rod([X(r.vx), Y(r.vy), 0], [X(r.vx), Y(0), 0], 0.012, "blue", { a: 0.5 }); }
+  else { const r = M.quad(p.a, p.b, p.c); mid = L3b_clamp(r.vx, -8, 8); r.roots.forEach(x => { if (Math.abs(x) <= 10) root(x); }); const rx = r.roots.filter(x => Math.abs(x) <= 10);
+    if (rx.length) anchor[1] = B(rx[rx.length - 1], 0, 0.05);
+    if (Math.abs(r.vx) <= 10 && Math.abs(r.vy) <= 20) { L3b_pin(S, B(r.vx, r.vy, 0), E.n, BLUE, 1.7); S.rod(B(r.vx, r.vy, 0.01), B(r.vx, 0, 0.01), 0.008, "blue", { ov: true, a: 0.6 }); anchor[0] = B(r.vx, r.vy); }
     labs = [["顶点 (" + L3b_num(r.vx) + ", " + L3b_num(r.vy) + ")", "blue"], [r.d < 0 ? "判别式 < 0：没有交点" : Math.abs(r.d) < 1e-9 ? "判别式 = 0：一个交点" : "判别式 " + L3b_num(r.d) + "：两个交点", r.d < 0 ? "gold" : "hot"]]; }
-  /* a ball rolling to and fro along the track around the vertex */
-  const xb = L3b_clamp(mid + 3 * Math.sin(t * 1.1), -10, 10), yb = f(xb); if (isFinite(yb) && Math.abs(yb) <= 20) S.ball([X(xb), Y(yb) + 0.14, 0], 0.12, "gold", { glow: 0.3 });
-  S.label([0, 4.3, 0], labs[0][0], labs[0][1]); S.label([0, -0.05, 1.2], labs[1][0], labs[1][1]);
-  return { at: [0, 2, 0] }; } };
+  /* a brass bead sliding to and fro along the wire around the vertex */
+  const xb = L3b_clamp(mid + 3 * Math.sin(t * 1.1), -10, 10), yb = f(xb); if (isFinite(yb) && Math.abs(yb) <= 20) L3b_bead(S, B(xb, yb), E.d(0.4, 0.09 * (2 * p.a * xb + p.b)), "brass", 1.3);
+  S.label(anchor[0], labs[0][0], labs[0][1], p.a === 0 ? { free: true } : {}); S.label(anchor[1], labs[1][0], labs[1][1]);
+  return { at: [0, 1.75, -0.8] }; } };
 
-LAB3D.derivative = { cam: { d: 10.5, yaw: 0.35, pitch: 0.38 }, build(p, t, S, M) {
-  const fi = L3b_clamp(Math.round(p.fn) || 0, 0, 4), f = L3b_FNS[fi], d = L3b_DFS[fi](p.x), X = x => x * 0.9, Y = y => 2 + y * 0.3;
-  S.grid(4, 0.5, 0); S.rod([X(-4), Y(0), 0], [X(4), Y(0), 0], 0.01, "dim", { a: 0.5 }); S.rod([0, Y(-6), 0], [0, Y(6), 0], 0.01, "dim", { a: 0.5 });
-  for (const seg of L3b_pieces(f, -4, 4, 400, -6, 6, (x, y) => [X(x), Y(y), 0])) S.path(seg, 0.045, "mint", { glow: 0.2 });
-  /* a curtain of thin posts under the curve gives it depth */
-  for (let i = 0; i <= 32; i++) { const x = -4 + i / 4, y = f(x); if (isFinite(y) && Math.abs(y) <= 6) S.rod([X(x), Y(Math.max(-6, Math.min(0, y))), 0], [X(x), Y(Math.max(0, y)), 0], 0.01, "mint", { a: 0.25 }); }
-  const y0 = f(p.x), y1 = f(p.x + p.h), sec = (y1 - y0) / p.h, P = [X(p.x), Y(y0), 0], inside = y => isFinite(y) && Math.abs(y) <= 6;
-  const clipLine = (sl, c, r, o) => { for (const g of L3b_pieces(x => y0 + sl * (x - p.x), Math.max(-4, p.x - 2.5), Math.min(4, p.x + 2.5), 60, -6, 6, (x, y) => [X(x), Y(y), 0])) S.rod(g[0], g[g.length - 1], r, c, o); };
+LAB3D.derivative = { cam: { d: 9.8, yaw: 0.18, pitch: 0.38, at: [0, 1.75, -0.8] }, build(p, t, S, M) {
+  const fi = L3b_clamp(Math.round(p.fn) || 0, 0, 4), f = L3b_FNS[fi], d = L3b_DFS[fi](p.x), X = x => x * 0.9, Y = y => 2 + y * 0.3, z = 0.09;
+  const E = L3b_easel(0.45), B = (x, y, w = z) => E.P(X(x), Y(y), w);
+  S.floor(5.5, 0); L3b_graph(S, E, -3.85, 3.85, 0.14, 3.86, 0, 2, 0.15);
+  L3b_wire(S, E, L3b_pieces(f, -4, 4, 240, -6, 6, (x, y) => [X(x), Y(y)]), z);
+  const y0 = f(p.x), y1 = f(p.x + p.h), sec = (y1 - y0) / p.h, inside = y => isFinite(y) && Math.abs(y) <= 6, slope = x => (f(x + 1e-4) - f(x - 1e-4)) / 2e-4;
   if (inside(y0)) {
-    if (isFinite(sec)) clipLine(sec, "blue", 0.022, { a: 0.85 });
-    if (inside(y1)) S.ball([X(p.x + p.h), Y(y1), 0], 0.09, "blue", { glow: 0.4 });
-    /* the tangent as a plank resting on the curve; where there is none (the corner of |x|) it rocks between the two slopes */
-    const sl = d !== null ? d : Math.sin(t * 2.2), ang = Math.atan2(sl * 0.3, 0.9);
-    S.box(P, [1.3, 0.04, 0.6], d !== null ? "hot" : "bad", { rz: ang, a: 0.55, glow: 0.2 });
-    if (d !== null && Math.abs(d * 0.3) < 2.2) { const q = [P[0] + 0.9, P[1], 0], r = [P[0] + 0.9, P[1] + d * 0.3, 0]; S.rod(P, q, 0.015, "gold", { a: 0.8 }); S.rod(q, r, 0.015, "gold", { a: 0.8 }); }
-    S.ball(P, 0.11, "hot", { glow: 0.5 }); }
-  const lp = [L3b_clamp(P[0], -3.2, 3.2), inside(y0) ? Y(y0) + 0.6 : 4.2, 0];
-  if (d === null) S.label(lp, fi === 3 ? "尖角：导数不存在" : "断开：导数不存在", "bad");
-  else { S.label(lp, "导数 " + d.toFixed(4), Math.abs(d) < 1e-9 ? "mint" : "hot"); }
-  S.label([L3b_clamp(P[0], -3.2, 3.2), inside(y0) ? Y(y0) - 0.7 : 3.7, 0.5], isFinite(sec) ? "割线 " + sec.toFixed(4) : "割线算不出", "blue");
-  return { at: [0, 2, 0] }; } };
+    /* the secant: a blue thread pulled tight through the two beads */
+    if (isFinite(sec)) { const g = L3b_pieces(x => y0 + sec * (x - p.x), Math.max(-4, p.x - 2.5), Math.min(4, p.x + 2.5), 60, -6, 6, (x, y) => [x, y]); for (const s of g) S.rod(B(...s[0]), B(...s[s.length - 1]), 0.01, [0.16, 0.3, 0.72], { rough: 0.7, bev: 0 }); }
+    if (inside(y1)) { const s1 = slope(p.x + p.h); L3b_bead(S, B(p.x + p.h, y1), E.d(0.9, 0.3 * (isFinite(s1) ? s1 : 0)), [0.2, 0.36, 0.78], 1.1); }
+    /* the tangent: a steel ruler laid against the curve at the point, on the side away from the bend; where there is
+       none (the corner of |x|) it rocks between the two slopes */
+    const sl = d !== null ? d : Math.sin(t * 2.2), ang = Math.atan2(sl * 0.3, 0.9), bend = f(p.x + 0.05) + f(p.x - 0.05) - 2 * y0, side = bend > 0 ? -1 : 1, nx = -Math.sin(ang) * side, ny = Math.cos(ang) * side, rw = z + 0.06, P0 = [X(p.x), Y(y0)];
+    S.box(E.P(P0[0] + nx * 0.08, P0[1] + ny * 0.08, rw), [1.35, 0.08, 0.008], [0.8, 0.82, 0.84], { ...E.o(ang), metal: 1, rough: 0.3, bev: 0.004 });
+    const tk = [], ca = Math.cos(ang), sa = Math.sin(ang); for (let k = -13; k <= 13; k++) { const L = k % 5 ? 0.04 : 0.07, x = k * 0.1; tk.push(E.P(P0[0] + x * ca, P0[1] + x * sa, rw + 0.009), E.P(P0[0] + x * ca + nx * L, P0[1] + x * sa + ny * L, rw + 0.009)); } S.lines(tk, [0.05, 0.05, 0.06], { a: 0.9 });
+    if (d !== null && Math.abs(d * 0.3) < 2.2) { const a = E.P(P0[0], P0[1], rw + 0.02), q = E.P(P0[0] + 0.9, P0[1], rw + 0.02), r = E.P(P0[0] + 0.9, P0[1] + d * 0.3, rw + 0.02); S.rod(a, q, 0.008, "gold", { ov: true, a: 0.85 }); S.rod(q, r, 0.008, "gold", { ov: true, a: 0.85 }); }
+    L3b_bead(S, B(p.x, y0), E.d(0.9, 0.3 * (d !== null ? d : 0)), [0.82, 0.28, 0.1], 1.25); }
+  const lp = inside(y0) ? B(p.x, y0) : B(L3b_clamp(p.x, -3.5, 3.5), 5.5);
+  if (d === null) S.label(lp, fi === 3 ? "尖角：导数不存在" : "断开：导数不存在", "bad", inside(y0) ? {} : { free: true });
+  else S.label(lp, "导数 " + d.toFixed(4), Math.abs(d) < 1e-9 ? "mint" : "hot", inside(y0) ? {} : { free: true });
+  const both = inside(y1) && inside(y0);
+  S.label(both ? B(p.x + p.h, y1) : B(L3b_clamp(p.x, -3.5, 3.5), 4.3), isFinite(sec) ? "割线 " + sec.toFixed(4) : "割线算不出", "blue", both ? {} : { free: true });
+  return { at: [0, 1.75, -0.8] }; } };
 
-LAB3D.dice = { cam: { d: 10, yaw: 0.3, pitch: 0.35 }, build(p, t, S, M) {
+/* the pips of a die of edge 1, made once as two shapes (the red one and four, as on Chinese dice, and the black rest),
+   so that a whole die costs three parts. Faces: 1 up, 6 down, 2 front, 5 back, 3 right, 4 left (opposite faces add to 7) */
+const L3b_PIPS = (() => { const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+  const F = { 1: [[0, 1, 0], [1, 0, 0], [0, 0, 1]], 6: [[0, -1, 0], [1, 0, 0], [0, 0, 1]], 2: [[0, 0, 1], [1, 0, 0], [0, 1, 0]], 5: [[0, 0, -1], [1, 0, 0], [0, 1, 0]], 3: [[1, 0, 0], [0, 0, 1], [0, 1, 0]], 4: [[-1, 0, 0], [0, 0, 1], [0, 1, 0]] };
+  const make = (faces, key) => { const p = [], n = [], i = []; for (const f of faces) { const [N, U, V] = F[f], r = f === 1 ? 0.12 : 0.072;
+      for (const [a, b] of P[f]) { const c = [0, 1, 2].map(k => N[k] * 0.506 + (U[k] * a + V[k] * b) * 0.25), base = p.length / 3; p.push(...c); n.push(...N);
+        for (let s = 0; s <= 18; s++) { const g = s / 18 * Math.PI * 2; p.push(...[0, 1, 2].map(k => c[k] + (U[k] * Math.cos(g) + V[k] * Math.sin(g)) * r)); n.push(...N); } for (let s = 0; s < 18; s++) i.push(base, base + 1 + s, base + 2 + s); } }
+    return { p, n, i, key }; };
+  return { red: make([1, 4], "L3b_pipsRed"), blk: make([2, 3, 5, 6], "L3b_pipsBlack") }; })();
+/* how a die lies to show each face on top */
+const L3b_FACE = { 1: {}, 6: { rx: Math.PI }, 2: { rx: -Math.PI / 2 }, 5: { rx: Math.PI / 2 }, 3: { rz: Math.PI / 2 }, 4: { rz: -Math.PI / 2 } };
+/* a die of edge s centred at c, turned by o; a loaded one is see-through red with its lead slug inside, by the 1 */
+function L3b_die(S, c, s, o, loaded) { const h = s / 2;
+  if (loaded) { S.box(c, [h, h, h], [0.74, 0.06, 0.05], { ...o, bev: s * 0.12, rough: 0.06, op: 0.5 }); S.box(L3b_add(c, L3b_rot(o, [0, s * 0.3, 0])), [s * 0.3, s * 0.07, s * 0.3], [0.42, 0.43, 0.45], { ...o, metal: 1, rough: 0.5, bev: s * 0.02 });
+    for (const g of [L3b_PIPS.red, L3b_PIPS.blk]) S.mesh(c, g, [0.95, 0.95, 0.92], { ...o, s, rough: 0.4 }); return; }
+  S.box(c, [h, h, h], [0.94, 0.92, 0.87], { ...o, bev: s * 0.16, rough: 0.26 }); S.mesh(c, L3b_PIPS.red, [0.72, 0.05, 0.05], { ...o, s, rough: 0.35 }); S.mesh(c, L3b_PIPS.blk, [0.05, 0.05, 0.06], { ...o, s, rough: 0.35 }); }
+
+LAB3D.dice = { cam: { d: 9.6, yaw: 0.3, pitch: 0.36, at: [0, 1.3, 0.4] }, build(p, t, S, M) {
   const n = L3b_clamp(Math.round(p.n), 1, 12), N = Math.max(1, Math.round(p.N)), seed = p.seed || 0, r = L3b_memo("dice", [n, N, p.bias, seed].join(), () => L3b_X(M).dice(n, N, 42 + seed, p.bias));
   const k = r.counts.length, max = Math.max(...r.counts), mu = p.bias ? n * 4.5 : 3.5 * n, varr = (p.bias ? 3.25 : 35 / 12) * n, ym = Math.max(max / N, 1 / Math.sqrt(2 * Math.PI * varr)) * 1.15;
-  /* the histogram as towers with depth, the bell curve as a tube along their tops */
-  const W = 7.2, bw = W / k, X = s => -W / 2 + (s - n + 0.5) * bw, H = v => v / ym * 3.2;
-  S.grid(4, 0.5, 0); r.counts.forEach((v, i) => { const h = Math.max(0.005, H(v / N)), s = i + n; S.box([X(s), h / 2, -0.4], [bw * 0.4, h / 2, 0.45], s === r.counts.indexOf(max) + n ? "gold" : "mint", { a: 0.9, glow: 0.1 }); });
-  if (n >= 2) { const cv = []; for (let i = 0; i <= 200; i++) { const x = n - 0.5 + (5 * n + 1) * i / 200; cv.push([X(x) - bw * 0.0, H(Math.exp(-((x - mu) ** 2) / (2 * varr)) / Math.sqrt(2 * Math.PI * varr)), 0.1]); } S.path(cv, 0.03, "hot", { glow: 0.3 }); }
-  S.rod([X(mu), 0, 0.1], [X(mu), 3.5, 0.1], 0.012, "hot", { a: 0.5 });
-  /* the dice themselves, thrown again every two seconds: they tumble, then land showing their faces */
-  const cyc = Math.floor(t / 2), ph = (t % 2) / 2, rolling = ph < 0.4, PIPS = [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]];
-  const rr = M.rng((cyc * 7919 + seed * 101 + 1) >>> 0), rows = n > 6 ? 2 : 1, perRow = Math.ceil(n / rows), hs = 0.22;
-  for (let i = 0; i < n; i++) { const u = rr(), v = p.bias ? (u < 0.5 ? 6 : 1 + Math.floor((u - 0.5) * 10)) : 1 + Math.floor(u * 6), row = Math.floor(i / perRow), col = i % perRow;
-    const cx = (col - (perRow - 1) / 2) * 0.6, cz = 1.4 + row * 0.6, hop = rolling ? Math.abs(Math.sin(ph / 0.4 * Math.PI * 2)) * 0.5 * (1 - ph / 0.4) : 0, cy = hs + hop, spin = rolling ? (1 - ph / 0.4) * 9 + i : 0;
-    S.box([cx, cy, cz], [hs, hs, hs], [0.92, 0.92, 0.95], { rx: spin, ry: spin * 0.7, rz: spin * 1.3, a: 0.95 });
-    if (!rolling) for (const [a, b] of PIPS[v]) S.blob([cx + a * hs * 0.5, cy + hs + 0.005, cz + b * hs * 0.5], [0.04, 0.014, 0.04], v === 6 && p.bias ? "bad" : [0.15, 0.15, 0.2]); }
-  S.label([X(mu), 3.85, 0], "理论平均 " + mu.toFixed(2), "hot");
-  S.label([-W / 2 + 1.5, 2.7, -0.4], "这一轮平均 " + r.mean.toFixed(3), "mint");
-  if (p.bias) S.label([0, -0.1, 2.3], "灌了铅的骰子", "bad"); else if (N < 100) S.label([0, -0.1, 2.3], "只掷了 " + N + " 次", "gold");
-  return { at: [0, 1.5, 0.4] }; } };
+  const W = 7.2, bw = W / k, X = s => -W / 2 + (s - n + 0.5) * bw, H = v => v / ym * 3.2, y0 = 0.16, bz = -0.5, mode = r.counts.indexOf(max) + n;
+  S.floor(6.5, 0);
+  /* the tally: a walnut rail with one maple bar per total, as tall as how often that total came up (the most common
+     one stained darker); a brass pointer on the rail's front edge marks this round's average */
+  S.box([0, 0.08, bz], [W / 2 + 0.25, 0.08, 0.36], "wood", { color: [0.5, 0.31, 0.18], bev: 0.03 });
+  const mx = L3b_clamp(X(r.mean), -W / 2, W / 2); S.cone([mx, 0.08, bz + 0.375], [mx, 0.2, bz + 0.375], 0.05, "brass", { rough: 0.25 });
+  r.counts.forEach((v, i) => { if (!v) return; const h = Math.max(0.01, H(v / N)), s = i + n; S.box([X(s), y0 + h / 2, bz], [h / 2, bw * 0.4, 0.26], "wood", { color: s === mode ? [0.62, 0.3, 0.14] : [0.86, 0.68, 0.45], rz: Math.PI / 2, bev: Math.min(0.02, bw * 0.15) }); });
+  /* the bell curve the bars should approach, and the theoretical mean, drawn over the board */
+  if (n >= 2) { const cv = []; for (let i = 0; i <= 160; i++) { const x = n - 0.5 + (5 * n + 1) * i / 160; cv.push([X(x), y0 + H(Math.exp(-((x - mu) ** 2) / (2 * varr)) / Math.sqrt(2 * Math.PI * varr)), bz + 0.3]); } S.path(cv, 0.022, "hot"); }
+  S.rod([X(mu), y0, bz + 0.3], [X(mu), 3.55, bz + 0.3], 0.008, "hot", { ov: true, a: 0.55 });
+  /* the dice on a felt tray, thrown again every two seconds: they tumble, bounce and land showing the throw's faces */
+  const cyc = Math.floor(t / 2), ph = (t % 2) / 2, rolling = ph < 0.4, rr = M.rng((cyc * 7919 + seed * 101 + 1) >>> 0), rows = n > 6 ? 2 : 1, perRow = Math.ceil(n / rows), ds = 0.46;
+  const tw = Math.max(1.6, perRow * 0.36 + 0.5), td = rows > 1 ? 0.95 : 0.65, tz = 1.6;
+  S.box([0, 0.03, tz], [tw, 0.03, td], "cloth", { color: [0.08, 0.34, 0.2], bev: 0.01 });
+  for (const s of [-1, 1]) { S.box([0, 0.11, tz + s * (td + 0.05)], [tw + 0.1, 0.11, 0.05], "wood", { color: [0.45, 0.27, 0.15], bev: 0.025 }); S.box([s * (tw + 0.05), 0.11, tz], [0.05, 0.11, td], "wood", { color: [0.45, 0.27, 0.15], bev: 0.025 }); }
+  for (let i = 0; i < n; i++) { const u = rr(), v = p.bias ? (u < 0.5 ? 6 : 1 + Math.floor((u - 0.5) * 10)) : 1 + Math.floor(u * 6), row = Math.floor(i / perRow), col = i % perRow, q = rolling ? 1 - ph / 0.4 : 0;
+    const cx = (col - (perRow - 1) / 2) * 0.7 + q * 0.5 * (L3b_hash(cyc, i) - 0.5), cz = tz + (rows > 1 ? (row - 0.5) * 0.8 : 0) + q * 0.3 * (L3b_hash(i, cyc) - 0.5);
+    const hop = rolling ? Math.abs(Math.sin(ph / 0.4 * Math.PI * 2)) * 0.55 * q : 0, spin = q * (9 + i * 0.7), b = L3b_FACE[v], yaw = (L3b_hash(cyc + 3, i) - 0.5) * 1.2;
+    L3b_die(S, [cx, 0.06 + ds / 2 + hop, cz], ds, { rx: (b.rx || 0) + spin, rz: (b.rz || 0) + spin * 1.3, ry: yaw + spin * 0.7 }, !!p.bias); }
+  S.label([X(mu), y0 + H(n >= 2 ? 1 / Math.sqrt(2 * Math.PI * varr) : max / N) + 0.15, bz + 0.3], "理论平均 " + mu.toFixed(2), "hot");
+  S.label([mx, 0.2, bz + 0.375], "这一轮平均 " + r.mean.toFixed(3), "mint");
+  if (p.bias) S.label([tw * 0.6, 0.2, tz + td], "灌了铅的骰子", "bad"); else if (N < 100) S.label([tw * 0.6, 0.2, tz + td], "只掷了 " + N + " 次", "gold");
+  return { at: [0, 1.3, 0.4] }; } };
 
-LAB3D.regression = { cam: { d: 10.5, yaw: 0.55, pitch: 0.3 }, build(p, t, S, M) {
-  const pts = Array.isArray(p.pts) ? p.pts.filter(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])) : [], X = x => -4 + L3b_clamp(x, 0, 10) * 0.8, Y = y => 0.2 + L3b_clamp(y, 0, 10) * 0.36, r = M.fit(pts);
-  S.grid(4.5, 0.5, 0); S.rod([X(0), Y(0), 0], [X(10), Y(0), 0], 0.012, "dim", { a: 0.6 }); S.rod([X(0), Y(0), 0], [X(0), Y(10), 0], 0.012, "dim", { a: 0.6 });
-  S.box([0, Y(5), -0.02], [4, 1.8, 0.01], [0.12, 0.14, 0.16], { a: 0.25 });
-  if (r) { const seg = L3b_pieces(x => r.k * x + r.b, 0, 10, 80, 0, 10, (x, y) => [X(x), Y(y), 0]); for (const s of seg) S.path(s, 0.04, "mint", { glow: 0.35 }); }
-  /* each point stands on a pin; its miss from the line is a rod, and the square of that miss is drawn as a real square
-     standing out of the board: least squares makes the total area of these squares as small as possible */
-  pts.forEach(([x, y], i) => { const P = [X(x), Y(y), 0]; S.ball(P, 0.1, "hot", { glow: 0.3 }); if (pts.length <= 60) S.rod([P[0], 0, 0], P, 0.008, "dim", { a: 0.3 });
-    if (r && i < 100) { const yl = L3b_clamp(r.k * x + r.b, 0, 10), q = [P[0], Y(yl), 0], s = Math.abs(P[1] - q[1]); if (s > 0.01) { S.rod(P, q, 0.018, y > yl ? "gold" : "blue", { a: 0.8 });
-      if (i < 60) S.box([P[0], (P[1] + q[1]) / 2, s / 2], [0.006, s / 2, s / 2], y > yl ? "gold" : "blue", { a: 0.18 }); } } });
-  if (!r) S.label([0, 2.2, 0], pts.length < 2 ? "至少要两个点" : "一条竖线，画不出", "gold");
-  else { S.label([2.4, 4.2, 0], "R² " + r.r2.toFixed(3), r.r2 < 0.3 ? "bad" : "mint"); S.label([-2.2, 4.2, 0], "斜率 " + L3b_num(r.k), "ink"); if (pts.length === 2) S.label([0, -0.3, 1], "两个点：没有意义", "gold"); }
-  return { at: [0, 2, 0.4] }; } };
+LAB3D.regression = { cam: { d: 10.6, yaw: 0.22, pitch: 0.38, at: [0, 1.75, -0.8] }, build(p, t, S, M) {
+  const pts = Array.isArray(p.pts) ? p.pts.filter(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])) : [], X = x => -4 + L3b_clamp(x, 0, 10) * 0.8, Y = y => 0.2 + L3b_clamp(y, 0, 10) * 0.36, r = M.fit(pts), z = 0.14;
+  const E = L3b_easel(0.45), B = (x, y, w = z) => E.P(X(x), Y(y), w), o = E.o(0);
+  S.floor(6, 0); L3b_graph(S, E, -4.3, 4.3, 0.1, 3.95, -4, 0.2, 0.2);
+  /* the line: a red string pulled tight between two nails */
+  const line = r ? L3b_pieces(x => r.k * x + r.b, 0, 10, 80, 0, 10, (x, y) => [x, y]) : [];
+  for (const s of line) { const a = s[0], b = s[s.length - 1]; S.rod(B(...a), B(...b), 0.011, [0.78, 0.13, 0.1], { rough: 0.8, bev: 0 });
+    for (const q of [a, b]) { S.rod(B(q[0], q[1], -0.004), B(q[0], q[1], z + 0.04), 0.014, "steel", { bev: 0.004 }); S.rod(B(q[0], q[1], z + 0.04), B(q[0], q[1], z + 0.055), 0.03, "steel", { bev: 0.006 }); } }
+  /* each data point is a push pin; a rubber band pulls the string towards it (yellow above the line, blue below), and
+     the square of that miss is a sheet of tinted acrylic standing out of the board: least squares makes the total area
+     of these squares as small as possible. With many points only the pins are drawn, to stay light */
+  const many = pts.length > 60, YEL = [0.88, 0.68, 0.16], BLU = [0.2, 0.4, 0.84], PIN = [0.84, 0.3, 0.1];
+  pts.forEach(([x, y], i) => { if (many) S.ball(B(x, y), 0.055, PIN, { rough: 0.3 }); else L3b_pin(S, B(x, y, 0), E.n, PIN, 2.3);
+    if (r && i < 100) { const yl = L3b_clamp(r.k * x + r.b, 0, 10), sv = Math.abs(Y(y) - Y(yl)), above = y > yl; if (sv > 0.01) { S.rod(B(x, y), B(x, yl), 0.016, above ? YEL : BLU, { rough: 0.5, bev: 0 });
+      if (i < 60) S.box(E.P(X(x), (Y(y) + Y(yl)) / 2, sv / 2), [0.005, sv / 2, sv / 2], above ? YEL : BLU, { ...o, op: 0.34, rough: 0.08, bev: 0.002 }); } } });
+  if (!r) S.label(E.P(0, 2.2, 0.2), pts.length < 2 ? "至少要两个点" : "一条竖线，画不出", "gold", { free: true });
+  else { const last = line.length ? line[line.length - 1] : null, first = line.length ? line[0][0] : [5, 5];
+    S.label(last ? B(...last[last.length - 1]) : B(9, 9), "R² " + r.r2.toFixed(3), r.r2 < 0.3 ? "bad" : "mint"); S.label(B(...first), "斜率 " + L3b_num(r.k), "ink");
+    if (pts.length === 2) S.label(E.P(0, 3.6, z), "两个点：没有意义", "gold", { free: true }); }
+  return { at: [0, 1.75, -0.8] }; } };
 
-/* ---- computing ---- */
-const L3b_PCB = [0.08, 0.28, 0.18], L3b_CHIP = [0.13, 0.13, 0.16];
-function L3b_chip(S, c, h, legs) { S.box(c, h, L3b_CHIP); const n = legs || 4; for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const z = c[2] - h[2] + (i + 0.5) * 2 * h[2] / n; S.box([c[0] + s * (h[0] + 0.05), c[1] - h[1] * 0.4, z], [0.05, 0.02, 0.03], "steel"); } }
+/* ---- computing: boards with chips, switches and LEDs ---- */
+/* a small toggle switch on the board at p: a steel body, a threaded collar and a chrome lever thrown to +x when on */
+function L3b_toggle(S, p, on) { S.box([p[0], p[1] + 0.08, p[2]], [0.16, 0.08, 0.12], [0.2, 0.22, 0.26], { rough: 0.45, bev: 0.02 }); S.rod([p[0], p[1] + 0.16, p[2]], [p[0], p[1] + 0.24, p[2]], 0.065, "chrome", { bev: 0.01 });
+  const a = on ? 0.5 : -0.5, tip = [p[0] + Math.sin(a) * 0.34, p[1] + 0.24 + Math.cos(a) * 0.34, p[2]]; S.rod([p[0], p[1] + 0.22, p[2]], tip, 0.024, "chrome"); S.ball(tip, 0.034, "chrome"); }
+/* a jumper wire arching from a to b */
+const L3b_jump = (S, a, b, col, h = 0.35) => { const pts = []; for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + Math.sin(u * Math.PI) * h, a[2] + (b[2] - a[2]) * u]); } L3P.wire(S, pts, col, 0.022); };
 
-LAB3D.logic = { cam: { d: 10.5, yaw: 0.35, pitch: 0.5 }, build(p, t, S, M) {
+/* the power corner every real board has: a barrel jack for the adapter and a smoothing capacitor beside it */
+function L3b_power(S, x, z, by) { S.box([x, by + 0.14, z], [0.2, 0.14, 0.26], [0.1, 0.1, 0.11], { rough: 0.45, bev: 0.025 }); S.rod([x, by + 0.16, z - 0.27], [x, by + 0.16, z - 0.24], 0.09, "steel", { bev: 0.01 });
+  L3P.capacitor(S, [x, by, z + 0.47], 0.42, 0.13); }
+
+LAB3D.logic = { cam: { d: 8.1, yaw: 0.3, pitch: 0.64, at: [0, 0.35, -0.05] }, build(p, t, S, M) {
   const X = L3b_X(M); let L = null; try { L = X.logic(p.ex); } catch (e) { L = null; }
-  S.box([0, 0.05, 0], [3.8, 0.05, 1.7], L3b_PCB, { a: 0.9 }); S.edges([0, 0.05, 0], [3.8, 0.05, 1.7], "green", { a: 0.4 }); L3b_chip(S, [0, 0.3, 0], [0.8, 0.2, 0.8], 5);
-  if (!L) { S.label([0, 1.6, 0], "表达式有问题", "bad"); return { at: [0, 0.5, 0] }; }
+  const by = 0.2, cx = -0.2, cz = 0.55, bx = 2.2; S.floor(6, 0);
+  L3b_pcb(S, [0, 0, 0], 6.2, 3.9, by, [[[cx + 0.55, cz], [bx - 0.25, cz]], [[cx - 0.75, cz - 0.3], [cx - 0.75, -0.2], [-2.75, -0.2]], [[2.15, -1.2], [2.15, -0.12], [cx + 0.5, -0.12], [cx + 0.5, cz - 0.3]], [[-2.75, 1.75], [2.75, 1.75]], [[2.75, 1.75], [2.75, cz + 0.4]]]);
+  L3b_power(S, 2.15, -1.45, by); L3b_dip(S, [cx, by, cz], 7, 1.4);
+  if (!L) { S.label([cx, by + 0.6, cz], "表达式有问题", "bad"); return { at: [0, 0.35, -0.05] }; }
   const inp = p.inp && typeof p.inp === "object" ? p.inp : {}, n = L.vars.length, env = {}; L.vars.forEach(v => env[v] = inp[v] ? 1 : 0); const y = L.fn(env), tb = X.truth(L), ones = tb.filter(v => v).length;
-  /* the switches on the left, wires that light up when they carry a 1 */
-  L.vars.forEach((v, i) => { const z = n > 1 ? -1.2 + 2.4 * i / (n - 1) : 0, on = env[v], sx = -3.1;
-    S.box([sx, 0.18, z], [0.25, 0.08, 0.18], "steel"); const ang = on ? 0.5 : -0.5; S.rod([sx, 0.25, z], [sx + Math.sin(ang) * 0.45, 0.25 + Math.cos(ang) * 0.45, z], 0.04, on ? "gold" : "dim", { glow: on ? 0.5 : 0 });
-    const w = [[sx + 0.25, 0.13, z], [-1.6, 0.13, z], [-1.2, 0.13, z * 0.5], [-0.85, 0.13, z * 0.5]]; S.path(w, 0.03, on ? "gold" : "dim", { glow: on ? 0.6 : 0, a: on ? 1 : 0.6 });
-    if (on) { const u = (t * 0.8 + i * 0.3) % 1, a = w[1], b = w[0]; S.ball([b[0] + (a[0] - b[0]) * u, 0.15, z], 0.05, "gold", { glow: 1 }); } });
-  /* the output wire and the lamp */
-  S.path([[0.85, 0.13, 0], [2.4, 0.13, 0]], 0.035, y ? "gold" : "dim", { glow: y ? 0.6 : 0 }); S.rod([2.7, 0.1, 0], [2.7, 0.45, 0], 0.2, "steel");
-  S.ball([2.7, 0.85, 0], 0.4, y ? "gold" : "glass", { a: y ? 0.95 : 0.25, glow: y ? 0.9 : 0 }); if (y) S.ball([2.7, 0.85, 0], 0.62, "gold", { a: 0.15, glow: 1 });
-  /* the truth table at the back: one column per input combination, input bits stacked, the output on top, this row framed */
-  const rowsN = tb.length, cur = L.vars.reduce((m, v) => m * 2 + env[v], 0), cw = Math.min(0.7, 6.6 / rowsN);
-  tb.forEach((out, m) => { const x = (m - (rowsN - 1) / 2) * cw, z = -2.5; for (let i = 0; i < n; i++) { const bit = (m >> (n - 1 - i)) & 1; S.box([x, 0.15 + i * 0.3, z], [cw * 0.38, 0.12, 0.16], bit ? "mint" : "dim", { a: bit ? 0.9 : 0.3 }); }
-    S.box([x, 0.2 + n * 0.3, z], [cw * 0.38, 0.17, 0.2], out ? "hot" : "dim", { a: out ? 1 : 0.3, glow: out ? 0.3 : 0 });
-    if (m === cur) S.edges([x, (0.37 + n * 0.3) / 2, z], [cw * 0.48, (0.37 + n * 0.3) / 2 + 0.06, 0.26], "gold", { a: 0.9 }); });
-  S.label([2.7, 1.75, 0], "输出 " + y, y ? "gold" : "dim");
-  if (n) S.label([-2.7, 1.3, 0.6], L.vars.map(v => v + (n <= 2 ? " = " : "") + env[v]).join(n <= 2 ? "，" : " "), "ink");
-  S.label([0, 0.85 + n * 0.3, -2.5], ones === 0 ? "永远是 0" : ones === rowsN ? "永远是 1" : "为 1：" + ones + " / " + rowsN + " 种", ones === 0 || ones === rowsN ? "gold" : "mint");
-  return { at: [0, 0.6, -0.5] }; } };
+  /* a toggle switch for each input, a green LED (with its resistor) that lights while it is 1, a jumper wire to the chip */
+  const WC = [[0.78, 0.14, 0.1], [0.9, 0.74, 0.14], [0.15, 0.35, 0.8], [0.9, 0.9, 0.88]], q = 0.14;
+  L.vars.forEach((v, i) => { const zz = n > 1 ? 1.4 * i / (n - 1) : cz, on = env[v]; L3b_toggle(S, [-2.6, by, zz], on); L3b_led(S, [-2.1, by, zz - 0.12], L3b_GRN, !!on, 0.065);
+    if (i < 4) L3P.resistor(S, [-2.1, by + 0.04, zz + 0.06], [-1.75, by + 0.04, zz + 0.06], 330);
+    L3b_jump(S, [-1.7, by + 0.03, zz + 0.06], [cx - 3 * q + (i % 7) * q, by + 0.03, cz + 0.3], WC[i % 4], 0.25 + 0.05 * i); });
+  /* the output: a lamp in a ceramic socket that lights when the answer is 1 */
+  S.lathe([bx, by, cz], [[0, 0], [0.22, 0], [0.22, 0.16], [0.17, 0.2], [0, 0.2]], "ceramic"); L3P.bulb(S, [bx, by + 0.16, cz], 1.4, y ? 1 : 0);
+  /* the truth table as rows of LEDs at the back: one column per input combination (inputs green, the answer amber),
+     the present combination framed in white */
+  const rowsN = tb.length, cur = L.vars.reduce((m, v) => m * 2 + env[v], 0), cw = Math.min(0.36, 4.6 / rowsN), z0 = -1.5, dz = 0.25, zo = z0 + n * dz + 0.08, xm = -0.35;
+  tb.forEach((out, m) => { const x = xm + (m - (rowsN - 1) / 2) * cw; for (let i = 0; i < n; i++) L3b_led(S, [x, by, z0 + i * dz], L3b_GRN, !!((m >> (n - 1 - i)) & 1), 0.055); L3b_led(S, [x, by, zo], L3b_AMB, !!out, 0.065);
+    if (m === cur) { const x0 = x - cw * 0.45, x1 = x + cw * 0.45, za = z0 - 0.15, zb = zo + 0.16; for (const [a, b] of [[[x0, za], [x1, za]], [[x1, za], [x1, zb]], [[x1, zb], [x0, zb]], [[x0, zb], [x0, za]]]) S.box([(a[0] + b[0]) / 2, by + 0.003, (a[1] + b[1]) / 2], [Math.abs(b[0] - a[0]) / 2 + 0.012, 0.003, Math.abs(b[1] - a[1]) / 2 + 0.012], [0.92, 0.92, 0.88], { bev: 0 }); } });
+  S.label([bx, by + 1.2, cz], "输出 " + y, y ? "gold" : "dim");
+  if (n) S.label([-2.6, by + 0.45, n > 1 ? 0.7 : cz], L.vars.map(v => v + (n <= 2 ? " = " : "") + env[v]).join(n <= 2 ? "，" : " "), "ink");
+  S.label([xm, by + 0.15, z0 - 0.1], ones === 0 ? "永远是 0" : ones === rowsN ? "永远是 1" : "为 1：" + ones + " / " + rowsN + " 种", ones === 0 || ones === rowsN ? "gold" : "mint");
+  return { at: [0, 0.35, -0.05] }; } };
 
-LAB3D.adder = { cam: { d: 11.5, yaw: 0.25, pitch: 0.6 }, build(p, t, S, M) {
+LAB3D.adder = { cam: { d: 8.3, yaw: 0.24, pitch: 0.62, at: [-0.5, 0.35, 0] }, build(p, t, S, M) {
   const A = L3b_clamp(Math.round(p.A), 0, 15), B = L3b_clamp(Math.round(p.B), 0, 15), r = M.add4(A, B), sg = v => v > 7 ? v - 16 : v, bin = v => v.toString(2).padStart(4, "0");
-  const bad = p.mode === 1 ? sg(A) + sg(B) !== sg(r.sum) : !!r.carry, xs = i => 2.0 - i * 1.35;
-  S.box([-0.55, 0.05, 0], [3.55, 0.05, 2.1], L3b_PCB, { a: 0.9 }); S.edges([-0.55, 0.05, 0], [3.55, 0.05, 2.1], "green", { a: 0.4 });
+  const bad = p.mode === 1 ? sg(A) + sg(B) !== sg(r.sum) : !!r.carry, xs = i => 1.65 - i * 1.2, by = 0.2;
   /* the carry ripples from the lowest bit (right) to the highest (left): each bit's answer is ready a moment after the one before */
-  const ph = t % 4, ready = i => ph >= 0.4 + i * 0.6;
-  const bitBlock = (c, v, col, on) => { const h = v ? 0.28 : 0.04; S.box([c[0], 0.1 + h, c[2]], [0.26, h, 0.22], v ? col : "dim", { a: v ? (on ? 1 : 0.35) : 0.4, glow: v && on ? 0.35 : 0 }); };
-  r.bits.forEach((b, i) => { const x = xs(i); L3b_chip(S, [x, 0.3, 0], [0.5, 0.18, 0.45], 3);
-    bitBlock([x - 0.3, 0, -1.5], b.a, "mint", true); bitBlock([x + 0.3, 0, -1.5], b.b, "blue", true);
-    S.path([[x - 0.3, 0.14, -1.25], [x - 0.3, 0.14, -0.5]], 0.025, b.a ? "mint" : "dim", { a: 0.8 }); S.path([[x + 0.3, 0.14, -1.25], [x + 0.3, 0.14, -0.5]], 0.025, b.b ? "blue" : "dim", { a: 0.8 });
-    const on = ready(i); bitBlock([x, 0, 1.4], b.s, "hot", on); S.path([[x, 0.14, 0.5], [x, 0.14, 1.15]], 0.025, b.s && on ? "hot" : "dim", { a: 0.8 });
-    /* the carry wire to the next bit on the left */
-    const a0 = [x - 0.55, 0.2, 0], a1 = [x - 0.82, 0.2, 0]; S.path([a0, a1], 0.035, b.cout && on ? "gold" : "dim", { glow: b.cout && on ? 0.6 : 0 });
-    if (b.cout && ph >= 0.4 + i * 0.6 && ph < 1.0 + i * 0.6) { const u = (ph - 0.4 - i * 0.6) / 0.6; S.ball([a0[0] + (a1[0] - a0[0]) * u, 0.22, 0], 0.08, "gold", { glow: 1 }); } });
-  /* the carry out of the top bit: in unsigned mode a 1 here is an overflow */
-  const co = r.carry, done = ready(3); S.ball([xs(3) - 0.95, 0.35, 0], 0.2, co ? (p.mode === 0 ? "bad" : "gold") : "dim", { a: co && done ? 1 : 0.35, glow: co && done ? 0.7 : 0 });
+  const ph = t % 4, ready = i => ph >= 0.4 + i * 0.6, tracks = [];
+  for (let i = 0; i < 4; i++) { const x = xs(i); tracks.push([[x - 0.12, -1.4], [x - 0.28, -1.25], [x - 0.28, -0.36]], [[x + 0.12, -1.4], [x + 0.28, -1.25], [x + 0.28, -0.36]], [[x, 0.16], [x, 1.05]], [[x - 0.4, -0.1], [x - 0.84, -0.1]]); }
+  tracks.push([[2.4, -1.1], [2.4, -0.6], [2.15, -0.6]], [[-3.3, 1.65], [2.4, 1.65]]);
+  S.floor(6, 0); L3b_pcb(S, [-0.5, 0, 0], 6.6, 4.0, by, tracks.map(tr => tr.map(q => [q[0] + 0.5, q[1]])));
+  L3b_power(S, 2.4, -1.35, by);
+  r.bits.forEach((b, i) => { const x = xs(i), on = ready(i);
+    /* the two input bits: a red DIP switch with two white sliders (pushed back for 1) and an LED for each */
+    S.box([x, by + 0.06, -1.55], [0.3, 0.06, 0.17], [0.72, 0.12, 0.1], { rough: 0.4, bev: 0.02 }); for (const [dx, v] of [[-0.12, b.a], [0.12, b.b]]) S.box([x + dx, by + 0.13, -1.55 + (v ? -0.06 : 0.06)], [0.05, 0.025, 0.06], [0.94, 0.94, 0.9], { rough: 0.4, bev: 0.01 });
+    L3b_led(S, [x - 0.28, by, -1.15], L3b_GRN, !!b.a, 0.065); L3b_led(S, [x + 0.28, by, -1.15], L3b_BLU, !!b.b, 0.065);
+    /* a full adder chip for this bit, its sum LED in front, the carry LED to its left (lit once the carry has arrived) */
+    L3b_dip(S, [x, by, -0.1], 4, 1.5); L3P.led(S, [x, by, 1.15], L3b_RED, b.s && on ? 1 : 0, 0.85);
+    L3b_led(S, [x - 0.6, by, 0.12], L3b_AMB, !!(b.cout && on), 0.065);
+    if (b.cout && ph >= 0.4 + i * 0.6 && ph < 1.0 + i * 0.6) { const u = (ph - 0.4 - i * 0.6) / 0.6; S.ball([x - 0.4 - 0.44 * u, by + 0.05, -0.1], 0.05, "gold", { ov: true }); } });
+  /* the carry out of the top bit: in unsigned mode a 1 here is an overflow (red), in two's complement just a carry (amber) */
+  const co = r.carry, done = ready(3), cx = xs(3) - 0.9; L3P.led(S, [cx, by, -0.1], co && p.mode === 0 ? L3b_RED : L3b_AMB, co && done ? 1 : 0, 1.1);
   const lineA = p.mode === 1 ? "(" + sg(A) + ") + (" + sg(B) + ") = " + (sg(A) + sg(B)) : A + " + " + B + " = " + (A + B);
-  S.label([0, 1.5, -1.5], lineA, "ink");
-  S.label([0.6, 1.25, 1.9], bad ? "溢出！存下 " + (p.mode === 1 ? sg(r.sum) : r.sum) : "4 位结果 " + (p.mode === 1 ? sg(r.sum) : r.sum), bad ? "bad" : "mint");
-  S.label([xs(3) - 0.95, 1.0, 0], "和 " + (r.carry ? "1 " : "") + bin(r.sum), "hot");
-  return { at: [-0.55, 0.3, 0] }; } };
+  S.label([-0.15, by + 0.2, -1.55], lineA, "ink");
+  S.label([xs(0) + 0.2, by + 0.6, 1.15], bad ? "溢出！存下 " + (p.mode === 1 ? sg(r.sum) : r.sum) : "4 位结果 " + (p.mode === 1 ? sg(r.sum) : r.sum), bad ? "bad" : "mint");
+  S.label([cx, by + 0.8, -0.1], "和 " + (r.carry ? "1 " : "") + bin(r.sum), "hot");
+  return { at: [-0.5, 0.35, 0] }; } };
 
-/* instruction colours: load, add, subtract, store, jump, halt */
-const L3b_OPC = ["blue", "green", "violet", "gold", "hot", "steel"];
-LAB3D.cpu = { cam: { d: 10, yaw: 0.3, pitch: 0.6 }, build(p, t, S, M) {
+/* instruction colours: load, add, subtract, store, jump, halt (the marks, and the plastic caps of the memory cells) */
+const L3b_OPC = ["blue", "green", "violet", "gold", "hot", "steel"], L3b_CAP = [[0.18, 0.36, 0.72], [0.24, 0.55, 0.26], [0.45, 0.32, 0.66], [0.88, 0.66, 0.16], [0.86, 0.36, 0.14], [0.62, 0.63, 0.65]];
+/* where memory cell i sits: the 16 places round the edge of a 5 × 5 square, clockwise from the front left */
+const L3b_cell = i => { const g = 1.15, k = ((i % 16) + 16) % 16; return k < 5 ? [(k - 2) * g, 2 * g] : k < 8 ? [2 * g, (6 - k) * g] : k < 13 ? [(10 - k) * g, -2 * g] : [-2 * g, (k - 14) * g]; };
+/* a byte shown as eight LED segments in a dark module (lit = 1, the highest bit on the left), along x or turned by ry */
+function L3b_byte(S, c, v, col, ry = 0) { S.box([c[0], c[1] + 0.05, c[2]], [0.4, 0.05, 0.17], [0.13, 0.13, 0.14], { ry, rough: 0.4, bev: 0.015 });
+  for (let b = 0; b < 8; b++) if ((v >> b) & 1) { const q = L3b_rot({ ry }, [(3.5 - b) * 0.095, 0, 0]); S.box([c[0] + q[0], c[1] + 0.102, c[2] + q[2]], [0.034, 0.004, 0.12], col, { ry, e: 1.5, rough: 0.2, bev: 0 }); } }
+
+LAB3D.cpu = { cam: { d: 9.8, yaw: 0.28, pitch: 0.78, at: [0, 0.3, 0.1] }, build(p, t, S, M) {
   let s = p.cpu && Array.isArray(p.cpu.mem) && p.cpu.mem.length === 16 ? p.cpu : null, err = "";
   if (!s) try { if (p.prog === 4) { s = M.cpuNew(0); s.mem = L3b_X(M).cpuParse(p.code); } else s = M.cpuNew(L3b_clamp(Math.round(p.prog) || 0, 0, 3)); } catch (e) { s = null; err = e.message; }
-  const R = 3.0, cell = i => { const a = Math.PI / 2 + i / 16 * Math.PI * 2; return [R * Math.cos(a), 0, R * Math.sin(a)]; };
-  S.grid(4, 0.5, 0); S.ring([0, 0.02, 0], R, 0.015, "dim", { a: 0.5 });
-  /* the processor in the middle, with the accumulator as a glass column filled to its value */
-  L3b_chip(S, [0, 0.25, 0], [0.75, 0.2, 0.75], 4);
-  if (!s) { for (let i = 0; i < 16; i++) { const c = cell(i); S.box([c[0], 0.08, c[2]], [0.3, 0.06, 0.3], "dim", { ry: -Math.atan2(c[2], c[0]), a: 0.5 }); } S.label([0, 2, 0], "程序有问题", "bad"); return { at: [0, 0.6, 0] }; }
-  const acc = L3b_clamp(+s.acc || 0, 0, 255), ah = 0.08 + 1.5 * Math.sqrt(acc / 255); S.rod([0, 0.45, 0], [0, 2.1, 0], 0.3, "glass", { a: 0.2 }); S.rod([0, 0.46, 0], [0, 0.46 + ah, 0], 0.24, "mint", { glow: 0.35, a: 0.9 });
-  const pc = L3b_clamp(Math.round(s.pc) || 0, 0, 15), live = !s.halted && !s.crashed;
-  for (let i = 0; i < 16; i++) { const c = cell(i), v = s.mem[i], here = i === pc, ry = -Math.atan2(c[2], c[0]);
-    S.box([c[0], 0.05, c[2]], [0.34, 0.05, 0.34], here && live ? "mint" : here && s.crashed ? "bad" : "steel", { ry, a: here ? 0.9 : 0.45, glow: here && live ? 0.5 : 0 });
-    if (Array.isArray(v)) { const op = L3b_clamp(v[0] | 0, 0, 5); S.box([c[0], 0.2 + (here && live ? 0.15 : 0), c[2]], [0.26, 0.08, 0.26], L3b_OPC[op], { ry, glow: here ? 0.4 : 0.1 }); }
-    else { const h = 0.04 + 0.65 * Math.sqrt(L3b_clamp(+v || 0, 0, 255) / 255); S.rod([c[0], 0.1, c[2]], [c[0], 0.1 + h * 2, c[2]], 0.18, "hot", { a: v ? 0.95 : 0.35, glow: 0.15 }); }
-    if (i === 0) S.cone([c[0] * 1.2, 0.05, c[2] * 1.2], [c[0] * 1.32, 0.05, c[2] * 1.32], 0.1, "gold"); }
+  const by = 0.2, inward = i => { const c = L3b_cell(i), k = ((i % 16) + 16) % 16; return k < 5 ? [0, -1] : k < 8 ? [-1, 0] : k < 13 ? [0, 1] : [1, 0]; };
+  const ledAt = i => { const c = L3b_cell(i), w = inward(i); return [c[0] + w[0] * 0.42, c[1] + w[1] * 0.42]; };
+  S.floor(6, 0);
+  L3b_pcb(S, [0, 0, 0], 6.4, 6.4, by, Array.from({ length: 16 }, (_, i) => { const q = ledAt(i), a = Math.atan2(q[1], q[0]); return [[Math.cos(a) * 1.0, Math.sin(a) * 1.0], [q[0] * 0.9, q[1] * 0.9]]; }));
+  /* the processor in the middle, the accumulator's eight LEDs in front of it */
+  L3P.chip(S, [0, by, 0], 1.25, 1.25, 28, [0.17, 0.17, 0.18]);
+  /* a socket for every memory cell, a small LED beside it that lights at the cell being executed */
+  for (let i = 0; i < 16; i++) { const c = L3b_cell(i), ry = inward(i)[0] ? Math.PI / 2 : 0; S.box([c[0], by + 0.03, c[1]], [0.45, 0.03, 0.27], [0.2, 0.2, 0.22], { ry, rough: 0.5, bev: 0.012 }); }
+  S.box([L3b_cell(0)[0] - 0.62, by + 0.003, L3b_cell(0)[1]], [0.06, 0.003, 0.06], [0.92, 0.82, 0.4], { metal: 1, rough: 0.3, bev: 0 });
+  if (!s) { S.label([0, by + 0.6, 0], "程序有问题", "bad"); return { at: [0, 0.3, 0.1] }; }
+  const acc = L3b_clamp(+s.acc || 0, 0, 255), pc = L3b_clamp(Math.round(s.pc) || 0, 0, 15), live = !s.halted && !s.crashed; L3b_byte(S, [0, by, 1.25], acc, L3b_AMB);
+  /* each cell: an instruction is a cap in its colour (load blue, add green, subtract violet, store yellow, jump orange,
+     halt grey); data is a byte of red LEDs */
+  for (let i = 0; i < 16; i++) { const c = L3b_cell(i), v = s.mem[i], ry = inward(i)[0] ? Math.PI / 2 : 0, here = i === pc, q = ledAt(i);
+    if (Array.isArray(v)) { const op = L3b_clamp(v[0] | 0, 0, 5); S.box([c[0], by + 0.06 + 0.07 + (here && live ? 0.05 : 0), c[1]], [0.38, 0.07, 0.22], L3b_CAP[op], { ry, rough: 0.35, bev: 0.03 }); }
+    else L3b_byte(S, [c[0], by + 0.06, c[1]], L3b_clamp(+v || 0, 0, 255) | 0, L3b_RED, ry);
+    L3b_led(S, [q[0], by, q[1]], here && s.crashed ? L3b_RED : here && s.halted ? L3b_AMB : L3b_GRN, here, 0.05); }
   /* the bus from the processor to the cell being read, and for an instruction with an address, an arch to that cell */
-  const pcC = cell(pc), ins = s.mem[pc];
-  S.path([[0, 0.3, 0], [pcC[0] * 0.88, 0.3, pcC[2] * 0.88]], 0.03, live ? "mint" : "dim", { glow: live ? 0.4 : 0, a: 0.8 });
-  if (live) { const u = (t * 0.9) % 1; S.ball([pcC[0] * 0.88 * (1 - u), 0.3, pcC[2] * 0.88 * (1 - u)], 0.07, "mint", { glow: 1 }); }
-  if (Array.isArray(ins) && ins[0] !== 5) { const ad = L3b_clamp(ins[1] | 0, 0, 15), q = cell(ad), arc = [], col = L3b_OPC[L3b_clamp(ins[0] | 0, 0, 5)];
-    for (let k = 0; k <= 30; k++) { const u = k / 30; arc.push([pcC[0] + (q[0] - pcC[0]) * u, 0.45 + Math.sin(u * Math.PI) * 1.6, pcC[2] + (q[2] - pcC[2]) * u]); }
-    if (ad !== pc) { S.path(arc, 0.025, col, { a: 0.8, glow: 0.3 }); if (live) { const u = (t * 0.6) % 1, j = Math.min(30, Math.floor(u * 30)); S.ball(arc[j], 0.07, col, { glow: 1 }); } } }
+  const pcC = L3b_cell(pc), pq = ledAt(pc), ins = s.mem[pc];
+  S.path([[0, by + 0.25, 0], [pq[0], by + 0.25, pq[1]]], 0.02, live ? "mint" : "dim", { a: 0.8 });
+  if (live) { const u = (t * 0.9) % 1; S.ball([pq[0] * (1 - u), by + 0.25, pq[1] * (1 - u)], 0.05, "mint", { ov: true }); }
+  if (Array.isArray(ins) && ins[0] !== 5) { const ad = L3b_clamp(ins[1] | 0, 0, 15), q = L3b_cell(ad), arc = [], col = L3b_OPC[L3b_clamp(ins[0] | 0, 0, 5)];
+    for (let k = 0; k <= 30; k++) { const u = k / 30; arc.push([pcC[0] + (q[0] - pcC[0]) * u, by + 0.35 + Math.sin(u * Math.PI) * 1.5, pcC[1] + (q[1] - pcC[1]) * u]); }
+    if (ad !== pc) { S.path(arc, 0.018, col, { a: 0.85 }); if (live) { const u = (t * 0.6) % 1, j = Math.min(30, Math.floor(u * 30)); S.ball(arc[j], 0.05, col, { ov: true }); } } }
   const res = p.prog < 4 && M.cpuPrograms[p.prog] ? M.cpuPrograms[p.prog].result : null;
-  S.label([pcC[0] * 0.62, 1.1, pcC[2] * 0.62], s.halted ? "停机" : Array.isArray(ins) ? "第 " + pc + " 格：" + M.CPU_OPS[L3b_clamp(ins[0] | 0, 0, 5)] + (ins[0] === 5 ? "" : " " + ins[1]) : "第 " + pc + " 格是数据 " + ins, s.crashed ? "bad" : "mint");
-  S.label([0, 2.5, 0], "累加器 " + acc, "mint");
-  S.label([0, 3.2, 0], s.crashed ? "崩溃：把数据当指令" : s.looping ? "死循环" : s.halted ? (res !== null ? "已停机，第 " + res + " 格 = " + s.mem[res] : "已停机") : "已执行 " + (s.steps || 0) + " 步", s.crashed || s.looping ? "bad" : s.halted ? "gold" : "ink");
-  return { at: [0, 0.6, 0] }; } };
+  S.label([pcC[0], by + 0.3, pcC[1]], s.halted ? "停机" : Array.isArray(ins) ? "第 " + pc + " 格：" + M.CPU_OPS[L3b_clamp(ins[0] | 0, 0, 5)] + (ins[0] === 5 ? "" : " " + ins[1]) : "第 " + pc + " 格是数据 " + ins, s.crashed ? "bad" : "mint");
+  S.label([0.4, by + 0.1, 1.25], "累加器 " + acc, "mint");
+  S.label([0.5, by + 0.32, -0.55], s.crashed ? "崩溃：把数据当指令" : s.looping ? "死循环" : s.halted ? (res !== null ? "已停机，第 " + res + " 格 = " + s.mem[res] : "已停机") : "已执行 " + (s.steps || 0) + " 步", s.crashed || s.looping ? "bad" : s.halted ? "gold" : "ink");
+  return { at: [0, 0.3, 0.1] }; } };
 
-LAB3D.sort = { cam: { d: 11, yaw: 0.3, pitch: 0.32 }, build(p, t, S, M) {
-  const n = L3b_clamp(Math.round(p.n), 2, 80), r = L3b_memo("sort", [n, p.algo, p.order].join(), () => L3b_X(M).sortTrace(n, p.algo, 9, p.order)), dur = 5;
-  const f = r.frames[Math.min(r.frames.length - 1, Math.floor((t % (dur + 1.5)) / dur * r.frames.length))], done = (t % (dur + 1.5)) >= dur, W = 8, bw = W / n;
-  S.grid(4.5, 0.5, 0); S.box([0, 0.03, 0], [W / 2 + 0.2, 0.03, 0.5], "steel", { a: 0.35 });
-  f.forEach((v, i) => { const h = v / n * 3.4; S.box([-W / 2 + (i + 0.5) * bw, 0.06 + h / 2, 0], [bw * 0.38, h / 2, 0.3], v === i + 1 ? (done ? "green" : "mint") : "hot", { glow: v === i + 1 && done ? 0.3 : 0.05 }); });
+LAB3D.sort = { cam: { d: 10.4, yaw: 0.3, pitch: 0.28, at: [0, 1.6, 0] }, build(p, t, S, M) {
+  const n = L3b_clamp(Math.round(p.n), 2, 80), r = L3b_memo("sort", [n, p.algo, p.order].join(), () => L3b_X(M).sortTrace(n, p.algo, 9, p.order)), dur = 5, tt = t % (dur + 1.5), done = tt >= dur;
+  const F = r.frames.length, pos = done ? F - 1 : Math.min(F - 1, tt / dur * F), fi = Math.min(F - 1, Math.floor(pos)), f = r.frames[fi], W = 8, bw = W / n, at = i => -W / 2 + (i + 0.5) * bw;
+  S.floor(6, 0);
+  /* the rack: a walnut base with a back rail and end stops */
+  S.box([0, 0.06, 0], [W / 2 + 0.3, 0.06, 0.5], "wood", { color: [0.48, 0.29, 0.16], bev: 0.025 }); S.box([0, 0.2, -0.44], [W / 2 + 0.3, 0.14, 0.06], "wood", { color: [0.48, 0.29, 0.16], bev: 0.02 });
+  for (const s of [-1, 1]) S.box([s * (W / 2 + 0.24), 0.26, 0], [0.06, 0.14, 0.44], "wood", { color: [0.48, 0.29, 0.16], bev: 0.02 });
+  /* the two blocks being swapped now: one lifts and passes over the other (only when the swaps are slow enough to see) */
+  let sw = null; if (!done && fi + 1 < F && dur / F > 0.1) { const g = r.frames[fi + 1], d = []; f.forEach((v, i) => { if (v !== g[i]) d.push(i); }); if (d.length === 2) sw = { a: d[0], b: d[1], u: pos - fi }; }
+  f.forEach((v, i) => { const h = v / n * 3.4; let x = at(i), y = 0.12, zz = 0;
+    if (sw && (i === sw.a || i === sw.b)) { const e = sw.u * sw.u * (3 - 2 * sw.u), to = i === sw.a ? sw.b : sw.a; x = at(i) + (at(to) - at(i)) * e; if (i === sw.a) { y += Math.sin(Math.PI * e) * 0.5; zz = Math.sin(Math.PI * e) * 0.35; } }
+    const placed = v === i + 1; S.box([x, y + h / 2, zz], [h / 2, bw * 0.4, 0.3], "wood", { color: placed ? (done ? [0.36, 0.66, 0.36] : [0.3, 0.52, 0.32]) : [0.86, 0.67, 0.44], rz: Math.PI / 2, bev: Math.min(0.03, bw * 0.15) }); });
   const n2 = n * (n - 1) / 2, worst = p.algo === 2 && r.cmp > 0.8 * n2, best = r.cmp === n - 1;
-  S.label([0, 4.1, 0], ["冒泡排序", "插入排序", "快速排序"][p.algo] || "排序", "ink");
-  S.label([0, -0.3, 0.8], "比较了 " + r.cmp + " 次", worst ? "bad" : best ? "mint" : r.cmp > 0.6 * n2 ? "gold" : "mint");
-  if (worst) S.label([0, 3.6, 0], "最坏情况：退化成 n²/2", "bad"); else if (best) S.label([0, 3.6, 0], "最好情况：n − 1 次", "mint"); else if (done) S.label([0, 3.6, 0], "排好了", "green");
-  return { at: [0, 1.7, 0] }; } };
+  S.label([0, 3.95, 0], ["冒泡排序", "插入排序", "快速排序"][p.algo] || "排序", "ink", { free: true });
+  S.label([W / 2 - 0.5, 0.12, 0.5], "比较了 " + r.cmp + " 次", worst ? "bad" : best ? "mint" : r.cmp > 0.6 * n2 ? "gold" : "mint");
+  const ends = [-W / 2 + 0.3, 0.12, 0.5]; if (worst) S.label(ends, "最坏情况：退化成 n²/2", "bad"); else if (best) S.label(ends, "最好情况：n − 1 次", "mint"); else if (done) S.label(ends, "排好了", "green");
+  return { at: [0, 1.6, 0] }; } };
 
-LAB3D.amdahl = { cam: { d: 10, yaw: 0.45, pitch: 0.3 }, build(p, t, S, M) {
+LAB3D.amdahl = { cam: { d: 8.6, yaw: 0.38, pitch: 0.3, at: [-0.25, 1.55, 0] }, build(p, t, S, M) {
   const f = L3b_clamp(p.par / 100, 0, 1), n = Math.max(1, Math.round(p.n)), Sp = M.amdahl(f, n), lim = f < 1 ? 1 / (1 - f) : Infinity, H = 3.6, waste = Sp / n < 0.5 && n > 1;
-  /* time goes upwards. Left: one core does everything. Right: the serial part still runs on one core while the others wait,
-     then the parallel part is shared out, so the tower is shorter by the speed-up */
-  S.grid(4.5, 0.5, 0);
-  const lx = -2.6; S.box([lx, 0.05, 0], [0.4, 0.05, 0.4], L3b_CHIP); if (f < 1) S.box([lx, 0.1 + (1 - f) * H / 2, 0], [0.3, (1 - f) * H / 2, 0.3], "hot", { a: 0.9 });
-  if (f > 0) S.box([lx, 0.1 + (1 - f) * H + f * H / 2, 0], [0.3, f * H / 2, 0.3], "mint", { a: 0.9 });
-  const cx = 1.4, D = 2.4, Lc = Math.min(n, 64), g = Math.ceil(Math.sqrt(Lc)), cs = D / g, ys = (1 - f) * H, hp = Math.max(0.02, f / n * H);
-  S.box([cx, 0.05, 0], [D / 2 + 0.1, 0.05, D / 2 + 0.1], L3b_CHIP);
+  /* time goes upwards. Left: one core does all the work. Right: the serial part (red-stained blocks) still runs on one core
+     while the others wait (the clear spacer), then the parallel part (maple blocks) is shared out, so the stack is lower
+     by the speed-up */
+  const SER = [0.6, 0.24, 0.12], PAR = [0.87, 0.69, 0.46], y0 = 0.115;
+  S.floor(6, 0);
+  /* a processor package with its lid off: green substrate, the bare silicon, a few tiny capacitors */
+  const pkg = (x, half, die) => { S.box([x, 0.045, 0], [half, 0.045, half], "pcb", { bev: 0.02, ts: 0.4 }); S.box([x, 0.1, 0], [die, 0.012, die], "silicon", { bev: 0.004 });
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.4, rr = (die + half) / 2; S.box([x + Math.cos(a) * rr * 0.98, 0.1, Math.sin(a) * rr * 0.98], [0.05, 0.012, 0.025], [0.6, 0.45, 0.3], { ry: a, rough: 0.5, bev: 0.004 }); } };
+  const lx = -1.9; pkg(lx, 0.58, 0.4);
+  if (f < 1) S.box([lx, y0 + (1 - f) * H / 2, 0], [(1 - f) * H / 2, 0.3, 0.3], "wood", { color: SER, rz: Math.PI / 2, bev: 0.025 });
+  if (f > 0) S.box([lx, y0 + (1 - f) * H + f * H / 2, 0], [f * H / 2, 0.3, 0.3], "wood", { color: PAR, rz: Math.PI / 2, bev: 0.025 });
+  const cx = 1.25, D = 2.4, Lc = Math.min(n, 64), g = Math.ceil(Math.sqrt(Lc)), cs = D / g, ys = (1 - f) * H, hp = Math.max(0.02, f / n * H);
+  pkg(cx, D / 2 + 0.35, D / 2 + 0.06);
   const at = i => [cx - D / 2 + (i % g + 0.5) * cs, -D / 2 + (Math.floor(i / g) + 0.5) * cs];
-  for (let i = 0; i < Lc; i++) { const [x, z] = at(i); S.box([x, 0.12, z], [cs * 0.38, 0.02, cs * 0.38], i === 0 ? "hot" : "steel", { a: 0.8 }); }
-  const [x0, z0] = at(0); if (f < 1) S.box([x0, 0.1 + ys / 2, z0], [cs * 0.38, ys / 2, cs * 0.38], "hot", { a: 0.9 });
-  if (f > 0) { if (n <= 64) for (let i = 0; i < Lc; i++) { const [x, z] = at(i); S.box([x, 0.1 + ys + hp / 2, z], [cs * 0.38, hp / 2, cs * 0.38], "mint", { a: 0.9, glow: 0.15 }); }
-    else { S.box([cx, 0.1 + ys + hp / 2, 0], [D / 2, hp / 2, D / 2], "mint", { a: 0.9, glow: 0.15 }); const v = [], y = 0.1 + ys + hp + 0.005; for (let k = 0; k <= 16; k++) { const u = -D / 2 + D * k / 16; v.push([cx + u, y, -D / 2], [cx + u, y, D / 2], [cx - D / 2, y, u], [cx + D / 2, y, u]); } S.lines(v, "ink", { a: 0.4 }); }
-    /* the idle cores during the serial part, drawn as empty glass */
-    if (f < 1 && n > 1) S.box([cx, 0.1 + ys / 2, 0], [D / 2, ys / 2, D / 2], "glass", { a: 0.06 }); }
-  /* a clock climbing both towers at the same speed: the right one finishes first */
-  const tau = ((t % 5) / 4) * H, endR = H / Sp, yl = 0.1 + Math.min(tau, H), yr = 0.1 + Math.min(tau, endR);
-  S.ring([lx, yl, 0], 0.5, 0.03, tau >= H ? "green" : "gold", { glow: 0.6, n: 32 }); S.ring([cx, yr, 0], D / 2 + 0.25, 0.03, tau >= endR ? "green" : "gold", { glow: 0.6, n: 48 });
-  if (isFinite(lim) && lim > 1 && n > 1) { const yLim = 0.1 + H / lim; S.box([cx, yLim, 0], [D / 2 + 0.15, 0.004, D / 2 + 0.15], "bad", { a: 0.25 }); }
-  S.label([lx, H + 0.55, 0], "1 核", "ink");
-  S.label([cx, Math.max(0.1 + ys + hp, 0.4) + 0.75, 0], n + " 核：快 " + Sp.toFixed(2) + " 倍", waste ? "gold" : "mint");
-  S.label([cx, -0.35, D / 2 + 0.4], isFinite(lim) ? "上限 " + L3b_num(lim) + " 倍" : "没有上限", "hot");
-  return { at: [0, 1.7, 0] }; } };
+  for (let i = 0; i < Lc; i++) { const [x, z] = at(i); S.box([x, y0 - 0.002, z], [cs * 0.42, 0.008, cs * 0.42], "silicon", { color: [0.4, 0.42, 0.52], bev: 0.002 }); }
+  const [x0, z0] = at(0); if (f < 1) S.box([x0, y0 + ys / 2, z0], [ys / 2, cs * 0.38, cs * 0.38], "wood", { color: SER, rz: Math.PI / 2, bev: Math.min(0.025, cs * 0.1) });
+  if (f > 0) { if (n <= 64) for (let i = 0; i < Lc; i++) { const [x, z] = at(i); S.box([x, y0 + ys + hp / 2, z], [hp / 2, cs * 0.38, cs * 0.38], "wood", { color: PAR, rz: Math.PI / 2, bev: Math.min(0.02, hp * 0.3, cs * 0.1) }); }
+    else { S.box([cx, y0 + ys + hp / 2, 0], [D / 2, hp / 2, D / 2], "wood", { color: PAR, bev: Math.min(0.02, hp * 0.3) }); const v = [], y = y0 + ys + hp + 0.004; for (let k = 1; k < 16; k++) { const u = -D / 2 + D * k / 16; v.push([cx + u, y, -D / 2], [cx + u, y, D / 2], [cx - D / 2, y, u], [cx + D / 2, y, u]); } S.lines(v, [0.25, 0.15, 0.08], { a: 0.7 }); }
+    /* the cores that wait during the serial part hold their work up on a clear acrylic spacer */
+    if (f < 1 && n > 1) S.box([cx, y0 + ys / 2, 0], [D / 2, ys / 2, D / 2], "glass", { op: 0.1, bev: 0.02 }); }
+  /* a clock climbing both stacks at the same speed: the right one finishes first */
+  const tau = ((t % 5) / 4) * H, endR = H / Sp, yl = y0 + Math.min(tau, H), yr = y0 + Math.min(tau, endR);
+  S.ring([lx, yl, 0], 0.48, 0.016, tau >= H ? "green" : "gold", { n: 32 }); S.ring([cx, yr, 0], D / 2 + 0.25, 0.016, tau >= endR ? "green" : "gold", { n: 48 });
+  let limAt = [cx, y0, D / 2 + 0.35];
+  if (isFinite(lim) && lim > 1 && n > 1) { const yLim = y0 + H / lim, e = D / 2 + 0.18; S.path([[cx - e, yLim, -e], [cx + e, yLim, -e], [cx + e, yLim, e], [cx - e, yLim, e]], 0.01, "bad", { closed: true }); limAt = [cx + e, yLim, e]; }
+  S.label([lx, y0 + H + 0.05, 0], "1 核", "ink");
+  S.label([cx, Math.max(y0 + ys + hp, 0.3) + 0.05, 0], n + " 核：快 " + Sp.toFixed(2) + " 倍", waste ? "gold" : "mint");
+  S.label(limAt, isFinite(lim) ? "上限 " + L3b_num(lim) + " 倍" : "没有上限", "hot");
+  return { at: [-0.25, 1.55, 0] }; } };
