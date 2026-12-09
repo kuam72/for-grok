@@ -77,6 +77,9 @@ const { chromium } = require('playwright');
     const back = await colours(''); await p.evaluate(() => go('home'));
     say(name + ' back to the system', back.set === '' && !back.kept && Math.min(...back.bg) > 200 && (await p.evaluate(() => document.documentElement.style.colorScheme)) === '', back);
     // the word book: added from a translation, reviewed, back after a day when remembered, again today when forgotten
+    await p.evaluate(() => { go('learn'); document.getElementById('v-card').open = true; }); await p.click('#v-list');
+    say(name + ' an empty word book says how to fill it', /还没有单词[\s\S]*加入单词本/.test(await p.$eval('#v-all', e => e.textContent)));
+    await p.click('#v-list');
     await p.evaluate(() => { go('text'); document.getElementById('t-src').value = 'reliable'; document.getElementById('t-out').textContent = '可靠的'; document.getElementById('t-word').click(); });
     const added = await p.evaluate(() => vWords());
     say(name + ' a translated word goes into the word book', added.length === 1 && added[0].w === 'reliable' && added[0].m === '可靠的' && (await p.$eval('#t-status', e => e.textContent)).startsWith('✓'));
@@ -100,5 +103,5 @@ const { chromium } = require('playwright');
     say(name + ' each line in its own voice', JSON.stringify(await p.evaluate(() => ['How are you?', '你好，hello', 'こんにちは', '안녕하세요', 'Bonjour, ça va ?'].map(voiceLang))) === JSON.stringify(['en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'fr-FR']));
     say(name + ' a formula read in words', (await p.evaluate(() => talkSentences('位移是 `x = v0*t + a*t^2/2`。')[0])) === '位移是 x 等于 v0 乘 t 加 a 乘 t 的平方 除以 2。');
     await cx.close(); }
-  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 66) console.log('audit2 ok');
+  console.log('second audit:', good, 'of', all, 'right'); if (good === all && all === 68) console.log('audit2 ok');
   console.log('errors', JSON.stringify(errs)); await b.close(); })().catch(e => { console.error('FAIL', e.message.slice(0, 600)); process.exit(1); });

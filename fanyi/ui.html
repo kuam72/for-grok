@@ -2122,7 +2122,7 @@ function vReview(){const box=$("v-review"),queue=vDue().map(x=>x.w);box.textCont
         b.onclick=()=>{const list=vWords(),x=list.find(y=>y.w==w);if(x){if(how==0){x.box=0;x.due=vToday();queue.push(w)}else{x.box=how==2?Math.min(x.box+1,V_GAPS.length-1):Math.max(1,x.box);x.due=vToday()+(how==2?V_GAPS[x.box]:1);done++}vKeep(list)}next()};row.append(b)}
       card.append(row);row.querySelector("button").focus()};show.focus()};
   next()}
-function vList(){const box=$("v-all"),list=vWords();box.textContent="";if(!list.length)return;const ul=el("ul","vlist");
+function vList(){const box=$("v-all"),list=vWords();box.textContent="";if(!list.length){box.append(el("p","hint","单词本里还没有单词。翻译完一个单词或短语，点“加入单词本”；或者在上面填上单词和意思，点“加进去”。"));return}const ul=el("ul","vlist");
   for(const x of list.sort((a,b)=>a.due-b.due)){const li=el("li");const d=x.due-vToday();li.append(el("b","",x.w),el("span",""," "+x.m+"　"),el("small","hint",d<=0?"今天复习":d+" 天后复习"));
     const rm=el("button","ghost","删除");rm.type="button";rm.onclick=()=>{vKeep(vWords().filter(y=>y.w!=x.w));vList()};li.append(rm);ul.append(li)}box.append(ul)}
 $("v-go").onclick=vReview;$("v-list").onclick=()=>{$("v-all").childNodes.length?$("v-all").textContent="":vList()};
