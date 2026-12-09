@@ -120,35 +120,46 @@ const { chromium } = require('playwright');
   await g.setViewportSize({ width: 1920, height: 1080 });
   await p2.evaluate(() => { glassFeedStop(); go('lab'); LAB.open('pendulum'); });
   await g.waitForFunction(() => (document.getElementById('head') || {}).textContent === '单摆' && document.querySelectorAll('.rd').length, null, { timeout: 8000 }).catch(() => {});
-  const lab1 = await g.evaluate(() => ({ gl: !!document.querySelector('#l3d canvas'), none: /画不了 3D/.test(document.body.textContent), reads: [...document.querySelectorAll('.rd')].map(r => r.textContent) }));
+  const lab1 = await g.evaluate(() => ({ gl: !!document.querySelector('#l3d canvas'), none: /画不了 3D/.test(document.getElementById('eyes').textContent), reads: [...document.querySelectorAll('.rd')].map(r => r.textContent) }));
   say('the lab shows in the glasses: the 3D model and the readings', (lab1.gl || lab1.none) && lab1.reads.length >= 2, lab1);
   if (!lab1.gl) console.log('note: no WebGL in this browser, the glasses said so');
   await g.evaluate(() => { window.C0 = document.querySelector('#l3d canvas'); window.R0 = document.querySelector('.rd b').textContent; });
   await p2.evaluate(() => { LAB.values.L = 2.5; LAB.render(); });
   await g.waitForFunction(() => document.querySelector('.rd b') && document.querySelector('.rd b').textContent !== window.R0, null, { timeout: 8000 }).catch(() => {});
   say('a changed value shows at once, the model is not drawn anew', await g.evaluate(() => document.querySelector('.rd b').textContent !== window.R0 && document.querySelector('#l3d canvas') === window.C0));
-  await p2.evaluate(() => LAB.open('money'));
+  // the model fills the glasses' whole view, the words keep to the top and the bottom
+  const imm = await g.evaluate(() => { const b = document.getElementById('l3d'), r = b && b.getBoundingClientRect(); return { full: !!r && r.width >= 1919 && r.height >= 1079, top: document.getElementById('head').getBoundingClientRect().bottom, reads: document.getElementById('reads').getBoundingClientRect().top }; });
+  say('the glasses view: the model fills the view, the words at the top and the bottom', lab1.none || imm.full && imm.top < 1080 * 0.3 && imm.reads > 1080 * 0.6, imm);
+  // an experiment without a model would still show its live picture
+  await p2.evaluate(() => { window.KEPT = LAB3D.money; delete LAB3D.money; LAB.open('money'); });
   await g.waitForFunction(() => document.querySelector('.pic.frame'), null, { timeout: 8000 }).catch(() => {});
   say('an experiment without a model shows its live picture', await g.evaluate(() => !!document.querySelector('.pic.frame') && /^data:image\/jpeg/.test(document.querySelector('.pic.frame').src) && !document.querySelector('.l3d')));
-  // the 3D button on the lab page
-  await p2.evaluate(() => LAB.open('gears')); await p2.click('#lab-3d');
-  const on3 = await p2.evaluate(() => ({ box: !!document.getElementById('lab-3d-box'), t: document.getElementById('lab-3d').textContent }));
-  await p2.click('#lab-3d');
-  const off3 = await p2.evaluate(() => ({ box: !!document.getElementById('lab-3d-box'), t: document.getElementById('lab-3d').textContent }));
-  say('the lab page has a 3D view, and back', (on3.box && on3.t === '回到平面' || /不能显示 3D/.test(on3.t)) && !off3.box && off3.t === '立体 3D', [on3, off3]);
+  await p2.evaluate(() => { LAB3D.money = window.KEPT; });
+  // the phone keeps the flat picture and becomes the remote for the model in the glasses
+  await p2.evaluate(() => LAB.open('gears'));
+  await p2.waitForSelector('#glp-area', { timeout: 8000 }).catch(() => {});
+  await p2.locator('#glp-area').scrollIntoViewIfNeeded().catch(() => {});
+  const pad = await p2.$eval('#glp-area', e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }).catch(() => null);
+  if (pad) { await p2.mouse.move(pad[0], pad[1]); await p2.mouse.down(); await p2.mouse.move(pad[0] - 120, pad[1] + 40, { steps: 6 }); await p2.mouse.up(); }
+  await g.waitForFunction(() => last && last.view && last.view.yaw > 0.5 && last.view.pitch > 0.1, null, { timeout: 8000 }).catch(() => {});
+  const turned = await g.evaluate(() => last && last.view);
+  await p2.click('#glp-near'); await p2.click('#glp-front');
+  await g.waitForFunction(() => last && last.view && last.view.yaw === 0 && last.view.zoom === 1, null, { timeout: 8000 }).catch(() => {});
+  const dbg = await g.evaluate(() => ({ v: last.view, c: !!document.querySelector('#l3d canvas'), f: /画不了/.test(document.getElementById('eyes').textContent) })); const lab3btn = await p2.$('#lab-3d'); say('the phone turns the model in the glasses, and back to the front', !(await p2.$('#lab-3d')) && !!pad && !!turned && turned.yaw > 0.5 && dbg.v.yaw === 0 && dbg.v.zoom === 1 && dbg.c !== dbg.f, [turned, dbg, !!lab3btn]);
   // an experiment told aloud: the model, the sentence, the voice, the clock
   await p2.click('#lab-talk');
   await g.waitForFunction(() => document.querySelector('.talkview') && (document.getElementById('lines') || {}).textContent, null, { timeout: 8000 }).catch(() => {});
-  const tk = await g.evaluate(() => ({ model: !!document.querySelector('.talkview #l3d') || /画不了 3D/.test(document.body.textContent), line: (document.getElementById('lines') || {}).textContent, voice: !!document.getElementById('voice'), clock: /^\d\d:\d\d$/.test((document.getElementById('clock') || {}).textContent || '') }));
+  const tk = await g.evaluate(() => ({ model: !!document.querySelector('.talkview') && !!document.getElementById('l3d') || /画不了 3D/.test(document.getElementById('eyes').textContent), line: (document.getElementById('lines') || {}).textContent, voice: !!document.getElementById('voice'), clock: /^\d\d:\d\d$/.test((document.getElementById('clock') || {}).textContent || '') }));
   say('narrating an experiment: its 3D model, the words, the voice and the clock', tk.model && tk.line.length > 4 && tk.voice && tk.clock, tk);
   await p2.evaluate(() => talkClose());
   await g.waitForFunction(() => (document.getElementById('head') || {}).textContent === '齿轮传动' && !document.querySelector('.talkview'), null, { timeout: 8000 }).catch(() => {});
   say('after the narration the live lab comes back', await g.evaluate(() => (document.getElementById('head') || {}).textContent === '齿轮传动' && !!document.querySelector('.rd')));
   await p2.evaluate(() => go('learn'));
   await g.waitForFunction(() => !!document.getElementById('wait'), null, { timeout: 8000 }).catch(() => {});
+  say('leaving the lab takes the remote away', !(await p2.$('#glpad')));
   say('leaving the lab: the waiting screen with the time and the date', await g.evaluate(() => /^\d\d:\d\d$/.test(document.querySelector('.bigclock').textContent) && /月.*日.*星期/.test(document.querySelector('.date').textContent)));
   await c2.close();
   await cx.close(); await b.close();
   console.log('errors', JSON.stringify(errs));
-  console.log('glasses screen:', good, 'of', all, 'right'); if (good === all && all === 51 && !errs.length) console.log('glasses screen ok');
+  console.log('glasses screen:', good, 'of', all, 'right'); if (good === all && all === 53 && !errs.length) console.log('glasses screen ok');
 })();

@@ -242,7 +242,7 @@ const G3D = (() => {
   /* the camera for one eye: -1 left, 0 middle, 1 right; `sep` is the distance between the eyes in scene units */
   function camera(cam, aspect, eye, sep) { const cp = Math.cos(cam.pitch), dir = [cp * Math.sin(cam.yaw), Math.sin(cam.pitch), cp * Math.cos(cam.yaw)], at = cam.at, pos = [at[0] + dir[0] * cam.d, at[1] + dir[1] * cam.d, at[2] + dir[2] * cam.d];
     const right = nrm(cross([0, 1, 0], dir)), o = eye * sep / 2, e = [pos[0] + right[0] * o, pos[1] + right[1] * o, pos[2] + right[2] * o], t = [at[0] + right[0] * o, at[1] + right[1] * o, at[2] + right[2] * o];
-    const n = 0.1, P = frustum(0.7, aspect, n, 200, -o * n / cam.d); return { V: look(e, t, [0, 1, 0]), P, eye: e }; }
+    const n = 0.1, P = frustum(cam.fov || 0.7, aspect, n, 200, -o * n / cam.d); return { V: look(e, t, [0, 1, 0]), P, eye: e }; }
 
   /* unit meshes: [positions, normals, indices] */
   function sphere(nu = 20, nv = 14) { const p = [], n = [], i = []; for (let v = 0; v <= nv; v++) for (let u = 0; u <= nu; u++) { const th = v / nv * Math.PI, ph = u / nu * Math.PI * 2, x = Math.sin(th) * Math.cos(ph), y = Math.cos(th), z = Math.sin(th) * Math.sin(ph); p.push(x, y, z); n.push(x, y, z); }
@@ -319,13 +319,17 @@ function lab3dView(box, get, opts = {}) {
     cv.addEventListener("pointermove", e => { if (!drag) return; yaw = drag[2] - (e.clientX - drag[0]) / 160; pitch = Math.max(-0.5, Math.min(0.9, drag[3] + (e.clientY - drag[1]) / 200)); lastIn = performance.now(); });
     for (const ev of ["pointerup", "pointercancel"]) cv.addEventListener(ev, () => { drag = null; });
     cv.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.5, Math.min(2.2, zoom * (e.deltaY > 0 ? 1.08 : 0.93))); lastIn = performance.now(); }, { passive: false }); }
-  function frame(now) { if (!alive) return; raf = requestAnimationFrame(frame); if (document.hidden || !box.isConnected) return;
+  /* turned from elsewhere (the phone turning the model in the glasses): eased toward, and the slow turn pauses for a while */
+  const far = { yaw: 0, pitch: 0, zoom: 1, n: -1 }; let last = 0;
+  function frame(now) { if (!alive) return; raf = requestAnimationFrame(frame); const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016); last = now; if (document.hidden || !box.isConnected) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(box.clientWidth * dpr), H = Math.round(box.clientHeight * dpr); if (!W || !H) return;   /* hidden: nothing to draw */
     const g = get(); if (!g || !g.id) return; const k = g.id; if (k !== key) { key = k; yaw = 0; pitch = 0; zoom = 1; t0 = now; }
     const sc = lab3dScene(g.id, g.vals, (now - t0) / 1000); if (!sc) return;
     if (cv.width !== W || cv.height !== H) { cv.width = ov.width = W; cv.height = ov.height = H; }
-    const idle = now - lastIn > 4000, spin = opts.spin === false ? 0 : sc.cam.spin; if (idle && spin && !matchMedia("(prefers-reduced-motion: reduce)").matches) yaw += spin * 0.016 * (opts.spinBoost || 1);
-    sc.cam = { ...sc.cam, yaw: sc.cam.yaw + yaw + Math.sin(now / 9000) * 0.12 * (idle ? 1 : 0), pitch: Math.max(-0.3, Math.min(1.2, sc.cam.pitch + pitch)), d: sc.cam.d * zoom * (opts.zoom || 1) };
+    const rv = opts.view ? opts.view() : null; if (rv && rv.n !== far.n) { if (far.n !== -1) lastIn = now; far.n = rv.n; } const ease = 1 - Math.exp(-dt * 10);
+    if (rv) { far.yaw += ((rv.yaw || 0) - far.yaw) * ease; far.pitch += ((rv.pitch || 0) - far.pitch) * ease; far.zoom += ((rv.zoom || 1) - far.zoom) * ease; }
+    const idle = now - lastIn > 4000 && !(rv && rv.auto === false), spin = opts.spin === false ? 0 : sc.cam.spin; if (idle && spin && !matchMedia("(prefers-reduced-motion: reduce)").matches) yaw += spin * dt * (opts.spinBoost || 1);
+    sc.cam = { ...sc.cam, fov: opts.fov || sc.cam.fov, yaw: sc.cam.yaw + yaw + far.yaw + Math.sin(now / 9000) * 0.12 * (idle ? 1 : 0), pitch: Math.max(-0.3, Math.min(1.2, sc.cam.pitch + pitch + far.pitch + (opts.tilt || 0))), d: sc.cam.d * zoom * far.zoom * (opts.zoom || 1) };
     const bg = opts.bg ? opts.bg() : [0, 0, 0, 0], sbs = st.sbs, depth = opts.depth ? opts.depth() : 1, sep = sc.cam.d * 0.035 * depth, x = ov.getContext("2d");
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
     const eyes = opts.eye ? [[opts.eye, 0, W]] : sbs ? [[-1, 0, W / 2], [1, W / 2, W / 2]] : [[0, 0, W]];

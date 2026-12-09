@@ -37,9 +37,12 @@ body.sbs{--u:calc(min(100vh,50vw)/1080)}
 .pic{max-width:100%;max-height:44%;min-height:0;object-fit:contain;border-radius:calc(var(--fs)*.3);flex:0 1 auto;filter:brightness(.9)}
 .pic.frame{height:50%;max-height:none;width:auto;max-width:100%;-webkit-mask-image:none;mask-image:none;filter:none}
 /* the experiment: a 3D model drawn here, or the live picture from the phone */
-.l3d{position:relative;width:100%;height:54%;flex:none}.talkview .l3d{height:44%}
+.l3d{position:absolute;inset:0}
+/* the glasses' own view of a 3D model: it fills the whole view (black is see-through, so it stands in the room), seen
+   through a camera with the R1's angle of view; the words keep to the top and the bottom */
+.stage.immersive{justify-content:space-between}.stage.immersive .gap{flex:1 1 auto;min-height:0}
 .reads{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--fs)*.22) calc(var(--fs)*.3);max-width:100%}
-.rd{display:inline-flex;align-items:baseline;gap:.5em;padding:.22em .8em;border:1.5px solid var(--mint-dim);border-radius:999px;font-size:var(--small);color:var(--dim);font-weight:500}
+.rd{display:inline-flex;align-items:baseline;gap:.5em;padding:.22em .8em;background:rgba(0,0,0,.55);border:1.5px solid var(--mint-dim);border-radius:999px;font-size:var(--small);color:var(--dim);font-weight:500}
 .rd b{color:#fff;font-weight:700;font-size:1.22em;font-variant-numeric:tabular-nums}
 .note{margin:0;font-size:var(--small);font-weight:600;color:var(--mint);max-width:min(100%,30em);text-wrap:balance}.note.warn{color:var(--amber)}.note.bad{color:#ff8a80}
 .pic.diagram{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(1.05)}
@@ -98,14 +101,15 @@ const two=n=>String(n).padStart(2,"0"),now=()=>{const d=new Date();return two(d.
 const today=()=>{const d=new Date();return (d.getMonth()+1)+" 月 "+d.getDate()+" 日　星期"+"日一二三四五六"[d.getDay()]};
 const soon=t=>{const m=String(t||"").match(/(\d+):(\d\d)(?!.*\d:\d\d)/);return!!m&&+m[1]*60+ +m[2]<=10};
 /* one eye's picture; the first one carries the ids */
-function stage(d,first,eye){const st=mk("div","stage"+(d&&d.pos?" "+d.pos:"")+(d&&d.kind=="talk"&&d.lab?" talkview":""));const id=(e,x)=>{if(first)e.id=x;return e};
+function stage(d,first,eye){const full=!!(d&&d.lab&&has3d(d.lab.id)),st=mk("div","stage"+(d&&d.pos&&!full?" "+d.pos:"")+(d&&d.kind=="talk"&&d.lab?" talkview":"")+(full?" immersive":""));const id=(e,x)=>{if(first)e.id=x;return e};
   if(!d||!d.kind||d.kind=="idle"){const w=id(mk("div","wait"),"wait");const b=mk("div","brand");b.append(mk("span","mark","译"),mk("span","","FANYI"));
     w.append(mk("p","bigclock",now()),mk("p","date",today()),b,mk("p","hint","在手机上打开“字幕屏”或“听讲解”，内容就会显示在这里。"));st.append(w);return st}
   if(d.title)st.append(id(mk("p","title",d.title),"title"));
   if(d.head)st.append(id(mk("h1","head",d.head),"head"));
-  if(d.lab&&has3d(d.lab.id)){const box=id(mk("div","l3d"),"l3d");box.setAttribute("role","img");box.setAttribute("aria-label",(d.head||"实验")+"的 3D 模型");st.append(box);
-    const v=lab3dView(box,()=>cur3,{eye,turn:false,zoom:.78,depth:()=>DEPTH3[last&&last.depth]||1,text:.06,plate:"rgba(0,0,0,.62)",font:getComputedStyle(document.body).fontFamily});
-    if(v)views.push(v);else{box.remove();st.append(mk("p","note","这台设备画不了 3D 模型。"))}}
+  if(full){const box=id(mk("div","l3d"),"l3d");box.setAttribute("role","img");box.setAttribute("aria-label",(d.head||"实验")+"的 3D 模型");st.l3d=box;st.append(mk("div","gap"));
+    /* R1: 57° across the diagonal of a 16:9 picture is about 30° from top to bottom */
+    const v=lab3dView(box,()=>cur3,{eye,turn:false,fov:.52,tilt:.06,zoom:d.kind=="talk"?2.1:1.5,view:()=>last&&last.view||null,depth:()=>DEPTH3[last&&last.depth]||1,text:.032,plate:"rgba(0,0,0,.62)",font:getComputedStyle(document.body).fontFamily});
+    if(v)views.push(v);else{st.l3d=null;st.append(mk("p","note","这台设备画不了 3D 模型。"))}}
   else if(d.frame){const im=id(mk("img","pic frame"),"pic");im.src=d.frame;im.alt=d.head||"实验画面";st.append(im)}
   else if(d.pic){const im=id(mk("img","pic"+(d.diagram?" diagram":"")),"pic");im.src=d.pic;im.alt=d.head||"图";st.append(im)}
   if(d.kind=="lab"){const rs=id(mk("div","reads"),"reads");for(const [label,value] of (d.rows||[]).slice(0,4)){const r=mk("span","rd");r.append(mk("b","",value),mk("span","",label));rs.append(r)}if(rs.childNodes.length)st.append(rs);
@@ -126,9 +130,9 @@ function draw(){const d=last,sbs=sbsHere===null?!!(d&&d.sbs):sbsHere;document.bo
   document.documentElement.style.setProperty("--pk",String(DEPTH[d&&d.depth]||DEPTH.mid));
   for(const v of views)v.stop();views=[];cur3.id=d&&d.lab?d.lab.id:"";cur3.vals=d&&d.lab?d.lab.vals:null;
   const eyes=$("eyes");eyes.textContent="";
-  for(let n=0;n<(sbs?2:1);n++){const e=mk("div","eye"+(sbs?n?" r":" l":""));e.append(stage(d,n==0,sbs?(n?1:-1):0));if(d&&d.kind&&d.kind!="idle"){const c=mk("p","clock",now());if(n==0)c.id="clock";e.append(c)}if(n)e.setAttribute("aria-hidden","true");eyes.append(e)}}
+  for(let n=0;n<(sbs?2:1);n++){const e=mk("div","eye"+(sbs?n?" r":" l":""));const s=stage(d,n==0,sbs?(n?1:-1):0);if(s.l3d)e.append(s.l3d);e.append(s);if(d&&d.kind&&d.kind!="idle"){const c=mk("p","clock",now());if(n==0)c.id="clock";e.append(c)}if(n)e.setAttribute("aria-hidden","true");eyes.append(e)}}
 /* what decides the layout; everything else is changed in place, so nothing flickers and the 3D model keeps turning */
-const layout=d=>d?JSON.stringify({...d,timer:!!d.timer,talking:0,line:d.kind=="talk"?!!d.line:d.line,frame:!!d.frame,note:0,lab:d.lab?d.lab.id:"",rows:d.kind=="lab"?(d.rows||[]).map(r=>r[0]):d.rows}):"";
+const layout=d=>d?JSON.stringify({...d,view:0,timer:!!d.timer,talking:0,line:d.kind=="talk"?!!d.line:d.line,frame:!!d.frame,note:0,lab:d.lab?d.lab.id:"",rows:d.kind=="lab"?(d.rows||[]).map(r=>r[0]):d.rows}):"";
 function patch(d){for(const t of document.querySelectorAll(".timer")){t.textContent=d.timer||"";t.classList.toggle("soon",soon(d.timer))}
   for(const v of document.querySelectorAll(".voice")){v.classList.toggle("still",!d.talking);v.setAttribute("aria-label",d.talking?"正在讲":"停着")}
   if(d.kind=="talk")for(const L of document.querySelectorAll(".lines")){const p=L.querySelector(".live");if(p&&p.textContent!==d.line)p.replaceWith(mk("p","dst live",d.line))}

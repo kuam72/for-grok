@@ -195,8 +195,10 @@ body.talking{overflow:hidden}
 .lab-scenes #lab-scenes{display:contents}.lab-mine{display:inline-flex}.lab-mine .ghost:first-child{border-radius:8px 0 0 8px;border-right:0;border-color:var(--accent)}.lab-mine .ghost:last-child{border-radius:0 8px 8px 0;border-color:var(--accent);padding:5px 9px}
 .lab-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px;align-items:start}
 .lab-main,.lab-side{display:flex;flex-direction:column;gap:12px;min-width:0}
-.lab-stage{min-height:0;padding:10px;position:relative}.lab-3d{position:absolute;inset:10px;border-radius:10px;overflow:hidden;background:#090d0c;z-index:1}
-.l3d-tip{position:absolute;left:12px;right:12px;bottom:8px;margin:0;color:#b4cdc3;font-size:12px;line-height:1.5;pointer-events:none;z-index:2;text-shadow:0 1px 2px #000}.lab-stage canvas{width:100%;display:block;border-radius:10px;cursor:crosshair}
+.lab-stage{min-height:0;padding:10px;position:relative}
+.glpad{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px}.glpad h3{margin:0 0 4px;font-size:15px}
+.glpad-area{margin:8px 0;height:150px;border-radius:12px;background:linear-gradient(160deg,#0c1412,#060908);color:#b4cdc3;display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.6;padding:0 16px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border:1px solid #1d2a26}
+.glpad-area:active{cursor:grabbing;border-color:var(--accent)}.lab-stage canvas{width:100%;display:block;border-radius:10px;cursor:crosshair}
 .lab-card{max-width:none;margin:0}.lab-card h3{margin:0 0 4px;font-size:15px}
 .lab-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name val" "ctl ctl";gap:2px 10px;align-items:center;padding:7px 0;font-size:14px;border-top:1px solid var(--line)}
 .lab-row:first-child{border-top:0}.lab-row .lab-name{grid-area:name;color:var(--muted)}.lab-row input[type=range]{grid-area:ctl;width:100%;accent-color:var(--accent);height:30px;margin:0}
@@ -1090,8 +1092,8 @@ function glassTalk(line){if(!GLASS.on||!TALK.on)return;GLASS.tline=line;const sg
   const timer=[...document.querySelectorAll("#talk .rtimer.on")].map(t=>t.textContent.trim()).filter(Boolean).join("　");
   if(/^</.test(pic)){let svg=pic;if(!/xmlns=/.test(svg))svg=svg.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');pic="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);diagram=true}
   else if(/diagram|\.svg|^data:image\/svg/.test(pic))diagram=true;
-  const L=window.LAB,cur=L&&L.current,lab=cur&&L.has3d&&L.has3d(cur.id)&&TALK.title==="实验："+cur.name?{id:cur.id,vals:L.snap()}:null;
-  glassPut({kind:"talk",title:TALK.title||"",head:sg.head||"",pic:lab?"":pic,diagram,lab,talking:!!(TALK.on&&!TALK.wait),line:line||"",i:TALK.i,n,timer,step:n>1?(TALK.auto?"第 "+(TALK.i+1)+" 段，共 "+n+" 段":"第 "+(TALK.i+1)+" 步，共 "+n+" 步"):""})}
+  const L=window.LAB,cur=L&&L.current,lab=cur&&L.has3d&&L.has3d(cur.id)&&TALK.title==="实验："+cur.name?{id:cur.id,vals:L.snap()}:null;if(lab)glassPad();
+  glassPut({kind:"talk",title:TALK.title||"",head:sg.head||"",pic:lab?"":pic,diagram,lab,view:lab?glassView(cur.id):null,talking:!!(TALK.on&&!TALK.wait),line:line||"",i:TALK.i,n,timer,step:n>1?(TALK.auto?"第 "+(TALK.i+1)+" 段，共 "+n+" 段":"第 "+(TALK.i+1)+" 步，共 "+n+" 步"):""})}
 function glassTick(){if(!GLASS.on)return;if(Date.now()-(GLASS.pinged||0)>(GLASS.seen?5000:1500)){GLASS.pinged=Date.now();
     api("/api/glass",{method:"POST",body:'{"ping":1}'}).then(r=>r.json()).then(j=>{if(GLASS.on&&!!j.seen!==GLASS.seen){GLASS.seen=!!j.seen;glassSay()}}).catch(()=>{})}
   if(TALK.on){glassTalk(GLASS.tline||"");return}     /* the player is on: keep its timer moving in the glasses */
@@ -1106,9 +1108,29 @@ function glassFrame(){const c=$("lab-canvas");if(!c||!c.width||!c.height)return"
   const x=o.getContext("2d"),bg=(getComputedStyle(document.body).backgroundColor.match(/\d+/g)||[255,255,255]).map(Number),light=(bg[0]+bg[1]+bg[2])/3>128;
   x.filter="none";x.fillStyle="#000";x.fillRect(0,0,W,H);if(light)x.filter="invert(1) hue-rotate(180deg)";x.drawImage(c,0,0,W,H);x.filter="none";try{return o.toDataURL("image/jpeg",.8)}catch(e){return""}}
 function glassLab(){const L=window.LAB,c=L.current,last=L.last||{rows:[],note:["ok",""]},d={kind:"lab",title:"虚拟实验室 · "+c.field,head:c.name,rows:(last.rows||[]).slice(0,4).map(r=>[String(r[0]),String(r[1])]),note:last.note||["ok",""]};
-  if(L.has3d&&L.has3d(c.id))d.lab={id:c.id,vals:L.snap()};else{const now=Date.now();if(!GLASS.frame||now-(GLASS.ft||0)>180){GLASS.ft=now;GLASS.frame=glassFrame()}d.frame=GLASS.frame}
+  if(L.has3d&&L.has3d(c.id)){d.lab={id:c.id,vals:L.snap()};d.view=glassView(c.id)}else{const now=Date.now();if(!GLASS.frame||now-(GLASS.ft||0)>180){GLASS.ft=now;GLASS.frame=glassFrame()}d.frame=GLASS.frame}
   glassPut(d)}
-function glassFast(){if(GLASS.on&&!TALK.on&&!GLASS.feed&&glassLabOn()&&!document.hidden)glassLab()}
+function glassFast(){glassPad();if(GLASS.on&&!TALK.on&&!GLASS.feed&&glassLabOn()&&!document.hidden)glassLab()}
+/* the phone as the remote for the model in the glasses: drag to turn it, pinch or the buttons to bring it nearer */
+function glassView(id){const v=GLASS.view;if(!v||v.id!==id)GLASS.view={id,yaw:0,pitch:0,zoom:1,auto:true,n:0};return(({yaw,pitch,zoom,auto,n})=>({yaw:+yaw.toFixed(3),pitch:+pitch.toFixed(3),zoom:+zoom.toFixed(3),auto,n}))(GLASS.view)}
+function glassTurn(f){const v=GLASS.view;if(!v)return;f(v);v.pitch=Math.max(-.5,Math.min(.9,v.pitch));v.zoom=Math.max(.45,Math.min(2.5,v.zoom));v.n++;glassPadSay();if(TALK.on)glassTalk(GLASS.tline||"");else glassLab()}
+function glassPadSay(){const b=$("glp-spin");if(b&&GLASS.view){b.textContent=GLASS.view.auto?"停止自动转":"自动慢慢转";b.setAttribute("aria-pressed",GLASS.view.auto?"true":"false")}}
+function glassPad(){const L=window.LAB,want=!!(GLASS.on&&glassLabOn()&&L.has3d&&L.has3d(L.current.id));let c=$("glpad");
+  if(!want){if(c)c.remove();return}
+  if(c&&c.dataset.id===L.current.id)return;if(c)c.remove();glassView(L.current.id);
+  c=el("div","glpad");c.id="glpad";c.dataset.id=L.current.id;c.append(el("h3","","眼镜里是“"+L.current.name+"”的 3D 模型"));
+  const area=el("div","glpad-area","在这里用手指拖动，转动眼镜里的模型；两根手指捏合或张开，拉远或拉近。");area.id="glp-area";area.setAttribute("role","application");area.setAttribute("aria-label","转动眼镜里的 3D 模型");
+  const pts=new Map();let pinch=0;
+  area.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);try{area.setPointerCapture(e.pointerId)}catch(x){}});
+  area.addEventListener("pointermove",e=>{const o=pts.get(e.pointerId);if(!o)return;const nx=e.clientX,ny=e.clientY;pts.set(e.pointerId,[nx,ny]);
+    if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)glassTurn(v=>{v.zoom*=pinch/d});pinch=d}
+    else glassTurn(v=>{v.yaw-=(nx-o[0])/140;v.pitch+=(ny-o[1])/180})});
+  for(const ev of["pointerup","pointercancel"])area.addEventListener(ev,e=>{pts.delete(e.pointerId);pinch=0});
+  area.addEventListener("wheel",e=>{e.preventDefault();glassTurn(v=>{v.zoom*=e.deltaY>0?1.1:.9})},{passive:false});
+  area.tabIndex=0;area.addEventListener("keydown",e=>{const k={ArrowLeft:v=>{v.yaw+=.2},ArrowRight:v=>{v.yaw-=.2},ArrowUp:v=>{v.pitch-=.12},ArrowDown:v=>{v.pitch+=.12},"+":v=>{v.zoom*=.9},"-":v=>{v.zoom*=1.1}}[e.key];if(k){e.preventDefault();glassTurn(k)}});
+  const bar=el("div","actions"),mkb=(id,t,f)=>{const b=el("button","ghost",t);b.type="button";b.id=id;b.onclick=()=>glassTurn(f);bar.append(b)};
+  mkb("glp-front","回到正面",v=>{v.yaw=0;v.pitch=0;v.zoom=1});mkb("glp-near","拉近",v=>{v.zoom*=.8});mkb("glp-far","拉远",v=>{v.zoom*=1.25});mkb("glp-spin","",v=>{v.auto=!v.auto});
+  c.append(area,bar);const at=document.querySelector(".lab-stage");if(at)at.after(c);glassPadSay();if(window.icons)icons(c)}
 function glassSay(){const st=$("gl-own-st");if(!st)return;$("gl-own-dot").className="glown-dot"+(GLASS.on?GLASS.seen?" on":" wait":"");$("gl-size").textContent=glassSize()+" 号";$("gl-own").textContent=GLASS.on?"停止单独显示":"在眼镜上单独显示";$("gl-own").classList.toggle("primary",!GLASS.on);
   st.textContent=GLASS.on?(GLASS.seen?"眼镜画面已连上。现在点“字幕屏”或“听讲解”，或者打开虚拟实验室，内容会显示在眼镜里。":"已打开，等眼镜画面连上…"):GLASS.msg||"";if(window.icons)icons($("gl-own").parentNode)}
 function glassOwn(on){GLASS.msg="";const url=location.origin+"/glass?k="+encodeURIComponent(TOKEN);
@@ -1118,8 +1140,8 @@ function glassOwn(on){GLASS.msg="";const url=location.origin+"/glass?k="+encodeU
       GLASS.msg=GLASS.win?"":"浏览器没让开新窗口。请允许这个页面弹出窗口，再点一次。"; if(!GLASS.win)on=false}}
   else{if(window.FanyiNative&&FanyiNative.glassShow)FanyiNative.glassShow("");if(GLASS.win){try{GLASS.win.close()}catch(e){}GLASS.win=null}
     if(GLASS.feed)glassFeedStop()}
-  GLASS.on=on;GLASS.seen=false;GLASS.last="";clearInterval(GLASS.timer);clearInterval(GLASS.fast);GLASS.frame="";
-  if(on){GLASS.timer=setInterval(glassTick,400);GLASS.fast=setInterval(glassFast,200);if(TALK.on)glassTalk($("talk-sub")?$("talk-sub").textContent:"");else glassTick();
+  GLASS.on=on;GLASS.seen=false;GLASS.last="";clearInterval(GLASS.timer);clearInterval(GLASS.fast);GLASS.frame="";glassPad();
+  if(on){GLASS.timer=setInterval(glassTick,400);GLASS.fast=setInterval(glassFast,120);if(TALK.on)glassTalk($("talk-sub")?$("talk-sub").textContent:"");else glassTick();
     if(!GLASS.msg&&!(window.FanyiNative&&FanyiNative.glassShow))GLASS.msg="";}
   glassSay();if(on&&!(window.FanyiNative&&FanyiNative.glassShow))$("gl-own-st").textContent+=" 新开的窗口拖到眼镜那块屏幕上，再点窗口里的“全屏到眼镜”。"}
 /* subtitles go to the glasses instead of covering the phone; a small bar on the phone says so */
@@ -2601,7 +2623,7 @@ const BI_CHIP=[[/一个画面/,"square"],[/左右双眼/,"columns"],[/^柔和$|^
   [/专业文档/,"file"],[/营销/,"horn"],[/^男$|^女$/,"person"],[/方形/,"square"],[/横幅/,"wide"],[/竖幅/,"tall"],[/基础|进阶/,"layers"],[/腹肌|^胸$|^背$|^肩$|手臂|^臀$|^腿$/,"target"]];
 const BI_CHIPBOX=[["#rc-set","food"],["#rc-region","globe"],["#rc-cuisine","map"],["#rc-kind","grid"],["#h-avoid","x"],["#lab-list","flask"],["#m-list","cube"],["#h-limits","alert"],["#h-focus","target"],["#w-fields","book"],["#lab-fields","flask"],["#e-subject","cap"]];
 function chipPick(sp){const t=sp.textContent.trim();for(const[re,name]of BI_CHIP)if(re.test(t))return name;for(const[box,name]of BI_CHIPBOX)if(sp.closest(box))return name;return"dot"}
-const BI_ID={"lab-3d":"cube","gl-go":"screen","gl-own":"screen","gl-smaller":"square","gl-bigger":"expand","glf-here":"phone","glf-stop":"x","gl-see-yes":"check","gl-see-no":"x","gl-say":"play","gl-hear-glass":"check","gl-hear-phone":"phone","gl-hear-none":"x","gl-mic":"mic","gl-route":"mic","gl-unroute":"refresh","gl-copy":"copy","t-go":"translate","f-go":"translate","i-go":"eye","g-go":"spark","x-go":"scan","x-full":"expand","a-go":"mic","l-go":"mic","k-go":"phone","l-hud":"screen","c-go":"code","s-save":"save",
+const BI_ID={"glp-front":"cube","glp-near":"expand","glp-far":"square","glp-spin":"refresh","gl-go":"screen","gl-own":"screen","gl-smaller":"square","gl-bigger":"expand","glf-here":"phone","glf-stop":"x","gl-see-yes":"check","gl-see-no":"x","gl-say":"play","gl-hear-glass":"check","gl-hear-phone":"phone","gl-hear-none":"x","gl-mic":"mic","gl-route":"mic","gl-unroute":"refresh","gl-copy":"copy","t-go":"translate","f-go":"translate","i-go":"eye","g-go":"spark","x-go":"scan","x-full":"expand","a-go":"mic","l-go":"mic","k-go":"phone","l-hud":"screen","c-go":"code","s-save":"save",
   "sc-go":"shield","sc-copy":"copy","bk-out":"download","bk-in":"upload","upd2":"refresh","quit":"power","p-go":"calendar","e-go":"send","e-map":"map","e-review":"history","e-clear":"refresh",
   "lab-save":"star","lab-ask":"chat","h-go":"calendar","wk-go":"mic","t-clear":"trash","l-clear":"trash","c-clear":"trash","upd-now":"download","bk-yes":"check","upd":"refresh","newver-go":"download","newver-later":"x"};
 const BI_TEXT=[[/已复制|已保存|^✓/,"check"],[/动起来/,"play"],[/现写/,"pen"],[/^(播放讲解|听讲解|跟着做|听.*讲|讲一遍)/,"play"],[/^暂停$/,"stop"],[/^(继续|从头再讲)$/,"play"],[/^(下一段|下一步)$/,"arrow"],[/^上一段$/,"history"],[/^接着上次学|下一节：/,"play"],[/三步图/,"layers"],[/计时|还剩|时间到/,"history"],[/^做法：|^配.+：/,"food"],[/^[少多] 1 人$/,"users"],[/恢复原量/,"refresh"],[/现在录音/,"mic"],[/结束录音/,"stop"],[/自动演示/,"play"],[/停止演示/,"stop"],[/复制/,"copy"],[/清空|删除/,"trash"],[/停止|结束|挂断/,"stop"],[/立即更新|下载|导出/,"download"],[/导入|上传|选择文件/,"upload"],

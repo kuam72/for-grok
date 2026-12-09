@@ -58,12 +58,13 @@ if (mode === "sweep") {
   for (const id of Object.keys(LAB3D)) { const lab = LABS.find(l => l.id === id); if (!lab) { problems.push(id + ": no such experiment"); continue; }
     const sets = [fresh(lab).p]; for (const [, v] of lab.scenes || []) sets.push({ ...fresh(lab).p, ...v });
     for (const q of lab.params) { if (Array.isArray(q[2])) q[2].forEach((_, i) => sets.push({ ...fresh(lab).p, [q[0]]: i })); else if (q[2] !== "text") for (const v of [q[2], q[3], ...labRange(q)]) sets.push({ ...fresh(lab).p, [q[0]]: v }); }
-    for (const p of sets) for (const t of [0, 0.5, 2.3, 17, 123.4]) { const sc = lab3dScene(id, p, t); built++;
+    for (const p of sets) { const keep = JSON.stringify(p); for (const t of [0, 0.5, 2.3, 17, 123.4]) { const sc = lab3dScene(id, p, t); built++;
       if (!sc || !sc.items.length) { problems.push(id + " " + JSON.stringify(p) + " t=" + t + ": nothing"); continue; }
       const nums = []; const walk = x => { if (Array.isArray(x)) x.forEach(walk); else if (typeof x === "number") nums.push(x); };
       for (const it of sc.items) for (const k of ["m", "pts", "v", "r", "c", "a"]) if (it[k] !== undefined) walk(it[k]); for (const l of sc.labels) walk(l.p);
-      if (nums.some(x => !Number.isFinite(x)) || sc.labels.some(l => /NaN|undefined|Infinity/.test(l.text))) problems.push(id + " " + JSON.stringify(p) + " t=" + t + ": not a number"); } }
-  console.log(JSON.stringify({ models: Object.keys(LAB3D), built, problems: problems.slice(0, 20) }));
+      if (nums.some(x => !Number.isFinite(x)) || sc.labels.some(l => /NaN|undefined|Infinity/.test(l.text))) problems.push(id + " " + JSON.stringify(p) + " t=" + t + ": not a number"); }
+      if (JSON.stringify(p) !== keep) problems.push(id + ": the model changed the experiment's values"); } }
+  console.log(JSON.stringify({ models: Object.keys(LAB3D), labs: LABS.map(l => l.id), built, problems: problems.slice(0, 20) }));
 } else if (mode === "tasks") {
   /* every task must be achievable: by the default, by a built-in scene, by the steps written here, or by some slider setting */
   const run = (lab, p, secs) => { for (let t = 0; t <= secs; t += 0.04) draw(lab, p, 820, 410, t); };

@@ -239,7 +239,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(403)
         if url.path == "/glass":                         # the page shown in the glasses: black, big text, a picture
             body = (GLASS_PAGE.read_text(encoding="utf-8").replace("__TOKEN__", TOKEN)    # with the lab's formulas and 3D models
-                    .replace("/*__LAB3D__*/", "\n".join((PAGE.parent / f).read_text(encoding="utf-8") for f in ("lab.js", "lab3d.js")).replace("</script", "<\\/script")).encode())
+                    .replace("/*__LAB3D__*/", "\n".join((PAGE.parent / f).read_text(encoding="utf-8") for f in ["lab.js"] + sorted(x.name for x in PAGE.parent.glob("lab3d*.js"))).replace("</script", "<\\/script")).encode())
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
