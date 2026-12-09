@@ -323,7 +323,11 @@ _RULES = """Rules, all of them checked by a program:
    the same sentence what one actually does.
 6. taste.fix: 3 to 5 lines; each begins with what is wrong in at most eight characters, then the full-width colon ：,
    then what to do about it now.
-7. serves between 1 and 6, minutes (all of it, waiting included) between 5 and 240."""
+7. serves between 1 and 6, minutes (all of it, waiting included) between 5 and 240.
+8. Teach it the way a patient person standing next to the reader would: step 1 begins with 先, the middle steps begin
+   with 再, 然后, 接着, 等……之后 or 同时, the last step begins with 最后. Name the pot or pan the first time it is used
+   (炒锅, 不粘平底锅, 带盖的汤锅, 蒸锅, 电饭锅 …) and say whether the lid is on. For meat, fish, eggs and beans say how to
+   tell they are cooked through. No counts or spoonfuls of your own (两勺, 一汤匙): the app shows them next to the grams."""
 
 
 def mine_path():
@@ -478,7 +482,31 @@ def _wrong(r: dict) -> tuple[list[str], list[str]]:
     for p in cooking:
         if not p["seconds"] and not p["carried"] and p["heat"] != ["关火"]:
             soft.append(f"step {p['step']} has the heat on but does not say for how long (秒 or 分钟)")
+    soft += _untaught(r["steps"])
     return hard, soft
+
+
+_ORDER = ("再", "然后", "接着", "等", "同时", "这时", "趁", "之后", "随后", "另")
+_SPOONS = re.compile(r"[两二三四五六七八九十几半]\s*(?:平|满|小|大)?(?:勺|汤勺)|[一两二三四五六七八九十几半]\s*(?:平|满|小|大)?(?:汤匙|茶匙)")   # 舀一勺面糊 portions; 两勺 measures
+
+
+def _untaught(steps: list[str]) -> list[str]:
+    """Where the steps do not yet teach a beginner: the order said in words, the pot named, no spoonfuls of their own."""
+    out = []
+    if not steps[0].startswith("先"):
+        out.append("step 1 must begin with 先")
+    if not steps[-1].startswith("最后"):
+        out.append("the last step must begin with 最后")
+    middle = steps[1:-1]
+    if middle and sum(x.startswith(_ORDER) for x in middle) < len(middle) * 0.6:
+        out.append("the middle steps must say the order in words: begin them with 再, 然后, 接着, 等……之后 or 同时")
+    text = "".join(steps)
+    if any(h in text for h in HEATS[:6]) and not any(t in text for t in TOOLS + ["锅", "烤箱"]):
+        out.append("the heat is on but no pot or pan is named (炒锅, 不粘平底锅, 带盖的汤锅 …)")
+    for i, x in enumerate(steps, 1):
+        if _SPOONS.search(x):
+            out.append(f"step {i} gives a spoonful of its own ({_SPOONS.search(x).group()}): name the item in braces or say 一点")
+    return out
 
 
 def compose(eng, dish: str, wishes: str = "", diet: bool = False, note=None, about: str = "") -> dict:

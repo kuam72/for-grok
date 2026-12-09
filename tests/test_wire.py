@@ -785,6 +785,11 @@ def test_a_dish_the_collection_lacks_is_written_checked_and_kept(llm, monkeypatc
         k2 = recipes.compose(eng, "要改的面", note=notes.append)["id"]
         assert mock_llm.H.recipes == before + 2 and "did not pass the checks" in mock_llm.H.seen[-1][1]["messages"][-1]["content"]
         assert "盐 is never used" in mock_llm.H.seen[-1][1]["messages"][-1]["content"] and len(notes) == 1 and "没通过检查" in notes[0]
+        # taught like the collection: the order said in words (先 … 最后), the pot named, no spoonfuls of its own
+        assert "step 1 must begin with 先" in mock_llm.H.seen[-1][1]["messages"][-1]["content"] and "begins with 最后" in recipes._RULES
+        assert recipes._untaught(recipes.MINE_RECIPES[k]["steps"]) == [] and recipes._untaught(recipes.MINE_RECIPES[k2]["steps"]) == []
+        assert recipes._untaught(["先打蛋", "再舀一勺面糊，中火 1 分钟", "然后加两勺水", "最后盛出"]) == ["the heat is on but no pot or pan is named (炒锅, 不粘平底锅, 带盖的汤锅 …)",
+                                                                                 "step 3 gives a spoonful of its own (两勺): name the item in braces or say 一点"]
         assert "losing weight" not in mock_llm.H.seen[-1][1]["messages"][-1]["content"]
         recipes.compose(eng, "宫保鸡丁", diet=False)
         k3 = recipes.compose(eng, "试验蒸鱼", wishes="不要辣", diet=True)["id"]
