@@ -73,6 +73,7 @@ if [ "$what" = sizes ] || [ "$what" = all ]; then
   check "the glasses check"           "glasses ok"             -- node "$here/glasses.js"
   check "the glasses as their own screen" "glasses screen ok"  -- node "$here/glassown.js"
   check "gestures: camera, hand tracker, hands steering" "hand ok" -- node "$here/hand.js"
+  check "the real scene: photo, plan said step by step, each step checked" "plan ok" -- node "$here/plan.js"
   check "more to hear: lab, teacher, code" "talk more ok"     -- node "$here/talkmore.js"
 fi
 if [ "$what" = click-desk ] || [ "$what" = all ]; then

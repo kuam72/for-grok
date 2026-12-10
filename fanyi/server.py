@@ -524,6 +524,26 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"objects": objs})
             except TranslationError as e:
                 return self._json({"error": str(e)})
+        if route in ("/api/plan_scene", "/api/plan_check"):   # the real scene, seen: a plan, then each step checked
+            try:
+                if not raw:
+                    raise TranslationError("没有收到照片。")
+                mime = q.get("mime") or "image/jpeg"
+                if not mime.startswith("image/"):
+                    raise TranslationError("请选一张照片。")
+                goal = (q.get("goal") or "").strip()[:300]
+                if not goal:
+                    raise TranslationError("先写一句你想做什么。")
+                eng = Engine(Options())
+                if route == "/api/plan_scene":
+                    return self._json(eng.plan_scene(raw, mime, goal))
+                try:
+                    step = json.loads(q.get("step") or "{}")
+                except ValueError:
+                    step = {}
+                return self._json(eng.check_step(raw, mime, goal, step))
+            except TranslationError as e:
+                return self._json({"error": str(e)})
         if route == "/api/live":
             return self._stream(lambda send: self._live(q, raw, send))
         if route in ("/api/file", "/api/audio"):

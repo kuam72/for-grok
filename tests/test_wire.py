@@ -101,6 +101,70 @@ def test_scan_boxes_normalised(llm):
     assert objs[0]["box"] == [100, 200, 600, 700] and objs[1]["box"] == [650, 100, 950, 500]
 
 
+def test_a_plan_from_a_photo_of_the_real_scene_and_each_step_checked(llm, monkeypatch):
+    """A photo of where the user is (phone or glasses camera): the model plans with what is really there, every
+    field is tidied to what the page can show, and a later photo of a step is checked against what done looks like."""
+    import json, threading, urllib.error, urllib.parse, urllib.request
+    from http.server import ThreadingHTTPServer
+    from fanyi import server
+
+    eng = Engine(Options())
+    plan = eng.plan_scene(b"x", "image/jpeg", "做酸碱滴定")
+    req = mock_llm.H.seen[-1][1]
+    assert len(mock_llm.H.seen) == 1 and req["model"] == "test-model"      # one model: it looks for itself
+    ask = req["messages"][-1]["content"][1]["text"]
+    assert "做酸碱滴定" in ask and "简体中文" in ask and "missing" in ask
+    assert plan["seen"].startswith("桌上左边有一个铁架台") and "img:data:image/jpeg;base64|test-model" in plan["seen"]
+    assert plan["missing"] == ["滴定管"] and plan["safety"] == ["酸碱要戴护目镜"]                     # empty items dropped, one string made a list
+    assert [s["name"] for s in plan["steps"]] == ["把铁架台放到桌子中间去"[:14], "夹上滴定管", "倒入溶液"]  # nameless and broken steps dropped
+    assert plan["steps"][0]["say"] == "用两只手把左边的铁架台 搬到桌子正中间，底座朝前。" and plan["steps"][1]["check"] == ""
+    with pytest.raises(TranslationError, match="步骤"):
+        eng.plan_scene(b"x", "image/jpeg", "什么也不做")
+    ok = eng.check_step(b"y", "image/jpeg", "做酸碱滴定", plan["steps"][0])
+    assert ok["done"] is True and ok["say"].startswith("铁架台已经在桌子中间")
+    ask = mock_llm.H.seen[-1][1]["messages"][-1]["content"][1]["text"]
+    assert "把铁架台放到桌子中间" in ask and "底座放平" in ask
+    bad = eng.check_step(b"y", "image/jpeg", "做酸碱滴定", {"name": "放好", "say": "不对的样子"})
+    assert bad == {"done": False, "say": "铁架台还歪着， 往右推一点。"}
+    assert eng.check_step(b"y", "image/jpeg", "做酸碱滴定", "不是一步")["say"]                      # a broken step is not fatal
+
+    # a separate vision model: it only reports what it sees, the main model plans as the coach
+    monkeypatch.setenv("FANYI_VISION_MODEL", "eye-model")
+    monkeypatch.setenv("FANYI_VISION_API_KEY", "vk")
+    mock_llm.H.seen.clear()
+    plan = Engine(Options()).plan_scene(b"x", "image/jpeg", "做酸碱滴定")
+    (a1, r1), (a2, r2) = mock_llm.H.seen
+    assert (a1, r1["model"], a2, r2["model"]) == ("Bearer vk", "eye-model", "Bearer k", "test-model")
+    assert "eyes for another assistant" in r1["messages"][-1]["content"][1]["text"]
+    assert "coach" in r2["messages"][0]["content"] and "做酸碱滴定" in r2["messages"][-1]["content"]
+    assert "脑(test-model):译:img:data:image/jpeg;base64|eye-model" in plan["seen"] and len(plan["steps"]) == 3
+    monkeypatch.delenv("FANYI_VISION_MODEL")
+    monkeypatch.delenv("FANYI_VISION_API_KEY")
+
+    # through the app's own server, the way the page asks
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+    def post(route, body, token=server.TOKEN, **q):
+        url = f"http://127.0.0.1:{httpd.server_address[1]}{route}?" + urllib.parse.urlencode(q)
+        return json.load(urllib.request.urlopen(urllib.request.Request(url, data=body, headers={"X-Fanyi-Token": token}, method="POST")))
+
+    try:
+        got = post("/api/plan_scene", b"photo", goal="做酸碱滴定", mime="image/png")
+        assert len(got["steps"]) == 3 and "img:data:image/png;base64," in got["seen"]
+        assert "想做什么" in post("/api/plan_scene", b"photo", goal="  ")["error"]
+        assert "照片" in post("/api/plan_scene", b"", goal="做酸碱滴定")["error"]
+        assert "照片" in post("/api/plan_scene", b"photo", goal="做酸碱滴定", mime="text/plain")["error"]
+        assert "步骤" in post("/api/plan_scene", b"photo", goal="什么也不做")["error"]
+        step = json.dumps(got["steps"][0], ensure_ascii=False)
+        assert post("/api/plan_check", b"photo2", goal="做酸碱滴定", step=step)["done"] is True
+        assert post("/api/plan_check", b"photo2", goal="做酸碱滴定", step="{坏的")["say"]
+        with pytest.raises(urllib.error.HTTPError):
+            post("/api/plan_scene", b"photo", token="wrong", goal="做酸碱滴定")
+    finally:
+        httpd.shutdown()
+
+
 def test_realtime_provider_defaults(monkeypatch, tmp_path):
     from fanyi import config
 

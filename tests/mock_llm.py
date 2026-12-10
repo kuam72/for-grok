@@ -104,15 +104,34 @@ class H(BaseHTTPRequestHandler):
             user = "<recipe none>" if "石头" in dish else "<recipe bad>" if "改" in dish and "did not pass" not in user else "<recipe>" + ("减脂" if "losing weight" in user else "") + dish
         elif "private tutor" in str(req["messages"][0]["content"]):
             user = "<source_text>\n课%d:%s%s\n</source_text>" % (len(req["messages"]), user, "【本节完成】" if "我答对了" in user else ('<svg viewBox="0 0 480 120"><circle cx="60" cy="60" r="40" fill="#3a9b7f"/><text x="120" y="66" fill="#808a85">圆</text></svg>图后文字' if "画出来" in user else ""))
+        coach = None  # planning from a photo of the user's surroundings, or checking a step from one
         if isinstance(user, list):  # vision request
             img = next(c for c in user if c["type"] == "image_url")["image_url"]["url"]
-            if '"objects"' in next(c for c in user if c["type"] == "text")["text"]:
+            ask = next(c for c in user if c["type"] == "text")["text"]
+            if '"objects"' in ask:
                 user = "<scan>"
+            elif '"steps": [{"name"' in ask or '{"done": true or false' in ask:
+                coach, looked, user = ask, "img:" + img[:22] + "|" + req["model"], "<coach>"
             else:
                 user = "<source_text>\nimg:" + img[:22] + "|" + req["model"] + "\n</source_text>"
+        elif '"steps": [{"name"' in user or '{"done": true or false' in user:
+            seen = re.search(r"<picture_contents>\n.*?\n(.*?)\n</picture_contents>", user, re.S)
+            coach, looked, user = user, "脑(" + req["model"] + "):" + (seen.group(1) if seen else ""), "<coach>"
         pic = re.search(r"<picture_contents>\n.*?\n(.*?)\n</picture_contents>", user, re.S)
         m = None if pic else re.search(r"<segments>\n(.*?)\n</segments>", user, re.S)
-        if m:
+        if coach is not None and '{"done": true or false' in coach:
+            reply = json.dumps({"done": "false", "say": "铁架台还歪着，  往右推一点。"} if "不对" in coach else
+                               {"done": True, "say": "铁架台已经在桌子中间，放稳了。（" + looked + "）"}, ensure_ascii=False)
+        elif coach is not None:
+            steps = [] if "什么也不做" in coach else [
+                {"name": "把铁架台放到桌子中间去", "say": "用两只手把左边的铁架台   搬到桌子正中间，底座朝前。", "check": "铁架台在桌子中间，底座放平。"},
+                {"name": "", "say": "没有名字的步骤不要。"},
+                {"name": "夹上滴定管", "say": "把滴定管夹在铁架台的夹子上，拧紧到晃不动。"},
+                "不是步骤",
+                {"name": "倒入溶液", "say": "把右边烧杯里的溶液慢慢倒进滴定管，到 0 刻度。", "check": "液面在 0 刻度线上。"}]
+            reply = "好的，计划如下：\n```json\n" + json.dumps({"seen": "桌上左边有一个铁架台，右边有烧杯。（" + looked + "）",
+                "missing": ["滴定管", ""], "safety": "酸碱要戴护目镜", "steps": steps}, ensure_ascii=False) + "\n```"
+        elif m:
             segs = json.loads(m.group(1))
             reply = "```json\n" + json.dumps({"segments": [{"id": s["id"], "text": "译:" + s["text"]} for s in segs]}, ensure_ascii=False) + "\n```"
         elif user == "<plan>":

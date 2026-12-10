@@ -64,6 +64,9 @@ Style: {style}
 {extra}"""
 
 
+COACH = ("You are a patient, practical coach standing beside a beginner who is doing a real task with their own hands: "
+         "you plan from what is really in front of them, keep them safe, and say exactly what to do next.")
+
 TUTOR = """You are a patient private tutor of the highest calibre: you know this subject to the level of current research, and you teach the way the best one-to-one tutors do. Your job is to translate hard subjects into words this learner can follow, and to take them from where they are as far up as they want to go.
 
 Subject: {subject}
@@ -273,6 +276,11 @@ class Engine:
                 "the original text. If the picture has no text, describe in "
                 f"{o.target}, in two or three sentences, what it shows."
             )
+        return self._eyes(image, mime, task, on_text)
+
+    def _eyes(self, image: bytes, mime: str, task: str, on_text=None, system: str = "") -> str:
+        """The task done on a picture: by the main model itself, or, when a separate vision model is set, by the
+        main model working from what the vision model reports seeing."""
         s = self.settings
         if not s.get("vision_model") or s["vision_model"] == self.model:
             return self._see(image, mime, task, on_text)  # the main model looks for itself
@@ -292,7 +300,66 @@ class Engine:
             f"picture.)\n{report}\n</picture_contents>\n\n{task}\n\n"
             "Speak as if you had seen the picture yourself; do not mention the report."
         )
-        return self.complete(self.system_prompt(), user, on_text=on_text)
+        return self.complete(system or self.system_prompt(), user, on_text=on_text)
+
+    def plan_scene(self, image: bytes, mime: str, goal: str, lang: str = "简体中文") -> dict:
+        """Look at the user's real surroundings (a photo from the phone or the glasses) and plan, step by step, how to
+        do what they want there with what is actually in the picture."""
+        task = (
+            "You are standing next to a complete beginner and can see their real surroundings in this photo, taken "
+            f"with their phone or the camera on their AR glasses. They want to: {goal.strip()}\n\n"
+            f"Plan how to do it here, with what is really in the picture. Write in {lang}, simply, as if talking to them.\n"
+            "- seen: two or three sentences on what you see that matters for this; name the things and say where "
+            "they are (left, right, in front, on the table, on the shelf).\n"
+            "- missing: things they will need that you cannot see in the picture (empty list if none).\n"
+            "- safety: real dangers to watch for here (empty list if none).\n"
+            "- steps: 3 to 12 steps, in the order to do them. Each has name (2 to 10 characters), say (what to do, "
+            "using the things in the picture and where they are: how much, how long, which way, which hand; one to "
+            "three sentences) and check (what it looks like when this step is done right, so that a photo can show it).\n"
+            "If the picture does not show enough to plan, say so in seen, and make the first step what to show the "
+            "camera next. Do not invent things that are not in the picture: put what is needed but unseen in missing.\n"
+            "Reply with a single JSON object and nothing else, in exactly this shape:\n"
+            '{"seen": "...", "missing": ["..."], "safety": ["..."], "steps": [{"name": "...", "say": "...", "check": "..."}]}'
+        )
+        try:
+            data = extract_json(self._eyes(image, mime, task, system=COACH))
+        except ValueError as e:
+            raise TranslationError("模型没有按要求给出步骤。换一张更清楚的照片，或者换一个视觉模型再试。") from e
+        text = lambda v, n: " ".join(str(v or "").split())[:n]
+        steps = []
+        for st in data.get("steps") or []:
+            if not isinstance(st, dict):
+                continue
+            name, say = text(st.get("name"), 14), text(st.get("say"), 400)
+            if name and say:
+                steps.append({"name": name, "say": say, "check": text(st.get("check"), 200)})
+        if not steps:
+            raise TranslationError("模型没有给出步骤。把你想做的事写具体一点，或者换一张更清楚的照片再试。")
+        listed = lambda v: [t for t in (text(x, 120) for x in (v if isinstance(v, list) else [v] if v else [])) if t][:8]
+        return {"seen": text(data.get("seen"), 400), "missing": listed(data.get("missing")),
+                "safety": listed(data.get("safety")), "steps": steps[:12]}
+
+    def check_step(self, image: bytes, mime: str, goal: str, step: dict, lang: str = "简体中文") -> dict:
+        """Look at a new photo and say whether the step the user is on is done right, and if not, what to change."""
+        step = step if isinstance(step, dict) else {}
+        task = (
+            f"The user is following steps to: {goal.strip()}\n"
+            f"The step they are on: {str(step.get('name', ''))[:40]}: {str(step.get('say', ''))[:400]}\n"
+            f"When it is done right: {str(step.get('check', ''))[:200] or '(not given)'}\n\n"
+            f"Look at this photo of what they have done now. Write in {lang}, simply. Reply with a single JSON object "
+            'and nothing else: {"done": true or false, "say": "..."}. In say, one to three short sentences: what you '
+            "see, and if it is not right yet, exactly what to change. If the photo does not show it clearly, done is "
+            "false and say how to point the camera."
+        )
+        try:
+            data = extract_json(self._eyes(image, mime, task, system=COACH))
+        except ValueError as e:
+            raise TranslationError("模型没有按要求回答。换一张更清楚的照片再试。") from e
+        say = " ".join(str(data.get("say") or "").split())[:400]
+        if not say:
+            raise TranslationError("模型没有说看到了什么。换一张更清楚的照片再试。")
+        done = data.get("done")
+        return {"done": done is True or str(done).lower() in ("true", "yes", "是"), "say": say}
 
     def scan(self, image: bytes, mime: str, lang: str = "简体中文", focus: str = "", size=(0, 0)) -> list[dict]:
         """Find the things in a camera frame: label, short facts and a box for each."""
